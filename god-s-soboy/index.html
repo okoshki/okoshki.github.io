@@ -122,6 +122,7 @@ h1{font-size:clamp(38px,6vw,56px)}
 .mbook[open] summary::after{content:"–"}
 .mbook summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .ent{padding:16px 0 18px;border-top:1px dashed var(--line)}
+.bmh{font-size:24px;margin:14px 0 4px}
 .ent h4{font:400 20px/1.15 "Yeseva One",Georgia,serif;margin:0 0 8px}
 .ent h4 small{font:500 14px "Golos Text",sans-serif;color:var(--rose);display:block;margin-bottom:4px}
 .ent .k{font-size:14px;color:var(--mut);margin:10px 0 2px}
@@ -203,6 +204,21 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 .about ul{margin:0;padding-left:1.2em;color:var(--mut)}
 .about li{margin-bottom:8px}
 .about a{color:var(--rose);text-underline-offset:2px}
+.bookbtn{display:inline-flex;width:auto;padding:10px 22px;margin-top:6px}
+.bookbtn:disabled{opacity:.55;cursor:default;filter:none}
+.bnote{color:var(--mut);font-size:14px;margin:10px 0 0}
+.bnote:empty{display:none}
+.bsheet{background:#1d1430;color:var(--ink);width:min(820px,100%);box-shadow:0 40px 80px -20px #000,inset 0 0 0 1px var(--line)}
+.bk-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.bsheet .bk-top h2{font-size:clamp(28px,4vw,38px);flex:1;margin:0;outline:none}
+.bsheet .x{background:#2a1f3d;color:var(--ink)}
+.bchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.bchips button{min-height:38px;padding:4px 12px;border:0;border-radius:10px;background:transparent;color:var(--mut);box-shadow:inset 0 0 0 1.5px var(--line)}
+.bchips button[aria-pressed=true]{background:var(--acc);color:#1a0f22;font-weight:600;box-shadow:none}
+.bchips button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.bchips small{font-size:12px;opacity:.8;margin-left:5px}
+.mtabs button:disabled{opacity:.3;cursor:default}
+.bars button:disabled{cursor:default}
 @media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.book{grid-template-columns:minmax(0,1fr)}aside{position:static}}
 @media(max-width:600px){.frame{padding:6px;border-radius:16px}.grid,.wd{gap:4px}.wd{font-size:12px}.legend .note{margin-left:0}.arrow{display:none}.mtabs{margin:0 -4px}.veil{padding:0;align-items:flex-end}.sheet{border-radius:22px 22px 0 0;max-height:92svh;padding-bottom:max(20px,env(safe-area-inset-bottom))}.sc{grid-template-columns:minmax(0,1fr) 2.2em}.sc label{grid-column:1/-1;margin-bottom:-10px}.row{grid-template-columns:6.4em minmax(0,1fr)}}
@@ -238,8 +254,9 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <section class="book">
 <div>
 <h2>Книга года</h2>
-<p class="lead">Сюда по месяцам собираются все ответы. К концу года получится книга о том, как ты {прожила|прожил} этот год, день за днём.</p>
-<div id="ents"></div>
+<p class="lead">Все ответы года собираются в книгу по месяцам. Открыть её можно в любой момент, а к концу года получится книга о том, как ты {прожила|прожил} этот год, день за днём.</p>
+<button class="btn bookbtn" id="bOpen" type="button">Открыть книгу</button>
+<p class="bnote" id="bNote"></p>
 </div>
 <aside>
 <div class="card">
@@ -310,6 +327,7 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 </section>
 </div>
 <div class="veil" id="veil"><section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"></section></div>
+<div class="veil" id="bveil"><section class="sheet bsheet" id="bsheet" role="dialog" aria-modal="true" aria-labelledby="bkT"><div class="bk-top"><h2 id="bkT" tabindex="-1">Книга года</h2><button type="button" class="x" id="bClose" aria-label="Закрыть книгу">×</button></div><div class="bchips" id="bChips" role="group" aria-label="Месяц"></div><div id="ents"></div></section></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
@@ -358,6 +376,7 @@ const answered=k=>Object.values(st.ans[k]||{}).some(v=>String(v).trim());
 const avail=k=>VY<CY||(!PRE&&k<=TODAY);
 const early=k=>!PRE&&VY===CY&&!!st.start&&k<st.start;
 const started=m=>VY<CY||(!PRE&&TODAY>=K(VY,m,1));
+const viewable=m=>VY<CY||(PRE?m===1:started(m));
 const dateLabel=k=>{const [y,m,d]=pk(k);const s=new Date(y,m-1,d).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});return s[0].toUpperCase()+s.slice(1)};
 const shortDate=k=>{const [,m,d]=pk(k);return `${d} ${MONG[m-1]}`};
 const daysInYear=y=>new Date(y,1,29).getMonth()===1?366:365;
@@ -453,14 +472,14 @@ function render(){
   el.classList.toggle('open',op);el.classList.toggle('ans',a);el.classList.toggle('avail',ok&&!op&&!e2);el.classList.toggle('early',e2);el.classList.toggle('today',k===TODAY&&!op);el.classList.toggle('lock',!ok);
   el.setAttribute('aria-label',op?`${dateLabel(k)}: ${title}${a?', есть ответ':''}`:ok?`Открыть окно ${d} ${MONG[m-1]}`:`Окно ${d} ${MONG[m-1]}, пока заперто`)});
  $('lgEarly').hidden=!ea;
- document.querySelectorAll('#mtabs button').forEach(b=>{const m=+b.dataset.m;b.setAttribute('aria-current',String(m===VM));b.classList.toggle('fut',!started(m)&&!(PRE&&m===1));b.classList.toggle('now',!PRE&&VY===CY&&m===now0.getMonth()+1)});
- document.querySelectorAll('#bars button').forEach(b=>{const m=+b.dataset.m,nd=dim(VY,m);let c=0;for(let d=1;d<=nd;d++)if(answered(K(VY,m,d)))c++;b.firstChild.style.width=(c/nd*100).toFixed(1)+'%';b.classList.toggle('cur',m===VM);b.setAttribute('aria-label',`${MON[m-1]}: ${c} ${plural(c,'ответ','ответа','ответов')} из ${nd}`);b.title=`${MON[m-1]}: ${c} из ${nd}`});
+ document.querySelectorAll('#mtabs button').forEach(b=>{const m=+b.dataset.m;b.setAttribute('aria-current',String(m===VM));b.classList.toggle('fut',!viewable(m));b.disabled=!viewable(m);b.classList.toggle('now',!PRE&&VY===CY&&m===now0.getMonth()+1)});
+ document.querySelectorAll('#bars button').forEach(b=>{const m=+b.dataset.m,nd=dim(VY,m);let c=0;for(let d=1;d<=nd;d++)if(answered(K(VY,m,d)))c++;b.firstChild.style.width=(c/nd*100).toFixed(1)+'%';b.classList.toggle('cur',m===VM);b.disabled=!viewable(m);b.setAttribute('aria-label',`${MON[m-1]}: ${c} ${plural(c,'ответ','ответа','ответов')} из ${nd}`);b.title=`${MON[m-1]}: ${c} из ${nd}`});
  document.querySelectorAll('#who button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g===G)));
  document.querySelectorAll('.lead').forEach(p=>{p.textContent=tpl(p.dataset.t)});
- $('prev').disabled=VM===1;$('next').disabled=VM===12;
+ $('prev').disabled=VM===1;$('next').disabled=VM===12||!viewable(VM+1);
  if(PRE){const dd=Math.ceil((new Date(LAUNCH,0,1)-new Date())/864e5);$('soon').hidden=false;$('soonT').innerHTML=`Календарь откроется <b>1 января ${LAUNCH}</b>. До старта ${dd} ${plural(dd,'день','дня','дней')}.`}
 }
-function goMonth(m){if(m<1||m>12)return;VM=m;renderMonth();renderBook();const b=document.querySelector(`#mtabs button[data-m="${m}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'nearest'})}
+function goMonth(m){if(m<1||m>12||!viewable(m))return;VM=m;renderMonth();renderBook();const b=document.querySelector(`#mtabs button[data-m="${m}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'nearest'})}
 $('mtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goMonth(+b.dataset.m)});
 $('bars').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goMonth(+b.dataset.m)});
 $('prev').addEventListener('click',()=>goMonth(VM-1));
@@ -509,19 +528,33 @@ $('who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 function items(m){const out=[],nd=dim(VY,m);for(let d=1;d<=nd;d++){const k=K(VY,m,d);if(!answered(k))continue;const id=slot(k),e=get(id),a=st.ans[k];out.push({k,d,title:tpl(e.t),rows:e.f.map((s,i)=>{const [t,l]=ps(s),v=String(a[i]??'').trim();return v?{l:tpl(l)||'Ответ',v:t==='s'?v+' из 10':v}:null}).filter(Boolean)})}return out}
 const mTitle=m=>MON[m-1]+(started(m)||items(m).length?'. '+tpl(get('m-'+pad(m)).name):'');
 function letterBox(title,text){const p=document.createElement('div');p.className='letter';const b=document.createElement('b');b.textContent=title;p.append(b,text);return p}
+let BM=0;
+function bookMonths(){const o=[];for(let m=1;m<=12;m++)if(items(m).length||(st.letters[m]||'').trim())o.push(m);return o}
 function renderBook(){
- const box=$('ents');box.textContent='';let any=false;
- const yl=(st.letters.year||'').trim();if(yl){box.appendChild(letterBox('Письмо о годе',yl));any=true}
- for(let m=1;m<=12;m++){const it=items(m),lt=(st.letters[m]||'').trim();if(!it.length&&!lt)continue;any=true;
-  const det=document.createElement('details');det.className='mbook';if(m===VM)det.open=true;
-  const sum=document.createElement('summary'),h=document.createElement('h3'),sp=document.createElement('span');h.textContent=mTitle(m);sp.textContent=`${it.length} ${plural(it.length,'ответ','ответа','ответов')}`;sum.append(h,sp);det.appendChild(sum);
-  if(lt)det.appendChild(letterBox('Письмо о месяце',lt));
-  for(const e of it){const ar=document.createElement('article');ar.className='ent';const h4=document.createElement('h4'),sm=document.createElement('small');sm.textContent=dateLabel(e.k);h4.append(sm,e.title);ar.appendChild(h4);
-   for(const r of e.rows){const k=document.createElement('p');k.className='k';k.textContent=r.l;const v=document.createElement('p');v.className='v';v.textContent=r.v;ar.append(k,v)}det.appendChild(ar)}
-  box.appendChild(det)}
- if(!any){const p=document.createElement('p');p.className='empty';p.textContent=PRE?'Здесь будут собираться ответы, когда календарь начнётся.':'Пока пусто. Открой сегодняшнее окно наверху, и ответ появится здесь.';box.appendChild(p)}
+ let n=0;for(const k in st.ans)if(answered(k))n++;
+ const bo=$('bOpen');bo.disabled=!n;bo.textContent=n?`Открыть книгу · ${n} ${plural(n,'ответ','ответа','ответов')}`:'Книга пока пустая';
+ $('bNote').textContent=n?'':PRE?'Ответы начнут собираться сюда с 1 января.':'Ответы появятся здесь, когда откроешь первое окно наверху.';
+ if(bveil.classList.contains('on')){if(n)renderBookView();else closeBook()}
  renderLetter();
 }
+function renderBookView(){
+ const ms=bookMonths(),box=$('ents');if(!ms.includes(BM))BM=ms.includes(VM)?VM:ms[ms.length-1];
+ $('bChips').innerHTML=ms.map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===BM}">${MONS[m-1]}<small>${items(m).length}</small></button>`).join('');
+ box.textContent='';
+ const yl=(st.letters.year||'').trim();if(yl)box.appendChild(letterBox('Письмо о годе',yl));
+ if(!BM)return;
+ const h=document.createElement('h3');h.className='bmh';h.textContent=mTitle(BM);box.appendChild(h);
+ const lt=(st.letters[BM]||'').trim();if(lt)box.appendChild(letterBox('Письмо о месяце',lt));
+ for(const e of items(BM)){const ar=document.createElement('article');ar.className='ent';const h4=document.createElement('h4'),sm=document.createElement('small');sm.textContent=dateLabel(e.k);h4.append(sm,e.title);ar.appendChild(h4);
+  for(const r of e.rows){const k=document.createElement('p');k.className='k';k.textContent=r.l;const v=document.createElement('p');v.className='v';v.textContent=r.v;ar.append(k,v)}box.appendChild(ar)}
+}
+/* The book opens as its own window, so the page doesn't turn into an endless scroll. */
+const bveil=$('bveil');
+function openBook(){if($('bOpen').disabled)return;BM=0;renderBookView();bveil.classList.add('on');document.body.style.overflow='hidden';$('bsheet').scrollTop=0;$('bkT').focus({preventScroll:true})}
+function closeBook(){bveil.classList.remove('on');document.body.style.overflow='';$('bOpen').focus({preventScroll:true})}
+$('bOpen').addEventListener('click',openBook);$('bClose').addEventListener('click',closeBook);bveil.addEventListener('click',e=>{if(e.target===bveil)closeBook()});
+$('bChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;BM=+b.dataset.m;renderBookView();$('bsheet').scrollTop=0});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bveil.classList.contains('on'))closeBook()});
 function mdMonth(m){const it=items(m);if(!it.length)return '';let s=`\n## ${mTitle(m)}\n`;for(const e of it){s+=`\n### ${e.d} ${MONG[m-1]}. ${e.title}\n\n`;for(const r of e.rows)s+=`**${r.l}**\n${r.v}\n\n`}return s}
 function md(withLetters=true){let s=`# Год с собой, ${VY}\n`;if(withLetters&&(st.letters.year||'').trim())s+=`\n## Письмо о годе\n\n${st.letters.year.trim()}\n`;for(let m=1;m<=12;m++){const x=mdMonth(m);if(!x)continue;s+=x;if(withLetters&&(st.letters[m]||'').trim())s+=`**Письмо о месяце**\n\n${st.letters[m].trim()}\n`}return s}
 async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch(e){try{const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}catch(x){return false}}}
