@@ -43,6 +43,9 @@ button{cursor:pointer}
 header{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
 h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
 h1{font-size:clamp(38px,6vw,56px)}
+.home{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;padding:6px 12px 6px 8px;border-radius:99px;color:var(--mut);font-size:15px;text-decoration:none;box-shadow:inset 0 0 0 1px var(--line)}
+.home:hover,.home:focus-visible{color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,240,250,.3)}
+.home svg{width:16px;height:16px}
 .lead{color:var(--mut);max-width:36em;margin:10px 0 0}
 .opts{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:16px}
 .who{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;color:var(--mut)}
@@ -233,6 +236,7 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <div class="wrap">
 <header>
 <div>
+<a class="home" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span data-i="home">Все календари</span></a><br>
 <h1 data-i="h1">Год с собой</h1>
 <p class="lead" data-i="lead1">По окну каждый день, с 1 января по 31 декабря. В будни короткие вопросы на пару минут, по воскресеньям окна побольше. Прошлые окна открываются в любой момент, будущие заперты, и подсмотреть их нельзя.</p>
 <div class="opts">
@@ -357,7 +361,7 @@ const plural=(n,a,b,c)=>{const t=n%10,h=n%100;return t===1&&h!==11?a:t>=2&&t<=4&
 const EN_STATIC={
  h1:'A Year With Yourself',
  lead1:'One window a day, from January 1 to December 31. Short questions on weekdays that take a couple of minutes, bigger windows on Sundays. Past windows open any time; future ones are locked, and there’s no peeking.',
- langL:'Language',yrsL:'Year',
+ langL:'Language',yrsL:'Year',home:'All calendars',
  prog:'<span>Windows opened: <b id="cOpen">0</b> of <span id="cAll">365</span></span><span>With answers: <b id="cDone">0</b></span>',
  soon2:'You can already install it on your phone and add a daily reminder: the cards for that are at the bottom of the page.',
  navL:'Months',prevL:'Previous month',nextL:'Next month',
