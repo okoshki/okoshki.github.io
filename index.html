@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Окошки · Календари для себя</title>
+<title>Окошки · Календари для рефлексии</title>
 <meta name="description" content="Адвент-календари для разговора с собой: по окну в день, в каждом вопрос и место для ответа. Ответы остаются только на твоём устройстве.">
 <meta name="theme-color" content="#120d1f">
 <link rel="icon" href="icon-192.png?v=3" type="image/png">
@@ -11,14 +11,14 @@
 <meta name="apple-mobile-web-app-title" content="Okoshki">
 <meta name="application-name" content="Okoshki">
 <link rel="manifest" href="manifest.webmanifest">
-<meta property="og:title" content="Календари для себя">
+<meta property="og:title" content="Календари для рефлексии">
 <meta property="og:description" content="Адвент-календари для разговора с собой: «Итоги года», «Год с собой» и новые, которые скоро появятся.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://okoshki.space/">
-<meta property="og:image" content="https://okoshki.space/og.png">
+<meta property="og:image" content="https://okoshki.space/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
-<meta property="og:image:alt" content="Календари для себя: сезонные пейзажи с окошками адвент-календаря">
+<meta property="og:image:alt" content="Календари для рефлексии: сезонные пейзажи с окошками адвент-календаря">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,7 +79,7 @@ footer b{color:var(--ink);font-weight:600}
 <body>
 <main class="wrap">
 <div class="topbar"><div class="seg" id="lang" role="group" aria-label="Язык / Language"><button type="button" data-l="ru" lang="ru" aria-pressed="true">RU</button><button type="button" data-l="en" lang="en" aria-pressed="false">EN</button></div></div>
-<h1 data-t="h1">Календари для себя</h1>
+<h1 data-t="h1">Календари для&nbsp;рефлексии</h1>
 <p class="lead" data-t="lead">Адвент-календари для разговора с собой. Каждый день открывается одно окно, в нём вопрос и место для ответа. Ответы остаются только на твоём устройстве.</p>
 
 <section class="live" aria-label="Календари" data-ta="cals">
@@ -188,7 +188,7 @@ const svg=(W,H,m)=>'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s
 function paint(id,m,cols,rows,open){const el=document.getElementById(id);const W=Math.round(el.clientWidth)||520,H=Math.round(el.clientHeight)||270;el.style.background=svg(W,H,m)+' 0 0/100% 100% no-repeat';let d='';for(let i=0;i<cols*rows;i++)d+=`<i${open&&open(i)?' class="on"':''}></i>`;el.innerHTML=`<div class="doors" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${d}</div>`}
 const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
 /* Language: shared with the calendars through the same storage key. */
-const EN={h1:'Calendars for yourself',
+const EN={h1:'Calendars for\u00a0reflection',
  lead:'Advent calendars for conversations with yourself. Each day one window opens, with a question and space for your answer. Your answers stay only on your device.',
  cals:'Calendars',itM:'31 windows, December 1 to 31',itH:'Year in Review',
  itP:'A calm look back at the year: one question a day until New Year, with a surprise on December 31. In Russian only.',
@@ -201,8 +201,8 @@ const EN={h1:'Calendars for yourself',
  priv:'<b>Personal data.</b> The site doesn’t collect or store personal data: no sign-up, no accounts, no analytics, no ads. Each calendar keeps your answers only in the browser on your device, so it’s worth saving a copy about once a month: every calendar has a button for that.',
  inst:'You can install the calendars on your phone as an app, and then they work offline. Open a calendar, then on iPhone in Safari tap “Share” → “Add to Home Screen”; on Android in Chrome open the menu ⋮ → “Add to home screen” → “Install” or “Create shortcut” → “Add”.',
  abH:'About the author',
- abP:'Hi, I’m Dasha. I’ve kept advent calendars and challenges for myself for years. One day I realised that lots of people love them as much as I do, and I wanted to make calendars like these for everyone. That’s how Okoshki began. By day I’m an AI QA engineer, and I build the calendars together with AI.',
- abL:'Find me on LinkedIn',title:'Okoshki · Calendars for yourself'};
+ abP:'Hi, I’m Dasha. I’ve kept advent calendars and challenges for myself for years. One day I realised that lots of people love them as much as I do, and I wanted to make calendars like these for everyone. That’s how Okoshki (Russian for “little windows”) began. By day I’m an AI QA engineer, and I build the calendars together with AI.',
+ abL:'Find me on LinkedIn',title:'Okoshki · Calendars for reflection'};
 const RU={};document.querySelectorAll('[data-t]').forEach(el=>{RU[el.dataset.t]=el.innerHTML});RU.cals='Календари';RU.title=document.title;
 const qs=new URLSearchParams(location.search).get('lang');
 let LANG=qs==='ru'||qs==='en'?qs:(()=>{try{const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return (navigator.languages||[navigator.language||'']).some(l=>/^ru/i.test(l))?'ru':'en'})();
