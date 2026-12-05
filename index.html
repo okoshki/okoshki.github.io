@@ -35,7 +35,8 @@ h1{font-size:clamp(40px,7vw,68px)}
 .cal{display:flex;flex-direction:column;border-radius:22px;background:var(--card);box-shadow:0 30px 60px -30px #000,inset 0 0 0 1px var(--line);overflow:hidden;text-decoration:none;transition:transform .2s,box-shadow .2s}
 .cal:hover{transform:translateY(-3px);box-shadow:0 36px 60px -28px #000,inset 0 0 0 1px rgba(255,240,250,.28)}
 .cal:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-.pic{position:relative;aspect-ratio:16/8.4;margin:10px 10px 0;border-radius:14px;overflow:hidden;background:#2a1f3d}
+/* Explicit width: Safari misjudges a stretched flex child with aspect-ratio on first load. */
+.pic{position:relative;flex:none;width:calc(100% - 20px);aspect-ratio:16/8.4;margin:10px 10px 0;border-radius:14px;overflow:hidden;background:#2a1f3d}
 .pic .doors{position:absolute;inset:0;display:grid;gap:5px;padding:5px}
 .pic .doors i{border:1.5px dashed rgba(255,246,250,.45);border-radius:4px}
 .pic .doors i.on{border:0;background:radial-gradient(120% 95% at 50% 30%,#fff5dc 0%,#ffdca6 48%,#ea9580 100%);box-shadow:inset 2px 3px 8px rgba(70,18,60,.35)}
@@ -179,7 +180,9 @@ if(gs.o)document.getElementById('mGod').textContent=`Твой ${Math.max(Y,2027)
 /* One town through four seasons: each quarter of the picture is a different time of year. */
 function seasons(id,cols,rows){const el=document.getElementById(id);const W=Math.round(el.clientWidth)||520,H=Math.round(el.clientHeight)||270;el.style.background='none';let d='';for(let i=0;i<cols*rows;i++)d+=`<i${i<Math.min(gs.o,cols*rows)?' class="on"':''}></i>`;el.innerHTML=`<div class="doors" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${d}</div>`;[1,3,7,10].forEach((m,i)=>{const sp=document.createElement('span');sp.style.cssText=`position:absolute;top:0;bottom:0;left:${i*25}%;width:25.2%`;sp.style.background=`${svg(W,H,m)} ${-i*W/4}px 0/${W}px ${H}px no-repeat`;el.insertBefore(sp,el.firstChild)})}
 function draw(){paint('pItogi',12,8,4,i=>i<Math.min(it.o,32));seasons('pGod',8,4)}
-draw();let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(draw,200)});
+draw();let t=0,lastPW=0;const redraw=()=>{clearTimeout(t);t=setTimeout(draw,150)};addEventListener('resize',redraw);
+/* Redraw if a preview changes size after load (fonts, late layout). */
+new ResizeObserver(()=>{const w=Math.round(document.getElementById('pGod').clientWidth);if(w&&w!==lastPW){if(lastPW)redraw();lastPW=w}}).observe(document.getElementById('pGod'));
 }
 </script>
 </body>
