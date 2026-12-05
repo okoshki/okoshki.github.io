@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Окошки · Календари для себя</title>
+<meta name="description" content="Адвент-календари для разговора с собой: по окну в день, в каждом вопрос и место для ответа. Ответы остаются только на твоём устройстве.">
+<meta name="theme-color" content="#120d1f">
+<link rel="icon" href="god-s-soboy/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="god-s-soboy/apple-touch-icon.png">
+<meta property="og:title" content="Календари для себя">
+<meta property="og:description" content="Адвент-календари для разговора с собой: «Итоги года», «Год с собой» и новые, которые скоро появятся.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://okoshki.github.io/">
+<meta property="og:image" content="https://okoshki.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Календари для себя: сезонные пейзажи с окошками адвент-календаря">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Yeseva+One&display=swap" rel="stylesheet">
+<style>
+/* The front door of the series: every calendar is a window in the same little town. */
+:root{color-scheme:dark;--bg:#120d1f;--ink:#f6f0f6;--mut:#b9abc6;--line:rgba(255,240,250,.14);--rose:#f0a3a0;--card:#1d1430}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(28px,5vw,64px) max(4vw,16px) 56px}
+h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,7vw,68px)}
+.lead{color:var(--mut);max-width:36em;margin:14px 0 0;font-size:17px}
+.live{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:clamp(28px,5vw,48px)}
+.cal{display:flex;flex-direction:column;border-radius:22px;background:var(--card);box-shadow:0 30px 60px -30px #000,inset 0 0 0 1px var(--line);overflow:hidden;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.cal:hover{transform:translateY(-3px);box-shadow:0 36px 60px -28px #000,inset 0 0 0 1px rgba(255,240,250,.28)}
+.cal:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.pic{position:relative;aspect-ratio:16/8.4;margin:10px 10px 0;border-radius:14px;overflow:hidden;background:#2a1f3d}
+.pic .doors{position:absolute;inset:0;display:grid;gap:5px;padding:5px}
+.pic .doors i{border:1.5px dashed rgba(255,246,250,.45);border-radius:4px}
+.pic .doors i.on{border:0;background:radial-gradient(120% 95% at 50% 30%,#fff5dc 0%,#ffdca6 48%,#ea9580 100%);box-shadow:inset 2px 3px 8px rgba(70,18,60,.35)}
+.body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;color:var(--mut)}
+.chip{font-size:13px;font-weight:600;color:#1a0f22;background:var(--acc);border-radius:99px;padding:2px 10px}
+.cal h2{font-size:clamp(30px,3.6vw,38px)}
+.cal p{margin:0;color:var(--mut)}
+.mine{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--ink)}
+.mine:empty{display:none}
+.go{font-weight:600;color:var(--acc)}
+.soon{margin-top:clamp(44px,6vw,72px)}
+.soon h2{font-size:clamp(28px,4vw,38px)}
+.soon>p{color:var(--mut);margin:8px 0 0}
+.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.idea{border-radius:18px;padding:20px;background:#181026;box-shadow:inset 0 0 0 1.5px var(--line);border:1.5px dashed transparent}
+.idea .n{font:400 15px "Golos Text",sans-serif;color:var(--mut);margin-bottom:8px}
+.idea h3{font-size:24px;margin-bottom:8px}
+.idea p{margin:0;color:var(--mut);font-size:15px}
+footer{margin-top:clamp(44px,6vw,72px);padding-top:24px;border-top:1px solid var(--line);color:var(--mut);font-size:15px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px 48px}
+footer p{margin:0 0 8px}
+footer b{color:var(--ink);font-weight:600}
+@media(max-width:860px){.live{grid-template-columns:minmax(0,1fr)}.next{grid-template-columns:minmax(0,1fr)}footer{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.cal{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>Календари для себя</h1>
+<p class="lead">Адвент-календари для разговора с собой. Каждый день открывается одно окно, в нём вопрос и место для ответа. Ответы остаются только на твоём устройстве.</p>
+
+<section class="live" aria-label="Календари">
+<a class="cal" href="https://dashayushkova.github.io/itogi/" style="--acc:#ff6a4c">
+<div class="pic" id="pItogi"></div>
+<div class="body">
+<div class="meta"><span class="chip" id="sItogi">Каждый декабрь</span><span>31 окно, с 1 по 31 декабря</span></div>
+<h2>Итоги года</h2>
+<p>Спокойно оглянуться на прожитый год: по вопросу в день до самого Нового года. А 31 декабря будет сюрприз.</p>
+<div class="mine" id="mItogi"></div>
+<span class="go">Открыть календарь →</span>
+</div>
+</a>
+<a class="cal" href="god-s-soboy/" style="--acc:#8fb0ff">
+<div class="pic" id="pGod"></div>
+<div class="body">
+<div class="meta"><span class="chip" id="sGod">Старт 1 января 2027</span><span>365 окон, весь год</span></div>
+<h2>Год с собой</h2>
+<p>Вопросы к себе на целый год. В будни короткие окна на пару минут, по воскресеньям побольше, у каждого месяца своя тема.</p>
+<div class="mine" id="mGod"></div>
+<span class="go">Открыть календарь →</span>
+</div>
+</a>
+</section>
+
+<section class="soon">
+<h2>Скоро</h2>
+<p>Календари, которые сейчас в работе.</p>
+<div class="next">
+<div class="idea"><div class="n">25 окон</div><h3>Креативность</h3><p>Творчество в широком смысле: делать привычные вещи по-новому и выходить за рамки своих шаблонов. С опорой на исследования, всё можно делать в одиночку.</p></div>
+<div class="idea"><div class="n">25 окон</div><h3>Что-то новое</h3><p>Каждый день маленький новый опыт. Бесплатно и без лишнего общения: подойдёт интровертам и тем, кому тревожно среди людей.</p></div>
+<div class="idea"><div class="n">25 окон</div><h3>Одна привычка</h3><p>Привить одну новую привычку. Каждое утро короткое послание и задание, которое помогает сделать её сегодня. С опорой на «Атомные привычки» и не только.</p></div>
+</div>
+</section>
+
+<footer>
+<div>
+<p><b>Личные данные.</b> Сайт не собирает и не хранит личные данные: здесь нет регистрации, аккаунтов, аналитики и рекламы. Ответы каждого календаря хранятся только в браузере на твоём устройстве. Поэтому копию ответов стоит сохранять примерно раз в месяц: кнопка для этого есть внутри каждого календаря.</p>
+</div>
+<div>
+<p>Сделала Даша Юшкова.</p>
+<p>Календари можно установить на телефон как приложение.</p>
+</div>
+</footer>
+</main>
+<script>
+{
+const PAL=[
+{sky:['#0b1030','#1c2456','#3b3f7a','#7a6aa0'],stars:1,cel:'moon',cx:.84,cy:.15,glow:'#e8ecff',far:'#2e3466',caps:'#d6dcf2',rf:'#262c58',rn:'#1b2047',hb:['#2a3063','#323a70'],roof:'#151a3d',win:'#ffd27a',gr:['#e6ecf8','#b9c3e0'],g2:'#d2daf0',tree:'pine',tc:['#12173a'],snowTree:1,fx:'snow'},
+{sky:['#1d1838','#4a3d78','#9b7fb5','#e3b7c8'],stars:.5,cel:'moon',cx:.18,cy:.2,glow:'#fff0f6',far:'#5a4b84',caps:'#eadff2',rf:'#47396e',rn:'#33285a',hb:['#3d3166','#463a72'],roof:'#241b45',win:'#ffd9a0',gr:['#f3eef8','#cfc2e2'],g2:'#e4daef',tree:'pine',tc:['#241b45'],snowTree:1,fx:'snow'},
+{sky:['#3d4a6b','#7e86a8','#d8a9ad','#f6d3b8'],stars:0,cel:'sun',cx:.78,cy:.44,sun:'#fff1d6',glow:'#ffe2c4',far:'#7d7f9c',caps:'#e8e6f0',rf:'#6a6a86',rn:'#56566f',hb:['#5d5b75','#68647f'],roof:'#3d3b52',win:'#ffe2a8',gr:['#c7cdbd','#98a487'],g2:'#e9ece6',tree:'bare',tc:['#3f3d52'],fx:'thaw'},
+{sky:['#7fb2d9','#a9cce6','#f1d3dc','#fbe7d6'],stars:0,cel:'sun',cx:.2,cy:.2,sun:'#fff8e8',glow:'#fff3d6',far:'#8fa6c4',rf:'#7f9b8a',rn:'#5f8a6a',hb:['#e9dccb','#d8c6b4','#f0e2d2'],roof:'#9a6b5e',win:'#7f9fc0',gr:['#9cc98a','#6fa868'],g2:'#b9dca5',tree:'round',tc:['#f2b8c9','#f7cdd9','#e8a3b8'],fx:'petals'},
+{sky:['#3f6fa3','#7fa7c8','#f2c98f','#f7a76c'],stars:0,cel:'sun',cx:.7,cy:.52,sun:'#fff0c8',glow:'#ffd9a0',far:'#6a7fa0',rf:'#5d8a5a',rn:'#3f6e45',hb:['#e7c9a1','#d9b48c','#c99f7e'],roof:'#7a4b3a',win:'#ffd27a',gr:['#6fae5a','#4f8f45'],g2:'#86c46e',tree:'round',tc:['#2f6b3a','#3d7d42','#28603a'],fx:'flowers'},
+{sky:['#123a52','#2f6f86','#9cc7c2','#f5c9a0'],stars:.25,cel:'none',glow:'#ffe6c0',far:'#2f5b6a',rf:'#2b5a52',rn:'#1f463f',hb:['#335c5a','#3c6966'],roof:'#173b38',win:'#ffe08a',gr:['#3f7d55','#2c5f40'],g2:'#4f9265',tree:'round',tc:['#173d2f','#1d4a37'],fx:'fireflies'},
+{sky:['#5b2a5e','#c4506a','#f48a5c','#ffd08a'],stars:0,cel:'sun',cx:.5,cy:.58,sun:'#fff0c0',glow:'#ffc88a',far:'#9a4a66',rf:'#7d3a58',rn:'#5c2a49',hb:['#6e3253','#7a3a5c'],roof:'#3f1a33',win:'#ffe2a0',gr:['#e3b25c','#c98d3f'],g2:'#f0c879',tree:'round',tc:['#4a2a3e','#55304a'],fx:'none'},
+{sky:['#06141f','#0e2a3b','#1f4a5a','#3d6b6e'],stars:1.4,cel:'none',glow:'#cfe8ff',far:'#183845',rf:'#15323b',rn:'#0e252d',hb:['#173943','#1c414b'],roof:'#0a1c22',win:'#ffcf6a',gr:['#3b5a36','#2a4428'],g2:'#4a6c41',tree:'round',tc:['#0c1f1c','#102824'],fx:'meteors'},
+{sky:['#6f9cc6','#a7c3d9','#f0dcae','#f5c98a'],stars:0,cel:'sun',cx:.82,cy:.3,sun:'#fff6dc',glow:'#ffe9b8',far:'#8e9fb2',rf:'#a09060',rn:'#7c7046',hb:['#e5d3b3','#d3bf9b','#c6a982'],roof:'#8a5a3c',win:'#8aa3b8',gr:['#c9b467','#a8933f'],g2:'#dcc77c',tree:'round',tc:['#b5a33a','#6f8a3a','#c9a43a'],fx:'leaves',lc:['#e6c24a','#c9a43a','#9cae4a']},
+{sky:['#2b1d3a','#6b3a4f','#c26a45','#f0a453'],stars:.2,cel:'moon',cx:.16,cy:.18,glow:'#ffe2c0',far:'#6a3b45',rf:'#5a2f3c',rn:'#422334',hb:['#4d2a3a','#573244'],roof:'#2a1420',win:'#ffc46a',gr:['#b5552d','#8a3c22'],g2:'#c9683a',tree:'round',tc:['#d0622c','#b8402a','#e08a2e'],fx:'leaves',lc:['#e0702c','#c9452a','#f0a43a']},
+{sky:['#2a2a3a','#454559','#6c6a7e','#8f8a9a'],stars:0,cel:'none',glow:'#e0dcef',far:'#57566a',rf:'#4b4a5d',rn:'#3a394a',hb:['#444355','#4d4c5f'],roof:'#2a2936',win:'#f5c97a',gr:['#55545c','#3f3e46'],g2:'#6a6872',tree:'bare',tc:['#2a2935'],fx:'rain'},
+{sky:['#140b29','#3a1b4e','#86395f','#d9796f'],stars:1,cel:'moon',cx:.84,cy:.16,glow:'#ffe9c9',far:'#55305f',caps:'#d8bfd9',rf:'#44255a',rn:'#2f173d',hb:['#3a1d49','#43224f','#361a44'],roof:'#1f0e2a',win:'#ffd27a',gr:['#f6eef6','#cdb9da'],g2:'#d6c4df',tree:'pine',tc:['#1d0f2e'],snowTree:1,fx:'snow',lights:1}
+];
+function scene(W,H,m){
+ const P=PAL[m-1];let s=11+m*97;const r=()=>(s=s*16807%2147483647)/2147483647;const mn=Math.min(W,H),f=v=>v.toFixed(1),cx=W*(P.cx||.8),cy=H*(P.cy||.2),n=Math.round(W*H/4200);
+ let o=`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'><defs><linearGradient id='k' x1='0' y1='0' x2='0' y2='1'>${P.sky.map((c,i)=>`<stop offset='${[0,.42,.66,.8][i]}' stop-color='${c}'/>`).join('')}</linearGradient><radialGradient id='g'><stop offset='0' stop-color='${P.glow}' stop-opacity='.5'/><stop offset='1' stop-color='${P.glow}' stop-opacity='0'/></radialGradient><radialGradient id='ff'><stop offset='0' stop-color='#fff6a8' stop-opacity='.9'/><stop offset='1' stop-color='#fff6a8' stop-opacity='0'/></radialGradient><linearGradient id='gr' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${P.gr[0]}'/><stop offset='1' stop-color='${P.gr[1]}'/></linearGradient><linearGradient id='mt' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='0'/><stop offset='1' stop-color='#fff' stop-opacity='.9'/></linearGradient>`;
+ if(P.cel==='moon')o+=`<mask id='mm'><circle cx='${f(cx)}' cy='${f(cy)}' r='${f(mn*.055)}' fill='#fff'/><circle cx='${f(cx+mn*.024)}' cy='${f(cy-mn*.012)}' r='${f(mn*.05)}' fill='#000'/></mask>`;
+ o+=`</defs><rect width='${W}' height='${H}' fill='url(#k)'/>`;
+ if(P.stars)for(let i=0;i<Math.round(n*P.stars);i++)o+=`<circle cx='${f(r()*W)}' cy='${f(r()*H*.55)}' r='${f(r()*1.2+.4)}' fill='#fff' opacity='${(r()*.6+.2).toFixed(2)}'/>`;
+ if(P.fx==='meteors')for(let i=0;i<4;i++){const x=W*(.1+r()*.7),y=H*(.04+r()*.24),l=mn*(.14+r()*.1);o+=`<line x1='${f(x)}' y1='${f(y)}' x2='${f(x+l)}' y2='${f(y+l*.45)}' stroke='url(#mt)' stroke-width='${f(Math.max(1.2,mn*.004))}' stroke-linecap='round'/>`}
+ if(P.cel==='moon')o+=`<circle cx='${f(cx)}' cy='${f(cy)}' r='${f(mn*.2)}' fill='url(#g)'/><rect width='${W}' height='${H}' fill='#fff3d8' mask='url(#mm)'/>`;
+ else if(P.cel==='sun')o+=`<circle cx='${f(cx)}' cy='${f(cy)}' r='${f(mn*.34)}' fill='url(#g)'/><circle cx='${f(cx)}' cy='${f(cy)}' r='${f(mn*.06)}' fill='${P.sun}'/>`;
+ else o+=`<ellipse cx='${f(W*.5)}' cy='${f(H*.64)}' rx='${f(W*.65)}' ry='${f(H*.2)}' fill='url(#g)'/>`;
+ const pk2=[];let x=-W*.05;while(x<W*1.05){pk2.push([x,H*(.6+r()*.03)]);x+=W*(.05+r()*.05);pk2.push([x,H*(.4+r()*.1)]);x+=W*(.05+r()*.06)}pk2.push([W*1.1,H*.6]);
+ o+=`<polygon fill='${P.far}' points='${pk2.map(p=>f(p[0])+','+f(p[1])).join(' ')} ${f(W*1.1)},${H} ${f(-W*.1)},${H}'/>`;
+ if(P.caps)for(let i=1;i<pk2.length-1;i+=2){const [px,py]=pk2[i],a=pk2[i-1],b=pk2[i+1],l=t=>[px+(a[0]-px)*t,py+(a[1]-py)*t],q=t=>[px+(b[0]-px)*t,py+(b[1]-py)*t],Q=[[px,py],l(.34),l(.2).map((v,j)=>j?v+H*.012:v),q(.18),q(.36)];o+=`<polygon fill='${P.caps}' opacity='.85' points='${Q.map(p=>f(p[0])+','+f(p[1])).join(' ')}'/>`}
+ const hy=x=>H*(.73-.03*Math.sin(x/W*5+.8)-.012*Math.sin(x/W*13));
+ const ridge=(dy,c)=>{let d=`M0,${f(hy(0)+dy)}`;for(let i=1;i<=40;i++){const xx=W*i/40;d+=` L${f(xx)},${f(hy(xx)+dy)}`}return `<path fill='${c}' d='${d} L${W},${H} L0,${H}Z'/>`};
+ const houses=(dy,k)=>{let s2='',xx=W*.02;while(xx<W*.97){const w=mn*(.035+r()*.035)*k,h=mn*(.045+r()*.05)*k,y=hy(xx+w/2)+dy-h+mn*.012;s2+=`<rect x='${f(xx)}' y='${f(y)}' width='${f(w)}' height='${f(h+mn*.05)}' fill='${P.hb[(r()*P.hb.length)|0]}'/>`;s2+=r()<.6?`<polygon fill='${P.roof}' points='${f(xx-w*.08)},${f(y)} ${f(xx+w/2)},${f(y-h*.38)} ${f(xx+w*1.08)},${f(y)}'/>`:`<rect x='${f(xx-w*.06)}' y='${f(y-mn*.006)}' width='${f(w*1.12)}' height='${f(mn*.008)}' fill='${P.roof}'/>`;const cols=w>mn*.05*k?3:2;for(let c=0;c<cols;c++)for(let rr=0;rr<2;rr++){const ww=w*.16,wx=xx+w*(.16+c*(.68/(cols-1||1)))-ww/2,wy=y+h*(.22+rr*.38);if(wy+ww*1.4<y+h+mn*.02)s2+=r()<.55?`<rect x='${f(wx)}' y='${f(wy)}' width='${f(ww)}' height='${f(ww*1.35)}' fill='${P.win}'/>`:`<rect x='${f(wx)}' y='${f(wy)}' width='${f(ww)}' height='${f(ww*1.35)}' fill='${P.roof}' opacity='.55'/>`}xx+=w+mn*(.004+r()*.02)}return s2};
+ o+=ridge(-mn*.05,P.rf)+houses(-mn*.05,.8);
+ const tx=W*.31,ty=hy(tx)-mn*.05;o+=`<rect x='${f(tx-mn*.018)}' y='${f(ty-mn*.13)}' width='${f(mn*.036)}' height='${f(mn*.15)}' fill='${P.hb[0]}'/><polygon fill='${P.roof}' points='${f(tx-mn*.026)},${f(ty-mn*.13)} ${f(tx)},${f(ty-mn*.2)} ${f(tx+mn*.026)},${f(ty-mn*.13)}'/><rect x='${f(tx-mn*.005)}' y='${f(ty-mn*.1)}' width='${f(mn*.01)}' height='${f(mn*.022)}' fill='${P.win}'/>`;
+ o+=ridge(0,P.rn)+houses(0,1);
+ o+=`<path fill='${P.g2}' d='M0,${f(H*.86)} Q${f(W*.28)},${f(H*.8)} ${f(W*.55)},${f(H*.87)} T${W},${f(H*.83)} L${W},${H} L0,${H}Z'/><path fill='url(#gr)' d='M0,${f(H*.9)} Q${f(W*.35)},${f(H*.85)} ${f(W*.68)},${f(H*.92)} T${W},${f(H*.9)} L${W},${H} L0,${H}Z'/>`;
+ if(P.fx==='thaw')for(let i=0;i<10;i++)o+=`<ellipse cx='${f(r()*W)}' cy='${f(H*(.89+r()*.09))}' rx='${f(mn*(.03+r()*.05))}' ry='${f(mn*(.008+r()*.01))}' fill='#f4f2f6' opacity='.8'/>`;
+ if(P.fx==='flowers')for(let i=0;i<n/2;i++)o+=`<circle cx='${f(r()*W)}' cy='${f(H*(.88+r()*.12))}' r='${f(mn*(.004+r()*.004))}' fill='${['#fff3a8','#ffffff','#ffb3c7','#c9a8ff'][(r()*4)|0]}'/>`;
+ for(let i=0;i<9;i++){const px=W*(.04+i*.115+r()*.04),sz=mn*(.07+r()*.08),by=H*(.9+r()*.04),tc=P.tc[(r()*P.tc.length)|0];
+  if(P.tree==='pine'){for(let t=0;t<3;t++){const yy=by-sz*(.32+t*.3),hw=sz*(.38-t*.09);o+=`<polygon fill='${tc}' points='${f(px-hw)},${f(yy+sz*.28)} ${f(px)},${f(yy-sz*.12)} ${f(px+hw)},${f(yy+sz*.28)}'/>`;if(P.snowTree)o+=`<polyline fill='none' stroke='#efe3f2' stroke-width='${f(Math.max(1,sz*.03))}' stroke-linecap='round' points='${f(px-hw*.8)},${f(yy+sz*.25)} ${f(px-hw*.3)},${f(yy+sz*.18)} ${f(px)},${f(yy+sz*.24)}'/>`;if(P.lights)for(let j=0;j<2;j++)o+=`<circle cx='${f(px+hw*(r()*1.2-.6))}' cy='${f(yy+sz*(.1+r()*.14))}' r='${f(Math.max(1.2,sz*.025))}' fill='${['#ffd27a','#ff6a4c','#8fe0a8','#9fc4ff'][(r()*4)|0]}'/>`}o+=`<rect x='${f(px-sz*.03)}' y='${f(by-sz*.06)}' width='${f(sz*.06)}' height='${f(sz*.1)}' fill='${tc}'/>`}
+  else if(P.tree==='round'){o+=`<rect x='${f(px-sz*.035)}' y='${f(by-sz*.42)}' width='${f(sz*.07)}' height='${f(sz*.46)}' fill='#2b1f24'/>`;for(const [dx,dy,rr] of [[0,-.6,.26],[-.17,-.46,.2],[.17,-.48,.21],[0,-.38,.18]])o+=`<circle cx='${f(px+sz*dx)}' cy='${f(by+sz*dy)}' r='${f(sz*rr)}' fill='${P.tc[(r()*P.tc.length)|0]}'/>`}
+  else{const sw=Math.max(1,sz*.045);o+=`<line x1='${f(px)}' y1='${f(by)}' x2='${f(px)}' y2='${f(by-sz*.8)}' stroke='${tc}' stroke-width='${f(sw)}' stroke-linecap='round'/>`;for(let j=0;j<5;j++){const yy=by-sz*(.3+j*.1),dir=j%2?1:-1,l=sz*(.32-j*.04);o+=`<line x1='${f(px)}' y1='${f(yy)}' x2='${f(px+dir*l)}' y2='${f(yy-l*.8)}' stroke='${tc}' stroke-width='${f(sw*.6)}' stroke-linecap='round'/><line x1='${f(px+dir*l*.6)}' y1='${f(yy-l*.48)}' x2='${f(px+dir*l*.85)}' y2='${f(yy-l*.4)}' stroke='${tc}' stroke-width='${f(sw*.4)}' stroke-linecap='round'/>`}}}
+ const P2=Math.round(n/3);
+ if(P.fx==='snow')for(let i=0;i<P2;i++)o+=`<circle cx='${f(r()*W)}' cy='${f(r()*H)}' r='${f(r()*1.8+.8)}' fill='#fff' opacity='${(r()*.35+.25).toFixed(2)}'/>`;
+ if(P.fx==='petals')for(let i=0;i<P2*.7;i++){const a=r()*W,b=r()*H*.9;o+=`<ellipse cx='${f(a)}' cy='${f(b)}' rx='${f(mn*.007)}' ry='${f(mn*.004)}' fill='#ffd6e2' opacity='.85' transform='rotate(${(r()*180)|0} ${f(a)} ${f(b)})'/>`}
+ if(P.fx==='leaves')for(let i=0;i<P2*.6;i++){const a=r()*W,b=r()*H*.92;o+=`<ellipse cx='${f(a)}' cy='${f(b)}' rx='${f(mn*.009)}' ry='${f(mn*.0045)}' fill='${P.lc[(r()*P.lc.length)|0]}' opacity='.9' transform='rotate(${(r()*180)|0} ${f(a)} ${f(b)})'/>`}
+ if(P.fx==='rain'){for(let i=0;i<3;i++)o+=`<ellipse cx='${f(W*(.2+i*.3))}' cy='${f(H*(.62+r()*.12))}' rx='${f(W*.35)}' ry='${f(H*.05)}' fill='#e8e6f2' opacity='.1'/>`;for(let i=0;i<P2*1.4;i++){const a=r()*W,b=r()*H,l=mn*.035;o+=`<line x1='${f(a)}' y1='${f(b)}' x2='${f(a-l*.25)}' y2='${f(b+l)}' stroke='#dfe2f2' stroke-width='1' opacity='.3'/>`}}
+ if(P.fx==='fireflies')for(let i=0;i<22;i++){const a=r()*W,b=H*(.6+r()*.36);o+=`<circle cx='${f(a)}' cy='${f(b)}' r='${f(mn*.02)}' fill='url(#ff)'/><circle cx='${f(a)}' cy='${f(b)}' r='1.2' fill='#fffbd0'/>`}
+ return o+'</svg>';
+}
+
+const svg=(W,H,m)=>'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(scene(W,H,m))+'")';
+function paint(id,m,cols,rows,open){const el=document.getElementById(id);const W=Math.round(el.clientWidth)||520,H=Math.round(el.clientHeight)||270;el.style.background=svg(W,H,m)+' 0 0/100% 100% no-repeat';let d='';for(let i=0;i<cols*rows;i++)d+=`<i${open&&open(i)?' class="on"':''}></i>`;el.innerHTML=`<div class="doors" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${d}</div>`}
+const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
+const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const count=s=>({o:s&&s.opened?Object.values(s.opened).filter(Boolean).length:0,a:s&&s.ans?Object.values(s.ans).filter(v=>v&&Object.values(v).some(x=>String(x).trim())).length:0});
+const plural=(n,a,b,c)=>{const t=n%10,h=n%100;return t===1&&h!==11?a:t>=2&&t<=4&&(h<12||h>14)?b:c};
+/* Итоги: the December calendar of this year, or of last year during January. */
+const iy=M===0?Y-1:Y,it=count(read('itogi-'+iy));
+document.getElementById('sItogi').textContent=M===11?'Идёт сейчас':M===0?'Можно дописать':'Каждый декабрь';
+if(it.o)document.getElementById('mItogi').textContent=`Твои итоги ${iy}: открыто ${it.o} ${plural(it.o,'окно','окна','окон')} из 31, с ответами ${it.a}.`;
+/* Год с собой */
+const gs=count(read('god-'+Math.max(Y,2027)));
+document.getElementById('sGod').textContent=Y<2027?'Старт 1 января 2027':'Идёт весь год';
+if(gs.o)document.getElementById('mGod').textContent=`Твой ${Math.max(Y,2027)}: открыто ${gs.o} ${plural(gs.o,'окно','окна','окон')}, с ответами ${gs.a}.`;
+function draw(){paint('pItogi',12,8,4,i=>i<Math.min(it.o,32));paint('pGod',1,7,4,i=>i<Math.min(gs.o,28))}
+draw();let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(draw,200)});
+}
+</script>
+</body>
+</html>
