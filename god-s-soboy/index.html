@@ -217,12 +217,13 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 .bchips button[aria-pressed=true]{background:var(--acc);color:#1a0f22;font-weight:600;box-shadow:none}
 .bchips button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .bchips small{font-size:12px;opacity:.8;margin-left:5px}
-.mtabs button:disabled{opacity:.3;cursor:default}
-.bars button:disabled{cursor:default}
+.mtabs button[aria-disabled=true]{opacity:.35;cursor:default}
+.bars button[aria-disabled=true]{cursor:default}
+.mtabs button.shake,.bars button.shake{animation:shake .45s}
 @media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.book{grid-template-columns:minmax(0,1fr)}aside{position:static}}
 @media(max-width:600px){.frame{padding:6px;border-radius:16px}.grid,.wd{gap:4px}.wd{font-size:12px}.legend .note{margin-left:0}.arrow{display:none}.mtabs{margin:0 -4px}.veil{padding:0;align-items:flex-end}.sheet{border-radius:22px 22px 0 0;max-height:92svh;padding-bottom:max(20px,env(safe-area-inset-bottom))}.sc{grid-template-columns:minmax(0,1fr) 2.2em}.sc label{grid-column:1/-1;margin-bottom:-10px}.row{grid-template-columns:6.4em minmax(0,1fr)}}
-@media(prefers-reduced-motion:reduce){.leaf{transition:none}.door.today .tag,.door.shake,.veil.on{animation:none}}
+@media(prefers-reduced-motion:reduce){.leaf{transition:none}.door.today .tag,.door.shake,.mtabs button.shake,.bars button.shake,.veil.on{animation:none}}
 </style>
 </head>
 <body>
@@ -473,16 +474,18 @@ function render(){
   el.classList.toggle('open',op);el.classList.toggle('ans',a);el.classList.toggle('avail',ok&&!op&&!e2);el.classList.toggle('early',e2);el.classList.toggle('today',k===TODAY&&!op);el.classList.toggle('lock',!ok);
   el.setAttribute('aria-label',op?`${dateLabel(k)}: ${title}${a?', есть ответ':''}`:ok?`Открыть окно ${d} ${MONG[m-1]}`:`Окно ${d} ${MONG[m-1]}, пока заперто`)});
  $('lgEarly').hidden=!ea;
- document.querySelectorAll('#mtabs button').forEach(b=>{const m=+b.dataset.m;b.setAttribute('aria-current',String(m===VM));b.classList.toggle('fut',!viewable(m));b.disabled=!viewable(m);b.classList.toggle('now',!PRE&&VY===CY&&m===now0.getMonth()+1)});
- document.querySelectorAll('#bars button').forEach(b=>{const m=+b.dataset.m,nd=dim(VY,m);let c=0;for(let d=1;d<=nd;d++)if(answered(K(VY,m,d)))c++;b.firstChild.style.width=(c/nd*100).toFixed(1)+'%';b.classList.toggle('cur',m===VM);b.disabled=!viewable(m);b.setAttribute('aria-label',`${MON[m-1]}: ${c} ${plural(c,'ответ','ответа','ответов')} из ${nd}`);b.title=`${MON[m-1]}: ${c} из ${nd}`});
+ document.querySelectorAll('#mtabs button').forEach(b=>{const m=+b.dataset.m;b.setAttribute('aria-current',String(m===VM));b.classList.toggle('fut',!viewable(m));b.setAttribute('aria-disabled',String(!viewable(m)));b.classList.toggle('now',!PRE&&VY===CY&&m===now0.getMonth()+1)});
+ document.querySelectorAll('#bars button').forEach(b=>{const m=+b.dataset.m,nd=dim(VY,m);let c=0;for(let d=1;d<=nd;d++)if(answered(K(VY,m,d)))c++;b.firstChild.style.width=(c/nd*100).toFixed(1)+'%';b.classList.toggle('cur',m===VM);b.setAttribute('aria-disabled',String(!viewable(m)));b.setAttribute('aria-label',`${MON[m-1]}: ${c} ${plural(c,'ответ','ответа','ответов')} из ${nd}`);b.title=`${MON[m-1]}: ${c} из ${nd}`});
  document.querySelectorAll('#who button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g===G)));
  document.querySelectorAll('.lead').forEach(p=>{p.textContent=tpl(p.dataset.t)});
  $('prev').disabled=VM===1;$('next').disabled=VM===12||!viewable(VM+1);
  if(PRE){const dd=Math.ceil((new Date(LAUNCH,0,1)-new Date())/864e5);$('soon').hidden=false;$('soonT').innerHTML=`Календарь откроется <b>1 января ${LAUNCH}</b>. До старта ${dd} ${plural(dd,'день','дня','дней')}.`}
 }
 function goMonth(m){if(m<1||m>12||!viewable(m))return;VM=m;renderMonth();renderBook();const b=document.querySelector(`#mtabs button[data-m="${m}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'nearest'})}
-$('mtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goMonth(+b.dataset.m)});
-$('bars').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goMonth(+b.dataset.m)});
+/* A month that hasn't come yet shakes like a locked window. */
+function monthNope(b,m){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast(`${MON[m-1]} откроется 1 ${MONG[m-1]}${PRE?' '+LAUNCH:''}. ${NOPE[m%NOPE.length]}`)}
+$('mtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=+b.dataset.m;if(viewable(m))goMonth(m);else monthNope(b,m)});
+$('bars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=+b.dataset.m;if(viewable(m))goMonth(m);else monthNope(b,m)});
 $('prev').addEventListener('click',()=>goMonth(VM-1));
 $('next').addEventListener('click',()=>goMonth(VM+1));
 
