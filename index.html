@@ -67,7 +67,7 @@ footer b{color:var(--ink);font-weight:600}
 .seg button{border:0;background:transparent;color:var(--mut);font:600 13px/1 "Golos Text",sans-serif;letter-spacing:.04em;padding:8px 12px;border-radius:99px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .about{grid-column:1/-1;display:flex;gap:18px;align-items:flex-start;margin-top:8px;padding:20px 22px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
-.about .ava{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:400 28px/1 "Yeseva One",serif;color:#1a0f22;background:radial-gradient(120% 95% at 50% 30%,#fff5dc 0%,#ffdca6 48%,#ea9580 100%);box-shadow:0 8px 18px -8px rgba(234,149,128,.7)}
+.about .ava{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;background:#2a2140;box-shadow:0 0 0 2px rgba(255,220,166,.55),0 10px 22px -10px rgba(234,149,128,.8)}
 .about h3{font-size:22px;color:var(--ink);margin:2px 0 6px}
 .about p{margin:0 0 12px;color:var(--mut)}
 .about a{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);text-decoration:none;padding:7px 14px;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(255,240,250,.3)}
@@ -123,7 +123,7 @@ footer b{color:var(--ink);font-weight:600}
 <p data-t="inst">Календари можно установить на телефон как приложение, и тогда они работают без интернета. Для этого нужно открыть календарь и на iPhone в Safari нажать «Поделиться» → «На экран „Домой“», а на Android в Chrome открыть меню ⋮ → «Добавить на главный экран» → «Установить» или «Создать ярлык» → «Добавить».</p>
 </div>
 <section class="about" aria-labelledby="aboutH">
-<div class="ava" aria-hidden="true" data-t="ini">Д</div>
+<img class="ava" src="about.jpg?v=1" alt="" width="64" height="64" loading="lazy" decoding="async">
 <div>
 <h3 id="aboutH" data-t="abH">Об авторе</h3>
 <p data-t="abP">Привет, я Даша. Я давно веду для себя адвент-календари и челленджи. Однажды я поняла, что многие любят это так же, как я, и захотела сделать такие календари для всех. Так появились Окошки. По работе я AI QA-инженер, и календари делаю вместе с ИИ.</p>
@@ -200,7 +200,7 @@ const EN={h1:'Calendars for yourself',
  hbH:'One Habit',hbP:'Build one new habit. Every morning a short message and a task that helps you do it today. Based on “Atomic Habits” and more.',
  priv:'<b>Personal data.</b> The site doesn’t collect or store personal data: no sign-up, no accounts, no analytics, no ads. Each calendar keeps your answers only in the browser on your device, so it’s worth saving a copy about once a month: every calendar has a button for that.',
  inst:'You can install the calendars on your phone as an app, and then they work offline. Open a calendar, then on iPhone in Safari tap “Share” → “Add to Home Screen”; on Android in Chrome open the menu ⋮ → “Add to home screen” → “Install” or “Create shortcut” → “Add”.',
- ini:'D',abH:'About the author',
+ abH:'About the author',
  abP:'Hi, I’m Dasha. I’ve kept advent calendars and challenges for myself for years. One day I realised that lots of people love them as much as I do, and I wanted to make calendars like these for everyone. That’s how Okoshki began. By day I’m an AI QA engineer, and I build the calendars together with AI.',
  abL:'Find me on LinkedIn',title:'Okoshki · Calendars for yourself'};
 const RU={};document.querySelectorAll('[data-t]').forEach(el=>{RU[el.dataset.t]=el.innerHTML});RU.cals='Календари';RU.title=document.title;
