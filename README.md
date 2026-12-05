@@ -8,6 +8,7 @@
 
 - **[Итоги года](https://dashayushkova.github.io/itogi/)**: 31 окно, с 1 по 31 декабря, чтобы оглянуться на прожитый год. Живёт отдельно, в личном аккаунте: репозиторий [DashaYushkova/itogi](https://github.com/DashaYushkova/itogi).
 - **[Год с собой](https://okoshki.space/god-s-soboy/)**: 365 окон, с 1 января по 31 декабря. Лежит в папке [`god-s-soboy`](god-s-soboy/), там же его описание.
+- **[Слово дня](https://okoshki.space/slovo-dnya/)**: отрывной календарь на 2027 год, 365 листков с фразой и картинкой. Лежит в папке [`slovo-dnya`](slovo-dnya/).
 
 ## Скоро
 
