@@ -438,7 +438,11 @@ function scene(W,H,m){
 const grid=$('grid'),veil=$('veil'),sh=$('sheet');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let doors=[],cur='',blobU='',tok=0,lastW=0,lastH=0,sceneM=0,lastAR='';
-function setScene(W,H,m){const my=++tok,uri='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(scene(W,H,m));grid.style.setProperty('--scene',`url("${uri}")`);const img=new Image();img.onload=()=>{try{const k=Math.min(2,window.devicePixelRatio||1),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{if(!b||my!==tok)return;if(blobU)URL.revokeObjectURL(blobU);blobU=URL.createObjectURL(b);grid.style.setProperty('--scene',`url("${blobU}")`)})}catch(e){}};img.src=uri}
+/* Scenes are kept per month and size. A new one replaces the old only once it is fully decoded,
+   so Safari never shows bare doors for a frame while the picture is being prepared. */
+const SC=new Map();
+function useScene(u){grid.style.setProperty('--scene',`url("${u}")`);blobU=u}
+function setScene(W,H,m){const my=++tok,key=m+'|'+W+'|'+H;if(SC.has(key)){useScene(SC.get(key));return}const uri='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(scene(W,H,m)),raw=()=>{if(my===tok)grid.style.setProperty('--scene',`url("${uri}")`)};if(!blobU)raw();const img=new Image();img.onload=()=>{if(my!==tok)return;try{const k=Math.min(2,window.devicePixelRatio||1),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{if(!b)return raw();const u=URL.createObjectURL(b),p=new Image();p.onload=()=>{SC.set(key,u);if(SC.size>6){const[k0,u0]=SC.entries().next().value;SC.delete(k0);if(u0!==blobU&&u0!==u)URL.revokeObjectURL(u0)}if(my===tok)useScene(u)};p.onerror=raw;p.src=u})}catch(e){raw()}};img.src=uri}
 function layout(){
  const rows=+grid.dataset.rows||5,narrow=grid.parentElement.clientWidth<600,ar=`7 / ${(rows*(narrow?1.02:.62)).toFixed(3)}`;
  if(ar!==lastAR){lastAR=ar;grid.style.aspectRatio=ar}
@@ -460,7 +464,7 @@ function renderMonth(){
  else{th.textContent=`тема откроется 1 ${MONG[m-1]}`;ti.hidden=true}
  let h='';for(let d=1;d<=nd;d++){const i=off+d-1;h+=`<button type="button" class="door" data-k="${K(y,m,d)}" style="grid-column:${i%7+1};grid-row:${(i/7|0)+1}"><span class="p"><span class="in"><b>${d}</b><i></i><em>записано</em></span><span class="leaf"><span class="fr"><span class="tag">${d}</span></span><span class="bk"></span></span></span></button>`}
  grid.innerHTML=h;grid.dataset.rows=rows;grid.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;doors=[...grid.querySelectorAll('.door')];
- lastW=lastH=0;layout();render();
+ layout();render();
 }
 function render(){
  let o=0,dn=0,ea=false;
@@ -481,7 +485,7 @@ function render(){
  $('prev').disabled=VM===1;$('next').disabled=VM===12||!viewable(VM+1);
  if(PRE){const dd=Math.ceil((new Date(LAUNCH,0,1)-new Date())/864e5);$('soon').hidden=false;$('soonT').innerHTML=`Календарь откроется <b>1 января ${LAUNCH}</b>. До старта ${dd} ${plural(dd,'день','дня','дней')}.`}
 }
-function goMonth(m){if(m<1||m>12||!viewable(m))return;VM=m;renderMonth();renderBook();const b=document.querySelector(`#mtabs button[data-m="${m}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'nearest'})}
+function goMonth(m){if(m<1||m>12||m===VM||!viewable(m))return;VM=m;renderMonth();renderBook();const b=document.querySelector(`#mtabs button[data-m="${m}"]`);if(b)b.scrollIntoView({block:'nearest',inline:'nearest'})}
 /* A month that hasn't come yet shakes like a locked window. */
 function monthNope(b,m){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast(`${MON[m-1]} откроется 1 ${MONG[m-1]}${PRE?' '+LAUNCH:''}. ${NOPE[m%NOPE.length]}`)}
 $('mtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=+b.dataset.m;if(viewable(m))goMonth(m);else monthNope(b,m)});
