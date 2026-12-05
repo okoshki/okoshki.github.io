@@ -62,55 +62,60 @@ h1{font-size:clamp(40px,7vw,68px)}
 footer{margin-top:clamp(44px,6vw,72px);padding-top:24px;border-top:1px solid var(--line);color:var(--mut);font-size:15px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px 48px}
 footer p{margin:0 0 8px}
 footer b{color:var(--ink);font-weight:600}
+.topbar{display:flex;justify-content:flex-end;margin:-8px 0 18px}
+.seg{display:inline-flex;padding:3px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--line)}
+.seg button{border:0;background:transparent;color:var(--mut);font:600 13px/1 "Golos Text",sans-serif;letter-spacing:.04em;padding:8px 12px;border-radius:99px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 @media(max-width:860px){.live{grid-template-columns:minmax(0,1fr)}.next{grid-template-columns:minmax(0,1fr)}footer{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.cal{transition:none}}
 </style>
 </head>
 <body>
 <main class="wrap">
-<h1>Календари для себя</h1>
-<p class="lead">Адвент-календари для разговора с собой. Каждый день открывается одно окно, в нём вопрос и место для ответа. Ответы остаются только на твоём устройстве.</p>
+<div class="topbar"><div class="seg" id="lang" role="group" aria-label="Язык / Language"><button type="button" data-l="ru" lang="ru" aria-pressed="true">RU</button><button type="button" data-l="en" lang="en" aria-pressed="false">EN</button></div></div>
+<h1 data-t="h1">Календари для себя</h1>
+<p class="lead" data-t="lead">Адвент-календари для разговора с собой. Каждый день открывается одно окно, в нём вопрос и место для ответа. Ответы остаются только на твоём устройстве.</p>
 
-<section class="live" aria-label="Календари">
+<section class="live" aria-label="Календари" data-ta="cals">
 <a class="cal" href="https://dashayushkova.github.io/itogi/" style="--acc:#ff6a4c">
 <div class="pic" id="pItogi"></div>
 <div class="body">
-<div class="meta"><span class="chip" id="sItogi">Каждый декабрь</span><span>31 окно, с 1 по 31 декабря</span></div>
-<h2>Итоги года</h2>
-<p>Спокойно оглянуться на прожитый год: по вопросу в день до самого Нового года. А 31 декабря будет сюрприз.</p>
+<div class="meta"><span class="chip" id="sItogi">Каждый декабрь</span><span data-t="itM">31 окно, с 1 по 31 декабря</span></div>
+<h2 data-t="itH">Итоги года</h2>
+<p data-t="itP">Спокойно оглянуться на прожитый год: по вопросу в день до самого Нового года. А 31 декабря будет сюрприз.</p>
 <div class="mine" id="mItogi"></div>
-<span class="go">Открыть календарь →</span>
+<span class="go" data-t="open">Открыть календарь →</span>
 </div>
 </a>
-<a class="cal" href="god-s-soboy/" style="--acc:#8fb0ff">
+<a class="cal" id="aGod" href="god-s-soboy/" style="--acc:#8fb0ff">
 <div class="pic" id="pGod"></div>
 <div class="body">
-<div class="meta"><span class="chip" id="sGod">Старт 1 января 2027</span><span>365 окон, весь год</span></div>
-<h2>Год с собой</h2>
-<p>Вопросы к себе на целый год. В будни короткие окна на пару минут, по воскресеньям побольше, у каждого месяца своя тема.</p>
+<div class="meta"><span class="chip" id="sGod">Старт 1 января 2027</span><span data-t="gM">365 окон, весь год</span></div>
+<h2 data-t="gH">Год с собой</h2>
+<p data-t="gP">Вопросы к себе на целый год. В будни короткие окна на пару минут, по воскресеньям побольше, у каждого месяца своя тема.</p>
 <div class="mine" id="mGod"></div>
-<span class="go">Открыть календарь →</span>
+<span class="go" data-t="open">Открыть календарь →</span>
 </div>
 </a>
 </section>
 
 <section class="soon">
-<h2>Скоро</h2>
-<p>Календари, которые сейчас в работе.</p>
+<h2 data-t="soonH">Скоро</h2>
+<p data-t="soonP">Календари, которые сейчас в работе.</p>
 <div class="next">
-<div class="idea"><div class="n">25 окон</div><h3>Креативность</h3><p>Творчество в широком смысле: делать привычные вещи по-новому и выходить за рамки своих шаблонов. С опорой на исследования, всё можно делать в одиночку.</p></div>
-<div class="idea"><div class="n">25 окон</div><h3>Что-то новое</h3><p>Каждый день маленький новый опыт без денежных затрат и без лишнего общения: подойдёт интровертам и тем, кому тревожно среди людей.</p></div>
-<div class="idea"><div class="n">25 окон</div><h3>Одна привычка</h3><p>Привить одну новую привычку. Каждое утро короткое послание и задание, которое помогает сделать её сегодня. С опорой на «Атомные привычки» и не только.</p></div>
+<div class="idea"><div class="n" data-t="n25">25 окон</div><h3 data-t="crH">Креативность</h3><p data-t="crP">Творчество в широком смысле: делать привычные вещи по-новому и выходить за рамки своих шаблонов. С опорой на исследования, всё можно делать в одиночку.</p></div>
+<div class="idea"><div class="n" data-t="n25">25 окон</div><h3 data-t="nwH">Что-то новое</h3><p data-t="nwP">Каждый день маленький новый опыт без денежных затрат и без лишнего общения: подойдёт интровертам и тем, кому тревожно среди людей.</p></div>
+<div class="idea"><div class="n" data-t="n25">25 окон</div><h3 data-t="hbH">Одна привычка</h3><p data-t="hbP">Привить одну новую привычку. Каждое утро короткое послание и задание, которое помогает сделать её сегодня. С опорой на «Атомные привычки» и не только.</p></div>
 </div>
 </section>
 
 <footer>
 <div>
-<p><b>Личные данные.</b> Сайт не собирает и не хранит личные данные: здесь нет регистрации, аккаунтов, аналитики и рекламы. Ответы каждого календаря хранятся только в браузере на твоём устройстве. Поэтому копию ответов стоит сохранять примерно раз в месяц: кнопка для этого есть внутри каждого календаря.</p>
+<p data-t="priv"><b>Личные данные.</b> Сайт не собирает и не хранит личные данные: здесь нет регистрации, аккаунтов, аналитики и рекламы. Ответы каждого календаря хранятся только в браузере на твоём устройстве. Поэтому копию ответов стоит сохранять примерно раз в месяц: кнопка для этого есть внутри каждого календаря.</p>
 </div>
 <div>
-<p>Календари можно установить на телефон как приложение, и тогда они работают без интернета. Для этого нужно открыть календарь и на iPhone в Safari нажать «Поделиться» → «На экран „Домой“», а на Android в Chrome открыть меню ⋮ → «Добавить на главный экран» → «Установить» или «Создать ярлык» → «Добавить».</p>
-<p>Сделала Даша Юшкова.</p>
+<p data-t="inst">Календари можно установить на телефон как приложение, и тогда они работают без интернета. Для этого нужно открыть календарь и на iPhone в Safari нажать «Поделиться» → «На экран „Домой“», а на Android в Chrome открыть меню ⋮ → «Добавить на главный экран» → «Установить» или «Создать ярлык» → «Добавить».</p>
+<p data-t="made">Сделала Даша Юшкова.</p>
 </div>
 </footer>
 </main>
@@ -169,17 +174,47 @@ function scene(W,H,m){
 const svg=(W,H,m)=>'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(scene(W,H,m))+'")';
 function paint(id,m,cols,rows,open){const el=document.getElementById(id);const W=Math.round(el.clientWidth)||520,H=Math.round(el.clientHeight)||270;el.style.background=svg(W,H,m)+' 0 0/100% 100% no-repeat';let d='';for(let i=0;i<cols*rows;i++)d+=`<i${open&&open(i)?' class="on"':''}></i>`;el.innerHTML=`<div class="doors" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${d}</div>`}
 const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
+/* Language: shared with the calendars through the same storage key. */
+const EN={h1:'Calendars for yourself',
+ lead:'Advent calendars for conversations with yourself. Each day one window opens, with a question and space for your answer. Your answers stay only on your device.',
+ cals:'Calendars',itM:'31 windows, December 1 to 31',itH:'Year in Review',
+ itP:'A calm look back at the year: one question a day until New Year, with a surprise on December 31. In Russian only.',
+ open:'Open calendar →',gM:'365 windows, all year',gH:'A Year With Yourself',
+ gP:'Questions to yourself for a whole year. Short windows on weekdays that take a couple of minutes, bigger ones on Sundays, and each month has its own theme.',
+ soonH:'Coming soon',soonP:'Calendars in the works.',n25:'25 windows',
+ crH:'Creativity',crP:'Creativity in the broad sense: doing familiar things in new ways and stepping outside your usual patterns. Backed by research, and all of it can be done on your own.',
+ nwH:'Something New',nwP:'A small new experience every day, with no spending and no extra socialising: good for introverts and for anyone who feels anxious around people.',
+ hbH:'One Habit',hbP:'Build one new habit. Every morning a short message and a task that helps you do it today. Based on “Atomic Habits” and more.',
+ priv:'<b>Personal data.</b> The site doesn’t collect or store personal data: no sign-up, no accounts, no analytics, no ads. Each calendar keeps your answers only in the browser on your device, so it’s worth saving a copy about once a month: every calendar has a button for that.',
+ inst:'You can install the calendars on your phone as an app, and then they work offline. Open a calendar, then on iPhone in Safari tap “Share” → “Add to Home Screen”; on Android in Chrome open the menu ⋮ → “Add to home screen” → “Install” or “Create shortcut” → “Add”.',
+ made:'Made by Dasha Yushkova.',title:'Okoshki · Calendars for yourself'};
+const RU={};document.querySelectorAll('[data-t]').forEach(el=>{RU[el.dataset.t]=el.innerHTML});RU.cals='Календари';RU.title=document.title;
+const qs=new URLSearchParams(location.search).get('lang');
+let LANG=qs==='ru'||qs==='en'?qs:(()=>{try{const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return (navigator.languages||[navigator.language||'']).some(l=>/^ru/i.test(l))?'ru':'en'})();
+function statusText(){const en=LANG==='en';
+ document.getElementById('sItogi').textContent=M===11?(en?'Running now':'Идёт сейчас'):M===0?(en?'You can still finish it':'Можно дописать'):(en?'Every December':'Каждый декабрь');
+ document.getElementById('mItogi').textContent=it.o?(en?`Your ${iy} review: ${it.o} of 31 windows opened, ${it.a} with answers.`:`Твои итоги ${iy}: открыто ${it.o} ${plural(it.o,'окно','окна','окон')} из 31, с ответами ${it.a}.`):'';
+ document.getElementById('sGod').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):(en?'Running all year':'Идёт весь год');
+ document.getElementById('mGod').textContent=gs.o?(en?`Your ${Math.max(Y,2027)}: ${gs.o} ${gs.o===1?'window':'windows'} opened, ${gs.a} with answers.`:`Твой ${Math.max(Y,2027)}: открыто ${gs.o} ${plural(gs.o,'окно','окна','окон')}, с ответами ${gs.a}.`):'';
+}
+function applyLang(){const D=LANG==='en'?EN:RU;
+ document.documentElement.lang=LANG;document.title=D.title;
+ document.querySelectorAll('[data-t]').forEach(el=>{el.innerHTML=D[el.dataset.t]});
+ document.querySelector('[data-ta="cals"]').setAttribute('aria-label',D.cals);
+ document.getElementById('aGod').setAttribute('href',LANG==='en'?'god-s-soboy/?lang=en':'god-s-soboy/?lang=ru');
+ document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
+ if(typeof it!=='undefined')statusText();
+}
+document.getElementById('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===LANG)return;
+ LANG=b.dataset.l;try{localStorage.setItem('god-lang',LANG)}catch(e){}applyLang()});
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const count=s=>({o:s&&s.opened?Object.values(s.opened).filter(Boolean).length:0,a:s&&s.ans?Object.values(s.ans).filter(v=>v&&Object.values(v).some(x=>String(x).trim())).length:0});
 const plural=(n,a,b,c)=>{const t=n%10,h=n%100;return t===1&&h!==11?a:t>=2&&t<=4&&(h<12||h>14)?b:c};
 /* Итоги: the December calendar of this year, or of last year during January. */
 const iy=M===0?Y-1:Y,it=count(read('itogi-'+iy));
-document.getElementById('sItogi').textContent=M===11?'Идёт сейчас':M===0?'Можно дописать':'Каждый декабрь';
-if(it.o)document.getElementById('mItogi').textContent=`Твои итоги ${iy}: открыто ${it.o} ${plural(it.o,'окно','окна','окон')} из 31, с ответами ${it.a}.`;
 /* Год с собой */
 const gs=count(read('god-'+Math.max(Y,2027)));
-document.getElementById('sGod').textContent=Y<2027?'Старт 1 января 2027':'Идёт весь год';
-if(gs.o)document.getElementById('mGod').textContent=`Твой ${Math.max(Y,2027)}: открыто ${gs.o} ${plural(gs.o,'окно','окна','окон')}, с ответами ${gs.a}.`;
+applyLang();
 /* One town through four seasons: each quarter of the picture is a different time of year. */
 function seasons(id,cols,rows){const el=document.getElementById(id);const W=Math.round(el.clientWidth)||520,H=Math.round(el.clientHeight)||270;el.style.background='none';let d='';for(let i=0;i<cols*rows;i++)d+=`<i${i<Math.min(gs.o,cols*rows)?' class="on"':''}></i>`;el.innerHTML=`<div class="doors" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${d}</div>`;[1,3,7,10].forEach((m,i)=>{const sp=document.createElement('span');sp.style.cssText=`position:absolute;top:0;bottom:0;left:${i*25}%;width:25.2%`;sp.style.background=`${svg(W,H,m)} ${-i*W/4}px 0/${W}px ${H}px no-repeat`;el.insertBefore(sp,el.firstChild)})}
 function draw(){paint('pItogi',12,8,4,i=>i<Math.min(it.o,32));seasons('pGod',8,4)}
