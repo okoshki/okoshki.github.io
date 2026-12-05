@@ -12,7 +12,7 @@
 <meta name="application-name" content="Okoshki">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:title" content="Календари для рефлексии">
-<meta property="og:description" content="Адвент-календари для разговора с собой: «Итоги года», «Год с собой» и новые, которые скоро появятся.">
+<meta property="og:description" content="Адвент-календари для разговора с собой: «Итоги года», «Год с собой», «Слово дня» и новые, которые скоро появятся.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://okoshki.space/">
 <meta property="og:image" content="https://okoshki.space/og.png?v=2">
@@ -34,12 +34,14 @@ a{color:inherit}
 h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
 h1{font-size:clamp(40px,7vw,68px)}
 .lead{color:var(--mut);max-width:36em;margin:14px 0 0;font-size:17px}
-.live{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:clamp(28px,5vw,48px)}
+.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:20px;margin-top:clamp(28px,5vw,48px)}
 .cal{display:flex;flex-direction:column;border-radius:22px;background:var(--card);box-shadow:0 30px 60px -30px #000,inset 0 0 0 1px var(--line);overflow:hidden;text-decoration:none;transition:transform .2s,box-shadow .2s}
 .cal:hover{transform:translateY(-3px);box-shadow:0 36px 60px -28px #000,inset 0 0 0 1px rgba(255,240,250,.28)}
 .cal:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 /* Explicit width: Safari misjudges a stretched flex child with aspect-ratio on first load. */
 .pic{position:relative;flex:none;width:calc(100% - 20px);aspect-ratio:16/8.4;margin:10px 10px 0;border-radius:14px;overflow:hidden;background:#2a1f3d}
+.pic.slovo{background:#241a36 url(slovo-card-ru.jpg?v=1) center/cover}
+html[lang=en] .pic.slovo{background-image:url(slovo-card-en.jpg?v=1)}
 .pic .doors{position:absolute;inset:0;display:grid;gap:5px;padding:5px}
 .pic .doors i{border:1.5px dashed rgba(255,246,250,.45);border-radius:4px}
 .pic .doors i.on{border:0;background:radial-gradient(120% 95% at 50% 30%,#fff5dc 0%,#ffdca6 48%,#ea9580 100%);box-shadow:inset 2px 3px 8px rgba(70,18,60,.35)}
@@ -100,6 +102,16 @@ footer b{color:var(--ink);font-weight:600}
 <h2 data-t="gH">Год с собой</h2>
 <p data-t="gP">Вопросы к себе на целый год. В будни короткие окна на пару минут, по воскресеньям побольше, у каждого месяца своя тема.</p>
 <div class="mine" id="mGod"></div>
+<span class="go" data-t="open">Открыть календарь →</span>
+</div>
+</a>
+<a class="cal" id="aSlovo" href="slovo-dnya/" style="--acc:#f0b27a">
+<div class="pic slovo" role="img" aria-label="Отрывной календарь «Слово дня» 2027 висит у окна" data-ta="sAlt"></div>
+<div class="body">
+<div class="meta"><span class="chip" id="sSlovo">Старт 1 января 2027</span><span data-t="sM">365 листков, весь год</span></div>
+<h2 data-t="sH">Слово дня</h2>
+<p data-t="sP">Отрывной календарь: каждый день новый листок с короткой фразой и маленькой картинкой. Оторвать, прочитать, а самые тёплые сохранить в избранное.</p>
+<div class="mine" id="mSlovo"></div>
 <span class="go" data-t="open">Открыть календарь →</span>
 </div>
 </a>
@@ -193,6 +205,7 @@ const EN={h1:'Calendars for\u00a0reflection',
  cals:'Calendars',itM:'31 windows, December 1 to 31',itH:'Year in Review',
  itP:'A calm look back at the year: one question a day until New Year, with a surprise on December 31. In Russian only.',
  open:'Open calendar →',gM:'365 windows, all year',gH:'A Year With Yourself',
+ sM:'365 sheets, all year',sH:'Word of the Day',sP:'A tear-off calendar: every day a new sheet with a short phrase and a little picture. Tear it off, read it, and save the warmest ones to your favorites.',sAlt:'The Word of the Day tear-off calendar for 2027 hanging by a window',
  gP:'Questions to yourself for a whole year. Short windows on weekdays that take a couple of minutes, bigger ones on Sundays, and each month has its own theme.',
  soonH:'Coming soon',soonP:'Calendars in the works.',n25:'25 windows',
  crH:'Creativity',crP:'Creativity in the broad sense: doing familiar things in new ways and stepping outside your usual patterns. Backed by research, and all of it can be done on your own.',
@@ -210,6 +223,8 @@ function statusText(){const en=LANG==='en';
  document.getElementById('sItogi').textContent=M===11?(en?'Running now':'Идёт сейчас'):M===0?(en?'You can still finish it':'Можно дописать'):(en?'Every December':'Каждый декабрь');
  document.getElementById('mItogi').textContent=it.o?(en?`Your ${iy} review: ${it.o} of 31 windows opened, ${it.a} with answers.`:`Твои итоги ${iy}: открыто ${it.o} ${plural(it.o,'окно','окна','окон')} из 31, с ответами ${it.a}.`):'';
  document.getElementById('sGod').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):(en?'Running all year':'Идёт весь год');
+ document.getElementById('sSlovo').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):Y===2027?(en?'Running all year':'Идёт весь год'):(en?'2027':'2027');
+ {const n=(()=>{try{return (JSON.parse(localStorage.getItem('slovo-2027-fav'))||[]).length}catch(e){return 0}})();document.getElementById('mSlovo').textContent=n?(en?`${n} ${n===1?'sheet':'sheets'} in your favorites.`:`В избранном ${n} ${plural(n,'листок','листка','листков')}.`):''}
  document.getElementById('mGod').textContent=gs.o?(en?`Your ${Math.max(Y,2027)}: ${gs.o} ${gs.o===1?'window':'windows'} opened, ${gs.a} with answers.`:`Твой ${Math.max(Y,2027)}: открыто ${gs.o} ${plural(gs.o,'окно','окна','окон')}, с ответами ${gs.a}.`):'';
 }
 function applyLang(){const D=LANG==='en'?EN:RU;
@@ -217,6 +232,8 @@ function applyLang(){const D=LANG==='en'?EN:RU;
  document.querySelectorAll('[data-t]').forEach(el=>{el.innerHTML=D[el.dataset.t]});
  document.querySelector('[data-ta="cals"]').setAttribute('aria-label',D.cals);
  document.getElementById('aGod').setAttribute('href',LANG==='en'?'god-s-soboy/?lang=en':'god-s-soboy/?lang=ru');
+ document.getElementById('aSlovo').setAttribute('href','slovo-dnya/?lang='+LANG);
+ document.querySelectorAll('[data-ta=sAlt]').forEach(el=>el.setAttribute('aria-label',LANG==='en'?EN.sAlt:'Отрывной календарь «Слово дня» 2027 висит у окна'));
  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
  if(typeof it!=='undefined')statusText();
 }
