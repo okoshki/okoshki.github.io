@@ -235,7 +235,8 @@ body.th-neon .scene .palm{position:absolute;bottom:0;height:100%;width:auto;over
 body.th-neon .scene .palm.l{left:0}
 body.th-neon .scene .palm.r{right:0;transform:scaleX(-1)}
 /* on phones the calendar is a little narrower in this style, so the palms beside it show whole */
-@media (max-width:560px){body.th-neon{--W:min(60vw,330px)}body.th-neon .bind .name{font-size:21px}body.th-neon.lang-en .bind .name{font-size:16px}body.th-neon .bind .name i{display:none}}
+body.th-neon{padding-bottom:max(48px,env(safe-area-inset-bottom))}
+@media (max-width:560px){body.th-neon{--W:min(60vw,330px,max(212px,calc((100dvh - 350px)/1.5)))}body.th-neon .bind .name{font-size:21px}body.th-neon.lang-en .bind .name{font-size:16px}body.th-neon .bind .name i{display:none}}
 
 .page .pre,.page .post,.page .date,.page .yr{color:var(--ink)}
 
@@ -290,10 +291,13 @@ body.th-neon .stub{filter:drop-shadow(0 0 3px rgba(255,62,165,.45))}
 body.th-neon .stub>div:first-child{background:rgba(255,155,210,.55)!important}
 body.th-neon .btn{background:rgba(26,8,48,.78);color:#ffe6f4;box-shadow:0 0 0 1.5px rgba(255,62,165,.65),0 0 14px rgba(255,62,165,.35)}
 body.th-neon .btn.favs svg{color:#ff3ea5}
-body.th-neon .hint{font:400 18px/1.15 'Lobster',cursive;color:#ffd2ea}
+body.th-neon .hint{font:400 18px/1.15 'Lobster',cursive;color:#ffd2ea;top:calc(100% + 16px)}
+body.th-neon .catch{top:calc(100% + 16px)}
 body.th-neon .catch{font:400 18px/1.15 'Lobster',cursive;color:#2de2ff}
 body.th-neon .lang button.on{color:#ff3ea5}
 body.th-neon .lang,body.th-neon .home{background:rgba(18,5,36,.8);border-radius:99px;padding-left:4px;padding-right:4px;box-shadow:0 0 0 1px rgba(255,62,165,.35)}
+body.th-neon .lang{padding-left:6px;padding-right:6px}
+body.th-neon .home{padding:10px 13px 10px 8px}
 body.th-neon .home{opacity:.9}
 body.th-neon .done{color:#f7e9ff}body.th-neon .done h2{font:400 34px/1 'Lobster',cursive;color:#ff3ea5}
 body.th-neon .done p{font:400 18px/1.2 'Lobster',cursive}
