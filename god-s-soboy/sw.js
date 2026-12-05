@@ -33,8 +33,9 @@ self.addEventListener('fetch', e => {
 
   if (url.origin !== location.origin) return;
 
+  // no-cache: always ask the server whether the page changed, so an update arrives on the next open
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req, { cache: 'no-cache' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html')))
