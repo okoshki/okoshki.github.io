@@ -74,9 +74,11 @@ footer b{color:var(--ink);font-weight:600}
 .about p{margin:0 0 12px;color:var(--mut)}
 .about a{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);text-decoration:none;padding:7px 14px;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(255,240,250,.3)}
 .about a:hover,.about a:focus-visible{background:rgba(255,240,250,.08)}
-.social{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.social a{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;color:var(--ink);text-decoration:none;padding:7px 14px;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(255,240,250,.3)}
-.social a:hover,.social a:focus-visible{background:rgba(255,240,250,.08)}
+.contacts{grid-column:1/-1;padding:20px 22px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.contacts h3{font-size:22px;color:var(--ink);margin:2px 0 14px}
+.ct-links{display:flex;flex-wrap:wrap;gap:10px}
+.ct-links a{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:15px;color:var(--ink);text-decoration:none;padding:7px 14px;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(255,240,250,.3)}
+.ct-links a:hover,.ct-links a:focus-visible{background:rgba(255,240,250,.08)}
 @media(max-width:1100px){.next{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.live{grid-template-columns:minmax(0,1fr)}.next{grid-template-columns:minmax(0,1fr)}footer{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.cal{transition:none}}
@@ -146,7 +148,10 @@ footer b{color:var(--ink);font-weight:600}
 <a href="https://www.linkedin.com/in/dasha-yushkova/" target="_blank" rel="noopener"><span data-t="abL">Я в LinkedIn</span> ↗</a>
 </div>
 </section>
-<div class="social"><a href="https://www.instagram.com/okoshki.space/" target="_blank" rel="noopener">Instagram · @okoshki.space ↗</a></div>
+<section class="contacts" aria-labelledby="ctH">
+<h3 id="ctH" data-t="ctH">Контакты проекта</h3>
+<div class="ct-links"><a href="https://www.instagram.com/okoshki.space/" target="_blank" rel="noopener">Instagram · @okoshki.space ↗</a><a href="https://www.linkedin.com/company/okoshki/" target="_blank" rel="noopener">LinkedIn · Okoshki.space ↗</a></div>
+</section>
 </footer>
 </main>
 <script>
@@ -220,7 +225,7 @@ const EN={h1:'Calendars for\u00a0reflection',
  inst:'You can install the calendars on your phone as an app, and then they work offline. Open a calendar, then on iPhone in Safari tap “Share” → “Add to Home Screen”; on Android in Chrome open the menu ⋮ → “Add to home screen” → “Install” or “Create shortcut” → “Add”.',
  abH:'About the author',
  abP:'Hi, I’m Dasha. I’ve kept advent calendars and challenges for myself for years. One day I realised that lots of people love them as much as I do, and I wanted to make calendars like these for everyone. That’s how Okoshki (Russian for “little windows”) began. By day I’m an AI Quality Engineer, and Okoshki is my way of being creative.',
- abL:'Find me on LinkedIn',title:'Okoshki · Calendars for reflection'};
+ abL:'Find me on LinkedIn',ctH:'Project contacts',title:'Okoshki · Calendars for reflection'};
 const RU={};document.querySelectorAll('[data-t]').forEach(el=>{RU[el.dataset.t]=el.innerHTML});RU.cals='Календари';RU.title=document.title;
 const qs=new URLSearchParams(location.search).get('lang');
 let LANG=qs==='ru'||qs==='en'?qs:(()=>{try{const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return (navigator.languages||[navigator.language||'']).some(l=>/^ru/i.test(l))?'ru':'en'})();
