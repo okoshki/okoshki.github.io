@@ -208,6 +208,9 @@ textarea{min-height:120px;resize:vertical}
 /* settings */
 .set{display:grid;gap:14px}
 .set h3{margin:0;font-size:16px}
+.remt{display:grid;gap:6px;justify-items:start;font-size:14px;font-weight:600}
+.remt input{-webkit-appearance:none;appearance:none;min-width:150px;min-height:48px;font:600 17px Golos,system-ui,sans-serif;color:var(--ink);background:#fff;border:1.5px solid #d6ccba;border-radius:12px;padding:10px 14px;text-align:left}
+.remt input::-webkit-date-and-time-value{text-align:left;margin:0}
 .seg{display:inline-flex;background:var(--paper2);border-radius:999px;padding:3px}
 .seg button{border:0;background:none;border-radius:999px;padding:6px 14px;font-weight:600;color:var(--ink2)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
@@ -259,7 +262,7 @@ const I18N = {
   sheet: {fut: 'Рейс по расписанию.', pre: 'Этот рейс был до начала календаря.', miss: 'Рейс отменён: эта суббота пропущена.', now: 'Этот рейс сегодня.'},
   setH: 'Копия ответов и напоминание', langL: 'Язык', gL: 'Обращение', gF: 'Она', gM: 'Он',
   bakP: 'Ответы хранятся только в браузере на этом устройстве. Сохраняй копию примерно раз в месяц и держи её в облаке, иначе после очистки браузера или смены телефона ответы не вернуть.', bak: 'Сохранить копию', imp: 'Загрузить копию', impOk: 'Копия загружена.', impBad: 'Не получилось прочитать файл.', bakOk: 'Копия скачивается.',
-  remP: 'Напоминание в календарь телефона: каждую субботу вечером заполнить бортовой журнал.', rem: 'Скачать напоминание', remSum: 'Бортовой журнал: как прошла офлайн-суббота?',
+  remP: 'Напоминание в календарь телефона: каждую субботу вечером заполнить бортовой журнал.', rem: 'Скачать напоминание', remT: 'Во сколько напоминать', remSum: 'Бортовой журнал: как прошла офлайн-суббота?',
   privacy: 'Сайт не собирает и не хранит личные данные. Ответы никуда не отправляются.'
  },
  en: {
@@ -289,7 +292,7 @@ const I18N = {
   sheet: {fut: 'Flight on time.', pre: 'This flight was before you started.', miss: 'Flight cancelled: this Saturday was missed.', now: 'This is today’s flight.'},
   setH: 'Backup and reminder', langL: 'Language', gL: '', gF: '', gM: '',
   bakP: 'Answers are stored only in this browser on this device. Save a backup about once a month and keep it in the cloud, otherwise they can’t be recovered after clearing the browser or changing phones.', bak: 'Save a backup', imp: 'Load a backup', impOk: 'Backup loaded.', impBad: 'Couldn’t read the file.', bakOk: 'The backup is downloading.',
-  remP: 'A reminder for your phone’s calendar: every Saturday evening, fill in the logbook.', rem: 'Download the reminder', remSum: 'Logbook: how was your offline Saturday?',
+  remP: 'A reminder for your phone’s calendar: every Saturday evening, fill in the logbook.', rem: 'Download the reminder', remT: 'Remind me at', remSum: 'Logbook: how was your offline Saturday?',
   privacy: 'The site doesn’t collect or store personal data. Answers are never sent anywhere.'
  }
 };
@@ -478,7 +481,7 @@ function settings() {
     <p class="muted" style="margin:0">${T.bakP}</p>
     <div class="row"><button class="btn ghost" data-act="bak">${T.bak}</button><label class="btn ghost" style="display:inline-flex;align-items:center"><span>${T.imp}</span><input class="vh" type="file" id="fImp" accept=".json,application/json"></label></div>
     <div class="msg" id="msg" role="status"></div>
-    <p class="muted" style="margin:0">${T.remP}</p><div><button class="btn ghost" data-act="ics">${T.rem}</button></div>
+    <p class="muted" style="margin:0">${T.remP}</p><label class="remt"><span>${T.remT}</span><input type="time" id="remT" value="${S.remT || '20:00'}"></label><div><button class="btn ghost" data-act="ics">${T.rem}</button></div>
     <p class="muted" style="margin:0;font-size:13px">${T.privacy}</p></section>`;
 }
 const header = () => `<div class="top"><div class="bar"><a class="home" href="../${LANG === 'en' ? '?lang=en' : ''}">${T.home}</a><div class="prefs">${langSeg()}${LANG === 'ru' ? genderSeg() : ''}</div></div><h1>${T.title}</h1></div>`;
@@ -515,14 +518,17 @@ function sheet(i) {
 function msg(t) { const m = document.getElementById('msg'); if (m) m.textContent = t; }
 function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
 function ics() {
-  const u = location.href.split('#')[0].split('?')[0];
-  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Okoshki//Subboty//RU','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:subboty-${Date.now()}@okoshki.space`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}`,'DTSTART:20270102T200000','DURATION:PT15M','RRULE:FREQ=WEEKLY;BYDAY=SA;UNTIL=20271226T000000',`SUMMARY:${T.remSum}`,`DESCRIPTION:${u}`,`URL:${u}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${T.title}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'];
+  const u = location.href.split('#')[0].split('?')[0], el = document.getElementById('remT');
+  const tv = el && /^\d\d:\d\d/.test(el.value) ? el.value.slice(0, 5) : S.remT || '20:00'; S.remT = tv; save();
+  const [hh, mm] = tv.split(':');
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Okoshki//Subboty//RU','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:subboty-${Date.now()}@okoshki.space`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}`,`DTSTART:20270102T${hh}${mm}00`,'DURATION:PT15M','RRULE:FREQ=WEEKLY;BYDAY=SA;UNTIL=20271226T000000',`SUMMARY:${T.remSum}`,`DESCRIPTION:${u}`,`URL:${u}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${T.title}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'];
   download('subboty.ics', lines.join('\r\n'), 'text/calendar');
 }
 const app = document.getElementById('app');
 app.addEventListener('change', ev => {
   const t = ev.target;
   if (t.id === 'fImp' && t.files && t.files[0]) { const fr = new FileReader(); fr.onload = () => { try { const o = JSON.parse(fr.result); if (!o || o.app !== APP || typeof o.data !== 'object') throw 0; S = Object.assign(fresh(), o.data, {step: -1}); save(); render(); msg(T.impOk); } catch (e) { msg(T.impBad); } }; fr.readAsText(t.files[0]); return; }
+  if (t.id === 'remT') { if (/^\d\d:\d\d/.test(t.value)) { S.remT = t.value.slice(0, 5); save(); } return; }
   if (!t.dataset.time) return; const i = openIdx(now()); if (i < 0 || !t.value) return;
   const [h, m] = t.value.split(':').map(Number); let v = Math.round((dayStart(now()).getTime() - baseOf(i)) / 6e4) + h * 60 + m;
   if (t.dataset.time === 't2' && ent(i).t1 != null && v < ent(i).t1) v += 1440;
