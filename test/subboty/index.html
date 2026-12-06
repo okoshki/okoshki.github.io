@@ -392,7 +392,9 @@ function viewSVG(kind) {
 // Each flight goes somewhere new: clouds, mountains and sea take turns from Saturday to Saturday.
 const viewOf = i => ['clouds', 'mountains', 'sea'][((i % 3) + 3) % 3];
 // The sky behind the window follows the time of day: night, dawn, day, sunset, dusk.
-const skyOf = d => { const h = d.getHours(); return h < 5 || h >= 22 ? 'night' : h < 8 ? 'dawn' : h < 17 ? 'day' : h < 20 ? 'sunset' : 'dusk'; };
+// Sky by the hour. Dasha swapped two pictures (7.12): the pink sky with the low sun ('dawn' palette) shows in the evening,
+// the violet sky with the last stars ('sunset' palette) in the early morning.
+const skyOf = d => { const h = d.getHours(); return h < 5 || h >= 22 ? 'night' : h < 8 ? 'sunset' : h < 17 ? 'day' : h < 20 ? 'dawn' : 'dusk'; };
 function porthole(cls, text, sky, shadeText, view = 'clouds') {
   const day = sky === 'day';
   let s = 12345; const g = () => (s = s * 16807 % 2147483647) / 2147483647; let stars = '';
