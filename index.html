@@ -151,8 +151,9 @@ footer b{color:var(--ink);font-weight:600}
 </section>
 <section class="contacts" aria-labelledby="ctH">
 <h3 id="ctH" data-t="ctH">Контакты проекта</h3>
-<div class="ct-links"><a href="https://www.instagram.com/okoshki.space/" target="_blank" rel="noopener">Instagram · @okoshki.space ↗</a><a href="https://www.linkedin.com/company/okoshki/" target="_blank" rel="noopener">LinkedIn · Okoshki.space ↗</a></div>
+<div class="ct-links"><a id="ctMail" href="#" data-u="dasha" data-d="okoshki.space"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>dasha</span></a><a href="https://www.instagram.com/okoshki.space/" target="_blank" rel="noopener">Instagram · @okoshki.space ↗</a><a href="https://www.linkedin.com/company/okoshki/" target="_blank" rel="noopener">LinkedIn · Okoshki.space ↗</a></div>
 </section>
+<script>(()=>{const a=document.getElementById('ctMail');if(!a)return;const e=a.dataset.u+'@'+a.dataset.d;a.href='mailto:'+e;a.querySelector('span').textContent=e})()</script>
 <p class="copy" data-t="copy">© 2026 Окошки</p>
 </footer>
 </main>
