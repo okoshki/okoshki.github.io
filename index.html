@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Окошки · Календари для рефлексии</title>
+<title>Okoshki — календари для рефлексии</title>
 <meta name="description" content="Адвент-календари для разговора с собой: по окну в день, в каждом вопрос и место для ответа. Ответы остаются только на твоём устройстве.">
 <meta name="theme-color" content="#120d1f">
 <link rel="icon" href="icon-192.png?v=3" type="image/png">
@@ -244,7 +244,7 @@ const EN={h1:'Calendars for\u00a0reflection',
  inst:'You can install the calendars on your phone as an app, and then they work offline. Open a calendar, then on iPhone in Safari tap “Share” → “Add to Home Screen”; on Android in Chrome open the menu ⋮ → “Add to home screen” → “Install” or “Create shortcut” → “Add”.',
  abH:'About the author',
  abP:'Hi, I’m Dasha. I’ve kept advent calendars and challenges for myself for years. One day I realised that lots of people love them as much as I do, and I wanted to make calendars like these for everyone. That’s how Okoshki (Russian for “little windows”) began. By day I’m an AI Quality Engineer, and Okoshki is my way of being creative.',
- abL:'Find me on LinkedIn',ctH:'Project contacts',copy:'© 2026 Okoshki',dnH:'Support the project',dnP:'Okoshki is free and ad-free. But you can buy me a coffee ☕',dnB:'Or by transfer to a bank account in Georgia (TBC Bank):',dnR:'Beneficiary',dnK:'Bank',dnC:'Copy',dnBo:'Boosty — for cards from Russia',title:'Okoshki · Calendars for reflection'};
+ abL:'Find me on LinkedIn',ctH:'Project contacts',copy:'© 2026 Okoshki',dnH:'Support the project',dnP:'Okoshki is free and ad-free. But you can buy me a coffee ☕',dnB:'Or by transfer to a bank account in Georgia (TBC Bank):',dnR:'Beneficiary',dnK:'Bank',dnC:'Copy',dnBo:'Boosty — for cards from Russia',title:'Okoshki — calendars for reflection'};
 const RU={};document.querySelectorAll('[data-t]').forEach(el=>{RU[el.dataset.t]=el.innerHTML});RU.cals='Календари';RU.title=document.title;
 const qs=new URLSearchParams(location.search).get('lang');
 let LANG=qs==='ru'||qs==='en'?qs:(()=>{try{const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return (navigator.languages||[navigator.language||'']).some(l=>/^ru/i.test(l))?'ru':'en'})();
