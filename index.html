@@ -88,6 +88,8 @@ footer b{color:var(--ink);font-weight:600}
 .acc{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .acc .iban{font-weight:600;color:var(--ink);font-size:15px;letter-spacing:.3px;font-variant-numeric:tabular-nums;word-break:break-all}
 .bank .ben{margin:8px 0 0;font-size:13px}
+.acct{margin-top:12px}
+.bank .where{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--ink);opacity:.85}
 .cp{font:600 12px/1 inherit;color:var(--ink);background:none;border:0;box-shadow:inset 0 0 0 1px rgba(255,240,250,.3);border-radius:99px;padding:5px 10px;cursor:pointer}
 @media(max-width:1100px){.next{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.live{grid-template-columns:minmax(0,1fr)}.next{grid-template-columns:minmax(0,1fr)}footer{grid-template-columns:minmax(0,1fr)}}
@@ -165,7 +167,7 @@ footer b{color:var(--ink);font-weight:600}
 <h4 data-t="dnH">Поддержать проект</h4>
 <p data-t="dnP">Okoshki бесплатные и без рекламы. Но можно угостить меня кофе ☕</p>
 <div class="ct-links"><a href="https://paypal.me/okoshki" target="_blank" rel="noopener">PayPal ↗</a><a href="https://boosty.to/okoshki/donate" target="_blank" rel="noopener"><span data-t="dnBo">Boosty — для карт из России</span> ↗</a></div>
-<div class="bank"><p data-t="dnB">Или переводом на банковский счёт в Грузии (TBC Bank):</p><div class="acc"><span class="iban">GE02TB7478745061200005</span><button type="button" class="cp" data-c="GE02TB7478745061200005" data-t="dnC">Скопировать</button></div><p class="ben"><span data-t="dnR">Получатель</span>: P/E DARYA YUSHKOVA</p></div>
+<div class="bank"><p data-t="dnB">Или переводом на банковский счёт:</p><div class="acct"><p class="where" data-t="dnGe">TBC Bank, Грузия · GEL, EUR, USD</p><div class="acc"><span class="iban">GE02TB7478745061200005</span><button type="button" class="cp" data-c="GE02TB7478745061200005" data-t="dnC">Скопировать</button></div><p class="ben"><span data-t="dnR">Получатель</span>: P/E DARYA YUSHKOVA</p></div><div class="acct"><p class="where" data-t="dnEu">Wise · EUR, USD, GBP, AUD, CAD, JPY</p><div class="acc"><span class="iban">BE81 9676 1540 2924</span><button type="button" class="cp" data-c="BE81967615402924" data-t="dnC2">Скопировать</button></div><p class="ben"><span data-t="dnR2">Получатель</span>: Darya Yushkova · BIC TRWIBEB1XXX</p></div></div>
 </div>
 </section>
 <script>(()=>{const a=document.getElementById('ctMail');if(!a)return;const e=a.dataset.u+'@'+a.dataset.d;a.href='mailto:'+e;a.querySelector('span').textContent=e})()</script>
@@ -244,7 +246,7 @@ const EN={h1:'Calendars for\u00a0reflection',
  inst:'You can install the calendars on your phone as an app, and then they work offline. Open a calendar, then on iPhone in Safari tap “Share” → “Add to Home Screen”; on Android in Chrome open the menu ⋮ → “Add to home screen” → “Install” or “Create shortcut” → “Add”.',
  abH:'About the author',
  abP:'Hi, I’m Dasha. I’ve kept advent calendars and challenges for myself for years. One day I realised that lots of people love them as much as I do, and I wanted to make calendars like these for everyone. That’s how Okoshki (Russian for “little windows”) began. By day I’m an AI Quality Engineer, and Okoshki is my way of being creative.',
- abL:'Find me on LinkedIn',ctH:'Project contacts',copy:'© 2026 Okoshki',dnH:'Support the project',dnP:'Okoshki is free and ad-free. But you can buy me a coffee ☕',dnB:'Or by transfer to a bank account in Georgia (TBC Bank):',dnR:'Beneficiary',dnK:'Bank',dnC:'Copy',dnBo:'Boosty — for cards from Russia',title:'Okoshki · Calendars for reflection'};
+ abL:'Find me on LinkedIn',ctH:'Project contacts',copy:'© 2026 Okoshki',dnH:'Support the project',dnP:'Okoshki is free and ad-free. But you can buy me a coffee ☕',dnB:'Or by bank transfer:',dnGe:'TBC Bank, Georgia · GEL, EUR, USD',dnEu:'Wise · EUR, USD, GBP, AUD, CAD, JPY',dnC2:'Copy',dnR2:'Beneficiary',dnR:'Beneficiary',dnK:'Bank',dnC:'Copy',dnBo:'Boosty — for cards from Russia',title:'Okoshki · Calendars for reflection'};
 const RU={};document.querySelectorAll('[data-t]').forEach(el=>{RU[el.dataset.t]=el.innerHTML});RU.cals='Календари';RU.title=document.title;
 const qs=new URLSearchParams(location.search).get('lang');
 let LANG=qs==='ru'||qs==='en'?qs:(()=>{try{const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return (navigator.languages||[navigator.language||'']).some(l=>/^ru/i.test(l))?'ru':'en'})();
