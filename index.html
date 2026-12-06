@@ -232,7 +232,7 @@ function paint(id,m,cols,rows,open){const el=document.getElementById(id);const W
 const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
 /* Language: shared with the calendars through the same storage key. */
 const EN={h1:'Calendars for\u00a0reflection',
- lead:'Okoshki is advent calendars for conversations with yourself. Each day one window opens, with a question and space for your answer. Your answers stay only on your device.',
+ lead:'Okoshki (Russian for “little windows”) is advent calendars for conversations with yourself. Each day one window opens, with a question and space for your answer. Your answers stay only on your device.',
  cals:'Calendars',itM:'31 windows, December 1 to 31',itH:'Year in Review',
  itP:'A calm look back at the year: one question a day until New Year, with a surprise on December 31. In Russian only.',
  open:'Open calendar →',gM:'365 windows, all year',gH:'A Year With Yourself',
@@ -245,7 +245,7 @@ const EN={h1:'Calendars for\u00a0reflection',
  priv:'<b>Personal data.</b> The site doesn’t collect or store personal data: no sign-up, no accounts, no analytics, no ads. Each calendar keeps your answers only in the browser on your device, so it’s worth saving a copy about once a month: every calendar has a button for that.',
  inst:'You can install the calendars on your phone as an app, and then they work offline. Open a calendar, then on iPhone in Safari tap “Share” → “Add to Home Screen”; on Android in Chrome open the menu ⋮ → “Add to home screen” → “Install” or “Create shortcut” → “Add”.',
  abH:'About the author',
- abP:'Hi, I’m Dasha. I’ve kept advent calendars and challenges for myself for years. One day I realised that lots of people love them as much as I do, and I wanted to make calendars like these for everyone. That’s how Okoshki (Russian for “little windows”) began. By day I’m an AI Quality Engineer, and Okoshki is my way of being creative.',
+ abP:'Hi, I’m Dasha. I’ve kept advent calendars and challenges for myself for years. One day I realised that lots of people love them as much as I do, and I wanted to make calendars like these for everyone. That’s how Okoshki began. By day I’m an AI Quality Engineer, and Okoshki is my way of being creative.',
  abL:'Find me on LinkedIn',ctH:'Project contacts',copy:'© 2026 Okoshki',dnH:'Support the project',dnP:'Okoshki is free and ad-free. But you can buy me a coffee ☕',dnB:'Or by bank transfer:',dnGe:'TBC Bank, Georgia · GEL, EUR, USD',dnEu:'Wise · EUR, USD, GBP, AUD, CAD, JPY',dnC2:'Copy',dnR2:'Beneficiary',dnR:'Beneficiary',dnK:'Bank',dnC:'Copy',dnBo:'Boosty — for cards from Russia',title:'Okoshki · Calendars for reflection'};
 const RU={};document.querySelectorAll('[data-t]').forEach(el=>{RU[el.dataset.t]=el.innerHTML});RU.cals='Календари';RU.title=document.title;
 const qs=new URLSearchParams(location.search).get('lang');
