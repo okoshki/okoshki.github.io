@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Субботы без интернета</title>
+<meta name="description" content="Календарь на каждую субботу 2027 года: выключить интернет, а вечером заполнить бортовой журнал дня.">
+<meta property="og:title" content="Субботы без интернета">
+<meta property="og:description" content="52 рейса без сети: каждую субботу 2027 года выключаешь интернет, а вечером оглядываешься на день.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://okoshki.space/subboty/">
+<meta property="og:image" content="https://okoshki.space/subboty/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Иллюминатор самолёта с вечерним небом и посадочный талон">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#120e22">
+<link rel="manifest" id="mf" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/* VOICE everyday, quiet: one offline Saturday a week
+   IDEA a night flight: a boarding pass for each Saturday, take-off when the internet goes off, landing in the evening, the window is a cabin porthole, the Sunday list is checked-in baggage, the year is a departures board
+   PICTURE the porthole with its shade, the boarding pass, the split-flap board
+   COLOUR night cabin plum ground, boarding-pass paper, airline red for actions, board yellow
+   TYPE Yeseva One + Golos Text (Okoshki), monospace for the board
+   LAYOUT one phone column, centred on wide screens */
+@font-face{font-family:Yeseva;font-weight:400;font-display:swap;src:url(fonts/yeseva-one-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Yeseva;font-weight:400;font-display:swap;src:url(fonts/yeseva-one-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Golos;font-weight:400;font-display:swap;src:url(fonts/golos-text-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Golos;font-weight:400;font-display:swap;src:url(fonts/golos-text-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Golos;font-weight:500;font-display:swap;src:url(fonts/golos-text-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Golos;font-weight:500;font-display:swap;src:url(fonts/golos-text-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Golos;font-weight:600;font-display:swap;src:url(fonts/golos-text-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Golos;font-weight:600;font-display:swap;src:url(fonts/golos-text-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Golos;font-weight:700;font-display:swap;src:url(fonts/golos-text-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Golos;font-weight:700;font-display:swap;src:url(fonts/golos-text-latin-700-normal.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#120e22;--bg2:#1c1733;--paper:#f5f0e6;--paper2:#e9e1d2;--ink:#1c1730;--ink2:#6a6478;--on:#f1ecf6;--on2:#b3abc6;--red:#e8453c;--red2:#b9302a;--board:#141218;--flap:#ffd84d;--ok:#8fe3a8}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+html,body{margin:0}
+body{background:radial-gradient(120% 60% at 50% 0%,#241c44 0%,var(--bg) 60%);color:var(--on);font:16px/1.5 Golos,system-ui,sans-serif;overflow-x:clip;min-height:100svh}
+h1,h2,.disp{font-family:Yeseva,Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.08;margin:0}
+button{font:inherit;cursor:pointer}
+a{color:var(--flap)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--flap);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:480px;margin:0 auto;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.app{display:flex;flex-direction:column;gap:16px}
+.top{display:flex;flex-direction:column;gap:8px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.prefs{display:flex;gap:6px;margin-left:auto}
+.seg.dk{background:rgba(255,255,255,.08)}
+.seg.dk button{color:var(--on2);width:48px;padding:5px 0;text-align:center;font-size:14px}
+.seg.dk button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+.top h1{font-size:clamp(26px,7vw,32px)}
+.home{font-size:13px;color:var(--on2);text-decoration:none;white-space:nowrap}
+.home::before{content:'← '}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:rgba(255,255,255,.07);border-radius:14px;padding:4px;gap:4px}
+.tabs button{border:0;background:none;color:var(--on2);padding:10px 6px;border-radius:10px;font-weight:500;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--paper);color:var(--ink)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;line-height:20px}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;padding:20px}
+.card h2{font-size:26px;margin-bottom:6px}
+.card p{margin:0 0 10px}
+.card p:last-child{margin-bottom:0}
+.muted{color:var(--ink2)}
+.on2{color:var(--on2)}
+.note{font-size:14px;color:var(--on2)}
+.btn{border:0;border-radius:14px;padding:13px 20px;background:var(--red);color:#fff;font-weight:600;min-height:48px}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor;font-weight:500}
+.btn.wide{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* porthole */
+.port{width:min(78%,270px);margin:4px auto 0;aspect-ratio:.72;border-radius:48% / 40%;background:#d8d3de;padding:16px;box-shadow:inset 0 -6px 0 #b7b0c2,0 12px 30px rgba(0,0,0,.35);position:relative}
+.glass{position:absolute;inset:16px;border-radius:46% / 38%;overflow:hidden;background:linear-gradient(180deg,#221a46 0%,#5b3f78 52%,#f08a6a 78%,#ffc48a 100%)}
+.glass.day{background:linear-gradient(180deg,#5d86c9 0%,#9cc0e6 60%,#e6eef7 100%)}
+.glass.night{background:linear-gradient(180deg,#0a0920 0%,#17153f 55%,#27245a 100%)}
+.glass.dawn{background:linear-gradient(180deg,#43558f 0%,#9d92c6 42%,#f2a7a0 74%,#ffd6a3 100%)}
+.glass.dusk{background:linear-gradient(180deg,#131136 0%,#352a66 55%,#844c7c 82%,#d27f69 100%)}
+.glass.night .glass.dawn .glass.dusk .moon{position:absolute;right:22%;top:14%;width:15%;aspect-ratio:1;border-radius:50%;box-shadow:inset -7px 3px 0 0 #f6efd6;transform:rotate(-15deg);filter:drop-shadow(0 0 8px rgba(246,239,214,.5))}
+.sun{position:absolute;left:30%;width:18%;aspect-ratio:1;border-radius:50%;background:#fff3c4;box-shadow:0 0 24px 8px rgba(255,236,170,.6)}
+.glass:not(.day):not(.night):not(.dawn):not(.dusk) .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.8}
+.shade{position:absolute;left:0;right:0;top:0;height:100%;background:repeating-linear-gradient(180deg,#ece7f0 0 14px,#dcd5e3 14px 16px);transition:transform 1.3s cubic-bezier(.4,.1,.2,1)}
+.shade .stext{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;color:#3a2d55;padding:24px;font-family:Yeseva,Georgia,serif;font-size:22px;line-height:1.15}
+.shade .stext .sub{font:500 15px/1.3 Golos,sans-serif;color:#6a6478;max-width:12em}
+.shade::after{content:"";position:absolute;left:38%;right:38%;bottom:10px;height:8px;border-radius:4px;background:#b7b0c2}
+.port.half .shade{transform:translateY(-55%)}
+.port.up .shade{transform:translateY(-102%)}
+.wtext{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;text-align:center;color:#fff;padding:24px;font-family:Yeseva,Georgia,serif;font-size:22px;line-height:1.15;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.wtext .sub{font:500 15px/1.3 Golos,sans-serif;max-width:12em}
+@media(prefers-reduced-motion:reduce){.shade{transition:none}.flip span{animation:none!important}}
+.glass .view{position:absolute;inset:0}
+.glass .view svg{width:100%;height:100%;display:block}
+.glass{--c1:#ffffff;--c2:#dfe8f5;--m1:#7d93c4;--m2:#4f6aa3;--m3:#3b5288;--sn:#ffffff;--s1:#3f78c4;--s2:#7fb2e6;--gl:#ffffff}
+.glass.sunset{--c1:#ffd9c4;--c2:#e7a19a;--m1:#8a5d8f;--m2:#5b3d6e;--m3:#432c55;--sn:#ffd4c0;--s1:#c0707a;--s2:#7a4f86;--gl:#ffd9a8}
+.glass.night{--c1:#3b3a72;--c2:#2a2858;--m1:#24224e;--m2:#1a1838;--m3:#121029;--sn:#8e8cc0;--s1:#1c1a48;--s2:#0e0d2a;--gl:#f6efd6}
+.glass.dawn{--c1:#ffe6e0;--c2:#f0b8b4;--m1:#7d77ac;--m2:#5a5590;--m3:#46417a;--sn:#ffe6dc;--s1:#f6b3a3;--s2:#8d86c0;--gl:#fff3d6}
+.glass.dusk{--c1:#6e4f86;--c2:#4c3a6e;--m1:#4a3a72;--m2:#33285a;--m3:#251d45;--sn:#c9a6c8;--s1:#a2637d;--s2:#2c2558;--gl:#ffc9a8}
+/* surprise: an envelope in the seat pocket */
+.seatb{position:relative;width:min(100%,280px);height:230px;margin:16px auto 6px;border-radius:26px 26px 16px 16px;background:linear-gradient(180deg,#463e6c,#2c2648);box-shadow:inset 0 2px 0 rgba(255,255,255,.08)}
+.seatb::before{content:"";position:absolute;left:38%;right:38%;top:16px;height:8px;border-radius:4px;background:rgba(0,0,0,.25)}
+.mesh{position:absolute;left:14px;right:14px;bottom:14px;height:46%;z-index:2;border-radius:10px 10px 14px 14px;border-top:5px solid #5a5186;background:repeating-linear-gradient(45deg,rgba(255,255,255,.09) 0 2px,transparent 2px 9px),repeating-linear-gradient(-45deg,rgba(255,255,255,.09) 0 2px,transparent 2px 9px),#231e3c}
+.env{position:absolute;left:50%;bottom:30%;width:64%;aspect-ratio:1.6;z-index:1;transform:translate(-50%,0) rotate(-5deg);border:0;padding:0;border-radius:6px;background:var(--paper);box-shadow:0 6px 16px rgba(0,0,0,.35);transition:transform 1s cubic-bezier(.3,.1,.2,1);overflow:hidden;cursor:pointer}
+.env::before{content:"";position:absolute;inset:0;border:6px solid transparent;border-image:repeating-linear-gradient(135deg,var(--red) 0 8px,var(--paper) 8px 14px,#3f63b8 14px 22px,var(--paper) 22px 28px) 6}
+.env::after{content:"";position:absolute;left:0;right:0;top:0;height:58%;background:var(--paper2);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .5s .7s}
+.env span{position:absolute;right:14px;bottom:10px;font:600 12px ui-monospace,Menlo,monospace;color:var(--red2)}
+.seatb.out .env{transform:translate(-50%,-80%) rotate(0deg)}
+.seatb.out .env::after{transform:scaleY(-1)}
+@media(prefers-reduced-motion:reduce){.env,.env::after{transition:none}}
+/* boarding pass */
+.pass{display:grid;grid-template-columns:minmax(0,1fr) 84px;background:var(--paper);color:var(--ink);border-radius:16px;overflow:hidden;position:relative}
+.pass .main{padding:16px 16px 14px;border-right:2px dashed #cfc5b3}
+.pass .stub{padding:16px 10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;background:var(--paper2)}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.ph .air{font-weight:700;font-size:13px;color:var(--red2)}
+.ph .fl{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--ink2)}
+.route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:8px;margin-bottom:12px}
+.route .c{font-family:Yeseva,Georgia,serif;font-size:24px;line-height:1}
+html[lang=en] .route .c{font-size:20px}
+.route .c small{display:block;font-family:Golos,sans-serif;font-size:12px;color:var(--ink2);margin-bottom:4px}
+.route .pl{font-size:22px;color:var(--red);padding-bottom:2px}
+.f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fld small{display:block;font-size:11px;color:var(--ink2)}
+.fld b{font-size:17px;font-weight:600;white-space:nowrap}
+.fld input{width:100%;font:600 15px Golos,sans-serif;border:1.5px solid #cfc5b3;border-radius:8px;padding:2px;background:#fff;color:var(--ink)}
+.fld input::-webkit-calendar-picker-indicator{display:none}
+.tb{border:0;background:none;padding:0;font:600 17px Golos,sans-serif;color:var(--ink);border-bottom:1.5px dashed #b9ad97;white-space:nowrap}
+.bars{width:60px;height:96px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 7px,transparent 7px 9px,var(--ink) 9px 10px,transparent 10px 13px)}
+.seat{font-size:11px;color:var(--ink2);text-align:center}
+.seat b{display:block;font-family:Yeseva,Georgia,serif;font-size:16px;line-height:1.15;margin-top:2px;color:var(--ink)}
+.stamp{position:absolute;right:5px;bottom:22px;transform:rotate(-12deg);background:rgba(245,240,230,.8);border:2.5px solid var(--red);color:var(--red);border-radius:7px;padding:1px 5px;font-weight:700;letter-spacing:.03em;font-size:13px;opacity:.9;z-index:1}
+.live{font-family:ui-monospace,Menlo,monospace;color:var(--flap);font-size:15px}
+/* logbook */
+.log{background:repeating-linear-gradient(180deg,var(--paper) 0 31px,#e3d9c7 31px 32px)}
+.dots{display:flex;gap:5px;margin-bottom:14px}
+.dots i{flex:1;height:4px;border-radius:2px;background:var(--paper2)}
+.dots i.on{background:var(--red)}
+.lbl{font-size:13px;font-weight:600;color:var(--red2)}
+.q{font-family:Yeseva,Georgia,serif;font-size:25px;line-height:1.15;margin:4px 0 14px}
+textarea,input[type=text]{width:100%;font:16px/1.45 Golos,system-ui,sans-serif;color:var(--ink);background:#fff;border:1.5px solid #d6ccba;border-radius:12px;padding:12px 14px}
+textarea{min-height:120px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1.5px solid #d6ccba;background:#fff;color:var(--ink);border-radius:999px;padding:8px 14px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.rate{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.rate button{border:1.5px solid #d6ccba;background:#fff;border-radius:12px;min-height:60px;font-family:Yeseva,Georgia,serif;font-size:26px;color:var(--ink)}
+.rate button[aria-pressed=true]{background:var(--flap);border-color:#b99a1b}
+.rate-l{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);margin-top:6px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.pocket{background:linear-gradient(180deg,#3a335a,#2c2648);color:var(--on);border-radius:18px;padding:20px;border-top:6px solid #4c4475}
+.pocket .tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--flap);color:#3d3100;margin-bottom:8px}
+.pocket .q{color:var(--on)}
+.ans{display:grid;gap:12px;margin-top:12px}
+.ans div{border-top:1px solid #e3d9c7;padding-top:10px}
+.ans b{display:block;font-size:13px;color:var(--red2);font-weight:600}
+/* baggage */
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.tags{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+.ltag{position:relative;background:#f3d9a4;color:#3a2a0c;border-radius:10px;padding:10px 12px;width:100%;display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.ltag small{display:block;font-size:12px;color:#7a5a1c}
+.ltag input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin:0;border:2px solid #c9a35a;border-radius:7px;background:#fffaf0;display:grid;place-items:center;cursor:pointer}
+.ltag input:checked{background:var(--red);border-color:var(--red)}
+.ltag input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.ltag.done span{text-decoration:line-through;opacity:.6}
+.ltag span{flex:1}
+.ltag .x{flex:none;border:0;background:rgba(58,42,12,.12);color:#3a2a0c;width:28px;height:28px;border-radius:50%;font-size:18px;line-height:28px;padding:0;margin:-2px 0 0 4px}
+/* board */
+.board{background:var(--board);border-radius:16px;padding:14px 12px;border:1px solid #2a2730}
+.bh,.br{display:grid;grid-template-columns:44px 54px minmax(0,1fr);gap:8px;align-items:center}
+.bh{font-size:12px;color:#8f8a99;padding:0 2px 8px;border-bottom:1px solid #2a2730}
+.br{padding:6px 2px;border:0;border-bottom:1px solid #1f1d24;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#e9e6ef;background:none;width:100%;text-align:left}
+.br.cur{background:#1f1c2a}
+.st{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:1px}
+.st span{display:block;height:22px;line-height:22px;text-align:center;border-radius:2px;background:linear-gradient(180deg,#26242c 50%,#1d1b22 50%);color:var(--flap);font-size:12px;font-weight:700}
+.st.ok span{color:var(--ok)}
+.st.no span{color:#ff7b70}
+.st.dim span{color:#6f6a7a}
+.flip span{animation:flip .5s ease-out both}
+@keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.deck{position:relative;display:block;width:100%;margin:12px 0 0;padding:0;border:0;background:none;text-align:left;color:inherit;--h:190px;height:calc(var(--h) + (min(var(--n),5) - 1) * 9px)}
+.deck .pass{position:absolute;left:0;right:0;top:0;transform:translateY(calc(min(var(--k),4) * 9px)) rotate(var(--r));transition:transform .55s cubic-bezier(.3,.1,.2,1),opacity .3s;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.deck .pass.hid{opacity:0}
+.deck.open{height:calc(var(--n) * (var(--h) + 12px) - 12px)}
+.deck.open .pass{transform:translateY(calc(var(--k) * (var(--h) + 12px))) rotate(0deg);opacity:1}
+.minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.mini{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 22px;border:0;padding:0;text-align:left;background:var(--paper);color:var(--ink);border-radius:12px;overflow:hidden;animation:mini .45s cubic-bezier(.3,.1,.2,1) both;animation-delay:calc(min(var(--k),20) * 25ms)}
+.mini .mm{padding:10px 10px 9px;border-right:2px dashed #cfc5b3}
+.mini .mf{display:block;font:600 11px ui-monospace,Menlo,monospace;color:var(--red2)}
+.mini .md{display:block;font-family:Yeseva,Georgia,serif;font-size:21px;line-height:1.1;margin:3px 0 2px}
+.mini .mh{display:block;font-size:12px;color:var(--ink2)}
+.mini .mb{background:var(--paper2) repeating-linear-gradient(180deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px) center/10px 70% no-repeat}
+.mini .ms{position:absolute;right:26px;top:8px;transform:rotate(-12deg);border:2px solid var(--red);color:var(--red);border-radius:5px;padding:0 4px;font-size:10px;font-weight:700;letter-spacing:.03em;background:rgba(245,240,230,.8)}
+@keyframes mini{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.mini{animation:none}}
+.deckh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+@media(prefers-reduced-motion:reduce){.deck,.deck .pass{transition:none}}
+.linkbtn{border:0;background:none;color:#8f8a99;text-decoration:underline;padding:8px 0 0;font-size:14px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fig2{background:var(--paper2);border-radius:12px;padding:10px 12px}
+.fig2 .n{font-family:Yeseva,Georgia,serif;font-size:30px;line-height:1.1}
+.fig2 .t{font-size:13px;color:var(--ink2)}
+.hb{display:grid;gap:12px;margin-top:12px}
+.hbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:baseline;font-size:15px}
+.hbar .v{font-weight:600;font-variant-numeric:tabular-nums}
+.hbar .tr{grid-column:1/-1;height:8px;border-radius:4px;background:var(--paper2);overflow:hidden}
+.hbar .tr i{display:block;height:100%;border-radius:4px;background:var(--ink)}
+/* settings */
+.set{display:grid;gap:14px}
+.set h3{margin:0;font-size:16px}
+.seg{display:inline-flex;background:var(--paper2);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;border-radius:999px;padding:6px 14px;font-weight:600;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.msg{font-size:14px;color:var(--red2);min-height:1em}
+.sheet{position:fixed;inset:0;z-index:9;background:rgba(10,8,20,.65);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+.sheet .card{width:min(100%,460px);max-height:80svh;overflow:auto}
+
+</style>
+</head>
+<body>
+<div class="wrap"><main class="app" id="app" aria-live="polite"></main></div>
+
+<script>
+{
+const APP = 'subboty';
+const SANDBOX = false;
+const now = () => new Date();
+const SANDBOX_TAG = '';
+const DAY = 864e5, HOUR = 36e5;
+const SATS = Array.from({length: 52}, (_, i) => new Date(2027, 0, 2 + 7 * i));
+// The first window opens a day early (Friday, 1 January, 4:00); the rest open on Saturday at 4:00 and close on Monday at 4:00.
+const opensAt = i => i === 0 ? new Date(2027, 0, 1, 4).getTime() : SATS[i].getTime() + 4 * HOUR;
+const closesAt = i => SATS[i].getTime() + 2 * DAY + 4 * HOUR;
+const I18N = {
+ ru: {
+  title: 'Субботы без интернета', home: 'Все календари', MON: ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'], MONS: ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'],
+  date: d => `${d.getDate()} ${I18N.ru.MON[d.getMonth()]}`, short: d => `${d.getDate()} ${I18N.ru.MONS[d.getMonth()]}`,
+  tabs: ['Рейс', 'Багаж', 'Табло'],
+  coverH: '52 рейса без сети',
+  coverP: ['Каждую субботу 2027 года выключаешь интернет на телефоне и компьютере и отправляешься в рейс. Гаджеты остаются с тобой: это суббота без потока информации, а не без технологий. Интернет выключен целиком, исключение только одно — кино: на борту оно тоже есть.', 'Вечером посадка, шторка иллюминатора поднимается, и за ней бортовой журнал: что было хорошо, что не вышло, где стало скучно и чего хотелось, когда рука тянулась к телефону. Всё, что захочется найти или написать, сдаёшь в багаж до воскресенья.'],
+  coverNote: 'Календарь работает без интернета. Поставь его на экран «Домой» и хотя бы раз открой с интернетом до 2 января. iPhone: Safari → «Поделиться» → «На экран „Домой“». Android: Chrome → ⋮ → «Добавить на главный экран».',
+  start: 'Получить посадочный талон', firstFlight: d => `Первый рейс — ${d}`,
+  air: 'Рейс без сети', from: 'Откуда', to: 'Куда', morning: 'Утро', evening: 'Вечер', fDate: 'Дата', fUp: 'Взлёт', fDown: 'Посадка', fOff: 'Без сети', fFun: 'Кино', fun: 'Можно', fBag: 'Багаж', seatL: 'место', seat: 'У окна', arrived: 'ПРИБЫЛ',
+  places: n => `${n} ${plural(n, 'место', 'места', 'мест')}`, hm: (h, m) => `${h} ч ${String(m).padStart(2, '0')}`,
+  nextIn: n => `Следующий рейс через ${n} ${plural(n, 'день', 'дня', 'дней')}`, boarding: 'Посадка на борт<br>в субботу с 4:00', boarding0: d => `Посадка на первый рейс<br>${d} с 4:00`,
+  todaySat: 'Сегодня рейс без сети', early: 'Посадка на первый рейс уже открыта', openTill: 'Журнал этого рейса можно заполнить до понедельника, 4:00',
+  takeoffP: 'Выключи интернет на телефоне и компьютере и нажми «Взлёт». Время всегда можно поправить на талоне.', takeoff: 'Взлёт',
+  inFlight: (h, m) => `В полёте ${h} ч ${String(m).padStart(2, '0')} мин`, bagHint: 'Захотелось что-то найти, написать или купить? Сдай в багаж, получишь в воскресенье.', bagPh: 'Найти, написать, проверить', bagBtn: 'Сдать', bagAria: 'Сдать в багаж',
+  landP: 'Вечером, когда день закончится, отметь посадку. За шторкой иллюминатора будет бортовой журнал.', land: 'Посадка',
+  howFlight: 'Как прошёл<br>полёт?', raise: 'Поднять шторку',
+  logL: 'Бортовой журнал', ph: 'Пара слов в журнал', ph2: 'Своими словами', back: 'Назад', close: 'Закрыть', next: 'Дальше', save: 'Записать в журнал',
+  rateL: ['болтанка', 'мягкая посадка'], surTag: 'Сюрприз', envBtn: 'Достать конверт', pocketL: 'В кармашке кресла — бонусный вопрос этой субботы', noteL: 'Записка из прошлой субботы',
+  untakeoff: 'Отменить взлёт', unland: 'Ещё в полёте? Вернуться в полёт', restart: 'Начать рейс заново', restartQ: 'Точно начать заново?', doneH: 'Рейс завершён', doneP: 'Запись в журнале можно поправить до понедельника, 4:00.', edit: 'Изменить',
+  bagH: 'Багаж', claimH: 'Выдача багажа', bagSat: 'Сегодня только сдаём. Выдача в воскресенье, на ленте и с галочками.', bagClaim: 'Всё, что ждало интернета. Отмечай, что уже получено.', bagEmpty: 'Багажа пока нет.', got: 'Получено', clear: 'Убрать полученное', clearAll: 'Убрать весь багаж', clearAllQ: 'Точно убрать всё?', del: t => `Убрать «${t}»`,
+  board: 'Вылеты 2027', bDate: 'Дата', bFl: 'Рейс', bSt: 'Статус', all: 'Все 52 рейса', fold: 'Свернуть',
+  ST: {done: 'ПРИБЫЛ', miss: 'ОТМЕНЁН', fly: 'В ПОЛЁТЕ', now: 'ПОСАДКА', fut: 'ПО РАСПИСАНИЮ', pre: '—'},
+  sHours: 'налёт без сети', sFl: (a, b, m) => [`${a} из ${b}`, `рейсов, отменено ${m}`], sAvg: 'средняя оценка полёта', sLong: 'самый долгий рейс', h: n => `${n} ч`,
+  passesH: 'Мои посадочные талоны', passesE: 'Талон появится здесь после первого рейса.', deckOpen: 'Разложить', deckClose: 'Собрать в стопку', pullsH: 'Чего хотелось, когда тянуло к телефону', logsH: 'Бортовые журналы', empty: 'Пока пусто.',
+  sheet: {fut: 'Рейс по расписанию.', pre: 'Этот рейс был до начала календаря.', miss: 'Рейс отменён: эта суббота пропущена.', now: 'Этот рейс сегодня.'},
+  setH: 'Копия ответов и напоминание', langL: 'Язык', gL: 'Обращение', gF: 'Она', gM: 'Он',
+  bakP: 'Ответы хранятся только в браузере на этом устройстве. Сохраняй копию примерно раз в месяц и держи её в облаке, иначе после очистки браузера или смены телефона ответы не вернуть.', bak: 'Сохранить копию', imp: 'Загрузить копию', impOk: 'Копия загружена.', impBad: 'Не получилось прочитать файл.', bakOk: 'Копия скачивается.',
+  remP: 'Напоминание в календарь телефона: каждую субботу вечером заполнить бортовой журнал.', rem: 'Скачать напоминание', remSum: 'Бортовой журнал: как прошла суббота без интернета?',
+  privacy: 'Сайт не собирает и не хранит личные данные. Ответы никуда не отправляются.'
+ },
+ en: {
+  title: 'Offline Saturdays', home: 'All calendars', MON: ['January','February','March','April','May','June','July','August','September','October','November','December'], MONS: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  date: d => `${I18N.en.MON[d.getMonth()]} ${d.getDate()}`, short: d => `${I18N.en.MONS[d.getMonth()]} ${d.getDate()}`,
+  tabs: ['Flight', 'Baggage', 'Board'],
+  coverH: '52 offline flights',
+  coverP: ['Every Saturday of 2027, you switch off the internet on your phone and computer and take off. Your devices stay with you: it is a Saturday without the flow of information, not without technology. The internet is off entirely, with one exception: films. They have those on board too.', 'In the evening you land, the window shade goes up, and behind it is the logbook: what went well, what didn’t, when you got bored and what you really wanted when you reached for your phone. Anything you want to look up or write goes into checked baggage until Sunday.'],
+  coverNote: 'The calendar works offline. Add it to your home screen and open it with the internet at least once before January 2. iPhone: Safari → Share → Add to Home Screen. Android: Chrome → ⋮ → Add to Home screen.',
+  start: 'Get your boarding pass', firstFlight: d => `First flight: ${d}`,
+  air: 'Offline Air', from: 'From', to: 'To', morning: 'Morning', evening: 'Evening', fDate: 'Date', fUp: 'Take-off', fDown: 'Landing', fOff: 'Offline', fFun: 'Film', fun: 'Allowed', fBag: 'Baggage', seatL: 'seat', seat: 'Window', arrived: 'LANDED',
+  places: n => `${n} ${n === 1 ? 'item' : 'items'}`, hm: (h, m) => `${h}h ${String(m).padStart(2, '0')}`,
+  nextIn: n => `Next flight in ${n} ${n === 1 ? 'day' : 'days'}`, boarding: 'Boarding opens<br>Saturday at 4 a.m.', boarding0: d => `Boarding for the first flight<br>${d}, from 4 a.m.`,
+  todaySat: 'Today is an offline flight', early: 'Boarding for the first flight is open', openTill: 'You can fill in this flight’s logbook until Monday, 4 a.m.',
+  takeoffP: 'Switch off the internet on your phone and computer and tap Take-off. You can always fix the time on the pass.', takeoff: 'Take-off',
+  inFlight: (h, m) => `In flight ${h}h ${String(m).padStart(2, '0')}m`, bagHint: 'Want to look something up, write or buy? Check it in, you’ll get it back on Sunday.', bagPh: 'Look up, write, check', bagBtn: 'Check in', bagAria: 'Check into baggage',
+  landP: 'In the evening, when the day is done, mark the landing. The logbook is behind the window shade.', land: 'Landing',
+  howFlight: 'How was<br>the flight?', raise: 'Raise the shade',
+  logL: 'Logbook', ph: 'A few words for the logbook', ph2: 'In your own words', back: 'Back', close: 'Close', next: 'Next', save: 'Save to logbook',
+  rateL: ['turbulence', 'soft landing'], surTag: 'Surprise', envBtn: 'Take out the envelope', pocketL: 'In the seat pocket: this Saturday’s bonus question', noteL: 'A note from last Saturday',
+  untakeoff: 'Cancel take-off', unland: 'Still in the air? Back to the flight', restart: 'Restart this flight', restartQ: 'Restart for sure?', doneH: 'Flight completed', doneP: 'You can edit the logbook until Monday, 4 a.m.', edit: 'Edit',
+  bagH: 'Baggage', claimH: 'Baggage claim', bagSat: 'Today we only check in. Claim is on Sunday, on the belt, with checkboxes.', bagClaim: 'Everything that waited for the internet. Tick what you’ve picked up.', bagEmpty: 'No baggage yet.', got: 'Picked up', clear: 'Remove picked up', clearAll: 'Remove all baggage', clearAllQ: 'Remove everything?', del: t => `Remove “${t}”`,
+  board: 'Departures 2027', bDate: 'Date', bFl: 'Flight', bSt: 'Status', all: 'All 52 flights', fold: 'Collapse',
+  ST: {done: 'LANDED', miss: 'CANCELLED', fly: 'IN FLIGHT', now: 'BOARDING', fut: 'ON TIME', pre: '—'},
+  sHours: 'flown offline', sFl: (a, b, m) => [`${a} of ${b}`, `flights, ${m} cancelled`], sAvg: 'average flight rating', sLong: 'longest flight', h: n => `${n}h`,
+  passesH: 'My boarding passes', passesE: 'Your pass will appear here after the first flight.', deckOpen: 'Spread out', deckClose: 'Stack up', pullsH: 'What you wanted when you reached for the phone', logsH: 'Logbooks', empty: 'Nothing yet.',
+  sheet: {fut: 'Flight on time.', pre: 'This flight was before you started.', miss: 'Flight cancelled: this Saturday was missed.', now: 'This is today’s flight.'},
+  setH: 'Backup and reminder', langL: 'Language', gL: '', gF: '', gM: '',
+  bakP: 'Answers are stored only in this browser on this device. Save a backup about once a month and keep it in the cloud, otherwise they can’t be recovered after clearing the browser or changing phones.', bak: 'Save a backup', imp: 'Load a backup', impOk: 'Backup loaded.', impBad: 'Couldn’t read the file.', bakOk: 'The backup is downloading.',
+  remP: 'A reminder for your phone’s calendar: every Saturday evening, fill in the logbook.', rem: 'Download the reminder', remSum: 'Logbook: how was your offline Saturday?',
+  privacy: 'The site doesn’t collect or store personal data. Answers are never sent anywhere.'
+ }
+};
+const PULLS = {ru: [['share','хотелось поделиться с кем-то'],['anx','было неспокойно'],['cur','было любопытно'],['avoid','не хотелось что-то делать'],['bored','было скучно'],['habit','просто привычка']],
+  en: [['share','wanted to share something'],['anx','felt uneasy'],['cur','was curious'],['avoid','didn’t want to do something'],['bored','was bored'],['habit','just habit']]};
+const QS = {
+  ru: [['moment','Момент','Какой момент сегодня хочется запомнить?'],['easy','Легко','Что сегодня получилось легко?'],['hard','Сложно','Что получилось, пусть немного, хотя было сложно?'],['fail','Не получилось','Что не получилось?'],['other','Иначе',{f:'Что сегодня пошло не так, как ты планировала, и почему?',m:'Что сегодня пошло не так, как ты планировал, и почему?'}],['bored','Скука',{f:'Когда стало скучно, что ты сделала вместо телефона?',m:'Когда стало скучно, что ты сделал вместо телефона?'}],['pull','Тяга','Когда рука тянулась к телефону, чего на самом деле хотелось?'],['better','Без сети лучше','Что сегодня было приятнее без интернета?'],['rate','Суббота','Какой была суббота?']],
+  en: [['moment','Moment','What moment from today do you want to remember?'],['easy','Easy','What came easily today?'],['hard','Hard','What did you manage, even a little, even though it was hard?'],['fail','Didn’t work','What didn’t work out?'],['other','Differently','What went differently from what you planned today, and why?'],['bored','Boredom','When you got bored, what did you do instead of picking up the phone?'],['pull','The pull','When you reached for the phone, what did you really want?'],['better','Better offline','What was nicer today without the internet?'],['rate','Saturday','How was your Saturday?']]
+};
+const SUR = {"0": "RDZltv7t3BBZbqwbhKaoMhaBMCLgTl+mMRCHNFe41oeFqQEw54pmooM3s3mzzGp+CgFKAd2CL51pMWe/l9bAvGGaG7GkzTJrg1QjxdNZli2nO151k2+2AEM2FBlbfBZOEXhlOyzl+i/XeJkB3mlZ7pdE1hyEX+mzbcMbK3iDUT+blNkMXlgkzprtItNB8xoy9YOgYIVTVCe0ChKVlh2/T9vi+0L/s3pzuy075ubvUL6OOaXcUqY8GQcwZBOB2lroZGHfCSa5AuSOGDG+raML8VDjeuHVtTvrPww/lHg04LoKXiA=", "1": "ZIhjUQVpG4oPoVSqhrssujDXS7JCYm/JkNCo1j6yg58+nsor2fB8lrrYUakbkJHK8UKsB8Optk4Huu+1qKfYM6XDxwQYbtKzdPI/2VwzfTOflJY2JPkvQKgplmD9+iY/HCA+DSAH20O8vZfog3dS7J5AN2e5UmbfKp0vRKKQ23Xk7jyX4TDCc0f1GjuI8x/R2RMxFgIFgegPDs7cdRS6P1KftuSmBC5wZYM=", "2": "QnpKObxTIYWg9Crk1X9GnR2ySLzsL9q5mCpZ8vTSYpX+g/U9jJu5AntUfofNxggfO2XdXs2SbzzdT/sdA+zejQCB2s5jF/gg81Ul+QnZGo882/EVJ68P57RHIGccOQFqvO4rHmew7Sw0J64t5FaurN4/AXpTUP3pp1BZNhoYeYy//jD/mNjcWYGAcKSjGyYPhAdvo5nmHsFKrgpnmNbszEoFVSYZbo9uXM4+InZAPiy6JgHVa6lo7tYuiruYi2e9mrBpZHUzXiX/eYba8xkfn1hg6N/sl7ApkeZMDc+srMCSByoc+fx5X24HVhD+M75ELZnqmlLKxhnbwho6sZEJ3v3cGyT8a/zfaw==", "3": "ZsKNIcMFEPj+DPZR4orG+QJMojJOoBs382EmO0WJeH8eJkuwJtX6ap+dA0NX/1r0eIY1YeYE+gm9ta7UdXjxFREvv7be+swNYZSH9hifxZr/JQc9GBVeTkmd4h1ztuKRHSw2VzW8+XrXfaPwWfxh+qQvEKXDFf2q/mC/5OgtrLfv03B6Mj018VG86VMRCtWRzVZ/6JGx6BhD7prarOcA6E3g79SbmOZQ8pxGg/9+m8OMW+Q3EYZgN21K1DdyY6xVrfSfxJtq1OBmA8ebluOFkubodBfGXV2uMaaA/CZPa8rteCCxEQR8cC/ikaxZvALFrRslndD866DKkTI0QjfOis7upURhXAc0MmysyzNb9fc=", "4": "4UTDY9pUirxKcgg2l8gm4a/P+hv/yt25MxgpmZBctyX+gggHcUYBVniWkdOusb78AqtgpQPe0YgO680T9ajbf4mwuR+/V4S9U7ll0vCYSKHeYm6mhnV17h7WEGotG2YAWbXwgnWi8bBEbukr5IPTiOvD1uUV3fc=", "5": "A4S7durUMIau8OeXssQmAH8i66nxRfSg7oJG9bZihOWmGazivXW/L80ahJ+mFlpTJOi4tvkRreQ7VO9l3sjW2yr3rc5OGfmxSSgyCOsOUMDp96Iqu7GTKPvjzY0Z8ImzSQ/dDO6/oZKq9OF3tJ1vUXlm82rj2bQuR5nrvUYXlCGG/w0tpH2dA/QdRthGNV6VBkp8m0xdb4n4ElsZDOT74gdjvlMSDbjLV6yRU9AX", "6": "FxitQWRcIyLS4Z+0HSBm1AIDpmT5DXAkgME14/pFMmPv8BV9pDVV/U6ZK0XxdJlAdqf87GFYc8HlkKBBK2muCgq/7ThuGy1EBC7W4GcdD6iEYRB3OTTcpcf+ZjdHGjhfOlRNfcNUIeoE8wzpYOzPN40eG7GGEXrVtPsyhrlAh/v1fpswQB7tPfRw/8dsI4w18J0jwgXd+JS50SdcI4viTZhFABFzJLoPmy0uBalj9YQgwvFpdUxR9YhMMMgrNtO5mPd8dxN23Ij1QravRiK7PQdjPHcznMLp5si/7IS6QKI3md5z++0jpNlFsLMlz378KjoQAcHYZMVRgm8Iy6wYWeeziRoF", "7": "dvoUo46Zb+aUovpOZDDbXmVdMdbbpIYg7/8LGLhvet97GWLur2IeaFDZt2UoF91ryl1/ZzpslLqNYETUYVFvSgVpuYaWuQinOghbKSWAvsbxEw650Mz//KGhjHnfgLcY0AK6hC2UJzeMdp1MCcd7pfd1L0RbEEDVWxr5BGyhnM/6o+cKC0mIb/Iw5wCOTgeqZpB7LJ698woHk69tjaWzMFRCaZpytsoRClmokMdJkZKapoKamNwAPY6vfOrqE+FOL1Rfk/22y5eAjO4=", "8": "Z06BETHy+vCO1ujZxmjPDqWlDMS9WphyfkZED3bsQ5LzpZ+h9BF1m0h0GlLVaYMpoTfeAH6CNpFylenuDusC+qq7GAJfQCVJn6iqn61BId2xQbRSIWZE/LSUvSqoD3hxzACG1aLmpuyCutGgnnbVZ/w/clTw6YoRe3u1ivnnaYn27WztLZYnBgCzYYdocu4HyGhybkky/OZsex1vYh6ULqVt1wxC/rdZhthez5j6jzRBYt5uCDERADtsgG7G1aPcJEeZr8yYBsyivizwB7JyNLKGqWvU5/0YWPBxJ1xajijd+c4KZpREgYGvETL4hLRnsa+6jQpUDVOTb1Iaz1rMBva56y5Hj/ugbjKF0G+g+4Qt9i1Sg2oD2fm1RYgI8iR11M3O", "9": "JKp00BpaiNTluSOsdoAxjAczZTjcG3YlrLEKS5ZTkfUSxb5T6YNDtQHPUh6rR3fNwMLV/Ao7M3BxTC3yiHQHcDr+6zDfveg9UxpEtRFbga2d4Y4o/sYw1Mr9LvEB6/w6T2UVqCavmC3JBxY6ZvUYAzMby5KHLbZU+BSm8eskI7pFPttyDUfBuVFsYFBa0+ecEBRZeVI0sS+VEasODi5cuLavOGKIZiaMGNuJWVqIMvVIhZL9NjvUnDjGoIFuI7s4Uw/uA29Xwob5YQV5IYJTKindgZ+k6k+GhGZkellQtkPVDsXkEWqi0tHvMNmV0svfht5Ek3ugzP7+8DX6Mrl0rpi3kaCc7n7AJc0eOjyuaQbd9OjE9v7AA93MI4D7UoqlJ7h70RFh0y0tk8SoAZH2VjWCKvtiOEAzTg==", "10": "NnL4OMJluTrXnJWl9HKNhh36W2YZ00jLVbaIy4FGJktOSnorre7yN1wa/R49qa5P7YKnQO/cU2715ycP4KjnJjAi2YcgKu49jISe6um04qoBdlUZN3lGgSVdvDus6B9aDqWdIhCECaspkKh0vTB/PFL/UjcVfdKdxrf42PKOxoBkPT16Uh+WgE1F2O9YUYUkYNZOGk/6AETfWKhccDlICcYASC0P", "11": "MdVKxYgc/5RQmhqF8DqEwox5RjOM8FrLERZ2Loup5b892paBCRssCxJwCytAqHmt67Hsv1j7RChK2vfN2jOq9gBw7u4Sv67UzC9H6B8bSU6SJlUO4CAOSVIefybkz2YDIMjrAPZRzKGM5BzwxMY1NfzFOXL32sd6P5a0tQz7hJyyoAZ92cBgqlqkWEHmjTLs4LNh2S4NiAyfa1LFgAaimWjoi93VfC2c35VGD1ZjMZu5dDsQLx4v6kJq41FB4M9akA==", "12": "gGlihgB0ZSl6IjrpTsOGMzpVvmtHBPG0aW7IlUtbyuefR5Y14i4PZoi12nvxlC3f4DgpIAN7uv8GYfJQJ4IFKwnbGXL7jVZqtvCfvUTnxoaMrlGe+9jeCalOpLnwisDrhqahfp7F2VC8oBY6NWjOE9ObXPwyIaLvkQUaDHXtnqwkkbJFL5+VBtOIEA8+QJWC7oy0bnqmU9ZYQbIt4atoAE1xn3JIQUonXyoifhloKPLYjD0AUg3xXdTQ+Pe0a8sflpMPf0QGHxQfmp6bgQa3L0Fw1g3Ynr5n2neMLCYPw7Syvq423jt7NHC9e1QhBGo7utzGo6fYLRgOxW4G9Okaj95i0fKF", "13": "K4JI0zlP0kSYxMmG0IiCy03Ipx1tdaFRl0aVgba0df0XL0maMp8KHoZWPYSS7Kw5VNbbwNZH4al9nvB536P3HT68Hr9FZhH4KTWttnZx15HLIUAh7/l1AwgJCNgvonyCpUnLEe7T3dqZXlmfVBC8Qeih20B6pyWr0m7qEsyR1/zjJjwo7ulTp2OMGFLffgTMC3IW7uaC2HdtSCMw8lea/oA9FBk=", "14": "VAPq+ZpRMPzZKQ8MfovD+bhsmvlOJXZ2Hvy8D6bZXxri/ExftLy1noU01XGb+rXZYqEvTqGUN0qJQ9eJVMxEHR8YRw27p7hhmFGdYzVT6lnNEFCRw/v0GLjY7eBmUtoTDv5FcGJHB4pn0g1ZW2qp5V/c/bfBIw5I/CXjMEMeG000XCcDCWO1WS4YC6/JaXxqAjUdPjgcogyinGyj3r10fv3ld3c=", "15": "ufsjRiq5eYbM0gxXgGOvG7soWIOF3EUz8HHI+8XQBLdT9bHmd+F6wOJtK3fMK8UIhqwHpOuL3so1faaYw+vNG/tcA8sHKyoXKJ/e/ATG7G0Xt0LlqxQ96uwz60UVkMb7DEB2TicJ6JPKlABL87r5OvptaLLlABiENKEwqrxC7e8KMQVhLQveDtghdrRPyBpuhEP7h13NmquduhMO0KEyOype5KE6SJ7K4rM5HG1osYWISgubD1JAX9q9fOg=", "16": "pfrq+rSEMHbKzR4r56EzivRxBihuh7YrciufMmIL4vT990aDIay5m5zIWS11STi/sOWqOJIozZNCd5djKOrLmEkzYn9GVVbC1p1KJne0yg8EDvFEbgvgeEcxo0mqvpGuqG4p0Wahf7hvLjW323Gau5qzNwJz", "17": "ZYwe32ExeTuDiIFOW8RjLkoe7xWPdhfiewt+jrEsqhPDgDWEyXcplscasm860Dwcb/43pBzXmr4nf+xsngz7rOsv7LVQZUXRTyITWNoNkTGk3RUg4RMXUYdAnmFp4alMoXMlSPksQDGZfK0=", "18": "O5LJ/4lmZBducogDBuoz6Cp2Qo4LmbhQqAScg8iZreULNhF82216L2sbOZkwN/kgE5Zc70FHw4JVWwoXLTRyNSNpmQVsvl2nAFD8EA468XfIaQMwrtKSPlqH3Y48zyhsSkGX8xzNbg04KxM+Jx77TPd0HomdyjEml3MstkDhHtWVkIeQb+cmpmV6qkbelQ64xwe45j3qy6NaQMN30K2TxYv1KO+AG3nohcAKVCM7bZ8QSE9ZE1pD84zGoaql6R9j+0Hm0+FIGZsEHd9saBreMNlRHzOXkhJDlvIqtcpti4VPRSfBNlHh", "19": "N9LU34jCeQo06wQOkBFRO89sWI9HdirK3hp49ylO0i6mI1BkV0JDamoykt+ZXVPE+78Jdc8dWy9yjuOLnipGE96k0iCADNiOkR41UWar09iEYnafNMTSmVIyhFm5QhfN", "20": "cFxa0CoppkpheFSnxbb53FQFOur1HALQyEEJ8QNsp+O9KP1Vwszm/dAmidtnIqh103gEoNfeQ/hojJ91HW8qwXIpnJWcAEGXYRGk38Aw1tOwtQI3N9N6P2UJZq0CB8Rw+Gr9CTzbGq8pSE9AskxUNeQPIfIgUwupLZ9HVacdbrAY/4hLrmapltn5nc+3yU4en8ygx9j7tanHOpXhCtjCqY7snIEiIjCFTm1vXGbXVagS6Aajvk49X8wBZx/kbwakiZCdAZZPfJjybFapyBbHKFzm2TrdonmA7zswvoQ=", "21": "1jOOu6P1F1ns8XjGvNERBhyViVxaBSnL505GLi9Enud+/BDnAg+X0KHEoN6W5ITuWBnWEsBWewffZVrImXfTRlu/eVnP1+VowDwEtUoTZuds2PftBiq74kVnHgQzH1wa6BVdhWV5obg/4Nf5BhDd6qDJaREq5KDDcmK4aPF4FjoMfI86HqEBx991jNVwx9tAS/M6iE9Az2puo9WeffL5NwjrOqcrgBWriQrIZqkV0+cGXxqDpxJVljbCWIRvssClNVZbNDY4sFPu+L4VX54xXImzEkJRiFNR9bK3tqMN", "22": "WcbLJwlH3EaOCyhAEhfHkVlmB9OpqsqYfbJ4JVLMqC5Y7iF8lR1TA0wuya3kAZ9X96vilMsfYC93ER/SM0rtXcLcrsr/SPF8Rf0YZgGGxLuXaBKfiyVMns165b0G", "23": "91Vaj7FCNdDPbja46AHXvLlZpzjFkkzrEdeaihXfFao3objGKRA7GfiusQu1BnR9IePIIy/GrJ3CDiy6npSpyQKHlDpzVR6by5hrKTQq6VP+5DUdpaBOlHikclyB8489GHFfkwplOs2ZsMRyw94+vZHt0hg/fM4EGy1Aai6NREtVMN8eGKwnzv9IfLUKBjjuozl3PZ83e0UIota/Fad8bxq1VHAVFA9kYWX8LLxjwvEbWZle0jzQ68aQUqpX9X1gPOVhRFFFAgvXEbcVxMd5xeY9AwK9pvc6Tvmtkg0=", "24": "e3mmfrS2Ibn4bU0EZX+FCE0IhivsGbVgvSiQSm/3lc0SER/JOtq9wWXJA1p3kFsG6tRaN0T9FfUE1+Rz2xvbSiHVbNrgGBAE/58dW4q6MrkWs6/4nriR3GCFoi8Sks8u7Sr5gghyOxyQ0dnNTIAnWUmfvio+fPetF32gNVQ4ZGXkZ0QfO2EgrNzD/Y4UOFj9NZXdm1PTM7yWYZi8NOR8gIra+w==", "25": "pI7NTZ8a5vAUuXViRGHC44pM67Gy8+qlDeCf422s98+UJl9x5k0s+Oi8+TgQF1owy0i8aTc3uapnOidEG7ot4KWOqSEX6FfmCUj4oFrtJEjL645me7hKmMljQJpM4Hyj4fY9kF8ao+uLf3VRJy9qV/u8Ei8vh+y8NNH/uMRkSD6Ll8ELEitte+mwOALg0wv6oDHiBsGICuEN7XEn5wwi0YA=", "26": "NXLHusHtRyhhVTd+InmvwV62HtfVHUpvBPHDcREvpLVcXWOwd3HC0zn8EqOam9DTQA0M51EA0wOyaBcHDiSXfzhuFdwNzVZBVznKDfsVtlsI9JinFbD44+R+Fc1A6Cl3b7g5JamOlGSf59/4MgZ79FJTlis7FHvr24jreDJ/tctpEcY6FO37k2DD3XVXiMLeJliZh9wxdHfsY3N0n0cwUAZr1rfJgc8FbPhxvXW4TSqgD3NwErG1wir6T32jXPwWPtLiPI3HBjoQ4L6XUBiLLbuocc8t2kSJweb/3STu6Pdv", "27": "Dk5kXtuNks0UmCmGcjXyXZR6+ZnrW5+rB3MTm8bSU5GhbYSx7EZZPoom+21Y1dpXYbT5KVq4hLnUSRO4EpedBPzY3oAikW3aVFSRu8vxysXcmGqSWMCuwRJEbtDg+Fqh9K864fTfYpbDSnGmgWmAo+10i/iiTIInW9a+z27K9CWnj2O6ws7J", "28": "Lq8Ubkt4W2Ywh5AQxEQnNEe7h1ECed601u00x6YA1BpQDaabKrB9M1apJJDki1+OenmK19wtFc7dvREZLMQcmItritaeUpl3k7LJwPKoNpxcvIm4Z4OAhZuxhElwwsp3EVX0ga6DW9d2wzskGV3uy2f/orgDJb/y/ZzJsNY86oy2bA==", "29": "hYI667Bsw5wThjdfoHOKSg9sEJMhrUH79FQxZlD9BbRsjSvDfNbCZiWQ5t6MxaGKg9c78xyB+7qe0RNHPxiclXp6jqhBQgAEFjXtfH58V/epoXn3qNrmGtzLXtz4mgQ90xVUikv11M2838SSg/HctPZoOgljV1ezJrUaa1HJ0ww2lAQ/69YumTtY9SyKCH1Q6zInY5YQbQEnhSnaQXNOvUNjzWmBIzBmimD01O4DfwQ7p1+RIPranhOjLouQcVGNi923", "30": "rPV0Y4eE5bHvKsNvlSjfHw7LSvdObMdV9OeO0/10HfJyR75h55Nxf3eVRrnDjNsvdrujXzl7OYY++UuIIRpZkbaq2lVnQDbr8TjA3NHO4WOOykDp5axMl+P55vIVPWJWqkTuejGapZZJhO7uNx1+HLSdCw==", "31": "PhFixUyJWOr1BvJ/McrZn09ZiRv+hyc3VEB/3dAHxP/rWsaCuKrnTqVC+K3cOdLihRey79kFFP//rmOZKG4uxZoHCZXa/zOtM0lDiqp9pCnikb+0jS4DC+9znRTbLYf4cjvt8ZfpD2W8VNpOq5XJ3ryG0C4p334bvbRRRK94EPOIuVdxZhFetSyhaA38srMdjJaOeRIRm2MNjrmhaIJ6GA7UnaEFi9OmpBRc+ysJ/HhQ/XOZNy9eozBNyqYW12GPgW49t6HMkw==", "32": "v2FVDwCc66nUaKXYayXSlQuK8EoPk3LlfhvR8RGnP/GyUYibTqyF8gzpe1QSmnb9ZLYvSIFL/C7T4AZyYN9k4B4sLnh/Uu2ugpYB+RaGsm1RSvej8A8RVjmVdsx387tNEmLa6+7hiaY1G0tbUyBxZrwaKxVLJjrzwTgSHkkeOrEGCRUxQ8BdtGUN", "33": "N81HuuD2rkvuiyW4r+md3zYTv78fRsmAslt546akymDL5TGZPl/qN4M9exO8FLtIadsEf41U/chK2ZI8NORZuCJmRfjfDaTO1URxXErbiY+f4Q==", "34": "qW76ghuLwFwacQQr/UTibVYTnspfsRV/KYgIxk3oISWyVQKBlHP8hotK+eozou5rGhZHtgYmgHJ/GufCzm6OZDv2SmgeGlHNiKr7PB2A1/sBInpuHO+qFeUls0QHPhZIC9uQFHW452ve/iQOHfgtUX1d/1YMXTHcEUmD98ej64LenqVkj6w=", "35": "JovLyRcXI+GmTT/7VOxyqP5z/WuHucDMbJLd2O3sCXqBCm7cR4JxrOWB1FaEDB1XCO34/Cvk0sElWq+P6jLA37hKSTDjMepjxo6p3luds+nzxQRenhpHdtA0teaelt7u053T2YvXVzLjjtvzn1Fy8hz41OrKQjZEnFBOxbOvYHTJ7LkuWshE", "36": "992dThgAH0k+xRAG5TjOaRbKKz/j7EbdTOTE5VXrbY+ORP11cxtssyLnhIEHJzElZQ28iT++t2V0Sk4SHwlcv9FU+YN+klG37mBCO8lK4DGeKbettG54DU6OafPgRyyiYWRCGuYPqtA76U2+RVA=", "37": "yQ3FKnIcIsS/3NOjAdxti22RNERmt07M6JFovvtvRN3gbSFNdRxyR7CBTc2Itf9vzX9r1RkPvoq7cUhqii642O3dg6yMxu5emxZKb1iDJ3+FC1J2gPBdIU8WqmOOdxkgVMwaS3st9kdBYJWbo+zMeq+eRdcefySbMD1QJ4wZSTDgF6pyzz4BF/AGrwjBMWnEhi7jWKwQM4NRB17VsYVsdyM5B3j0zFfYVg6CRVQkPhYtXeAu+14F+NCv0AW/JY4ikx2IR+BL6a5wo30K5ynttS++NaWPNMXRkDnUYSzB47V1yDzd", "38": "d4ErvBG1bp5Xxerp1XIGs67QaU1pyovElIk+GtgLWsIsJeKh40FruT1/gH+yP2ZvloTi6wZWd0qLZZCDGGco0EQZtg5W//DdaCQ43UsRWJ6euUvqqYi3AaNqP1sn6w0WHEK7zOHNAtIqncIsTFz2Wo2eGY44501OG1kzYFhElmGSFLacMwxsCgqK4s+r2nyMlkoCmCui5+CflxGuhQN2mG1nqhYW6jHKvDb9CGbLy/wilMCxhbD2QJKqwMt9b8N5j/gvF+82buz3YRHatoZ/yUo=", "39": "BOvkAHv4wdyRlLrj6gqzDS/B3/JFU3NBAku7pSAWX3ipzGRCIk4CJzeNXJTesUUDGkJKlblzFNQBSMmW3i1IwDgb+X3lfZJrhDxFCoyTlYiz4D8vZ63rRvDP9PGT2ws/5qGuC0pfUsbhBC7rYo8cWcN47DIH59I5CHUHTF8sZi5R5FYORuRGseUxqwmc/hDwZx4WbnP1Ysi/sudi160+hAof1eskOTZxQp9egv3eyMv0r57s2zVc4BZHUfiZNJssr597e5qGtfXvZX82mscB91qnLZTTx0t8/gycMT0cHUD09pXpXg==", "40": "0Pkrc/h66x2Fe1IEKkzTQRzSp69RZJqtlfUDrFUfL8LlAG3eXtCYgt1OfXpfRAMFuaCcN4DFXZI6viuZwSskltJRHjV//LZMZaW7LVC0qfi8BUTyEsFVTcxTbD0xM33TE4vgC00ri8sa8kzYbysD+qenVFRrUqfLbM7p6Po2vi5slhs5eMefF/H6EiA=", "41": "Pr3YHeeG61I1iNFa1Aq1eYv/Iy/yFMGVUpd32W5REVmLZObJsJJBASgjWDfgoy/oz/YsDdrymtdyDHeUc1cF82i9wDLwLorwKCCJmJ3nLECBZEf3bTeU0pjYBb/km1FdBa4/IVhoo5ZrjvZzK9FkS3zYOCFDd41pdZvzeiiHERUYNvbvFxJ+I/WZqfaY", "42": "dqlRdw9542ZA5zTukACVE4zjG2oct2gINYmmM+JGWxz1VghNta/HbNL/dqR+aDGo7C2p6Mj+UvqDQ6Rha76gET33H743qptpIubJjgRtFDuYx/BgbUHASxHlkFTDyGSsJz63UVUBBcX5kjowsFfYTyELcgZcmPE/VBg5z38jtnpoxtMdjFBn69Ni5tcadExpmT+dnGXQo1mqHSCghv4Ldy3C3XvZT9HgPlk+aTaYnpragqrSmoojRyhzRvXrZpCyq3AEmci/ArrxnThz01cEVkNi5UPE55hHDUm1m5JoRnNw21wMobgMVGFYgpr3any5SaLagw==", "43": "3p2SO5QzJbRca8XusIjklkEMf2yTr2gvHFR/K1tfHDZbqcLepY1W3+Rx7TFZ5Qil7vZhRPikDlUu2KZsyS4KpX3FU29srkZ6+ahw71XdRrTKHQZHGH7RSHdL8PxRMCPAOJ8rzELZd1aq4hEBZIz7ZcFtrftbOUvFb5V93F58gitAHevWrsIEruYMEMSd6xIiCtOZ7f114zMggx3uSx1LvI+0oOs/RjWpftMl", "44": "dCdzEHy70lqmvBdBTIe7nWA1DegwyTbsUYYcs9nrgG5x6MFEypFzu9KTDgpaX1I/OzCbA3BwA4FPGJ79cHItEOHQN6OM1nxqdd7n0WhMnYh+eZWtkWQr2DtoWdfwtZmO7Kns74THH0gBILn3Ssw5fs/PuV/7zto8U9l9lkTMvz/Lsbxr/djLzr3XVxNZZ3nJv89DaUxdy8c=", "45": "TLGZ0aKbYQx1ZThub5siUTruASiy+8vu4wU21CUWp3lwVwNF8KMnuDzFAEl4gfX5zd5T5Kgcm4s0K6ynQ96G4SfKpuHLV00DPX6DYP9PF21wRDui2bsxGs7jhw5v/VtHsZWhq7RBxQFFYlqMoZcHRd7wmMf4AvhzqSMqM4IRwUbxgQin8qdRZ4vphnVL3UwopovZjBI=", "46": "B6yOnshsjpWpA8gGUdGzA6tjthsibDhFkpMPT/q7ijwkLDOjsFqgmYbeMHYJYES+/L+TxvYeVP1Loq393YNZ2UMWRb8NFuSUgvIbqWGAWhQ+rv2mmjZTxGAOJMhoaFAyTk1j6+KN+V4dUdaWKmZTlkZyf3SFlsv5W8VqI1YQBCKwfCCsp44MuGmhsY1msUi2C9FN+8qIapMODypZgbCDid4GP41tA+2O2d+hHD08nZsR7jdb7x4UdQ1drFUOIgUu7A==", "47": "rVRpBGB/syJ58bHb4Wnf6Az6S8eY0Rpa4Mlp5MfCSw7GID4ncvG6Dr+4kERJwjShdN0wcOdPF+zB+byhbCtr3GGBrND69BW7S03qjTbmUYY2gQYBZsLP", "48": "0eS3EINoXslKp0gxtS0RwpNuNPJ+We+K1MJo1PABSmXeMe9gp/B9IyKIFHa5lqR2HIcBvcmaFlhkvvn22ufiIabLRRScGT6M269fwM6klvcCTitF8YUsXePCyxXiFa3SxWPt8fqE3HpV5F6InEIUkQXEPRoeGmDxckx21g0=", "49": "yXIrMEzccnamhlGeny2+gntXtuzPeEWpn7VqeTb1Nxh/WeMh5QuI71COVESKdw4ML2Sj0q5antDBO37IGqoeQg19vwN6KbhofWr1tl7G7EMoXR9ugvrMRJdWUBjxDeSCzQ1ijdTj/VmefcT0sz9b+5BhroHcjVaRFbrcNtj86vhZmHE7Ldp7NooSJrygV2RlwxcR3ESxAwZbK1GZCnQtxTEblN+pFeVRbU/NY9p1UStZQ6v8JMltBdf/oiWdgEuiVD19WR0VSXCxOASNlhtflr4C8y4=", "50": "cqe+sscALum0672nE1VZ5oErn1xMcffiD3q0QKqTQnqlAa8cJyN7js8L3Tywwyjv4DP9Wxu/uGTEthkg+C7a1QcZvryMA1QjGT28pfps9b5Gkm+X798bbRL+lo+VSAmExHN4syobkqcSnmg05t1BvHcg9YajlxMtppE5GD0XsEl5T06Ff13JGbQwozRHVwOBH3sknSSOPo5LIVAbwi471cuKnS2lVdMCVYSqo0VP9ciythkfO+BM", "51": "Ba8gWaF+CgbbN1mIzNQeJ9ipWZDtCALb7zQmydYD0jOuVrHxIa+0ZyieHl0+Ial3C3gFX9vLCvSvvirpaLWTImcNlZPVbk15jvIyMlsnViYyRj0gYTEoabDcrQ6T15A8zn4eSPmmP18J/5vxAKUoM1hE63kixiuHqfqKAycK8lDeeXevxl7k9zYI+zslokYWPzRbA+IW9Z3nO3psBHnoWaQJW64s/WgCwHJA+6E66FuLhPs5aDFWCkdzFYKsUS4yTG8NTpsi+O3hXVVcyG6DMVg1CSA7JJsAezc+7WvJlbxAS05GLjqhlAsU"};
+let LANG = (() => { try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'ru' || q === 'en') { localStorage.setItem(APP + '-lang', q); return q; } const v = localStorage.getItem(APP + '-lang'); if (v === 'ru' || v === 'en') return v; } catch (e) {} return 'ru'; })();
+let G = 'f'; try { G = localStorage.getItem(APP + '-g') === 'm' ? 'm' : 'f'; } catch (e) {}
+let T = I18N[LANG];
+function plural(n, a, b, c) { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? b : c; }
+const Q = () => QS[LANG].map(([k, l, q]) => ({k, l, q: typeof q === 'string' ? q : q[G], g: typeof q !== 'string', pull: k === 'pull', rate: k === 'rate'}));
+// Surprises are stored scrambled and decoded only once their Saturday has opened.
+const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const mb = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return (t ^ t >>> 14) >>> 0; };
+function surprise(i) {
+  if (!(i in SUR) || opensAt(i) > now().getTime()) return null;
+  try { const s = atob(SUR[i]), r = mb(fnv(APP + ':' + i)), u = new Uint8Array(s.length); for (let k = 0; k < s.length; k++) u[k] = s.charCodeAt(k) ^ (r() & 255); const o = JSON.parse(new TextDecoder().decode(u)); return {k: 'sur', l: LANG === 'en' ? 'Surprise' : 'Сюрприз', q: o[LANG], note: !!o.note, sur: true}; } catch (e) { return null; }
+}
+const steps = i => { const q = Q(), s = surprise(i); return s ? [...q.slice(0, -1), s, q[q.length - 1]] : q; };
+const KEY = APP + (SANDBOX ? '-sandbox' : '') + '-2027';
+const fresh = () => ({started: false, first: null, e: {}, list: [], tab: 'sat', step: -1, view: null, ui: {}});
+let S = fresh();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
+S.step = -1;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+function openIdx(d) { const t = d.getTime(); for (let i = 0; i < 52; i++) if (opensAt(i) <= t && t < closesAt(i)) return i; return -1; }
+const lastIdx = d => { let r = -1; for (let i = 0; i < 52; i++) if (opensAt(i) <= d.getTime()) r = i; return r; };
+const nextIdx = d => { for (let i = 0; i < 52; i++) if (opensAt(i) > d.getTime()) return i; return -1; };
+const ent = i => S.e[i] || (S.e[i] = {a: {}, pull: [], rate: 0, done: false});
+const fno = i => `OS ${String(i + 1).padStart(3, '0')}`;
+const hm = m => m == null ? '—' : `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+// Minutes since the start of the day the window opened (a Sunday landing adds 24 h), so a late landing still counts.
+const baseOf = i => dayStart(new Date(opensAt(i))).getTime();
+const minutesOf = (d, i) => Math.round((d.getTime() - baseOf(i)) / 6e4);
+function status(i, d) {
+  const e = S.e[i];
+  if (e && e.done) return 'done';
+  if (i === openIdx(d)) return 'now';
+  if (opensAt(i) > d.getTime()) return 'future';
+  if (S.first === null || i < S.first) return 'pre';
+  return 'miss';
+}
+function answerOf(i, q) {
+  const e = ent(i);
+  if (q.rate) return e.rate ? `${e.rate} / 5` : '';
+  if (q.pull) return [...e.pull.map(p => PULLS[LANG].find(x => x[0] === p)?.[1]), e.a.pull].filter(Boolean).join(' · ');
+  return e.a[q.k] || '';
+}
+function stats(d) {
+  const c = []; if (S.first !== null) for (let i = S.first; i <= lastIdx(d); i++) if (status(i, d) !== 'now' || ent(i).done) c.push(i);
+  const done = c.filter(i => S.e[i] && S.e[i].done), rated = done.filter(i => S.e[i].rate);
+  const avg = rated.length ? (rated.reduce((s, i) => s + S.e[i].rate, 0) / rated.length).toFixed(1).replace('.', LANG === 'ru' ? ',' : '.') : '—';
+  const pc = PULLS[LANG].map(([k, t]) => [t, done.filter(i => S.e[i].pull.includes(k)).length]).sort((a, b) => b[1] - a[1]);
+  const dur = i => (S.e[i].t1 != null && S.e[i].t2 != null) ? Math.max(0, S.e[i].t2 - S.e[i].t1) : 0;
+  return {c, done, miss: c.length - done.length, avg, pc, hours: Math.round(done.reduce((m, i) => m + dur(i), 0) / 60), longest: done.length ? Math.round(Math.max(...done.map(dur)) / 60) : 0};
+}
+// Window views for the porthole: clouds from above, mountains, sea. Colours come from CSS variables set per time of day.
+let VIEWN = 0;
+function viewSVG(kind) {
+  const gid = 'seaG' + (++VIEWN);
+  const puff = (y, r, n, seed) => { let s = seed, p = `M-10 140 L-10 ${y}`; for (let i = 0; i <= n; i++) { s = (s * 16807) % 2147483647; const x = -10 + i * (120 / n), rr = r * (0.7 + (s / 2147483647) * 0.6); p += ` A${rr} ${rr} 0 0 1 ${(x + 120 / n).toFixed(1)} ${y}`; } return p + ' L110 140 Z'; };
+  const small = (x, y, w) => `<g fill="var(--c1)"><ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w * .32}"/><circle cx="${x - w * .35}" cy="${y - w * .12}" r="${w * .3}"/><circle cx="${x + w * .1}" cy="${y - w * .25}" r="${w * .38}"/><circle cx="${x + w * .5}" cy="${y - w * .05}" r="${w * .25}"/></g>`;
+  if (kind === 'clouds') return `<svg viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
+    ${small(26, 46, 13)}${small(76, 30, 9)}
+    <path d="${puff(98, 9, 7, 7)}" fill="var(--c2)"/>
+    <path d="${puff(108, 12, 5, 3)}" fill="var(--c1)"/>
+    <path d="${puff(122, 14, 4, 11)}" fill="var(--c2)" opacity=".55"/></svg>`;
+  if (kind === 'mountains') return `<svg viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
+    ${small(70, 34, 10)}
+    <path d="M-5 140 L-5 96 L12 78 L22 88 L38 66 L52 84 L64 72 L80 90 L92 80 L105 92 L105 140Z" fill="var(--m1)"/>
+    <path d="M-5 140 L-5 108 L18 86 L30 98 L46 80 L62 104 L76 90 L92 110 L105 100 L105 140Z" fill="var(--m2)"/>
+    <path d="M18 86 L24 92 L21 93 L18 90 L15 92 L13 90Z M46 80 L53 89 L49 88 L46 91 L43 88 L40 87Z M76 90 L81 95 L78 96 L76 94 L73 96Z" fill="var(--sn)"/>
+    <path d="M-5 140 L-5 122 L14 112 L30 120 L48 108 L66 122 L84 114 L105 124 L105 140Z" fill="var(--m3)"/></svg>`;
+  return `<svg viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true">
+    ${small(24, 40, 11)}${small(78, 54, 8)}
+    <rect x="0" y="90" width="100" height="50" fill="url(#${gid})"/>
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--s1)"/><stop offset="1" stop-color="var(--s2)"/></linearGradient></defs>
+    <rect x="0" y="89.6" width="100" height=".8" fill="var(--gl)" opacity=".55"/>
+    <g fill="none" stroke="var(--gl)" stroke-width=".7" stroke-linecap="round" opacity=".55"><path d="M8 100 q2 -1.6 4 0 q2 1.6 4 0" /><path d="M30 98 q2 -1.6 4 0 q2 1.6 4 0" /><path d="M60 101 q2 -1.6 4 0 q2 1.6 4 0" /><path d="M82 99 q2 -1.6 4 0 q2 1.6 4 0" /><path d="M16 108 q2 -1.6 4 0 q2 1.6 4 0" /><path d="M46 106 q2 -1.6 4 0 q2 1.6 4 0" /><path d="M72 110 q2 -1.6 4 0 q2 1.6 4 0" /><path d="M6 118 q2 -1.6 4 0 q2 1.6 4 0" /><path d="M36 116 q2 -1.6 4 0 q2 1.6 4 0" /><path d="M62 120 q2 -1.6 4 0 q2 1.6 4 0" /><path d="M86 117 q2 -1.6 4 0 q2 1.6 4 0" /><path d="M20 128 q2 -1.6 4 0 q2 1.6 4 0" /><path d="M52 130 q2 -1.6 4 0 q2 1.6 4 0" /><path d="M78 127 q2 -1.6 4 0 q2 1.6 4 0" /></g>
+    <g transform="translate(64 80)"><path d="M0 9 L14 9 L11.5 12 L2.5 12Z" fill="var(--m2)"/><path d="M7 0 L7 8.4 L1.5 8.4Z" fill="var(--c1)"/><path d="M8 1.5 L8 8.4 L12.5 8.4Z" fill="var(--c1)" opacity=".85"/><rect x="6.9" y="0" width=".5" height="9" fill="var(--m2)"/></g>
+  </svg>`;
+}
+// Each flight goes somewhere new: clouds, mountains and sea take turns from Saturday to Saturday.
+const viewOf = i => ['clouds', 'mountains', 'sea'][((i % 3) + 3) % 3];
+// The sky behind the window follows the time of day: night, dawn, day, sunset, dusk.
+const skyOf = d => { const h = d.getHours(); return h < 5 || h >= 22 ? 'night' : h < 8 ? 'dawn' : h < 17 ? 'day' : h < 20 ? 'sunset' : 'dusk'; };
+function porthole(cls, text, sky, shadeText, view = 'clouds') {
+  const day = sky === 'day';
+  let s = 12345; const g = () => (s = s * 16807 % 2147483647) / 2147483647; let stars = '';
+  if (sky === 'night' || sky === 'dusk' || sky === 'sunset') for (let k = 0; k < 14; k++) stars += `<i class="star" style="left:${(g() * 90 + 5).toFixed(1)}%;top:${(g() * 40 + 4).toFixed(1)}%"></i>`;
+  return `<div class="port ${cls}" id="port" data-focus aria-hidden="true"><div class="glass${sky && sky !== 'sunset' ? ' ' + sky : ''}">${stars}${sky === 'night' ? '<i class="moon"></i>' : ''}${sky === 'day' ? '<i class="sun" style="top:12%"></i>' : sky === 'dawn' ? '<i class="sun" style="top:58%;left:56%"></i>' : ''}<div class="view">${viewSVG(view)}</div>${text ? `<div class="wtext">${text}</div>` : ''}</div><div class="glass" style="background:none"><div class="shade">${shadeText ? `<div class="stext">${shadeText}</div>` : ''}</div></div></div>`;
+}
+function pass(i, d, opts = {}) {
+  const e = S.e[i] || {}, sat = SATS[i], live = i === openIdx(d);
+  const dur = e.t1 != null && e.t2 != null ? e.t2 - e.t1 : (e.t1 != null && live ? minutesOf(d, i) - e.t1 : null);
+  const durS = dur == null ? '—' : T.hm(Math.floor(Math.max(0, dur) / 60), Math.max(0, dur) % 60);
+  const lab = k => k === 't1' ? T.fUp : T.fDown;
+  const tf = (k, v) => !opts.edit ? `<b>${hm(v)}</b>` : S.ui.et ? `<input type="time" data-time="${k}" value="${v == null ? '' : hm(v)}" aria-label="${lab(k)}">` : `<button class="tb" data-act="et" aria-label="${lab(k)}: ${hm(v)}">${hm(v)}</button>`;
+  const bags = S.list.filter(x => x.sat === i).length;
+  return `<div class="pass">${e.done ? `<span class="stamp">${T.arrived}</span>` : ''}
+    <div class="main"><div class="ph"><span class="air">${T.air}</span><span class="fl">${fno(i)}</span></div>
+      <div class="route"><div class="c"><small>${T.from}</small>${T.morning}</div><div class="pl" aria-hidden="true">✈</div><div class="c" style="text-align:right"><small>${T.to}</small>${T.evening}</div></div>
+      <div class="f3"><div class="fld"><small>${T.fDate}</small><b>${T.short(sat)}</b></div><div class="fld"><small>${T.fUp}</small>${tf('t1', e.t1)}</div><div class="fld"><small>${T.fDown}</small>${tf('t2', e.t2)}</div></div>
+      <div class="f3" style="margin-top:8px"><div class="fld"><small>${T.fOff}</small><b>${durS}</b></div><div class="fld"><small>${T.fFun}</small><b>${T.fun}</b></div><div class="fld"><small>${T.fBag}</small><b>${T.places(bags)}</b></div></div>
+    </div>
+    <div class="stub"><div class="seat">${T.seatL}<b>${T.seat}</b></div><div class="bars" aria-hidden="true"></div></div></div>`;
+}
+function flowView(i) {
+  const st = steps(i), q = st[S.step], e = ent(i);
+  const dots = `<div class="dots" aria-hidden="true">${st.map((_, j) => `<i class="${j <= S.step ? 'on' : ''}"></i>`).join('')}</div>`;
+  let body = '';
+  if (q.rate) body = `<div class="rate" role="group" aria-label="${esc(q.q)}">${[1,2,3,4,5].map(n => `<button data-rate="${n}" aria-pressed="${e.rate === n}">${n}</button>`).join('')}</div><div class="rate-l"><span>${T.rateL[0]}</span><span>${T.rateL[1]}</span></div>`;
+  else if (q.pull) body = `<div class="chips">${PULLS[LANG].map(([k, t]) => `<button class="chip" data-pull="${k}" aria-pressed="${e.pull.includes(k)}">${t}</button>`).join('')}</div><textarea id="ta" placeholder="${T.ph2}" aria-label="${esc(q.q)}">${esc(e.a.pull)}</textarea>`;
+  else body = `<textarea id="ta" placeholder="${T.ph}" aria-label="${esc(q.q)}">${esc(e.a[q.k])}</textarea>`;
+  const nav = `<div class="nav"><button class="btn ghost" data-act="back">${S.step ? T.back : T.close}</button><button class="btn" data-act="next">${S.step === st.length - 1 ? T.save : T.next}</button></div>`;
+  if (q.sur && !(S.ui.env || {})[i]) return `<section class="pocket" data-focus>${dots}<span class="tag">${T.surTag}</span><div class="on2" style="font-size:14px">${T.pocketL}</div>
+    <div class="seatb" id="seatb"><button class="env" data-act="env" aria-label="${T.envBtn}"><span>${fno(i)}</span></button><div class="mesh" aria-hidden="true"></div></div>
+    <div class="nav"><button class="btn ghost" data-act="back">${T.back}</button><button class="btn" data-act="env">${T.envBtn}</button></div></section>`;
+  if (q.sur) return `<section class="pocket" data-focus>${dots}<span class="tag">${T.surTag}</span><div class="on2" style="font-size:14px">${T.pocketL}</div><div class="q">${esc(q.q)}</div>${body}${nav}</section>`;
+  return `<section class="card log" data-focus>${dots}<div class="lbl">${T.logL} · ${esc(q.l)}</div><div class="q">${esc(q.q)}</div>${body}${nav}</section>`;
+}
+function journal(i) { return `<div class="ans">${steps(i).map(q => { const v = answerOf(i, q); return v ? `<div><b>${esc(q.l)}</b>${esc(v)}</div>` : ''; }).join('')}</div>`; }
+const bagForm = () => `<form class="add" data-form><input type="text" maxlength="140" placeholder="${T.bagPh}" aria-label="${T.bagAria}" enterkeyhint="done"><button class="btn">${T.bagBtn}</button></form>`;
+function prevNote(i) {
+  if (i < 1) return ''; const p = surprise(i - 1), e = S.e[i - 1];
+  return p && p.note && e && e.a.sur ? `<section class="pocket"><div class="on2" style="font-size:14px">${T.noteL}</div><div class="q" style="margin-bottom:0">${esc(e.a.sur)}</div></section>` : '';
+}
+function satTab(d) {
+  const i = openIdx(d);
+  if (i < 0) {
+    const n = nextIdx(d); if (n < 0) return `<section class="card"><h2>${LANG === 'en' ? 'All flights of the year are behind you' : 'Все рейсы года позади'}</h2><p class="muted">${LANG === 'en' ? 'The board keeps every one of them.' : 'Табло хранит каждый из них.'}</p></section>`;
+    const days = Math.max(1, Math.round((dayStart(new Date(opensAt(n))) - dayStart(d)) / DAY));
+    return `<div class="note">${T.nextIn(days)}</div>${pass(n, d)}${porthole('', '', 'day', n === 0 ? T.boarding0(T.date(new Date(opensAt(0)))) : T.boarding, viewOf(n))}`;
+  }
+  const e = ent(i), sat = d.getDay() === 6;
+  const head = `<div class="note">${i === 0 && d < SATS[0] ? T.early : sat ? T.todaySat : T.openTill}</div>`;
+  if (S.step >= 0) return head + flowView(i);
+  if (e.done) return head + pass(i, d, {edit: true}) + `<section class="card"><h2>${T.doneH}</h2><p class="muted">${T.doneP}</p>${journal(i)}<div class="nav"><button class="btn ghost" data-act="edit">${T.edit}</button><button class="btn ghost" data-act="restart">${S.ui.rst ? T.restartQ : T.restart}</button></div></section>`;
+  if (e.t1 == null) return head + prevNote(i) + pass(i, d, {edit: true}) + porthole('half', '', skyOf(d), '', viewOf(i)) + `<section class="card"><p>${T.takeoffP}</p><button class="btn wide" data-act="takeoff">${T.takeoff}</button></section>`;
+  if (e.t2 == null) {
+    const m = Math.max(0, minutesOf(d, i) - e.t1);
+    return head + prevNote(i) + pass(i, d, {edit: true}) + `<section class="card" style="background:var(--bg2);color:var(--on)"><div class="live">${T.inFlight(Math.floor(m / 60), m % 60)}</div><p class="on2" style="margin:6px 0 12px">${T.bagHint}</p>${bagForm()}</section>
+      <section class="card"><p>${T.landP}</p><button class="btn wide" data-act="land">${T.land}</button></section><div class="row" style="justify-content:center"><button class="linkbtn" data-act="untakeoff">${T.untakeoff}</button></div>`;
+  }
+  return head + pass(i, d, {edit: true}) + porthole('', '', skyOf(d), `<div>${T.howFlight}</div>`, viewOf(i)) + `<div class="row" style="justify-content:center"><button class="btn" data-act="open">${T.raise}</button></div><div class="row" style="justify-content:center"><button class="linkbtn" data-act="unland">${T.unland}</button></div>`;
+}
+function bagTab(d) {
+  const claim = !(d.getDay() === 6 && d.getHours() >= 4), open = openIdx(d) >= 0;
+  const items = S.list.slice().sort((a, b) => a.t - b.t);
+  return `<section class="card"><h2>${claim ? T.claimH : T.bagH}</h2><p class="muted">${claim ? T.bagClaim : T.bagSat}</p>${open ? bagForm() : ''}
+    ${items.length ? `<div class="tags">${items.map(it => `<label class="ltag ${it.done ? 'done' : ''}">${claim ? `<input type="checkbox" data-chk="${it.id}" ${it.done ? 'checked' : ''} aria-label="${T.got}">` : ''}<span>${esc(it.text)}<small>${fno(it.sat)} · ${T.short(SATS[it.sat])}</small></span><button type="button" class="x" data-del="${it.id}" aria-label="${esc(T.del(it.text))}">×</button></label>`).join('')}</div><div style="display:grid;gap:10px;margin-top:16px">${claim && items.some(x => x.done) ? `<button class="btn ghost wide" data-act="cleardone">${T.clear}</button>` : ''}<button class="btn ghost wide" data-act="clearall">${S.ui.clrAll ? T.clearAllQ : T.clearAll}</button></div>` : `<p class="muted" style="margin:14px 0 0">${T.bagEmpty}</p>`}</section>`;
+}
+const FLAPN = () => Math.max(...Object.values(T.ST).map(x => x.length));
+const flap = (t, cls, anim) => `<span class="st ${cls}${anim ? ' flip' : ''}" style="--n:${FLAPN()}" aria-label="${esc(t)}">${[...t.padEnd(FLAPN(), ' ')].map((c, j) => `<span aria-hidden="true" style="animation-delay:${j * 35}ms">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('')}</span>`;
+function boardTab(d) {
+  const s = stats(d), cur = openIdx(d) >= 0 ? openIdx(d) : Math.max(0, nextIdx(d) < 0 ? 51 : nextIdx(d));
+  const all = S.ui.allRows, from = all ? 0 : Math.max(0, cur - 5), to = all ? 51 : Math.min(51, cur + 4);
+  let rows = '';
+  for (let i = from; i <= to; i++) {
+    const st = status(i, d), e = S.e[i] || {};
+    const [t, cls] = st === 'done' ? [T.ST.done, 'ok'] : st === 'miss' ? [T.ST.miss, 'no'] : st === 'now' ? [e.t1 != null && e.t2 == null ? T.ST.fly : T.ST.now, ''] : st === 'pre' ? [T.ST.pre, 'dim'] : [T.ST.fut, 'dim'];
+    const dd = SATS[i]; rows += `<button class="br${i === cur ? ' cur' : ''}" data-w="${i}"><span>${String(dd.getDate()).padStart(2, '0')}.${String(dd.getMonth() + 1).padStart(2, '0')}</span><span>${fno(i)}</span>${flap(t, cls, i === cur)}</button>`;
+  }
+  const pmax = Math.max(1, ...s.pc.map(p => p[1])), [f1, f2] = T.sFl(s.done.length, s.c.length, s.miss);
+  const sel = S.view || 'moment', sq = Q().find(q => q.k === sel) || Q()[0];
+  const list = s.done.slice().reverse().map(i => { const v = answerOf(i, sq); return v ? `<div><b>${T.date(SATS[i])}</b>${esc(v)}</div>` : ''; }).join('');
+  return `<section class="board" data-focus><div class="row" style="justify-content:space-between;margin:0 2px 10px"><span class="disp" style="font-size:22px;color:#e9e6ef">${T.board}</span><span style="font:12px ui-monospace,Menlo,monospace;color:var(--flap)">${hm(d.getHours() * 60 + d.getMinutes())}</span></div><div class="bh"><span>${T.bDate}</span><span>${T.bFl}</span><span>${T.bSt}</span></div>${rows}<button class="linkbtn" data-act="rows">${all ? T.fold : T.all}</button></section>
+  <section><div class="deckh"><span class="lbl" style="color:var(--flap)">${T.passesH} · ${s.done.length}</span>${s.done.length > 1 ? `<button class="linkbtn" style="padding:0" data-act="deck">${S.ui.deck ? T.deckClose : T.deckOpen}</button>` : ''}</div>${!s.done.length ? `<p class="note" style="margin:8px 0 0">${T.passesE}</p>` : S.ui.deck && s.done.length > 1 ? `<div class="minis">${s.done.slice().reverse().map((i, k) => { const e = S.e[i], m = e.t1 != null && e.t2 != null ? Math.max(0, e.t2 - e.t1) : 0; return `<button class="mini" data-w="${i}" style="--k:${k}" aria-label="${fno(i)} · ${T.date(SATS[i])}"><span class="mm"><span class="mf">${fno(i)}</span><span class="md">${T.short(SATS[i])}</span><span class="mh">${T.fOff}: ${T.hm(Math.floor(m / 60), m % 60)}</span></span><span class="mb" aria-hidden="true"></span><span class="ms" aria-hidden="true">${T.arrived}</span></button>`; }).join('')}</div>` : `<button class="deck" data-act="deck" style="--n:${s.done.length}" aria-expanded="false" aria-label="${T.passesH}">${s.done.slice().reverse().slice(0, 5).map((i, k) => pass(i, d).replace('<div class="pass">', `<div class="pass" style="--k:${k};--r:${k ? ((k % 2 ? 1 : -1) * (1 + k % 3 * 0.8)).toFixed(1) : 0}deg;z-index:${60 - k}">`)).join('')}</button>`}</section>
+  <section class="card"><div class="figs"><div class="fig2"><div class="n">${T.h(s.hours)}</div><div class="t">${T.sHours}</div></div><div class="fig2"><div class="n">${f1}</div><div class="t">${f2}</div></div><div class="fig2"><div class="n">${s.avg}</div><div class="t">${T.sAvg}</div></div><div class="fig2"><div class="n">${T.h(s.longest)}</div><div class="t">${T.sLong}</div></div></div></section>
+  <section class="card"><div class="lbl">${T.pullsH}</div><div class="hb">${s.pc.map(([t, n]) => `<div class="hbar"><span>${t[0].toUpperCase() + t.slice(1)}</span><span class="v">${n}</span><span class="tr"><i style="width:${n / pmax * 100}%"></i></span></div>`).join('')}</div></section>
+  <section class="card"><div class="lbl">${T.logsH}</div><div class="chips" style="margin-top:10px">${Q().filter(q => !q.rate).map(q => `<button class="chip" data-view="${q.k}" aria-pressed="${q.k === sel}">${q.l}</button>`).join('')}</div><div class="ans">${list || `<p class="muted">${T.empty}</p>`}</div></section>
+  ${settings()}`;
+}
+const langSeg = () => `<div class="seg dk" role="group" aria-label="${T.langL}"><button data-lang="ru" aria-pressed="${LANG === 'ru'}" lang="ru">RU</button><button data-lang="en" aria-pressed="${LANG === 'en'}" lang="en">EN</button></div>`;
+const genderSeg = () => `<div class="seg dk" role="group" aria-label="${T.gL}"><button data-g="f" aria-pressed="${G === 'f'}">${T.gF}</button><button data-g="m" aria-pressed="${G === 'm'}">${T.gM}</button></div>`;
+function settings() {
+  return `<section class="card set"><h2 style="font-size:22px">${T.setH}</h2>
+    <p class="muted" style="margin:0">${T.bakP}</p>
+    <div class="row"><button class="btn ghost" data-act="bak">${T.bak}</button><label class="btn ghost" style="display:inline-flex;align-items:center"><span>${T.imp}</span><input class="vh" type="file" id="fImp" accept=".json,application/json"></label></div>
+    <div class="msg" id="msg" role="status"></div>
+    <p class="muted" style="margin:0">${T.remP}</p><div><button class="btn ghost" data-act="ics">${T.rem}</button></div>
+    <p class="muted" style="margin:0;font-size:13px">${T.privacy}</p></section>`;
+}
+const header = () => `<div class="top"><div class="bar"><a class="home" href="../${LANG === 'en' ? '?lang=en' : ''}">${T.home}</a><div class="prefs">${langSeg()}${LANG === 'ru' ? genderSeg() : ''}</div></div><h1>${T.title}</h1></div>`;
+function cover() {
+  const d = now(), f = T.firstFlight(T.date(SATS[0]));
+  return `${header()}${porthole('half', '', skyOf(d))}
+  <section class="card"><h2>${T.coverH}</h2>${T.coverP.map(p => `<p>${p}</p>`).join('')}<p class="muted">${T.coverNote}</p>${d.getTime() < opensAt(0) ? `<p style="font-weight:600">${f}</p>` : ''}<button class="btn wide" data-act="start">${T.start}</button></section>`;
+}
+function render(keep) {
+  const y = window.scrollY, d = now(); T = I18N[LANG]; document.documentElement.lang = LANG; document.title = T.title;
+  const mf = document.getElementById('mf'); if (mf) mf.href = LANG === 'en' ? 'manifest-en.webmanifest' : 'manifest.webmanifest';
+  if (typeof sandboxRender === 'function') sandboxRender(d);
+  const app = document.getElementById('app');
+  if (!S.started) { app.innerHTML = cover(); if (keep) window.scrollTo(0, y); return; }
+  const cnt = S.list.filter(x => !x.done).length;
+  app.innerHTML = `${header()}
+    <nav class="tabs" role="tablist">${[['sat', 0], ['sun', 1], ['year', 2]].map(([k, n]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${T.tabs[n]}${k === 'sun' && cnt ? `<span class="badge">${cnt}</span>` : ''}</button>`).join('')}</nav>
+    ${S.tab === 'sat' ? satTab(d) : S.tab === 'sun' ? bagTab(d) : boardTab(d)}`;
+  const dk = app.querySelector('.deck'), dp = dk && dk.querySelector('.pass'); if (dp) dk.style.setProperty('--h', dp.offsetHeight + 'px');
+  if (keep) { window.scrollTo(0, y); return; }
+  const c = app.querySelector('[data-focus]') || app.querySelector('.card'); if (c && c.getBoundingClientRect().top < 0) c.scrollIntoView({block: 'start'});
+}
+function keepText() {
+  const ta = document.getElementById('ta'), i = openIdx(now());
+  if (!ta || i < 0 || S.step < 0) return;
+  const q = steps(i)[S.step]; ent(i).a[q.pull ? 'pull' : q.k] = ta.value.trim();
+}
+function sheet(i) {
+  const el = document.createElement('div'); el.className = 'sheet'; const st = status(i, now());
+  el.innerHTML = `<section class="card" role="dialog" aria-modal="true" aria-label="${fno(i)}"><h2>${fno(i)} · ${T.date(SATS[i])}</h2>${st === 'done' ? pass(i, now()) + journal(i) : `<p class="muted">${T.sheet[st === 'future' ? 'fut' : st]}</p>`}<div class="nav"><span></span><button class="btn" data-close>${T.close}</button></div></section>`;
+  el.addEventListener('click', ev => { if (ev.target === el || ev.target.closest('[data-close]')) el.remove(); });
+  document.body.appendChild(el); el.querySelector('[data-close]').focus();
+}
+function msg(t) { const m = document.getElementById('msg'); if (m) m.textContent = t; }
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+function ics() {
+  const u = location.href.split('#')[0].split('?')[0];
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Okoshki//Subboty//RU','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:subboty-${Date.now()}@okoshki.space`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}`,'DTSTART:20270102T200000','DURATION:PT15M','RRULE:FREQ=WEEKLY;BYDAY=SA;UNTIL=20271226T000000',`SUMMARY:${T.remSum}`,`DESCRIPTION:${u}`,`URL:${u}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${T.title}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'];
+  download('subboty.ics', lines.join('\r\n'), 'text/calendar');
+}
+const app = document.getElementById('app');
+app.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.id === 'fImp' && t.files && t.files[0]) { const fr = new FileReader(); fr.onload = () => { try { const o = JSON.parse(fr.result); if (!o || o.app !== APP || typeof o.data !== 'object') throw 0; S = Object.assign(fresh(), o.data, {step: -1}); save(); render(); msg(T.impOk); } catch (e) { msg(T.impBad); } }; fr.readAsText(t.files[0]); return; }
+  if (!t.dataset.time) return; const i = openIdx(now()); if (i < 0 || !t.value) return;
+  const [h, m] = t.value.split(':').map(Number); let v = Math.round((dayStart(now()).getTime() - baseOf(i)) / 6e4) + h * 60 + m;
+  if (t.dataset.time === 't2' && ent(i).t1 != null && v < ent(i).t1) v += 1440;
+  ent(i)[t.dataset.time] = v; S.ui.et = false; save(); render(true);
+});
+app.addEventListener('click', ev => {
+  const b = ev.target.closest('button,input[type=checkbox]'); if (!b) return;
+  const d = now(), i = openIdx(d);
+  if (b.dataset.w !== undefined) return sheet(+b.dataset.w);
+  const ask = S.ui.clrAll, askR = S.ui.rst; S.ui.clrAll = false; S.ui.rst = false;
+  const moves = b.dataset.tab || ['next', 'back', 'start', 'edit', 'takeoff', 'land', 'untakeoff', 'unland'].includes(b.dataset.act);
+  if (b.dataset.tab) { keepText(); S.tab = b.dataset.tab; }
+  else if (b.dataset.view) S.view = b.dataset.view;
+  else if (b.dataset.lang) { keepText(); LANG = b.dataset.lang; try { localStorage.setItem(APP + '-lang', LANG); } catch (e) {} }
+  else if (b.dataset.g) { keepText(); G = b.dataset.g; try { localStorage.setItem(APP + '-g', G); } catch (e) {} }
+  else if (b.dataset.chk) { const it = S.list.find(x => x.id === b.dataset.chk); if (it) it.done = b.checked; }
+  else if (b.dataset.del) S.list = S.list.filter(x => x.id !== b.dataset.del);
+  else if (b.dataset.act === 'cleardone') S.list = S.list.filter(x => !x.done);
+  else if (b.dataset.act === 'clearall') { if (ask) S.list = []; else S.ui.clrAll = true; }
+  else if (b.dataset.pull) { const e = ent(i), k = b.dataset.pull; e.pull = e.pull.includes(k) ? e.pull.filter(x => x !== k) : [...e.pull, k]; keepText(); }
+  else if (b.dataset.rate) ent(i).rate = +b.dataset.rate;
+  else if (b.dataset.act === 'edit') S.step = 0;
+  else if (b.dataset.act === 'next') { keepText(); if (S.step === steps(i).length - 1) { ent(i).done = true; S.step = -1; } else S.step++; }
+  else if (b.dataset.act === 'back') { keepText(); S.step--; }
+  else if (b.dataset.act === 'start') { S.started = true; S.first = i >= 0 ? i : nextIdx(d); }
+  else if (b.dataset.act === 'takeoff') ent(i).t1 = minutesOf(d, i);
+  else if (b.dataset.act === 'untakeoff') { ent(i).t1 = null; ent(i).t2 = null; }
+  else if (b.dataset.act === 'unland') ent(i).t2 = null;
+  else if (b.dataset.act === 'restart') { if (askR) { const e = ent(i); e.t1 = null; e.t2 = null; e.done = false; S.step = -1; window.scrollTo(0, 0); } else S.ui.rst = true; }
+  else if (b.dataset.act === 'land') ent(i).t2 = Math.max(ent(i).t1 ?? 0, minutesOf(d, i));
+  else if (b.dataset.act === 'et') S.ui.et = true;
+  else if (b.dataset.act === 'rows') S.ui.allRows = !S.ui.allRows;
+  else if (b.dataset.act === 'deck') S.ui.deck = !S.ui.deck;
+  else if (b.dataset.act === 'bak') { const k = S.step; S.step = -1; download(`subboty-2027-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({app: APP, v: 1, saved: new Date().toISOString(), data: S}, null, 1), 'application/json'); S.step = k; msg(T.bakOk); return; }
+  else if (b.dataset.act === 'ics') { ics(); return; }
+  else if (b.dataset.act === 'env') {
+    const sb = document.getElementById('seatb'); if (sb) sb.classList.add('out');
+    setTimeout(() => { S.ui.env = Object.assign({}, S.ui.env, {[i]: true}); save(); render(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1500); return;
+  }
+  else if (b.dataset.act === 'open') {
+    document.getElementById('port').classList.add('up');
+    setTimeout(() => { S.step = 0; save(); render(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1400); return;
+  }
+  else return;
+  save(); render(!moves);
+});
+app.addEventListener('submit', ev => {
+  ev.preventDefault(); const inp = ev.target.querySelector('input[type=text]'), t = inp && inp.value.trim(); if (!t) return;
+  const d = now(), i = openIdx(d) >= 0 ? openIdx(d) : Math.max(0, lastIdx(d));
+  S.list.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), text: t, sat: i, t: Date.now(), done: false}); save(); render(true);
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+});
+
+render();
+setInterval(() => { if (S.step < 0 && !document.querySelector('input:focus,textarea:focus')) render(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.step < 0) render(); });
+if (!SANDBOX && 'serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
