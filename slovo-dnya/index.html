@@ -753,7 +753,12 @@ function setScene(){const s=$('scene');if(!s)return;
 let sceneT=0;addEventListener('resize',()=>{if(THEME!=='neon')return;clearTimeout(sceneT);sceneT=setTimeout(setScene,200)});
 function applyTheme(){THEMES.forEach(k=>document.body.classList.toggle('th-'+k,k===THEME&&k!=='paper'));setScene();
   const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content=THEME==='neon'?'#12052a':THEME==='glass'?'#eef0fb':'#d9ccbb';
-  document.querySelectorAll('.topt').forEach(b=>b.classList.toggle('on',b.dataset.th===THEME))}
+  document.querySelectorAll('.topt').forEach(b=>b.classList.toggle('on',b.dataset.th===THEME));setAppIcon()}
+// the home-screen icon and install manifest follow the chosen design (and language)
+function setAppIcon(){const sfx=THEME==='paper'?'':'-'+THEME;
+  const mf=document.querySelector('link[rel=manifest]');if(mf)mf.href='manifest'+sfx+(LANG==='en'?'-en':'')+'.webmanifest';
+  const ic=document.querySelector('link[rel=icon]');if(ic)ic.href='icon'+sfx+'-192.png';
+  const at=document.querySelector('link[rel=apple-touch-icon]');if(at)at.href='apple-touch-icon'+sfx+'.png'}
 function favSoundStyled(on){const c=audio();if(!c||muted)return;try{const t0=c.currentTime+.01;
   if(THEME==='neon'){if(on){synth(c,t0,523.25,.11,.3);synth(c,t0+.1,783.99,.1,.4)}else synth(c,t0,329.63,.09,.3);return}
   if(THEME==='glass'){if(on){ting(c,t0,1567.98,.1);ting(c,t0+.09,2093,.09)}else ting(c,t0,1046.5,.08);return}
@@ -911,7 +916,7 @@ function applyLang(){
   $('thm').setAttribute('aria-label',t('style'));$('thm').title=t('style');$('back').setAttribute('aria-label',t('undo'));$('back').title=t('undo');$('snd').setAttribute('aria-label',t('sound'));$('snd').title=t('sound');
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
   if(TEST)$('home').style.display='none';else $('home').href='../?lang='+LANG;
-  const mf=document.querySelector('link[rel=manifest]');if(mf)mf.href=LANG==='en'?'manifest-en.webmanifest':'manifest.webmanifest';
+  setAppIcon();
 }
 $('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===LANG)return;
   LANG=b.dataset.l;try{localStorage.setItem('god-lang',LANG)}catch(_){}applyLang();render();
