@@ -3,17 +3,12 @@
 <head>
 <meta name="robots" content="noindex, nofollow">
 <script>
-/* TEST STAND: the calendar thinks today is 1 January 2027 on 7 December 2026, the 2nd on the 8th, and so on, and stops at the end of January.
+/* TEST STAND: time is set with the panel at the bottom of the page.
    Its answers live under 'test:' keys, apart from the real calendar's. Placeholder content only. */
-(()=>{const D=Date,OFF=Math.round((new D(2027,0,1)-new D(2026,11,7))/864e5)*864e5,END=new D(2027,1,1).getTime()-6e4,now=()=>Math.min(D.now()+OFF,END);
-function F(...a){if(!new.target)return new D(now()).toString();return a.length?new D(...a):new D(now())}
-F.prototype=D.prototype;F.now=now;F.UTC=D.UTC;F.parse=D.parse;Object.setPrototypeOf(F,D);window.Date=F;
-const P='test:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
+(()=>{const P='test:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
 S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const td=Object.getOwnPropertyDescriptor(Document.prototype,'title');Object.defineProperty(document,'title',{configurable:true,get(){return td.get.call(this)},set(v){v=String(v).replace(/ · (тест|test)$/,'');td.set.call(this,v+(/[а-яё]/i.test(v)?' · тест':' · test'))}});
 S.clear=function(){for(let i=this.length-1;i>=0;i--){const k=this.key(i);if(k&&k.startsWith(P))r.call(this,k)}};
-addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent=document.documentElement.lang==='en'?'Test stand · placeholders':'Тестовый стенд · заглушки';
-b.style.cssText='position:fixed;left:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:2147483647;pointer-events:none;font:600 11px/1 system-ui,sans-serif;padding:5px 8px;border-radius:99px;background:#ffd84d;color:#3d3100;opacity:.92';document.body.appendChild(b)});
 })();
 </script>
 <meta charset="utf-8">
@@ -85,9 +80,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .glass.night{background:linear-gradient(180deg,#0a0920 0%,#17153f 55%,#27245a 100%)}
 .glass.dawn{background:linear-gradient(180deg,#43558f 0%,#9d92c6 42%,#f2a7a0 74%,#ffd6a3 100%)}
 .glass.dusk{background:linear-gradient(180deg,#131136 0%,#352a66 55%,#844c7c 82%,#d27f69 100%)}
-.glass.night .glass.dawn .glass.dusk .moon{position:absolute;right:22%;top:14%;width:15%;aspect-ratio:1;border-radius:50%;box-shadow:inset -7px 3px 0 0 #f6efd6;transform:rotate(-15deg);filter:drop-shadow(0 0 8px rgba(246,239,214,.5))}
+.moon{position:absolute;right:22%;top:14%;width:15%;aspect-ratio:1;border-radius:50%;box-shadow:inset -7px 3px 0 0 #f6efd6;transform:rotate(-15deg);filter:drop-shadow(0 0 8px rgba(246,239,214,.5))}
 .sun{position:absolute;left:30%;width:18%;aspect-ratio:1;border-radius:50%;background:#fff3c4;box-shadow:0 0 24px 8px rgba(255,236,170,.6)}
-.glass:not(.day):not(.night):not(.dawn):not(.dusk) .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.8}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.8}
 .shade{position:absolute;left:0;right:0;top:0;height:100%;background:repeating-linear-gradient(180deg,#ece7f0 0 14px,#dcd5e3 14px 16px);transition:transform 1.3s cubic-bezier(.4,.1,.2,1)}
 .shade .stext{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;color:#3a2d55;padding:24px;font-family:Yeseva,Georgia,serif;font-size:22px;line-height:1.15}
 .shade .stext .sub{font:500 15px/1.3 Golos,sans-serif;color:#6a6478;max-width:12em}
@@ -222,16 +217,25 @@ textarea{min-height:120px;resize:vertical}
 .sheet{position:fixed;inset:0;z-index:9;background:rgba(10,8,20,.65);display:flex;align-items:flex-end;justify-content:center;padding:16px}
 .sheet .card{width:min(100%,460px);max-height:80svh;overflow:auto}
 
+.wrap{padding-bottom:120px}
+.sbx{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(10,8,20,.96);border-top:1px solid rgba(255,255,255,.14);padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.sbx .now{font-size:13px;color:var(--on);white-space:nowrap;flex-basis:100%;text-align:center}
+.sbx .now b{color:var(--flap);font-weight:600}
+.sbx button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:var(--on);border-radius:10px;padding:6px 10px;font-size:13px;min-height:38px;white-space:nowrap}
+
 </style>
 </head>
 <body>
 <div class="wrap"><main class="app" id="app" aria-live="polite"></main></div>
-
+<div class="sbx" aria-label="Тестовая панель"><span class="now"><b>Тестовый стенд</b> · <span id="sbxNow"></span></span><button id="tHour">+3 часа</button><button id="tDay">+1 день</button><button id="tSat">Суббота →</button><button id="tDemo">Пример</button><button id="tReset">Сначала</button></div>
 <script>
 {
 const APP = 'subboty';
 const SANDBOX = false;
-const now = () => new Date();
+const START = new Date(2026, 11, 31, 20, 0);
+const CLOCK_KEY = 'subboty-stand-off';
+let OFF = 0; try { OFF = +localStorage.getItem(CLOCK_KEY) || 0; } catch (e) {}
+const now = () => new Date(START.getTime() + OFF * 36e5);
 const SANDBOX_TAG = '';
 const DAY = 864e5, HOUR = 36e5;
 const SATS = Array.from({length: 52}, (_, i) => new Date(2027, 0, 2 + 7 * i));
@@ -580,7 +584,30 @@ app.addEventListener('submit', ev => {
   S.list.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), text: t, sat: i, t: Date.now(), done: false}); save(); render(true);
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 });
-
+function sandboxRender(d) { const W = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб']; document.getElementById('sbxNow').textContent = `${W[d.getDay()]}, ${I18N.ru.date(d)} ${d.getFullYear()} · ${hm(d.getHours() * 60 + d.getMinutes())}`; }
+const setOff = h => { OFF = h; try { localStorage.setItem(CLOCK_KEY, String(OFF)); } catch (e) {} };
+const sbMove = h => { keepText(); setOff(OFF + h); S.step = -1; save(); render(); };
+document.getElementById('tHour').onclick = () => sbMove(3);
+document.getElementById('tDay').onclick = () => sbMove(24);
+document.getElementById('tSat').onclick = () => { const n = nextIdx(now()); if (n >= 0) sbMove(Math.round((opensAt(n) + 6 * 36e5 - now().getTime()) / 36e5)); };
+document.getElementById('tReset').onclick = () => { S = fresh(); setOff(0); save(); render(); };
+document.getElementById('tDemo').onclick = () => {
+  // Sandbox-only sample answers to show the board and statistics. Not part of the calendar.
+  const A = [
+    {moment:'Туман над рекой утром, шли и молчали', easy:'Проснуться без телефона под подушкой', hard:'Дочитала сорок страниц подряд', fail:'Не разобрала шкаф', other:'Хотела испечь хлеб, но рецепт был только в интернете', bored:'Разложила пазл', pull:'Сфотографировать закат и сразу отправить', better:'Завтрак: никто не листал ленту', p:['share','habit'], r:4, t:[9*60+40, 22*60+15]},
+    {moment:'Соседский кот пришёл в гости', easy:'Не проверять почту', hard:'Позвонить, а не написать', fail:'Хотела рисовать, не дошли руки', other:'Весь день проспала, но это было хорошо', bored:'Перебрала специи', pull:'', better:'Длинная ванна без видео', p:['habit','bored'], r:5, t:[11*60, 23*60]},
+    {moment:'Каток вечером', easy:'Прогулка без наушников', hard:'Не узнавать счёт матча', fail:'Встала поздно', other:'Пришли гости без предупреждения', bored:'Написала письмо от руки', pull:'Узнать, ответили ли мне', better:'Разговор за ужином', p:['anx','cur'], r:4, t:[10*60+20, 21*60+30]},
+    null,
+    {moment:'Блины на завтрак', easy:'Утро без новостей', hard:'Закончить вышивку', fail:'Не вышла на улицу', other:'Шёл снег весь день, планы поменялись', bored:'Смотрела в окно, честно', pull:'Поискать, как называется птица', better:'Тишина после обеда', p:['cur','bored','habit'], r:3, t:[12*60, 20*60]},
+    {moment:'Нашла старые фотографии', easy:'Не открывать ноутбук', hard:'Вечер в одиночестве', fail:'Не выспалась', other:'', bored:'Переставила мебель', pull:'Хотелось, чтобы кто-то сказал, что всё нормально', better:'Сон без телефона рядом', p:['anx','share'], r:3, t:[9*60, 19*60+45]},
+    {moment:'Рынок и мандарины', easy:'Весь день без соцсетей', hard:'Не гуглить рецепт, а придумать', fail:'', other:'Готовила без рецепта, получилось иначе', bored:'Испекла печенье', pull:'', better:'Вкус еды, когда ничего не смотришь', p:['habit'], r:5, t:[8*60+30, 22*60+40]}
+  ];
+  S = fresh(); S.started = true; S.first = 0; S.tab = 'year';
+  A.forEach((a, i) => { if (!a) return; const sh = Math.round((SATS[i].getTime() - baseOf(i)) / 6e4); S.e[i] = {a: {moment:a.moment, easy:a.easy, hard:a.hard, fail:a.fail, other:a.other, bored:a.bored, pull:a.pull, better:a.better}, pull: a.p, rate: a.r, done: true, t1: a.t[0] + sh, t2: a.t[1] + sh}; });
+  S.e[1].a.sur = 'Как скрипит снег под ногами';
+  S.list = [['Найти рецепт хлеба на закваске', 0, true], ['Узнать, как называется птица с красной грудкой', 4, false], ['Ответить Ане про кино', 5, false], ['Купить батарейки для весов', 6, false]].map(([text, sat, done], j) => ({id: 'demo' + j, text, sat, t: j, done}));
+  setOff(Math.round((new Date(2027, 1, 20, 10).getTime() - START.getTime()) / 36e5)); save(); render();
+};
 render();
 setInterval(() => { if (S.step < 0 && !document.querySelector('input:focus,textarea:focus')) render(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.step < 0) render(); });
