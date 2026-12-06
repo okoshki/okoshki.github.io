@@ -99,8 +99,8 @@ footer b{color:var(--ink);font-weight:600}
 <body>
 <main class="wrap">
 <div class="topbar"><div class="seg" id="lang" role="group" aria-label="Язык / Language"><button type="button" data-l="ru" lang="ru" aria-pressed="true">RU</button><button type="button" data-l="en" lang="en" aria-pressed="false">EN</button></div></div>
-<h1 data-t="h1">Okoshki&nbsp;· Календари для&nbsp;рефлексии</h1>
-<p class="lead" data-t="lead">Адвент-календари для разговора с собой. Каждый день открывается одно окно, в нём вопрос и место для ответа. Ответы остаются только на твоём устройстве.</p>
+<h1 data-t="h1">Календари для&nbsp;рефлексии</h1>
+<p class="lead" data-t="lead">Okoshki — адвент-календари для разговора с собой. Каждый день открывается одно окно, в нём вопрос и место для ответа. Ответы остаются только на твоём устройстве.</p>
 
 <section class="live" aria-label="Календари" data-ta="cals">
 <a class="cal" href="https://dashayushkova.github.io/itogi/" style="--acc:#ff6a4c">
@@ -231,8 +231,8 @@ const svg=(W,H,m)=>'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s
 function paint(id,m,cols,rows,open){const el=document.getElementById(id);const W=Math.round(el.clientWidth)||520,H=Math.round(el.clientHeight)||270;el.style.background=svg(W,H,m)+' 0 0/100% 100% no-repeat';let d='';for(let i=0;i<cols*rows;i++)d+=`<i${open&&open(i)?' class="on"':''}></i>`;el.innerHTML=`<div class="doors" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${d}</div>`}
 const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
 /* Language: shared with the calendars through the same storage key. */
-const EN={h1:'Okoshki\u00a0· Calendars for\u00a0reflection',
- lead:'Advent calendars for conversations with yourself. Each day one window opens, with a question and space for your answer. Your answers stay only on your device.',
+const EN={h1:'Calendars for\u00a0reflection',
+ lead:'Okoshki is advent calendars for conversations with yourself. Each day one window opens, with a question and space for your answer. Your answers stay only on your device.',
  cals:'Calendars',itM:'31 windows, December 1 to 31',itH:'Year in Review',
  itP:'A calm look back at the year: one question a day until New Year, with a surprise on December 31. In Russian only.',
  open:'Open calendar →',gM:'365 windows, all year',gH:'A Year With Yourself',
