@@ -330,11 +330,11 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <div>
 <h2 data-i="privH">Личные данные</h2>
 <ul data-i="priv">
-<li>Сайт не собирает и не хранит личные данные. Здесь нет регистрации, аккаунтов, аналитики, счётчиков посещений и рекламы.</li>
+<li>Сайт не собирает и не хранит личные данные. Здесь нет регистрации, аккаунтов и рекламы, а посещения считаются только анонимно (Cloudflare Web Analytics, без cookies).</li>
 <li>Ответы хранятся только в браузере на твоём устройстве и никуда не отправляются. Ни автор календаря, ни GitHub, где лежит сайт, их не видят.</li>
 <li>Копия ответов — это файл, который ты скачиваешь и хранишь где хочешь. Без неё ответы не восстановить: после очистки браузера или смены телефона они пропадут.</li>
 <li>Ответы покидают устройство, только если ты их куда-то копируешь.</li>
-<li>Единственное, что страница загружает со стороны, — шрифты Google Fonts, как и многие сайты.</li>
+<li>Со стороны страница загружает только шрифты Google Fonts и анонимный счётчик посещений Cloudflare.</li>
 </ul>
 </div>
 </section>
@@ -385,7 +385,7 @@ const EN_STATIC={
  aboutH:'How the calendar works',
  about:'<li>It starts on January 1, 2027. Until then all windows are locked, and a countdown runs above the calendar. After that, the calendar starts over every year on January 1.</li><li>Each month has its own theme. It opens on the 1st of the month.</li><li>On weekdays there are short questions that take a couple of minutes, each day of the week from its own angle. On Sundays the windows are bigger.</li><li>The last days of each month are set aside for wrapping it up. There are also a few special dates, but which ones will stay a surprise.</li><li>You can add a daily reminder to the calendar on your phone or computer. When the next year begins, a year switch will appear under the title.</li><li>If you find the site in the middle of the year, earlier windows will be available if you want them and won’t count as missed.</li><li>The calendar works offline if you install it on your phone as an app: on iPhone in Safari, “Share” → “Add to Home Screen”; on Android in Chrome, menu ⋮ → “Add to home screen” → “Install” or “Create shortcut” → “Add”.</li>',
  privH:'Personal data',
- priv:'<li>The site doesn’t collect or store personal data. There’s no sign-up, no accounts, no analytics, no visit counters and no ads.</li><li>Answers are stored only in the browser on your device and are never sent anywhere. Neither the calendar’s author nor GitHub, where the site is hosted, can see them.</li><li>A backup is a file you download and keep wherever you like. Without it, answers can’t be restored: they’ll be lost after clearing the browser or changing phones.</li><li>Answers leave your device only if you copy them somewhere yourself.</li><li>The only thing the page loads from elsewhere is Google Fonts, as many sites do.</li>',
+ priv:'<li>The site doesn’t collect or store personal data. There’s no sign-up, no accounts and no ads, and visits are counted only anonymously (Cloudflare Web Analytics, no cookies).</li><li>Answers are stored only in the browser on your device and are never sent anywhere. Neither the calendar’s author nor GitHub, where the site is hosted, can see them.</li><li>A backup is a file you download and keep wherever you like. Without it, answers can’t be restored: they’ll be lost after clearing the browser or changing phones.</li><li>Answers leave your device only if you copy them somewhere yourself.</li><li>From elsewhere the page loads only Google Fonts and Cloudflare’s anonymous visit counter.</li>',
  bookH2:'Book of the Year',closeBookL:'Close the book',monthL:'Month'
 };
 const RU_STATIC={};
