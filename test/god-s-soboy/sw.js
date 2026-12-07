@@ -1,6 +1,6 @@
 // Offline support: the app's own files are cached on install,
 // pages are served network-first (so updates arrive), fonts cache-first.
-const CACHE = 'test-god-v9';
+const CACHE = 'test-god-v10';
 const FILES = ['./', './index.html', './manifest.webmanifest', './manifest-en.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
