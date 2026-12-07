@@ -281,7 +281,7 @@ const I18N = {
   coverP: ['Каждую субботу 2027 года выключаешь интернет на телефоне и компьютере и отправляешься в рейс. Гаджеты остаются с тобой: это суббота без потока информации, а не без технологий. Интернет выключен целиком, исключение только одно — кино: на борту оно тоже есть.', 'Вечером посадка, шторка иллюминатора поднимается, и за ней бортовой журнал: что было хорошо, что не вышло, где стало скучно и чего хотелось, когда рука тянулась к телефону. Всё, что захочется найти или написать, сдаёшь в багаж до воскресенья.'],
   coverNote: 'Календарь работает без интернета. Поставь его на экран «Домой» и хотя бы раз открой с интернетом до 2 января. iPhone: Safari → «Поделиться» → «На экран „Домой“». Android: Chrome → ⋮ → «Добавить на главный экран».',
   start: 'Получить посадочный талон', firstFlight: d => `Первый рейс — ${d}`,
-  air: 'Рейс без сети', from: 'Откуда', to: 'Куда', morning: 'Утро', evening: 'Вечер', fDate: 'Дата', fUp: 'Взлёт', fDown: 'Посадка', fOff: 'Без сети', fFun: 'Кино', fun: 'Можно', fBag: 'Багаж', seatL: 'место', seat: 'У окна', arrived: 'ПРИБЫЛ',
+  air: 'Рейс без сети', from: 'Откуда', to: 'Куда', morning: 'Утро', evening: 'Вечер', fDate: 'Дата', fUp: 'Взлёт', fDown: 'Посадка', fOff: 'Без сети', fFun: 'Кино', fun: 'Можно', fBag: 'Багаж', seatL: 'Место', seat: 'У окна', arrived: 'ПРИБЫЛ',
   places: n => `${n} ${plural(n, 'место', 'места', 'мест')}`, hm: (h, m) => `${h} ч ${String(m).padStart(2, '0')}`,
   nextIn: n => `Следующий рейс через ${n} ${plural(n, 'день', 'дня', 'дней')}`, boarding: 'Посадка на борт<br>в субботу', boarding0: d => `Посадка на первый рейс<br>${d}`,
   todaySat: 'Сегодня рейс без сети', early: 'Посадка на первый рейс уже открыта', openTill: 'Журнал этого рейса можно заполнить до конца воскресенья',
@@ -290,12 +290,12 @@ const I18N = {
   landP: 'Вечером, когда день закончится, отметь посадку. За шторкой иллюминатора будет бортовой журнал.', land: 'Посадка',
   howFlight: 'Как прошёл<br>полёт?', raise: 'Поднять шторку',
   logL: 'Бортовой журнал', ph: 'Пара слов в журнал', ph2: 'Своими словами', back: 'Назад', close: 'Закрыть', next: 'Дальше', save: 'Записать в журнал',
-  rateL: ['болтанка', 'мягкая посадка'], fromEnv: 'Бонусный вопрос из конверта', flightN: i => `Рейс ${String(i + 1).padStart(2, '0')}`, envBtn: 'Достать конверт', pocketL: 'В кармашке кресла — бонусный вопрос этой субботы', noteL: 'Записка из прошлой субботы',
+  rateL: ['Болтанка', 'Мягкая посадка'], fromEnv: 'Бонусный вопрос из конверта', flightN: i => `Рейс ${String(i + 1).padStart(2, '0')}`, envBtn: 'Достать конверт', pocketL: 'В кармашке кресла — бонусный вопрос этой субботы', noteL: 'Записка из прошлой субботы',
   untakeoff: 'Отменить взлёт', unland: 'Ещё в полёте? Вернуться в полёт', restart: 'Начать рейс заново', restartQ: 'Точно начать заново?', toBoard: 'Ко всем рейсам', doneH: 'Рейс завершён', doneP: 'Запись в журнале можно поправить до конца воскресенья.', edit: 'Изменить',
   bagH: 'Багаж', claimH: 'Выдача багажа', bagSat: 'Сегодня только сдаём. Выдача в воскресенье, на ленте и с галочками.', bagClaim: 'Всё, что ждало интернета. Отмечай, что уже получено.', bagEmpty: 'Багажа пока нет.', got: 'Получено', clear: 'Убрать полученное', clearAll: 'Убрать весь багаж', clearAllQ: 'Точно убрать всё?', del: t => `Убрать «${t}»`,
   board: 'Вылеты 2027', bDate: 'Дата', bFl: 'Рейс', bSt: 'Статус', all: 'Все 52 рейса', fold: 'Свернуть',
   ST: {done: 'ПРИБЫЛ', miss: 'ОТМЕНЁН', fly: 'В ПОЛЁТЕ', now: 'ПОСАДКА', fut: 'ПО РАСПИСАНИЮ', pre: '—'},
-  sHours: 'налёт без сети', sFl: (a, b, m) => [`${a} из ${b}`, `рейсов, отменено ${m}`], sAvg: 'средняя оценка полёта', sLong: 'самый долгий рейс', h: n => `${n} ч`,
+  sHours: 'Налёт без сети', sFl: (a, b, m) => [`${a} из ${b}`, `Рейсов, отменено ${m}`], sAvg: 'Средняя оценка полёта', sLong: 'Самый долгий рейс', h: n => `${n} ч`,
   passesH: 'Мои посадочные талоны', passesE: 'Талон появится здесь после первого рейса.', deckOpen: 'Разложить', deckClose: 'Собрать в стопку', pullsH: 'Чего хотелось, когда тянуло к телефону', logsH: 'Бортовые журналы', empty: 'Пока пусто.',
   sheet: {fut: 'Рейс по расписанию.', pre: 'Этот рейс был до начала календаря.', miss: 'Рейс отменён: эта суббота пропущена.', now: 'Этот рейс сегодня.'},
   setH: 'Копия ответов и напоминание', langL: 'Язык', gL: 'Обращение', gF: 'Она', gM: 'Он',
@@ -318,7 +318,7 @@ const I18N = {
   coverP: ['Every Saturday of 2027, you switch off the internet on your phone and computer and take off. Your devices stay with you: it is a Saturday without the flow of information, not without technology. The internet is off entirely, with one exception: films. They have those on board too.', 'In the evening you land, the window shade goes up, and behind it is the logbook: what went well, what didn’t, when you got bored and what you really wanted when you reached for your phone. Anything you want to look up or write goes into checked baggage until Sunday.'],
   coverNote: 'The calendar works offline. Add it to your home screen and open it with the internet at least once before January 2. iPhone: Safari → Share → Add to Home Screen. Android: Chrome → ⋮ → Add to Home screen.',
   start: 'Get your boarding pass', firstFlight: d => `First flight: ${d}`,
-  air: 'Offline Air', from: 'From', to: 'To', morning: 'Morning', evening: 'Evening', fDate: 'Date', fUp: 'Take-off', fDown: 'Landing', fOff: 'Offline', fFun: 'Film', fun: 'Allowed', fBag: 'Baggage', seatL: 'seat', seat: 'Window', arrived: 'LANDED',
+  air: 'Offline Air', from: 'From', to: 'To', morning: 'Morning', evening: 'Evening', fDate: 'Date', fUp: 'Take-off', fDown: 'Landing', fOff: 'Offline', fFun: 'Film', fun: 'Allowed', fBag: 'Baggage', seatL: 'Seat', seat: 'Window', arrived: 'LANDED',
   places: n => `${n} ${n === 1 ? 'item' : 'items'}`, hm: (h, m) => `${h}h ${String(m).padStart(2, '0')}`,
   nextIn: n => `Next flight in ${n} ${n === 1 ? 'day' : 'days'}`, boarding: 'Boarding opens<br>on Saturday', boarding0: d => `Boarding for the first flight<br>${d}`,
   todaySat: 'Today is an offline flight', early: 'Boarding for the first flight is open', openTill: 'You can fill in this flight’s logbook until the end of Sunday.',
@@ -327,12 +327,12 @@ const I18N = {
   landP: 'In the evening, when the day is done, mark the landing. The logbook is behind the window shade.', land: 'Landing',
   howFlight: 'How was<br>the flight?', raise: 'Raise the shade',
   logL: 'Logbook', ph: 'A few words for the logbook', ph2: 'In your own words', back: 'Back', close: 'Close', next: 'Next', save: 'Save to logbook',
-  rateL: ['turbulence', 'soft landing'], fromEnv: 'Bonus question from the envelope', flightN: i => `Flight ${String(i + 1).padStart(2, '0')}`, envBtn: 'Take out the envelope', pocketL: 'In the seat pocket: this Saturday’s bonus question', noteL: 'A note from last Saturday',
+  rateL: ['Turbulence', 'Soft landing'], fromEnv: 'Bonus question from the envelope', flightN: i => `Flight ${String(i + 1).padStart(2, '0')}`, envBtn: 'Take out the envelope', pocketL: 'In the seat pocket: this Saturday’s bonus question', noteL: 'A note from last Saturday',
   untakeoff: 'Cancel take-off', unland: 'Still in the air? Back to the flight', restart: 'Restart this flight', restartQ: 'Restart for sure?', toBoard: 'See all flights', doneH: 'Flight completed', doneP: 'You can edit the logbook until the end of Sunday.', edit: 'Edit',
   bagH: 'Baggage', claimH: 'Baggage claim', bagSat: 'Today we only check in. Claim is on Sunday, on the belt, with checkboxes.', bagClaim: 'Everything that waited for the internet. Tick what you’ve picked up.', bagEmpty: 'No baggage yet.', got: 'Picked up', clear: 'Remove picked up', clearAll: 'Remove all baggage', clearAllQ: 'Remove everything?', del: t => `Remove “${t}”`,
   board: 'Departures 2027', bDate: 'Date', bFl: 'Flight', bSt: 'Status', all: 'All 52 flights', fold: 'Collapse',
   ST: {done: 'LANDED', miss: 'CANCELLED', fly: 'IN FLIGHT', now: 'BOARDING', fut: 'ON TIME', pre: '—'},
-  sHours: 'flown offline', sFl: (a, b, m) => [`${a} of ${b}`, `flights, ${m} cancelled`], sAvg: 'average flight rating', sLong: 'longest flight', h: n => `${n}h`,
+  sHours: 'Flown offline', sFl: (a, b, m) => [`${a} of ${b}`, `Flights, ${m} cancelled`], sAvg: 'Average flight rating', sLong: 'Longest flight', h: n => `${n}h`,
   passesH: 'My boarding passes', passesE: 'Your pass will appear here after the first flight.', deckOpen: 'Spread out', deckClose: 'Stack up', pullsH: 'What you wanted when you reached for the phone', logsH: 'Logbooks', empty: 'Nothing yet.',
   sheet: {fut: 'Flight on time.', pre: 'This flight was before you started.', miss: 'Flight cancelled: this Saturday was missed.', now: 'This is today’s flight.'},
   setH: 'Backup and reminder', langL: 'Language', gL: '', gF: '', gM: '',
@@ -348,8 +348,8 @@ const I18N = {
   howNote: 'Answers are stored only on this device. You can save a backup on the Board tab.'
  }
 };
-const PULLS = {ru: [['share','хотелось поделиться с кем-то'],['anx','было неспокойно'],['cur','было любопытно'],['avoid','не хотелось что-то делать'],['bored','было скучно'],['habit','просто привычка']],
-  en: [['share','wanted to share something'],['anx','felt uneasy'],['cur','was curious'],['avoid','didn’t want to do something'],['bored','was bored'],['habit','just habit']]};
+const PULLS = {ru: [['share','Хотелось поделиться с кем-то'],['anx','Было неспокойно'],['cur','Было любопытно'],['avoid','Не хотелось что-то делать'],['bored','Было скучно'],['habit','Просто привычка']],
+  en: [['share','Wanted to share something'],['anx','Felt uneasy'],['cur','Was curious'],['avoid','Didn’t want to do something'],['bored','Was bored'],['habit','Just habit']]};
 const QS = {
   ru: [['moment','Момент','Какой момент сегодня хочется запомнить?'],['easy','Легко','Что сегодня получилось легко?'],['hard','Сложно','Что получилось, пусть немного, хотя было сложно?'],['fail','Не получилось','Что не получилось?'],['other','Иначе',{f:'Что сегодня пошло не так, как ты планировала, и почему?',m:'Что сегодня пошло не так, как ты планировал, и почему?'}],['bored','Скука',{f:'Когда стало скучно, что ты сделала вместо телефона?',m:'Когда стало скучно, что ты сделал вместо телефона?'}],['pull','Тяга','Когда рука тянулась к телефону, чего на самом деле хотелось?'],['better','Без сети лучше','Что сегодня было приятнее без интернета?'],['rate','Суббота','Какой была суббота?']],
   en: [['moment','Moment','What moment from today do you want to remember?'],['easy','Easy','What came easily today?'],['hard','Hard','What did you manage, even a little, even though it was hard?'],['fail','Didn’t work','What didn’t work out?'],['other','Differently','What went differently from what you planned today, and why?'],['bored','Boredom','When you got bored, what did you do instead of picking up the phone?'],['pull','The pull','When you reached for the phone, what did you really want?'],['better','Better offline','What was nicer today without the internet?'],['rate','Saturday','How was your Saturday?']]
