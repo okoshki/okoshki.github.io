@@ -77,6 +77,8 @@ h1{font-size:clamp(38px,6vw,56px)}
 .in em{display:none;font-style:normal;font-size:12px;font-weight:600;color:#fff;background:#c8392a;border-radius:99px;padding:1px 8px;margin-top:3px}
 .door.done .in em{display:block}
 @container (max-width:96px){.in i{display:none}.in em{font-size:0;width:8px;height:8px;padding:0}}
+/* on phones (the portrait grid) every open door looks the same: number only, a dot for "written", also in the big doors (Dasha, 7.12) */
+.grid.por .in i{display:none}.grid.por .in em{font-size:0;width:8px;height:8px;padding:0}
 .leaf{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.35,.45,1)}
 .fr,.bk{position:absolute;inset:0;border-radius:5px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .fr{background-image:var(--scene);background-repeat:no-repeat}
