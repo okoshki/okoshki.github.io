@@ -71,6 +71,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .btn{border:0;border-radius:14px;padding:13px 20px;background:var(--red);color:#fff;font-weight:600;min-height:48px}
 .btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor;font-weight:500}
 .btn.wide{width:100%}
+/* after a finished flight: the way to the board, where all 52 flights are (Dasha, 7.12) */
+.toboard{margin-top:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 /* porthole */
 .port{width:min(78%,270px);margin:4px auto 0;aspect-ratio:.72;border-radius:48% / 40%;background:#d8d3de;padding:16px;box-shadow:inset 0 -6px 0 #b7b0c2,0 12px 30px rgba(0,0,0,.35);position:relative}
@@ -116,6 +118,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .letter::before{content:"";position:absolute;inset:0;border:6px solid transparent;border-image:repeating-linear-gradient(135deg,var(--red) 0 8px,var(--paper) 8px 14px,#3f63b8 14px 22px,var(--paper) 22px 28px) 6;pointer-events:none}
 .letter small{display:block;margin-bottom:8px;font:600 12px ui-monospace,Menlo,monospace;color:var(--red2)}
 .pocket .letter .q{margin:0;color:var(--ink)}
+.jbonus{margin:16px 0 0;padding:18px 20px 16px;box-shadow:0 4px 12px rgba(0,0,0,.12);animation:none}
+.jbonus small{margin-bottom:6px}
+.jbonus .bq{font-weight:600;font-size:15px;line-height:1.35}
+.jbonus p{margin:6px 0 0}
 @keyframes letter{from{opacity:0;transform:translateY(-24px) scale(.96)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.env,.env::after{transition:none}.seatb:not(.out) .env,.letter{animation:none}}
 /* boarding pass */
@@ -131,6 +137,8 @@ html[lang=en] .route .c{font-size:20px}
 .route .c small{display:block;font-family:Golos,sans-serif;font-size:12px;color:var(--ink2);margin-bottom:4px}
 .route .pl{font-size:22px;color:var(--red);padding-bottom:2px}
 .f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+/* 320 px phones: a narrower stub and smaller values, so «Allowed» and «1 item» don't run into each other */
+@media(max-width:360px){.pass{grid-template-columns:minmax(0,1fr) 68px}.pass .main{padding:14px 12px 12px}.pass .stub{padding:14px 6px}.bars{width:50px}.f3{gap:6px}.fld b{font-size:15px}.route .c{font-size:18px}}
 .fld small{display:block;font-size:11px;color:var(--ink2)}
 .fld b{font-size:17px;font-weight:600;white-space:nowrap}
 .fld input{width:100%;font:600 15px Golos,sans-serif;border:1.5px solid #cfc5b3;border-radius:8px;padding:2px;background:#fff;color:var(--ink)}
@@ -177,7 +185,7 @@ textarea{min-height:120px;resize:vertical}
 .ltag .x{flex:none;border:0;background:rgba(58,42,12,.12);color:#3a2a0c;width:28px;height:28px;border-radius:50%;font-size:18px;line-height:28px;padding:0;margin:-2px 0 0 4px}
 /* board */
 .board{background:var(--board);border-radius:16px;padding:14px 12px;border:1px solid #2a2730}
-.bh,.br{display:grid;grid-template-columns:44px 54px minmax(0,1fr);gap:8px;align-items:center}
+.bh,.br{display:grid;grid-template-columns:44px 74px minmax(0,1fr);gap:8px;align-items:center}
 .bh{font-size:12px;color:#8f8a99;padding:0 2px 8px;border-bottom:1px solid #2a2730}
 .br{padding:6px 2px;border:0;border-bottom:1px solid #1f1d24;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#e9e6ef;background:none;width:100%;text-align:left}
 .br.cur{background:#1f1c2a}
@@ -282,8 +290,8 @@ const I18N = {
   landP: 'Вечером, когда день закончится, отметь посадку. За шторкой иллюминатора будет бортовой журнал.', land: 'Посадка',
   howFlight: 'Как прошёл<br>полёт?', raise: 'Поднять шторку',
   logL: 'Бортовой журнал', ph: 'Пара слов в журнал', ph2: 'Своими словами', back: 'Назад', close: 'Закрыть', next: 'Дальше', save: 'Записать в журнал',
-  rateL: ['болтанка', 'мягкая посадка'], fromEnv: 'Бонусный вопрос из конверта', flightN: i => `рейс ${String(i + 1).padStart(2, '0')}`, envBtn: 'Достать конверт', pocketL: 'В кармашке кресла — бонусный вопрос этой субботы', noteL: 'Записка из прошлой субботы',
-  untakeoff: 'Отменить взлёт', unland: 'Ещё в полёте? Вернуться в полёт', restart: 'Начать рейс заново', restartQ: 'Точно начать заново?', doneH: 'Рейс завершён', doneP: 'Запись в журнале можно поправить до конца воскресенья.', edit: 'Изменить',
+  rateL: ['болтанка', 'мягкая посадка'], fromEnv: 'Бонусный вопрос из конверта', flightN: i => `Рейс ${String(i + 1).padStart(2, '0')}`, envBtn: 'Достать конверт', pocketL: 'В кармашке кресла — бонусный вопрос этой субботы', noteL: 'Записка из прошлой субботы',
+  untakeoff: 'Отменить взлёт', unland: 'Ещё в полёте? Вернуться в полёт', restart: 'Начать рейс заново', restartQ: 'Точно начать заново?', toBoard: 'Ко всем рейсам', doneH: 'Рейс завершён', doneP: 'Запись в журнале можно поправить до конца воскресенья.', edit: 'Изменить',
   bagH: 'Багаж', claimH: 'Выдача багажа', bagSat: 'Сегодня только сдаём. Выдача в воскресенье, на ленте и с галочками.', bagClaim: 'Всё, что ждало интернета. Отмечай, что уже получено.', bagEmpty: 'Багажа пока нет.', got: 'Получено', clear: 'Убрать полученное', clearAll: 'Убрать весь багаж', clearAllQ: 'Точно убрать всё?', del: t => `Убрать «${t}»`,
   board: 'Вылеты 2027', bDate: 'Дата', bFl: 'Рейс', bSt: 'Статус', all: 'Все 52 рейса', fold: 'Свернуть',
   ST: {done: 'ПРИБЫЛ', miss: 'ОТМЕНЁН', fly: 'В ПОЛЁТЕ', now: 'ПОСАДКА', fut: 'ПО РАСПИСАНИЮ', pre: '—'},
@@ -297,7 +305,7 @@ const I18N = {
   howH: 'Как это работает', howOf: (a, b) => `${a} из ${b}`, howGo: 'Понятно', howX: 'Закрыть подсказку',
   howS: [['Взлёт', 'В субботу объявляют посадку. Выключи интернет на телефоне и компьютере и нажми «Взлёт». Кино можно: на борту его тоже показывают.'],
     ['Багаж', 'Захотелось что-то найти, написать или купить? Сдай это в багаж, а в воскресенье получишь всё на вкладке «Багаж».'],
-    ['Посадка', 'Вечером, когда день закончится, нажми «Посадка» и запиши в бортовой журнал, как всё прошло. А в кармашке кресла тебя ждёт конверт с сюрпризом.'],
+    ['Посадка', 'Вечером, когда день закончится, нажми «Посадка» и запиши в бортовой журнал, как всё прошло. А в кармашке кресла тебя ждёт конверт с бонусным вопросом.'],
     ['Табло', 'На табло копятся рейсы года: налёт без сети, посадочные талоны и бортовые журналы.']],
   howBag: ['Загуглить ближайшие ивенты', 'Найти рецепт'],
   howNote: 'Ответы хранятся только на этом устройстве. Копию можно сохранить на вкладке «Табло».'
@@ -319,8 +327,8 @@ const I18N = {
   landP: 'In the evening, when the day is done, mark the landing. The logbook is behind the window shade.', land: 'Landing',
   howFlight: 'How was<br>the flight?', raise: 'Raise the shade',
   logL: 'Logbook', ph: 'A few words for the logbook', ph2: 'In your own words', back: 'Back', close: 'Close', next: 'Next', save: 'Save to logbook',
-  rateL: ['turbulence', 'soft landing'], fromEnv: 'Bonus question from the envelope', flightN: i => `flight ${String(i + 1).padStart(2, '0')}`, envBtn: 'Take out the envelope', pocketL: 'In the seat pocket: this Saturday’s bonus question', noteL: 'A note from last Saturday',
-  untakeoff: 'Cancel take-off', unland: 'Still in the air? Back to the flight', restart: 'Restart this flight', restartQ: 'Restart for sure?', doneH: 'Flight completed', doneP: 'You can edit the logbook until the end of Sunday.', edit: 'Edit',
+  rateL: ['turbulence', 'soft landing'], fromEnv: 'Bonus question from the envelope', flightN: i => `Flight ${String(i + 1).padStart(2, '0')}`, envBtn: 'Take out the envelope', pocketL: 'In the seat pocket: this Saturday’s bonus question', noteL: 'A note from last Saturday',
+  untakeoff: 'Cancel take-off', unland: 'Still in the air? Back to the flight', restart: 'Restart this flight', restartQ: 'Restart for sure?', toBoard: 'See all flights', doneH: 'Flight completed', doneP: 'You can edit the logbook until the end of Sunday.', edit: 'Edit',
   bagH: 'Baggage', claimH: 'Baggage claim', bagSat: 'Today we only check in. Claim is on Sunday, on the belt, with checkboxes.', bagClaim: 'Everything that waited for the internet. Tick what you’ve picked up.', bagEmpty: 'No baggage yet.', got: 'Picked up', clear: 'Remove picked up', clearAll: 'Remove all baggage', clearAllQ: 'Remove everything?', del: t => `Remove “${t}”`,
   board: 'Departures 2027', bDate: 'Date', bFl: 'Flight', bSt: 'Status', all: 'All 52 flights', fold: 'Collapse',
   ST: {done: 'LANDED', miss: 'CANCELLED', fly: 'IN FLIGHT', now: 'BOARDING', fut: 'ON TIME', pre: '—'},
@@ -334,7 +342,7 @@ const I18N = {
   howH: 'How it works', howOf: (a, b) => `${a} of ${b}`, howGo: 'Got it', howX: 'Close the guide',
   howS: [['Take-off', 'On Saturday, your flight is boarding. Switch off the internet on your phone and computer and tap Take-off. Films are allowed: they show them on board too.'],
     ['Baggage', 'Want to look something up, write or buy? Don’t go online: check it into baggage. On Sunday it will all be waiting for you on the Baggage tab.'],
-    ['Landing', 'In the evening, when the day is done, tap Landing and write in the logbook how it all went. And in the seat pocket, an envelope with a surprise is waiting for you.'],
+    ['Landing', 'In the evening, when the day is done, tap Landing and write in the logbook how it all went. And in the seat pocket, an envelope with a bonus question is waiting for you.'],
     ['Board', 'Your flights of the year add up on the Board: hours flown offline, boarding passes and logbooks.']],
   howBag: ['Google upcoming events', 'Look up a recipe'],
   howNote: 'Answers are stored only on this device. You can save a backup on the Board tab.'
@@ -357,7 +365,7 @@ const fnv = s => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^=
 const mb = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return (t ^ t >>> 14) >>> 0; };
 function surprise(i) {
   if (!(i in SUR) || opensAt(i) > now().getTime()) return null;
-  try { const s = atob(SUR[i]), r = mb(fnv(APP + ':' + i)), u = new Uint8Array(s.length); for (let k = 0; k < s.length; k++) u[k] = s.charCodeAt(k) ^ (r() & 255); const o = JSON.parse(new TextDecoder().decode(u)); return {k: 'sur', l: LANG === 'en' ? 'Surprise' : 'Сюрприз', q: o[LANG], note: !!o.note, sur: true}; } catch (e) { return null; }
+  try { const s = atob(SUR[i]), r = mb(fnv(APP + ':' + i)), u = new Uint8Array(s.length); for (let k = 0; k < s.length; k++) u[k] = s.charCodeAt(k) ^ (r() & 255); const o = JSON.parse(new TextDecoder().decode(u)); return {k: 'sur', l: LANG === 'en' ? 'Bonus question' : 'Бонусный вопрос', q: o[LANG], note: !!o.note, sur: true}; } catch (e) { return null; }
 }
 const steps = i => { const q = Q(), s = surprise(i); return s ? [...q.slice(0, -1), s, q[q.length - 1]] : q; };
 const KEY = APP + (SANDBOX ? '-sandbox' : '') + '-2027';
@@ -372,7 +380,8 @@ function openIdx(d) { const t = d.getTime(); for (let i = 0; i < 52; i++) if (op
 const lastIdx = d => { let r = -1; for (let i = 0; i < 52; i++) if (opensAt(i) <= d.getTime()) r = i; return r; };
 const nextIdx = d => { for (let i = 0; i < 52; i++) if (opensAt(i) > d.getTime()) return i; return -1; };
 const ent = i => S.e[i] || (S.e[i] = {a: {}, pull: [], rate: 0, done: false});
-const fno = i => `OS ${String(i + 1).padStart(3, '0')}`;
+// One flight name everywhere, «Рейс 01» … «Рейс 52» (Dasha, 7.12; it was «OS 001»).
+const fno = i => T.flightN(i);
 const hm = m => m == null ? '—' : `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 // Minutes since the start of the day the window opened (a Sunday landing adds 24 h), so a late landing still counts.
 const baseOf = i => dayStart(new Date(opensAt(i))).getTime();
@@ -461,13 +470,17 @@ function flowView(i) {
   else body = `<textarea id="ta" placeholder="${T.ph}" aria-label="${esc(q.q)}">${esc(e.a[q.k])}</textarea>`;
   const nav = `<div class="nav"><button class="btn ghost" data-act="back">${S.step ? T.back : T.close}</button><button class="btn" data-act="next">${S.step === st.length - 1 ? T.save : T.next}</button></div>`;
   if (q.sur && !(S.ui.env || {})[i]) return `<section class="pocket" data-focus>${dots}<div class="on2" style="font-size:14px">${T.pocketL}</div>
-    <div class="seatb" id="seatb"><button class="env" data-act="env" aria-label="${T.envBtn}"><span>${T.flightN(i)}</span></button><div class="mesh" aria-hidden="true"></div></div>
+    <div class="seatb" id="seatb"><button class="env" data-act="env" aria-label="${T.envBtn}"><span>${fno(i)}</span></button><div class="mesh" aria-hidden="true"></div></div>
     <div class="nav"><button class="btn ghost" data-act="back">${T.back}</button><button class="btn" data-act="env">${T.envBtn}</button></div></section>`;
   // once taken out, the envelope turns into a letter that carries the bonus question, so it's clear where the question came from
-  if (q.sur) return `<section class="pocket" data-focus>${dots}<div class="letter"><small>${T.fromEnv} · ${T.flightN(i)}</small><div class="q">${esc(q.q)}</div></div>${body}${nav}</section>`;
+  if (q.sur) return `<section class="pocket" data-focus>${dots}<div class="letter"><small>${T.fromEnv} · ${fno(i)}</small><div class="q">${esc(q.q)}</div></div>${body}${nav}</section>`;
   return `<section class="card log" data-focus>${dots}<div class="lbl">${T.logL} · ${esc(q.l)}</div><div class="q">${esc(q.q)}</div>${body}${nav}</section>`;
 }
-function journal(i) { return `<div class="ans">${steps(i).map(q => { const v = answerOf(i, q); return v ? `<div><b>${esc(q.l)}</b>${esc(v)}</div>` : ''; }).join('')}</div>`; }
+// The logbook summary: the regular answers and the rating, then the envelope's bonus question as a small airmail letter of its own (Dasha, 7.12).
+function journal(i) {
+  const st = steps(i), bq = st.find(q => q.sur), bv = bq ? answerOf(i, bq) : '';
+  return `<div class="ans">${st.filter(q => !q.sur).map(q => { const v = answerOf(i, q); return v ? `<div><b>${esc(q.l)}</b>${esc(v)}</div>` : ''; }).join('')}</div>${bv ? `<div class="letter jbonus"><small>${T.fromEnv} · ${fno(i)}</small><div class="bq">${esc(bq.q)}</div><p>${esc(bv)}</p></div>` : ''}`;
+}
 const bagForm = () => `<form class="add" data-form><input type="text" maxlength="140" placeholder="${T.bagPh}" aria-label="${T.bagAria}" enterkeyhint="done"><button class="btn">${T.bagBtn}</button></form>`;
 function prevNote(i) {
   if (i < 1) return ''; const p = surprise(i - 1), e = S.e[i - 1];
@@ -483,7 +496,7 @@ function satTab(d) {
   const e = ent(i), sat = d.getDay() === 6;
   const head = `<div class="note">${i === 0 && d < SATS[0] ? T.early : sat ? T.todaySat : T.openTill}</div>`;
   if (S.step >= 0) return head + flowView(i);
-  if (e.done) return head + pass(i, d, {edit: true}) + `<section class="card"><h2>${T.doneH}</h2><p class="muted">${T.doneP}</p>${journal(i)}<div class="nav"><button class="btn ghost" data-act="edit">${T.edit}</button><button class="btn ghost" data-act="restart">${S.ui.rst ? T.restartQ : T.restart}</button></div></section>`;
+  if (e.done) return head + pass(i, d, {edit: true}) + `<section class="card"><h2>${T.doneH}</h2><p class="muted">${T.doneP}</p>${journal(i)}<div class="nav"><button class="btn ghost" data-act="edit">${T.edit}</button><button class="btn ghost" data-act="restart">${S.ui.rst ? T.restartQ : T.restart}</button></div></section><button class="btn wide toboard" data-tab="year">${T.toBoard}</button>`;
   if (e.t1 == null) return head + prevNote(i) + pass(i, d, {edit: true}) + porthole('half', '', skyOf(d), '', viewOf(i)) + `<section class="card"><p>${T.takeoffP}</p><button class="btn wide" data-act="takeoff">${T.takeoff}</button></section>`;
   if (e.t2 == null) {
     const m = Math.max(0, minutesOf(d, i) - e.t1);
