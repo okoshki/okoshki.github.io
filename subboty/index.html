@@ -282,7 +282,7 @@ const I18N = {
   landP: 'Вечером, когда день закончится, отметь посадку. За шторкой иллюминатора будет бортовой журнал.', land: 'Посадка',
   howFlight: 'Как прошёл<br>полёт?', raise: 'Поднять шторку',
   logL: 'Бортовой журнал', ph: 'Пара слов в журнал', ph2: 'Своими словами', back: 'Назад', close: 'Закрыть', next: 'Дальше', save: 'Записать в журнал',
-  rateL: ['болтанка', 'мягкая посадка'], surTag: 'Сюрприз', fromEnv: 'Бонусный вопрос из конверта', flightN: i => `рейс ${String(i + 1).padStart(2, '0')}`, envBtn: 'Достать конверт', pocketL: 'В кармашке кресла — бонусный вопрос этой субботы', noteL: 'Записка из прошлой субботы',
+  rateL: ['болтанка', 'мягкая посадка'], fromEnv: 'Бонусный вопрос из конверта', flightN: i => `рейс ${String(i + 1).padStart(2, '0')}`, envBtn: 'Достать конверт', pocketL: 'В кармашке кресла — бонусный вопрос этой субботы', noteL: 'Записка из прошлой субботы',
   untakeoff: 'Отменить взлёт', unland: 'Ещё в полёте? Вернуться в полёт', restart: 'Начать рейс заново', restartQ: 'Точно начать заново?', doneH: 'Рейс завершён', doneP: 'Запись в журнале можно поправить до конца воскресенья.', edit: 'Изменить',
   bagH: 'Багаж', claimH: 'Выдача багажа', bagSat: 'Сегодня только сдаём. Выдача в воскресенье, на ленте и с галочками.', bagClaim: 'Всё, что ждало интернета. Отмечай, что уже получено.', bagEmpty: 'Багажа пока нет.', got: 'Получено', clear: 'Убрать полученное', clearAll: 'Убрать весь багаж', clearAllQ: 'Точно убрать всё?', del: t => `Убрать «${t}»`,
   board: 'Вылеты 2027', bDate: 'Дата', bFl: 'Рейс', bSt: 'Статус', all: 'Все 52 рейса', fold: 'Свернуть',
@@ -319,7 +319,7 @@ const I18N = {
   landP: 'In the evening, when the day is done, mark the landing. The logbook is behind the window shade.', land: 'Landing',
   howFlight: 'How was<br>the flight?', raise: 'Raise the shade',
   logL: 'Logbook', ph: 'A few words for the logbook', ph2: 'In your own words', back: 'Back', close: 'Close', next: 'Next', save: 'Save to logbook',
-  rateL: ['turbulence', 'soft landing'], surTag: 'Surprise', fromEnv: 'Bonus question from the envelope', flightN: i => `flight ${String(i + 1).padStart(2, '0')}`, envBtn: 'Take out the envelope', pocketL: 'In the seat pocket: this Saturday’s bonus question', noteL: 'A note from last Saturday',
+  rateL: ['turbulence', 'soft landing'], fromEnv: 'Bonus question from the envelope', flightN: i => `flight ${String(i + 1).padStart(2, '0')}`, envBtn: 'Take out the envelope', pocketL: 'In the seat pocket: this Saturday’s bonus question', noteL: 'A note from last Saturday',
   untakeoff: 'Cancel take-off', unland: 'Still in the air? Back to the flight', restart: 'Restart this flight', restartQ: 'Restart for sure?', doneH: 'Flight completed', doneP: 'You can edit the logbook until the end of Sunday.', edit: 'Edit',
   bagH: 'Baggage', claimH: 'Baggage claim', bagSat: 'Today we only check in. Claim is on Sunday, on the belt, with checkboxes.', bagClaim: 'Everything that waited for the internet. Tick what you’ve picked up.', bagEmpty: 'No baggage yet.', got: 'Picked up', clear: 'Remove picked up', clearAll: 'Remove all baggage', clearAllQ: 'Remove everything?', del: t => `Remove “${t}”`,
   board: 'Departures 2027', bDate: 'Date', bFl: 'Flight', bSt: 'Status', all: 'All 52 flights', fold: 'Collapse',
@@ -460,11 +460,11 @@ function flowView(i) {
   else if (q.pull) body = `<div class="chips">${PULLS[LANG].map(([k, t]) => `<button class="chip" data-pull="${k}" aria-pressed="${e.pull.includes(k)}">${t}</button>`).join('')}</div><textarea id="ta" placeholder="${T.ph2}" aria-label="${esc(q.q)}">${esc(e.a.pull)}</textarea>`;
   else body = `<textarea id="ta" placeholder="${T.ph}" aria-label="${esc(q.q)}">${esc(e.a[q.k])}</textarea>`;
   const nav = `<div class="nav"><button class="btn ghost" data-act="back">${S.step ? T.back : T.close}</button><button class="btn" data-act="next">${S.step === st.length - 1 ? T.save : T.next}</button></div>`;
-  if (q.sur && !(S.ui.env || {})[i]) return `<section class="pocket" data-focus>${dots}<span class="tag">${T.surTag}</span><div class="on2" style="font-size:14px">${T.pocketL}</div>
-    <div class="seatb" id="seatb"><button class="env" data-act="env" aria-label="${T.envBtn}"><span>${fno(i)}</span></button><div class="mesh" aria-hidden="true"></div></div>
+  if (q.sur && !(S.ui.env || {})[i]) return `<section class="pocket" data-focus>${dots}<div class="on2" style="font-size:14px">${T.pocketL}</div>
+    <div class="seatb" id="seatb"><button class="env" data-act="env" aria-label="${T.envBtn}"><span>${T.flightN(i)}</span></button><div class="mesh" aria-hidden="true"></div></div>
     <div class="nav"><button class="btn ghost" data-act="back">${T.back}</button><button class="btn" data-act="env">${T.envBtn}</button></div></section>`;
   // once taken out, the envelope turns into a letter that carries the bonus question, so it's clear where the question came from
-  if (q.sur) return `<section class="pocket" data-focus>${dots}<span class="tag">${T.surTag}</span><div class="letter"><small>${T.fromEnv} · ${T.flightN(i)}</small><div class="q">${esc(q.q)}</div></div>${body}${nav}</section>`;
+  if (q.sur) return `<section class="pocket" data-focus>${dots}<div class="letter"><small>${T.fromEnv} · ${T.flightN(i)}</small><div class="q">${esc(q.q)}</div></div>${body}${nav}</section>`;
   return `<section class="card log" data-focus>${dots}<div class="lbl">${T.logL} · ${esc(q.l)}</div><div class="q">${esc(q.q)}</div>${body}${nav}</section>`;
 }
 function journal(i) { return `<div class="ans">${steps(i).map(q => { const v = answerOf(i, q); return v ? `<div><b>${esc(q.l)}</b>${esc(v)}</div>` : ''; }).join('')}</div>`; }
