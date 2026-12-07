@@ -247,9 +247,19 @@ const svg=(W,H,m)=>'url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s
 function paint(id,m,cols,rows,open,pic){const el=document.getElementById(id);const W=Math.round(el.clientWidth)||520,H=Math.round(el.clientHeight)||270;el.style.background=svg(W,H,m)+' 0 0/100% 100% no-repeat';let d='';for(let i=0;i<cols*rows;i++)d+=`<i${open&&open(i)?' class="on"':''}></i>`;el.innerHTML=`<div class="doors" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${d}</div>`;
  if(pic){const g=el.firstChild;g.style.setProperty('--pic','url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(pic(W,H))+'")');g.style.setProperty('--pw',W+'px');g.style.setProperty('--ph',H+'px');g.querySelectorAll('i.on').forEach(c=>{c.style.setProperty('--px',-c.offsetLeft+'px');c.style.setProperty('--py',-c.offsetTop+'px')})}}
 /* Opened windows of «Итоги» each show a piece of one star across the whole grid: it comes together window by window and is whole by 31 December (Dasha, 7.12). */
-function star(W,H){const cx=W/2,cy=H*.52,R=Math.min(H*.5,W*.24),r=R*.44,pt=(R,r,cx,cy,n)=>{let p='';for(let k=0;k<2*n;k++){const a=-Math.PI/2+k*Math.PI/n,q=k%2?r:R;p+=(cx+q*Math.cos(a)).toFixed(1)+','+(cy+q*Math.sin(a)).toFixed(1)+' '}return p};
- const sp=[[.2,.25,.09],[.8,.22,.08],[.12,.78,.07],[.88,.74,.09],[.33,.1,.05],[.68,.9,.06]].map(([x,y,k])=>`<polygon points='${pt(H*k,H*k*.28,W*x,H*y,4)}' fill='#f3a03a'/>`).join('');
- return `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffe07a'/><stop offset='.5' stop-color='#ffb53b'/><stop offset='1' stop-color='#f07f24'/></linearGradient></defs>${sp}<polygon points='${pt(R,r,cx,cy,5)}' fill='url(#g)' stroke='#b4521f' stroke-width='3' stroke-linejoin='round'/></svg>`}
+function star(W,H){const cx=W/2,cy=H*.53,R=Math.min(H*.44,W*.21),pt=(R,r,cx,cy,n)=>{let p='';for(let k=0;k<2*n;k++){const a=-Math.PI/2+k*Math.PI/n,q=k%2?r:R;p+=(cx+q*Math.cos(a)).toFixed(1)+','+(cy+q*Math.sin(a)).toFixed(1)+' '}return p};
+ const body=pt(R,R*.52,cx,cy,5),fat=(R*.24).toFixed(1),hi=pt(R*.4,R*.21,cx-R*.12,cy-R*.16,5);
+ const sp=[[.2,.25,.09],[.8,.22,.08],[.12,.78,.07],[.88,.74,.09],[.33,.1,.05],[.68,.9,.06]].map(([x,y,k])=>`<polygon points='${pt(H*k,H*k*.3,W*x,H*y,4)}' fill='#fff1b0' filter='url(#s)'/>`).join('');
+ return `<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'><defs>`
+  +`<radialGradient id='g' cx='.42' cy='.36' r='.72'><stop offset='0' stop-color='#fff4c2'/><stop offset='.28' stop-color='#ffd447'/><stop offset='.66' stop-color='#ff9f1c'/><stop offset='1' stop-color='#de5f0e'/></radialGradient>`
+  +`<filter id='glow' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='${(R*.22).toFixed(1)}'/></filter>`
+  +`<filter id='soft' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='${(R*.07).toFixed(1)}'/></filter>`
+  +`<filter id='s' x='-100%' y='-100%' width='300%' height='300%'><feGaussianBlur stdDeviation='1.2' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs>${sp}`
+  +`<polygon points='${body}' fill='#ffc94a' stroke='#ffc94a' stroke-width='${fat*1.6}' stroke-linejoin='round' opacity='.9' filter='url(#glow)'/>`
+  +`<polygon points='${body}' fill='#a9460f' stroke='#a9460f' stroke-width='${(+fat+4.5).toFixed(1)}' stroke-linejoin='round'/>`
+  +`<polygon points='${body}' fill='url(#g)' stroke='url(#g)' stroke-width='${fat}' stroke-linejoin='round'/>`
+  +`<polygon points='${hi}' fill='#fff' opacity='.45' stroke='#fff' stroke-width='${(R*.1).toFixed(1)}' stroke-linejoin='round' filter='url(#soft)'/>`
+  +`<ellipse cx='${(cx-R*.2).toFixed(1)}' cy='${(cy-R*.32).toFixed(1)}' rx='${(R*.11).toFixed(1)}' ry='${(R*.07).toFixed(1)}' fill='#fff' opacity='.85' filter='url(#soft)'/></svg>`}
 const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
 /* Language: shared with the calendars through the same storage key. */
 const EN={h1:'Calendars for\u00a0reflection',
