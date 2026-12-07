@@ -259,8 +259,9 @@ const now = () => new Date(START.getTime() + OFF * 36e5);
 const SANDBOX_TAG = '';
 const DAY = 864e5, HOUR = 36e5;
 const SATS = Array.from({length: 52}, (_, i) => new Date(2027, 0, 2 + 7 * i));
-// The first window opens a day early (Friday, 1 January, 4:00); the rest open on Saturday at 4:00 and close on Monday at 4:00.
-const opensAt = i => i === 0 ? new Date(2027, 0, 1, 4).getTime() : SATS[i].getTime() + 4 * HOUR;
+// The first window opens a day early (Friday, 1 January, at midnight); the rest open on Saturday at midnight and close on Monday at 4:00.
+// Opening at midnight, not 4:00, since 7.12 (Dasha): the opening time is no longer mentioned anywhere.
+const opensAt = i => i === 0 ? new Date(2027, 0, 1).getTime() : SATS[i].getTime();
 const closesAt = i => SATS[i].getTime() + 2 * DAY + 4 * HOUR;
 const I18N = {
  ru: {
@@ -273,7 +274,7 @@ const I18N = {
   start: 'Получить посадочный талон', firstFlight: d => `Первый рейс — ${d}`,
   air: 'Рейс без сети', from: 'Откуда', to: 'Куда', morning: 'Утро', evening: 'Вечер', fDate: 'Дата', fUp: 'Взлёт', fDown: 'Посадка', fOff: 'Без сети', fFun: 'Кино', fun: 'Можно', fBag: 'Багаж', seatL: 'место', seat: 'У окна', arrived: 'ПРИБЫЛ',
   places: n => `${n} ${plural(n, 'место', 'места', 'мест')}`, hm: (h, m) => `${h} ч ${String(m).padStart(2, '0')}`,
-  nextIn: n => `Следующий рейс через ${n} ${plural(n, 'день', 'дня', 'дней')}`, boarding: 'Посадка на борт<br>в субботу с 4:00', boarding0: d => `Посадка на первый рейс<br>${d} с 4:00`,
+  nextIn: n => `Следующий рейс через ${n} ${plural(n, 'день', 'дня', 'дней')}`, boarding: 'Посадка на борт<br>в субботу', boarding0: d => `Посадка на первый рейс<br>${d}`,
   todaySat: 'Сегодня рейс без сети', early: 'Посадка на первый рейс уже открыта', openTill: 'Журнал этого рейса можно заполнить до понедельника, 4:00',
   takeoffP: 'Выключи интернет на телефоне и компьютере и нажми «Взлёт». Время всегда можно поправить на талоне.', takeoff: 'Взлёт',
   inFlight: (h, m) => `В полёте ${h} ч ${String(m).padStart(2, '0')} мин`, bagHint: 'Захотелось что-то найти, написать или купить? Сдай в багаж, получишь в воскресенье.', bagPh: 'Найти, написать, проверить', bagBtn: 'Сдать', bagAria: 'Сдать в багаж',
@@ -293,7 +294,7 @@ const I18N = {
   remP: 'Напоминание в календарь телефона: каждую субботу вечером заполнить бортовой журнал.', rem: 'Скачать напоминание', remT: 'Во сколько напоминать', remSum: 'Бортовой журнал: как прошла офлайн-суббота?',
   privacy: 'Сайт не собирает и не хранит личные данные. Ответы никуда не отправляются.',
   howH: 'Как это работает', howOf: (a, b) => `${a} из ${b}`, howGo: 'Понятно', howX: 'Закрыть подсказку',
-  howS: [['Взлёт', 'В субботу с 4:00 открыта посадка. Выключи интернет на телефоне и компьютере и нажми «Взлёт». Кино можно: на борту его тоже показывают.'],
+  howS: [['Взлёт', 'В субботу объявляют посадку. Выключи интернет на телефоне и компьютере и нажми «Взлёт». Кино можно: на борту его тоже показывают.'],
     ['Багаж', 'Захотелось что-то найти, написать или купить? Сдай это в багаж, а в воскресенье получишь всё на вкладке «Багаж».'],
     ['Посадка', 'Вечером, когда день закончится, нажми «Посадка» и запиши в бортовой журнал, как всё прошло. А в кармашке кресла тебя ждёт конверт с сюрпризом.'],
     ['Табло', 'На табло копятся рейсы года: налёт без сети, посадочные талоны и бортовые журналы.']],
@@ -310,7 +311,7 @@ const I18N = {
   start: 'Get your boarding pass', firstFlight: d => `First flight: ${d}`,
   air: 'Offline Air', from: 'From', to: 'To', morning: 'Morning', evening: 'Evening', fDate: 'Date', fUp: 'Take-off', fDown: 'Landing', fOff: 'Offline', fFun: 'Film', fun: 'Allowed', fBag: 'Baggage', seatL: 'seat', seat: 'Window', arrived: 'LANDED',
   places: n => `${n} ${n === 1 ? 'item' : 'items'}`, hm: (h, m) => `${h}h ${String(m).padStart(2, '0')}`,
-  nextIn: n => `Next flight in ${n} ${n === 1 ? 'day' : 'days'}`, boarding: 'Boarding opens<br>Saturday at 4 a.m.', boarding0: d => `Boarding for the first flight<br>${d}, from 4 a.m.`,
+  nextIn: n => `Next flight in ${n} ${n === 1 ? 'day' : 'days'}`, boarding: 'Boarding opens<br>on Saturday', boarding0: d => `Boarding for the first flight<br>${d}`,
   todaySat: 'Today is an offline flight', early: 'Boarding for the first flight is open', openTill: 'You can fill in this flight’s logbook until Monday, 4 a.m.',
   takeoffP: 'Switch off the internet on your phone and computer and tap Take-off. You can always fix the time on the pass.', takeoff: 'Take-off',
   inFlight: (h, m) => `In flight ${h}h ${String(m).padStart(2, '0')}m`, bagHint: 'Want to look something up, write or buy? Check it in, you’ll get it back on Sunday.', bagPh: 'Look up, write, check', bagBtn: 'Check in', bagAria: 'Check into baggage',
@@ -330,7 +331,7 @@ const I18N = {
   remP: 'A reminder for your phone’s calendar: every Saturday evening, fill in the logbook.', rem: 'Download the reminder', remT: 'Remind me at', remSum: 'Logbook: how was your offline Saturday?',
   privacy: 'The site doesn’t collect or store personal data. Answers are never sent anywhere.',
   howH: 'How it works', howOf: (a, b) => `${a} of ${b}`, howGo: 'Got it', howX: 'Close the guide',
-  howS: [['Take-off', 'On Saturday, boarding opens at 4 a.m. Switch off the internet on your phone and computer and tap Take-off. Films are allowed: they show them on board too.'],
+  howS: [['Take-off', 'On Saturday, your flight is boarding. Switch off the internet on your phone and computer and tap Take-off. Films are allowed: they show them on board too.'],
     ['Baggage', 'Want to look something up, write or buy? Don’t go online: check it into baggage. On Sunday it will all be waiting for you on the Baggage tab.'],
     ['Landing', 'In the evening, when the day is done, tap Landing and write in the logbook how it all went. And in the seat pocket, an envelope with a surprise is waiting for you.'],
     ['Board', 'Your flights of the year add up on the Board: hours flown offline, boarding passes and logbooks.']],
@@ -659,7 +660,7 @@ const setOff = h => { OFF = h; try { localStorage.setItem(CLOCK_KEY, String(OFF)
 const sbMove = h => { keepText(); setOff(OFF + h); S.step = -1; save(); render(); };
 document.getElementById('tHour').onclick = () => sbMove(3);
 document.getElementById('tDay').onclick = () => sbMove(24);
-document.getElementById('tSat').onclick = () => { const n = nextIdx(now()); if (n >= 0) sbMove(Math.round((opensAt(n) + 6 * 36e5 - now().getTime()) / 36e5)); };
+document.getElementById('tSat').onclick = () => { const n = nextIdx(now()); if (n >= 0) sbMove(Math.round((opensAt(n) + 10 * 36e5 - now().getTime()) / 36e5)); };
 document.getElementById('tReset').onclick = () => { S = fresh(); setOff(0); save(); render(); };
 document.getElementById('tDemo').onclick = () => {
   // Sandbox-only sample answers to show the board and statistics. Not part of the calendar.
