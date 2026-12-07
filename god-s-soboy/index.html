@@ -86,8 +86,8 @@ h1{font-size:clamp(38px,6vw,56px)}
 .wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:2px 0 8px;font-size:13px;color:var(--mut);text-align:center}
 .wd span:last-child{color:var(--acc);font-weight:600}
 .grid{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;border-radius:14px;background:var(--scene) 0 0/100% 100% no-repeat,#2a1f3d}
-.door{position:relative;padding:0;border:0;background:none;container-type:size;border-radius:5px;-webkit-tap-highlight-color:transparent}
-.door:focus-visible{outline:3px solid #fff;outline-offset:2px;z-index:6}
+.door{position:relative;z-index:0;padding:0;border:0;background:none;container-type:size;border-radius:5px;-webkit-tap-highlight-color:transparent}
+.door:focus-visible{outline:3px solid #fff;outline-offset:2px;z-index:12}
 .door::after{content:"";position:absolute;inset:0;border:1.5px dashed rgba(255,246,250,.45);border-radius:5px;pointer-events:none;z-index:4}
 .door.open::after{border-style:solid;border-color:rgba(40,10,40,.35)}
 .p{position:absolute;inset:0;perspective:600cqw;perspective-origin:0 50%}
@@ -101,7 +101,9 @@ h1{font-size:clamp(38px,6vw,56px)}
 .fr,.bk{position:absolute;inset:0;border-radius:5px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .fr{background-image:var(--scene);background-repeat:no-repeat}
 .bk{transform:rotateY(180deg);background:linear-gradient(90deg,#d9c6de,#efe4f0);box-shadow:inset 0 0 0 1px rgba(60,20,60,.2)}
-.door.open{z-index:3}
+/* Every door keeps its own layers (z-index:0), so a closed door's dashed edge can't cross an open leaf next to it.
+   An open leaf swings over the column to its left, so open doors further right sit higher. */
+.door.open{z-index:calc(1 + var(--c,0))}
 .door.open .leaf{transform:rotateY(-97deg);pointer-events:none}
 .tag{position:absolute;left:max(4px,7cqw);top:max(4px,7cqh);min-width:1.75em;padding:.12em .42em;border-radius:99px;text-align:center;background:rgba(253,248,251,.55);color:#2a1430;font:400 clamp(13px,min(19cqw,25cqh),30px)/1.15 "Yeseva One",Georgia,serif;transition:box-shadow .3s}
 .door.avail .tag{background:#fdf8fb;box-shadow:0 0 0 3px var(--acc)}
@@ -565,7 +567,7 @@ function renderMonth(){
  const th=$('mTheme'),ti=$('mIntro');
  if(started(m)){const M=get('m-'+pad(m));th.textContent=tpl(M.name);ti.innerHTML=linkify(tpl(M.intro));ti.hidden=false}
  else{th.textContent=S.themeSoon(m);ti.hidden=true}
- let h='';for(let d=1;d<=nd;d++){const i=off+d-1;h+=`<button type="button" class="door" data-k="${K(y,m,d)}" style="grid-column:${i%7+1};grid-row:${(i/7|0)+1}"><span class="p"><span class="in"><b>${d}</b><i></i><em>${S.written}</em></span><span class="leaf"><span class="fr"><span class="tag">${d}</span></span><span class="bk"></span></span></span></button>`}
+ let h='';for(let d=1;d<=nd;d++){const i=off+d-1;h+=`<button type="button" class="door" data-k="${K(y,m,d)}" style="--c:${i%7};grid-column:${i%7+1};grid-row:${(i/7|0)+1}"><span class="p"><span class="in"><b>${d}</b><i></i><em>${S.written}</em></span><span class="leaf"><span class="fr"><span class="tag">${d}</span></span><span class="bk"></span></span></span></button>`}
  grid.innerHTML=h;grid.dataset.rows=rows;grid.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;doors=[...grid.querySelectorAll('.door')];
  layout();render();
 }
