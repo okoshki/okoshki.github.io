@@ -1,7 +1,7 @@
 // Offline support: the app's own files are cached on install,
 // pages are served network-first (so updates arrive), fonts cache-first.
 // All calendars share okoshki.space's cache storage, so only old itogi- caches are removed.
-const CACHE = 'itogi-v7';
+const CACHE = 'itogi-v8';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

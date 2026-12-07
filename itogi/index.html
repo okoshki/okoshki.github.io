@@ -71,6 +71,8 @@ h1{font-size:clamp(38px,6vw,56px)}
 .p{position:absolute;inset:0;perspective:600cqw;perspective-origin:0 50%}
 .in{position:absolute;inset:0;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;text-align:center;color:#3a1540;background:radial-gradient(120% 95% at 50% 30%,#fff5dc 0%,#ffdca6 48%,#ea9580 100%);box-shadow:inset 3px 5px 14px rgba(70,18,60,.38)}
 .in b{font:400 clamp(18px,min(30cqw,40cqh),58px)/1 "Yeseva One",Georgia,serif}
+/* Door numbers are drawn from data-n, so a door's own text is only what opening it reveals and its name can contain it (WCAG 2.5.3). */
+.in b::before,.tag::before{content:attr(data-n)}
 .in i{font-style:normal;font-size:clamp(11px,11cqw,15px);line-height:1.2;font-weight:500;max-width:100%}
 .in em{display:none;font-style:normal;font-size:12px;font-weight:600;color:#fff;background:#c8392a;border-radius:99px;padding:1px 8px;margin-top:3px}
 .door.done .in em{display:block}
@@ -395,7 +397,7 @@ let blobU='',tok=0,lastW=0,lastH=0,mode='';
 /* A new picture replaces the old one only once it is fully decoded, so Safari never shows bare doors for a moment. */
 function setScene(W,H){const my=++tok,uri='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(scene(W,H)),raw=()=>{if(my===tok)grid.style.setProperty('--scene',`url("${uri}")`)};if(!blobU)raw();const img=new Image();img.onload=()=>{if(my!==tok)return;try{const k=Math.min(2,window.devicePixelRatio||1),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{if(!b)return raw();const u=URL.createObjectURL(b),p=new Image(),swap=()=>{if(my!==tok){URL.revokeObjectURL(u);return}const old=blobU;blobU=u;grid.style.setProperty('--scene',`url("${u}")`);if(old)setTimeout(()=>URL.revokeObjectURL(old),2000)};p.onload=()=>{(p.decode?p.decode():Promise.resolve()).then(swap,swap)};p.onerror=raw;p.src=u})}catch(e){raw()}};img.src=uri}
 
-grid.innerHTML=DAYS.map((D,i)=>{const d=i+1;return `<button class="door" data-d="${d}" style="grid-area:d${d}"><span class="p"><span class="in"><b>${d}</b><i></i><em>записано</em></span><span class="leaf"><span class="fr"><span class="tag">${d}</span></span><span class="bk"></span></span></span></button>`}).join('');
+grid.innerHTML=DAYS.map((D,i)=>{const d=i+1;return `<button class="door" data-d="${d}" style="grid-area:d${d}"><span class="p"><span class="in"><b data-n="${d}"></b><i></i> <em>записано</em></span><span class="leaf"><span class="fr"><span class="tag" data-n="${d}"></span></span><span class="bk"></span></span></span></button>`}).join('');
 const doors=[...grid.querySelectorAll('.door')];
 $('ticks').innerHTML=DAYS.map(()=>'<span></span>').join('');
 
@@ -411,9 +413,9 @@ const ro=new ResizeObserver(()=>requestAnimationFrame(layout));ro.observe(grid.p
 function render(){
  const T=today();let o=0,dn=0;const tk=$('ticks').children;
  doors.forEach(el=>{const d=+el.dataset.d,op=!!st.opened[d],ok=d<=T,a=op&&answered(d),title=tpl(DD()[d-1].t);if(op)o++;if(a)dn++;
-  el.querySelector('.in i').textContent=title;el.querySelector('.in em').textContent=tx('written');
+  el.querySelector('.in i').textContent=op?title:'';el.querySelector('.in em').textContent=tx('written');
   el.classList.toggle('open',op);el.classList.toggle('done',a);el.classList.toggle('avail',ok&&!op);el.classList.toggle('today',d===T&&!op);el.classList.toggle('lock',!ok);
-  el.setAttribute('aria-label',op?`${dateLabel(d)}: ${title}${a?tx('hasAns'):''}`:ok?X[LANG].openW(d):X[LANG].lockW(d));
+  el.setAttribute('aria-label',op?`${dateLabel(d)}: ${title}${a?', '+tx('written'):''}`:ok?X[LANG].openW(d):X[LANG].lockW(d));
   tk[d-1].className=a?'dn':op?'op':ok?'av':''});
  $('cOpen').textContent=o;$('cDone').textContent=dn;
  document.querySelectorAll('#who button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g===G)));
