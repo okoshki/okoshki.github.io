@@ -93,6 +93,8 @@ h1{font-size:clamp(38px,6vw,56px)}
 .p{position:absolute;inset:0;perspective:600cqw;perspective-origin:0 50%}
 .in{position:absolute;inset:0;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;text-align:center;color:#3a1540;background:radial-gradient(120% 95% at 50% 30%,#fff5dc 0%,#ffdca6 48%,#ea9580 100%);box-shadow:inset 3px 5px 14px rgba(70,18,60,.38)}
 .in b{font:400 clamp(16px,min(26cqw,36cqh),48px)/1 "Yeseva One",Georgia,serif}
+/* the number inside is drawn from data-n, so the door's text is just its one number and matches its name (WCAG 2.5.3) */
+.in b::before{content:attr(data-n)}
 .in i{font-style:normal;font-size:clamp(11px,10cqw,15px);line-height:1.2;font-weight:500;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .in em{display:none;font-style:normal;font-size:12px;font-weight:600;color:#fff;background:#c8392a;border-radius:99px;padding:1px 8px;margin-top:3px}
 .door.ans .in em{display:block}
@@ -567,7 +569,7 @@ function renderMonth(){
  const th=$('mTheme'),ti=$('mIntro');
  if(started(m)){const M=get('m-'+pad(m));th.textContent=tpl(M.name);ti.innerHTML=linkify(tpl(M.intro));ti.hidden=false}
  else{th.textContent=S.themeSoon(m);ti.hidden=true}
- let h='';for(let d=1;d<=nd;d++){const i=off+d-1;h+=`<button type="button" class="door" data-k="${K(y,m,d)}" style="--c:${i%7};grid-column:${i%7+1};grid-row:${(i/7|0)+1}"><span class="p"><span class="in"><b>${d}</b><i></i><em>${S.written}</em></span><span class="leaf"><span class="fr"><span class="tag">${d}</span></span><span class="bk"></span></span></span></button>`}
+ let h='';for(let d=1;d<=nd;d++){const i=off+d-1;h+=`<button type="button" class="door" data-k="${K(y,m,d)}" style="--c:${i%7};grid-column:${i%7+1};grid-row:${(i/7|0)+1}"><span class="p"><span class="in"><b data-n="${d}"></b><i></i><em>${S.written}</em></span><span class="leaf"><span class="fr"><span class="tag">${d}</span></span><span class="bk"></span></span></span></button>`}
  grid.innerHTML=h;grid.dataset.rows=rows;grid.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;doors=[...grid.querySelectorAll('.door')];
  layout();render();
 }
