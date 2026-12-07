@@ -42,7 +42,6 @@ h1{font-size:clamp(40px,7vw,68px)}
 .pic{position:relative;flex:none;width:calc(100% - 20px);aspect-ratio:16/8.4;margin:10px 10px 0;border-radius:14px;overflow:hidden;background:#2a1f3d}
 .pic.slovo{background:#241a36 url(slovo-card-ru.jpg?v=1) center/cover}
 /* «Итоги года» are Russian-only: hidden on the English version of the page */
-html[lang=en] #cItogi{display:none}
 html[lang=en] .pic.slovo{background-image:url(slovo-card-en.jpg?v=1)}
 .pic .doors{position:absolute;inset:0;display:grid;gap:5px;padding:5px}
 .pic .doors i{border:1.5px dashed rgba(255,246,250,.45);border-radius:4px}
@@ -247,7 +246,7 @@ const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
 const EN={h1:'Calendars for\u00a0reflection',
  lead:'Okoshki (Russian for “little windows”) is advent-style calendars for conversations with yourself. Each day one window opens, with a question and space for your answer. Your answers stay only on your device.',
  cals:'Calendars',itM:'31 windows, December 1 to 31',itH:'Year in Review',
- itP:'A calm look back at the year: one question a day until New Year, with a surprise on December 31. In Russian only.',
+ itP:'A calm look back at the year: one question a day until New Year, with a surprise on December 31.',
  open:'Open calendar →',gM:'365 windows, all year',gH:'A Year With Yourself',
  sM:'365 sheets, all year',sH:'Word of the Day',sP:'A tear-off calendar: every day a new sheet with a short phrase and a little picture. Tear it off, read it, and save the warmest ones to your favorites.',sAlt:'The Word of the Day tear-off calendar for 2027 hanging by a window',
  gP:'Questions to yourself for a whole year. Short windows on weekdays that take a couple of minutes, bigger ones on Sundays, and each month has its own theme.',
@@ -277,6 +276,7 @@ function applyLang(){const D=LANG==='en'?EN:RU;
  document.querySelector('[data-ta="cals"]').setAttribute('aria-label',D.cals);
  document.getElementById('aGod').setAttribute('href',LANG==='en'?'god-s-soboy/?lang=en':'god-s-soboy/?lang=ru');
  document.getElementById('aSlovo').setAttribute('href','slovo-dnya/?lang='+LANG);
+ document.getElementById('cItogi').setAttribute('href','itogi/?lang='+LANG);
  document.querySelectorAll('[data-ta=sAlt]').forEach(el=>el.setAttribute('aria-label',LANG==='en'?EN.sAlt:'Отрывной календарь «Слово дня» 2027 висит у окна'));
  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
  if(typeof it!=='undefined')statusText();

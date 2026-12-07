@@ -50,6 +50,9 @@ h1{font-size:clamp(38px,6vw,56px)}
 .seg button{min-height:40px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--mut)}
 .seg button[aria-pressed=true]{background:var(--rose);color:#2a1030;font-weight:600}
 .seg button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.seg[hidden]{display:none}
+/* Она / Он on the left (Russian only), the language switch always on the right */
+#lang{margin-left:auto}
 .prog{flex:0 1 330px;width:100%}
 .prog p{margin:0 0 8px;display:flex;justify-content:space-between;gap:12px;font-size:15px}
 .prog b{font-weight:600;color:var(--ink)}
@@ -172,58 +175,58 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <div class="wrap">
 <header>
 <div>
-<a class="home" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Все календари</span></a><br>
+<a class="home" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span data-i="home">Все календари</span></a><br>
 <h1 id="h1">Итоги года</h1>
-<p class="lead">По окну в день до 31 декабря. В каждом окне вопрос о прожитом годе и место для ответа. Окна прошлых дней открываются в любой момент, будущие пока заперты.</p>
-<div class="who"><div class="seg" role="group" aria-label="Обращаться ко мне"><button type="button" data-g="f" aria-pressed="true">Она</button><button type="button" data-g="m" aria-pressed="false">Он</button></div></div>
+<p class="lead" data-i="lead">По окну в день до 31 декабря. В каждом окне вопрос о прожитом годе и место для ответа. Окна прошлых дней открываются в любой момент, будущие пока заперты.</p>
+<div class="who"><div class="seg" id="who" role="group" aria-label="Обращаться ко мне"><button type="button" data-g="f" aria-pressed="true">Она</button><button type="button" data-g="m" aria-pressed="false">Он</button></div><div class="seg" id="lang" role="group" aria-label="Язык"><button type="button" data-l="ru" lang="ru" aria-pressed="true">RU</button><button type="button" data-l="en" lang="en" aria-pressed="false">EN</button></div></div>
 </div>
 <div class="prog" aria-live="polite">
-<p><span>Открыто окон: <b id="cOpen">0</b> из 31</span><span>С ответами: <b id="cDone">0</b></span></p>
+<p><span data-i="pOpen">Открыто окон: <b id="cOpen">0</b> из 31</span><span data-i="pDone">С ответами: <b id="cDone">0</b></span></p>
 <div class="ticks" id="ticks"></div>
 </div>
 </header>
 <div class="frame"><div class="grid" id="grid"></div></div>
 <div class="legend">
-<span><i style="background:var(--acc)"></i>Сегодняшнее окно</span>
-<span><i style="background:#fdf8fb;box-shadow:0 0 0 3px #ff7b5c"></i>Можно открыть</span>
-<span><i style="background:rgba(253,248,251,.5)"></i>Ещё заперто</span>
-<span class="note">Ответы хранятся только на этом устройстве и никуда не отправляются.</span>
+<span><i style="background:var(--acc)"></i><span data-i="lgT">Сегодняшнее окно</span></span>
+<span><i style="background:#fdf8fb;box-shadow:0 0 0 3px #ff7b5c"></i><span data-i="lgA">Можно открыть</span></span>
+<span><i style="background:rgba(253,248,251,.5)"></i><span data-i="lgL">Ещё заперто</span></span>
+<span class="note" data-i="lgN">Ответы хранятся только на этом устройстве и никуда не отправляются.</span>
 </div>
 <section class="book">
 <div>
-<h2>Книга года</h2>
-<p class="lead">Все ответы по порядку собираются в книгу. Открыть её можно в любой момент, а к концу декабря получится текст о прожитом годе, который можно скопировать или скачать.</p>
+<h2 data-i="bookH">Книга года</h2>
+<p class="lead" data-i="bookP">Все ответы по порядку собираются в книгу. Открыть её можно в любой момент, а к концу декабря получится текст о прожитом годе, который можно скопировать или скачать.</p>
 <button class="btn bookbtn" id="bOpen" type="button">Открыть книгу</button>
 <p class="bnote" id="bNote"></p>
 </div>
 <aside>
 <div class="card">
-<h3>Забрать с собой</h3>
-<p>Все ответы одним текстом, с заголовками по дням.</p>
-<button class="btn" id="bCopy">Скопировать текст</button>
-<button class="btn alt" id="bDl">Скачать файл .md</button>
+<h3 data-i="takeH">Забрать с собой</h3>
+<p data-i="takeP">Все ответы одним текстом, с заголовками по дням.</p>
+<button class="btn" id="bCopy" data-i="bCopy">Скопировать текст</button>
+<button class="btn alt" id="bDl" data-i="bDl">Скачать файл .md</button>
 <div class="msg" id="bMsg" role="status"></div>
 </div>
 <div class="card">
-<h3>Копия ответов</h3>
-<p>Ответы живут только в этом браузере. Сохрани копию, чтобы перенести их на другое устройство или не потерять при очистке браузера.</p>
-<button class="btn alt" id="bBak">Сохранить копию</button>
-<label class="btn alt">Загрузить копию<input class="vh" type="file" id="fImp" accept=".json,application/json"></label>
+<h3 data-i="bakH">Копия ответов</h3>
+<p data-i="bakP">Ответы живут только в этом браузере. Сохрани копию, чтобы перенести их на другое устройство или не потерять при очистке браузера.</p>
+<button class="btn alt" id="bBak" data-i="bBak">Сохранить копию</button>
+<label class="btn alt"><span data-i="bImp">Загрузить копию</span><input class="vh" type="file" id="fImp" accept=".json,application/json"></label>
 <div class="msg" id="kMsg" role="status"></div>
 </div>
 <div class="card" id="lCard">
 <h3 id="lH">Сюрприз</h3>
 <p id="lTxt">31 декабря здесь появится ещё одна вещь.</p>
 <div id="lBox" hidden>
-<p>ИИ-помощник может прочитать все твои ответы и написать письмо о том, каким был этот год. Это займёт минуту:</p>
+<p data-i="letP">ИИ-помощник может прочитать все твои ответы и написать письмо о том, каким был этот год. Это займёт минуту:</p>
 <ol class="steps">
-<li>Нажми кнопку ниже. Скопируется просьба написать письмо вместе со всеми ответами.</li>
-<li>Открой любой ИИ-чат, например <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> или <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a>, вставь текст в поле сообщения и отправь.</li>
-<li>Скопируй письмо из чата и вставь его в поле внизу. Оно сохранится в книге года.</li>
+<li data-i="st1">Нажми кнопку ниже. Скопируется просьба написать письмо вместе со всеми ответами.</li>
+<li data-i="st2">Открой любой ИИ-чат, например <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> или <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a>, вставь текст в поле сообщения и отправь.</li>
+<li data-i="st3">Скопируй письмо из чата и вставь его в поле внизу. Оно сохранится в книге года.</li>
 </ol>
-<button class="btn" id="bPrompt">Скопировать запрос для ИИ</button>
-<p class="fine">Ответы увидит только тот чат, в который ты их вставишь. Без этого шага они не покидают твоё устройство.</p>
-<label class="vh" for="lTa">Письмо о годе</label>
+<button class="btn" id="bPrompt" data-i="bPrompt">Скопировать запрос для ИИ</button>
+<p class="fine" data-i="letF">Ответы увидит только тот чат, в который ты их вставишь. Без этого шага они не покидают твоё устройство.</p>
+<label class="vh" for="lTa" data-i="letL">Письмо о годе</label>
 <textarea id="lTa" placeholder="Вставь сюда письмо из чата"></textarea>
 </div>
 <div class="msg" id="lMsg" role="status"></div>
@@ -232,12 +235,16 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 </section>
 </div>
 <div class="veil" id="veil"><section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"></section></div>
-<div class="veil" id="bveil"><section class="sheet bsheet" id="bsheet" role="dialog" aria-modal="true" aria-labelledby="bkT"><div class="bk-top"><h2 id="bkT" tabindex="-1">Книга года</h2><button type="button" class="x" id="bClose" aria-label="Закрыть книгу">×</button></div><div id="ents"></div></section></div>
+<div class="veil" id="bveil"><section class="sheet bsheet" id="bsheet" role="dialog" aria-modal="true" aria-labelledby="bkT"><div class="bk-top"><h2 id="bkT" tabindex="-1" data-i="bookH2">Книга года</h2><button type="button" class="x" id="bClose" aria-label="Закрыть книгу">×</button></div><div id="ents"></div></section></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
 const NOW=new Date(),Y=NOW.getMonth()===0?NOW.getFullYear()-1:NOW.getFullYear(),N=Y+1;
 let G='f';try{G=localStorage.getItem('itogi-g')==='m'?'m':'f'}catch(e){}
+/* Language: ?lang= or the choice made anywhere on okoshki.space (god-lang), Russian by default. Answers don't depend on it:
+   they are stored by day and field number, the same in both languages. */
+let LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q==='ru'||q==='en'){localStorage.setItem('god-lang',q);return q}const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return 'ru'})();
+const EN=()=>LANG==='en';
 const tpl=s=>String(s).replace(/\$N/g,N).replace(/\$Y/g,Y).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(_,a,b)=>G==='m'?b:a);
 const PARTS=['Часть 1 из 5: собрать факты','Часть 2 из 5: люди и чувства','Часть 3 из 5: смыслы и уроки','Часть 4 из 5: отпустить и сохранить','Часть 5 из 5: шаг в $N'];
 const part=d=>d<=7?0:d<=14?1:d<=21?2:d<=27?3:4;
@@ -275,6 +282,79 @@ const DAYS=[
 {t:'Маленькие правила',q:'Три–пять простых правил на следующий год, которые помогут жить по твоему слову. Чем конкретнее, тем лучше: «телефон не берётся в кровать» сильнее, чем «больше отдыхать».',f:['a|Мои правила|6']},
 {t:'Письмо в $N',q:'Последнее окно. Напиши письмо себе, которое откроешь 1 декабря $N года. А ниже на странице лежит вся книга года целиком.',h:'Под календарём, в «Книге года», сегодня появилась карточка «Письмо о годе»: ИИ-чат может прочитать все твои ответы и написать тебе письмо о прошедшем годе. И поставь в телефоне напоминание на 1 декабря $N, чтобы открыть этот календарь.',f:['a|{Дорогая|Дорогой} я…|10']}
 ];
+const MON_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const PARTS_EN=['Part 1 of 5: gathering the facts','Part 2 of 5: people and feelings','Part 3 of 5: meanings and lessons','Part 4 of 5: letting go and keeping','Part 5 of 5: a step into $N'];
+const DAYS_EN=[
+{t:'The year month by month',q:'Walk through $Y starting from January and write one line for each month: whatever comes to mind first. It doesn’t have to be the main thing, just whatever surfaces.',h:'Open the photo gallery on your phone and scroll from January. Photos remember better than we do.',f:MON_EN.map(m=>'m|'+m)},
+{t:'The year in numbers',q:'Count what can be counted. Numbers end up surprising you more than any words.',f:['l|Cities and countries you visited','l|Books, films and series that stayed with you','l|New people who became important','l|Big changes: moves, work, new beginnings','l|Your own number of the year and what it means']},
+{t:'Ten shots',q:'If the year were a photo album of just ten pictures, which ones would make it in? Describe each in one line: where you are, who’s with you, what the light is like.',f:['a|Ten shots|8']},
+{t:'For the first time',q:'What did you do for the first time this year? Big and silly all mixed together: a first trip somewhere, a first new dish, a first difficult conversation, the first time you said “no”.',f:['a|My firsts|7']},
+{t:'An ordinary Tuesday',q:'Describe the most ordinary weekday of this year, from the alarm clock to bedtime. In a couple of years it will be as precious a memory as any holiday.',f:['a|My ordinary day|7']},
+{t:'Soundtrack',q:'Three songs that sound like $Y. For each one, write where you were and what you felt while it was playing.',h:'You can put them together in a playlist called “$Y”. It’ll come in handy next December.',f:['l|First song and the moment','l|Second','l|Third']},
+{t:'It worked out',q:'A list of everything that worked out this year. No modesty and no “but”. At least fifteen items, and small things count too.',h:'If you’re stuck, look at window 1: there are hints there, month by month.',f:['a|What worked out|9']},
+{t:'People of the year',q:'Who made this year what it was? Write down their names and one sentence about each: what this person gave you.',f:['a|My people|8']},
+{t:'Thank you, sent',q:'Pick one person from yesterday’s list and write them a few lines of thanks today. Be specific: what for, and when it mattered.',h:'This window comes with an action. Fill it in once the message has gone.',f:['l|To whom','a|What I wrote|4','l|What they replied']},
+{t:'Inner weather',q:'Which feeling ruled each season? One word each, and a couple of words on why.',f:['m|Winter','m|Spring','m|Summer','m|Autumn']},
+{t:'The funniest moment',q:'When did you laugh so hard you couldn’t stop? Write down the whole story, with all the details. These are the stories people retell for years.',f:['a|The story|7']},
+{t:'The hard part',q:'What was the hardest moment of the year? You don’t need to live through it again. Answer just two questions: what helped you get through it, and who was by your side.',f:['l|What it was (one word is enough)','a|What helped and who was by my side|5']},
+{t:'The body remembers',q:'How was this year for your body? What gave you energy, what took it away, and which kinds of movement brought you joy, not just benefit.',f:['a|What gave me strength|4','a|What drained me|4']},
+{t:'Happy place',q:'Where did you feel best this year? A city, a room, a bench, a café. Describe it so you can go back there in your mind: the smell, the sound, the light.',f:['a|My place|6']},
+{t:'Awards of the year',q:'Awards ceremony! The year is over, and you’re the jury. Hand out a statuette in every category.',f:['l|Best decision','l|Best purchase','l|Best book, film or series','l|Best food','l|Most spontaneous move','l|Discovery of the year','l|Your own category: invent it and award it']},
+{t:'Hello from January',q:'What would you say to yourself on January 1, $Y, if you knew everything you know now? Write that person a short note.',f:['a|A note to myself in January|6']},
+{t:'What I learned',q:'Two lists. Skills: what you can now do with your hands and your head. Insights: what you now know about yourself, people and the world.',f:['a|Skills|5','a|Insights|5']},
+{t:'The year on a scale',q:'Rate each area from 1 to 10, by feel rather than by fairness. Then one line: where is the biggest gap between what is and what you want?',f:['s|Work','s|Close people','s|Health and body','s|Rest','s|Money','s|Growth and learning','s|Joy','l|The biggest gap']},
+{t:'Decisions',q:'Which decisions this year changed the most? Think of one brave one and one you put off for too long.',f:['a|A brave decision|4','a|One I put off|4']},
+{t:'Not according to plan',q:'What turned out completely different this year from what you expected? For the better, for the worse, or just different.',f:['a|Not according to plan|6']},
+{t:'If it were a book',q:'If $Y were a book, what would it be called? Come up with a title, a genre and an opening line.',f:['l|Title','l|Genre','a|Opening line|3']},
+{t:'Letting go',q:'What are you not taking with you into $N? Habits, grudges, expectations, things, “I should” thoughts.',h:'You can copy the list onto paper and tear it up. It works better than you’d think.',f:['a|I’m letting go of|7']}, 
+{t:'Taking with me',q:'And what are you definitely taking? Habits, people, rituals, things, feelings you want to keep.',f:['a|I’m taking with me|7']},
+{t:'At peace with myself',q:'Is there something it’s time to forgive yourself for? Write a sentence that begins with “I forgive myself for…”. It can be more than one.',f:['a|I forgive myself for…|5']},
+{t:'Loose ends',q:'What’s been left unfinished? For each item, decide: finish it by the 31st, move it to $N, or honestly let it go.',f:['a|Finish|3','a|Move|3','a|Let go|3']},
+{t:'Through a friend’s eyes',q:'Write about yourself the way your most loving friend would, someone who saw your whole year from the inside. What did they notice that you don’t notice yourself?',f:['a|About me|7']},
+{t:'Time capsule',q:'Find one thing that stands for $Y: a ticket, a stone, a receipt, a postcard, a photo. Put it away in a keepsake box or take a picture of it.',f:['l|The object','a|Why this one|4']},
+{t:'One word',q:'Choose a guiding word for $N. Not a goal, but a tone: “lighter”, “deeper”, “braver”, “home”…',f:['l|My word','a|What it looks like on an ordinary day|4']},
+{t:'December $N',q:'Imagine that a year from now you open this calendar again. What would you like to remember in it? Describe three scenes as if they had already happened.',f:['a|Three scenes|7']},
+{t:'Little rules',q:'Three to five simple rules for next year that will help you live by your word. The more specific, the better: “the phone doesn’t come to bed” works better than “rest more”.',f:['a|My rules|6']},
+{t:'A letter to $N',q:'The last window. Write a letter to yourself that you will open on December 1, $N. And further down the page is the whole book of the year.',h:'Below the calendar, in the Book of the Year, a “Letter about the year” card appeared today: an AI chat can read all your answers and write you a letter about the year that has passed. And set a reminder on your phone for December 1, $N, to open this calendar.',f:['a|Dear me…|10']}
+];
+const DD=()=>EN()?DAYS_EN:DAYS,PP=()=>EN()?PARTS_EN:PARTS;
+const X={ru:{title:'Итоги',written:'записано',hasAns:', есть ответ',openW:d=>`Открыть окно ${d}`,lockW:d=>`Окно ${d}, откроется ${d} декабря`,saved:'Сохранено',noSave:'Этот браузер не даёт сохранять. Скопируй ответ, чтобы не потерять',
+ close:'Закрыть',write:'Пиши сколько хочется, всё сохраняется само',win:'Окно',done:'Готово',of10:' из 10',
+ nope:['Пока подглядывать нельзя.','Терпение, это окно ещё спит.','Заперто. Но очень ждёт тебя.','Рано! Снег ещё не выпал.'],soon:d=>`Окно ${d} откроется ${d} декабря. `,
+ bookN:n=>`Открыть книгу · ${n} ${plu(n,'ответ','ответа','ответов')}`,bookE:'Книга пока пустая',bookNote:'Ответы появятся здесь, когда откроешь первое окно наверху.',empty:'Пока пусто. Открой первое окно наверху, ответ появится здесь.',
+ mdH:'Итоги',mdDay:(d,t)=>`${d} декабря. ${t}`,mdL:'Письмо о годе',copied:'Скопировано.',noCopy:'Не получилось скопировать. Можно выделить текст слева вручную.',dl:'Файл скачивается.',
+ bakName:y=>`itogi-${y}-kopiya.json`,bakMsg:'Копия скачивается. Её можно загрузить на другом устройстве.',other:(r,y)=>`Это копия за ${r||'другой'} год, а календарь сейчас за ${y}.`,loaded:'Копия загружена.',bad:'Не получилось прочитать файл. Нужна копия, сохранённая этой страницей.',
+ surH:'Сюрприз',surP:'31 декабря здесь появится ещё одна вещь.',letH:'Письмо о годе',need3:'Нужно хотя бы три окна с ответами.',copiedP:'Скопировано. Теперь открой ИИ-чат и вставь текст в поле сообщения.',noCopyP:'Не получилось скопировать. Попробуй ещё раз.',
+ ph:'Вставь сюда письмо из чата',closeBook:'Закрыть книгу',langL:'Язык',whoL:'Обращаться ко мне',locale:'ru-RU'},
+en:{title:'Year in Review',written:'written',hasAns:', answered',openW:d=>`Open window ${d}`,lockW:d=>`Window ${d}, opens on December ${d}`,saved:'Saved',noSave:'This browser won’t let the page save. Copy your answer so you don’t lose it',
+ close:'Close',write:'Write as much as you like, everything saves by itself',win:'Window',done:'Done',of10:' out of 10',
+ nope:['No peeking yet.','Patience, this window is still asleep.','Locked. But it can’t wait to see you.','Too early! The snow hasn’t fallen yet.'],soon:d=>`Window ${d} opens on December ${d}. `,
+ bookN:n=>`Open the book · ${n} ${n===1?'answer':'answers'}`,bookE:'The book is empty for now',bookNote:'Your answers will appear here once you open the first window above.',empty:'Nothing here yet. Open the first window above, and your answer will appear here.',
+ mdH:'Year in Review',mdDay:(d,t)=>`December ${d}. ${t}`,mdL:'Letter about the year',copied:'Copied.',noCopy:'Couldn’t copy. You can select the text in the book by hand.',dl:'Downloading the file.',
+ bakName:y=>`itogi-${y}-backup.json`,bakMsg:'Downloading the backup. You can load it on another device.',other:(r,y)=>`This backup is from ${r||'another year'}, but the calendar is for ${y}.`,loaded:'Backup loaded.',bad:'Couldn’t read the file. It needs to be a backup saved by this page.',
+ surH:'Surprise',surP:'On December 31, one more thing will appear here.',letH:'Letter about the year',need3:'You need at least three windows with answers.',copiedP:'Copied. Now open an AI chat and paste the text into the message box.',noCopyP:'Couldn’t copy. Please try again.',
+ ph:'Paste the letter from the chat here',closeBook:'Close the book',langL:'Language',whoL:'Address me as',locale:'en-US'}};
+const tx=k=>X[LANG][k];
+const STATIC_EN={home:'All calendars',lead:'One window a day until December 31. Each window holds a question about the year and room for your answer. Windows of past days open any time; future ones stay locked for now.',
+ pOpen:'Windows opened: <b id="cOpen">0</b> of 31',pDone:'With answers: <b id="cDone">0</b>',lgT:'Today’s window',lgA:'Ready to open',lgL:'Still locked',lgN:'Answers are stored only on this device and never sent anywhere.',
+ bookH:'Book of the Year',bookP:'All your answers come together, in order, in a book. You can open it any time, and by the end of December it becomes a text about the year that you can copy or download.',
+ takeH:'Take it with you',takeP:'All your answers as one text, with a heading for each day.',bCopy:'Copy the text',bDl:'Download a .md file',
+ bakH:'Backup of your answers',bakP:'Your answers live only in this browser. Save a backup to move them to another device or to keep them if the browser is cleared.',bBak:'Save a backup',bImp:'Load a backup',
+ letP:'An AI assistant can read all your answers and write you a letter about what this year was like. It takes a minute:',
+ st1:'Tap the button below. It copies a request to write the letter, together with all your answers.',
+ st2:'Open any AI chat, for example <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> or <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a>, paste the text into the message box and send it.',
+ st3:'Copy the letter from the chat and paste it into the box below. It will be kept in the Book of the Year.',
+ bPrompt:'Copy the request for AI',letF:'Only the chat you paste them into will see your answers. Without this step, they never leave your device.',letL:'Letter about the year',bookH2:'Book of the Year'};
+const STATIC_RU={};document.querySelectorAll('[data-i]').forEach(el=>{STATIC_RU[el.dataset.i]=el.innerHTML});
+function applyLang(){
+ document.documentElement.lang=LANG;
+ document.querySelectorAll('[data-i]').forEach(el=>{const k=el.dataset.i,v=EN()?STATIC_EN[k]:STATIC_RU[k];if(v!=null&&el.innerHTML!==v)el.innerHTML=v});
+ $('h1').textContent=tx('title')+' '+Y;document.title=tx('title')+' '+Y;
+ $('lang').setAttribute('aria-label',tx('langL'));$('who').setAttribute('aria-label',tx('whoL'));$('who').hidden=EN();
+ document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
+ $('lTa').placeholder=tx('ph');$('bClose').setAttribute('aria-label',tx('closeBook'));
+ document.querySelector('.home').setAttribute('href','../?lang='+LANG);
+}
 const L=[[7,31,31,3,18,18,20,25],[26,31,31,14,9,29,2,25],[5,5,22,19,11,1,1,16],[23,4,22,27,10,1,1,13],[12,17,15,15,10,6,28,28],[12,30,15,15,8,8,21,24]];
 const PT=L[0].map((_,c)=>L.map(r=>r[c]));
 const $=id=>document.getElementById(id);
@@ -282,13 +362,12 @@ const grid=$('grid'),veil=$('veil'),sh=$('sheet');
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const n=new Date();if(n.getFullYear()>Y)return 99;if(n.getMonth()<11)return 0;return n.getDate()};
-const dateLabel=d=>{const s=new Date(Y,11,d).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});return s[0].toUpperCase()+s.slice(1)};
+const dateLabel=d=>{const s=new Date(Y,11,d).toLocaleDateString(tx('locale'),{weekday:'long',day:'numeric',month:'long'});return s[0].toUpperCase()+s.slice(1)};
 const KEY='itogi-'+Y;
 let st={opened:{},ans:{},t:{},letter:'',lt:0};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')st=Object.assign(st,s)}catch(e){}
 const answered=d=>Object.values(st.ans[d]||{}).some(v=>String(v).trim());
 let bookT=0,cur=0;
-$('h1').textContent='Итоги '+Y;document.title='Итоги '+Y;
 
 /* scene */
 function scene(W,H){
@@ -331,18 +410,18 @@ const ro=new ResizeObserver(()=>requestAnimationFrame(layout));ro.observe(grid.p
 
 function render(){
  const T=today();let o=0,dn=0;const tk=$('ticks').children;
- doors.forEach(el=>{const d=+el.dataset.d,op=!!st.opened[d],ok=d<=T,a=op&&answered(d),title=tpl(DAYS[d-1].t);if(op)o++;if(a)dn++;
-  el.querySelector('.in i').textContent=title;
+ doors.forEach(el=>{const d=+el.dataset.d,op=!!st.opened[d],ok=d<=T,a=op&&answered(d),title=tpl(DD()[d-1].t);if(op)o++;if(a)dn++;
+  el.querySelector('.in i').textContent=title;el.querySelector('.in em').textContent=tx('written');
   el.classList.toggle('open',op);el.classList.toggle('done',a);el.classList.toggle('avail',ok&&!op);el.classList.toggle('today',d===T&&!op);el.classList.toggle('lock',!ok);
-  el.setAttribute('aria-label',op?`${dateLabel(d)}: ${title}${a?', есть ответ':''}`:ok?`Открыть окно ${d}`:`Окно ${d}, откроется ${d} декабря`);
+  el.setAttribute('aria-label',op?`${dateLabel(d)}: ${title}${a?tx('hasAns'):''}`:ok?X[LANG].openW(d):X[LANG].lockW(d));
   tk[d-1].className=a?'dn':op?'op':ok?'av':''});
  $('cOpen').textContent=o;$('cDone').textContent=dn;
- document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g===G)));
+ document.querySelectorAll('#who button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g===G)));
 }
 
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(st));return true}catch(e){return false}}
 function setSave(s){const el=$('ss');if(el)el.textContent=s}
-function changed(){setSave(saveLocal()?'Сохранено':'Этот браузер не даёт сохранять. Скопируй ответ, чтобы не потерять');render();clearTimeout(bookT);bookT=setTimeout(renderBook,400)}
+function changed(){setSave(saveLocal()?tx('saved'):tx('noSave'));render();clearTimeout(bookT);bookT=setTimeout(renderBook,400)}
 
 const ps=s=>{const m=/^(\w)\|(.*?)(?:\|(\d+))?$/.exec(s);return [m[1],m[2],m[3]]};
 function field(d,i,spec,v){
@@ -353,8 +432,8 @@ function field(d,i,spec,v){
  return `<label class="fl" for="${id}">${label}</label><textarea id="${id}" data-i="${i}" rows="${rows||5}">${esc(v)}</textarea>`;
 }
 function openSheet(d){
- cur=d;const D=DAYS[d-1],a=st.ans[d]||{},ops=Object.keys(st.opened).map(Number).filter(n=>st.opened[n]).sort((x,y)=>x-y),pv=ops.filter(n=>n<d).pop(),nx=ops.find(n=>n>d);
- sh.innerHTML=`<div class="sh-top"><span>${dateLabel(d)}</span><span class="pt">${tpl(PARTS[part(d)])}</span><button class="x" data-act="close" aria-label="Закрыть">×</button></div><h2 id="sht" tabindex="-1">${tpl(D.t)}</h2><p class="q">${tpl(D.q)}</p>${D.h?`<p class="hint">${tpl(D.h)}</p>`:''}<div class="fields">${D.f.map((s,i)=>field(d,i,s,a[i])).join('')}</div><div class="sh-foot"><span class="ss" id="ss">${answered(d)?'Сохранено':'Пиши сколько хочется, всё сохраняется само'}</span>${pv?`<button class="nav" data-go="${pv}">‹ Окно ${pv}</button>`:''}${nx?`<button class="nav" data-go="${nx}">Окно ${nx} ›</button>`:''}<button class="done" data-act="close">Готово</button></div>`;
+ cur=d;const D=DD()[d-1],a=st.ans[d]||{},ops=Object.keys(st.opened).map(Number).filter(n=>st.opened[n]).sort((x,y)=>x-y),pv=ops.filter(n=>n<d).pop(),nx=ops.find(n=>n>d);
+ sh.innerHTML=`<div class="sh-top"><span>${dateLabel(d)}</span><span class="pt">${tpl(PP()[part(d)])}</span><button class="x" data-act="close" aria-label="${tx('close')}">×</button></div><h2 id="sht" tabindex="-1">${tpl(D.t)}</h2><p class="q">${tpl(D.q)}</p>${D.h?`<p class="hint">${tpl(D.h)}</p>`:''}<div class="fields">${D.f.map((s,i)=>field(d,i,s,a[i])).join('')}</div><div class="sh-foot"><span class="ss" id="ss">${answered(d)?tx('saved'):tx('write')}</span>${pv?`<button class="nav" data-go="${pv}">‹ ${tx('win')} ${pv}</button>`:''}${nx?`<button class="nav" data-go="${nx}">${tx('win')} ${nx} ›</button>`:''}<button class="done" data-act="close">${tx('done')}</button></div>`;
  veil.classList.add('on');document.body.style.overflow='hidden';sh.scrollTop=0;$('sht').focus({preventScroll:true});
 }
 function closeSheet(){veil.classList.remove('on');document.body.style.overflow='';const el=doors.find(x=>+x.dataset.d===cur);if(el)el.focus({preventScroll:true});renderBook()}
@@ -366,18 +445,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&veil.classList.cont
 let toastT=0;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 const f2=v=>v.toFixed(1);
 function sparks(el){if(RM)return;for(let i=0;i<16;i++){const s=document.createElement('span');s.className='sp';const a=Math.random()*Math.PI*2,r=26+Math.random()*60;s.style.setProperty('--x',f2(Math.cos(a)*r)+'px');s.style.setProperty('--y',f2(Math.sin(a)*r-24)+'px');s.style.animationDelay=(120+Math.random()*200|0)+'ms';el.appendChild(s);setTimeout(()=>s.remove(),1400)}}
-const NOPE=['Пока подглядывать нельзя.','Терпение, это окно ещё спит.','Заперто. Но очень ждёт тебя.','Рано! Снег ещё не выпал.'];
 grid.addEventListener('click',e=>{const el=e.target.closest('.door');if(!el)return;const d=+el.dataset.d;
  if(st.opened[d]){openSheet(d);return}
- if(d>today()){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');toast(`Окно ${d} откроется ${d} декабря. ${NOPE[d%NOPE.length]}`);return}
+ if(d>today()){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');toast(X[LANG].soon(d)+tx('nope')[d%4]);return}
  st.opened[d]=1;sparks(el);changed();setTimeout(()=>openSheet(d),RM?0:820)});
-document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G=b.dataset.g==='m'?'m':'f';try{localStorage.setItem('itogi-g',G)}catch(x){}render();renderBook()});
+$('who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G=b.dataset.g==='m'?'m':'f';try{localStorage.setItem('itogi-g',G)}catch(x){}render();renderBook();if(veil.classList.contains('on'))openSheet(cur)});
+$('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===LANG)return;LANG=b.dataset.l;try{localStorage.setItem('god-lang',LANG)}catch(x){}applyLang();render();renderBook();if(veil.classList.contains('on'))openSheet(cur)});
 
-function bookItems(){const out=[];for(let d=1;d<=31;d++){if(!answered(d))continue;const D=DAYS[d-1],a=st.ans[d];out.push({d,title:tpl(D.t),rows:D.f.map((s,i)=>{const [t,l]=ps(s),v=String(a[i]??'').trim();return v?{l:tpl(l),v:t==='s'?v+' из 10':v}:null}).filter(Boolean)})}return out}
+function bookItems(){const out=[];for(let d=1;d<=31;d++){if(!answered(d))continue;const D=DD()[d-1],a=st.ans[d];out.push({d,title:tpl(D.t),rows:D.f.map((s,i)=>{const [t,l]=ps(s),v=String(a[i]??'').trim();return v?{l:tpl(l),v:t==='s'?v+tx('of10'):v}:null}).filter(Boolean)})}return out}
 function renderBook(){
  const box=$('ents'),items=bookItems();box.textContent='';
- const n=items.length,bo=$('bOpen');bo.disabled=!n;bo.textContent=n?`Открыть книгу · ${n} ${plu(n,'ответ','ответа','ответов')}`:'Книга пока пустая';$('bNote').textContent=n?'':'Ответы появятся здесь, когда откроешь первое окно наверху.';if(!n&&bveil.classList.contains('on'))closeBook();
- if(!items.length){const p=document.createElement('p');p.className='empty';p.textContent='Пока пусто. Открой первое окно наверху, ответ появится здесь.';box.appendChild(p)}
+ const n=items.length,bo=$('bOpen');bo.disabled=!n;bo.textContent=n?X[LANG].bookN(n):tx('bookE');$('bNote').textContent=n?'':tx('bookNote');if(!n&&bveil.classList.contains('on'))closeBook();
+ if(!items.length){const p=document.createElement('p');p.className='empty';p.textContent=tx('empty');box.appendChild(p)}
  for(const it of items){const ar=document.createElement('article');ar.className='ent';const h=document.createElement('h3'),sm=document.createElement('small');sm.textContent=dateLabel(it.d);h.append(sm,it.title);ar.appendChild(h);
   for(const r of it.rows){const k=document.createElement('p');k.className='k';k.textContent=r.l;const v=document.createElement('p');v.className='v';v.textContent=r.v;ar.append(k,v)}box.appendChild(ar)}
  renderLetter();
@@ -388,26 +467,26 @@ function openBook(){if($('bOpen').disabled)return;bveil.classList.add('on');docu
 function closeBook(){bveil.classList.remove('on');document.body.style.overflow='';$('bOpen').focus({preventScroll:true})}
 $('bOpen').addEventListener('click',openBook);$('bClose').addEventListener('click',closeBook);bveil.addEventListener('click',e=>{if(e.target===bveil)closeBook()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bveil.classList.contains('on'))closeBook()});
-function md(withLetter=true){let s=`# Итоги ${Y}\n`;for(const it of bookItems()){s+=`\n## ${it.d} декабря. ${it.title}\n\n`;for(const r of it.rows)s+=`**${r.l}**\n${r.v}\n\n`}if(withLetter&&st.letter.trim())s+=`\n## Письмо о годе\n\n${st.letter.trim()}\n`;return s}
+function md(withLetter=true){let s=`# ${tx('mdH')} ${Y}\n`;for(const it of bookItems()){s+=`\n## ${X[LANG].mdDay(it.d,it.title)}\n\n`;for(const r of it.rows)s+=`**${r.l}**\n${r.v}\n\n`}if(withLetter&&st.letter.trim())s+=`\n## ${tx('mdL')}\n\n${st.letter.trim()}\n`;return s}
 async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch(e){try{const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}catch(x){return false}}}
 function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
-$('bCopy').addEventListener('click',async()=>{$('bMsg').textContent=await copy(md())?'Скопировано.':'Не получилось скопировать. Можно выделить текст слева вручную.'});
-$('bDl').addEventListener('click',()=>{download(`itogi-${Y}.md`,md(),'text/markdown;charset=utf-8');$('bMsg').textContent='Файл скачивается.'});
-$('bBak').addEventListener('click',()=>{download(`itogi-${Y}-kopiya.json`,JSON.stringify(Object.assign({app:'itogi',year:Y},st)),'application/json');$('kMsg').textContent='Копия скачивается. Её можно загрузить на другом устройстве.'});
+$('bCopy').addEventListener('click',async()=>{$('bMsg').textContent=await copy(md())?tx('copied'):tx('noCopy')});
+$('bDl').addEventListener('click',()=>{download(`itogi-${Y}.md`,md(),'text/markdown;charset=utf-8');$('bMsg').textContent=tx('dl')});
+$('bBak').addEventListener('click',()=>{download(X[LANG].bakName(Y),JSON.stringify(Object.assign({app:'itogi',year:Y},st)),'application/json');$('kMsg').textContent=tx('bakMsg')});
 $('fImp').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;const m=$('kMsg');
- try{const r=JSON.parse(await file.text());if(!r||r.app!=='itogi')throw 0;if(+r.year!==Y){m.textContent=`Это копия за ${+r.year||'другой'} год, а календарь сейчас за ${Y}.`;return}merge(r);saveLocal();render();renderBook();m.textContent='Копия загружена.'}
- catch(x){m.textContent='Не получилось прочитать файл. Нужна копия, сохранённая этой страницей.'}});
+ try{const r=JSON.parse(await file.text());if(!r||r.app!=='itogi')throw 0;if(+r.year!==Y){m.textContent=X[LANG].other(+r.year,Y);return}merge(r);saveLocal();render();renderBook();m.textContent=tx('loaded')}
+ catch(x){m.textContent=tx('bad')}});
 
 function renderLetter(){
  const T=today(),box=$('lBox'),ta=$('lTa');
- if(T<31){$('lH').textContent='Сюрприз';$('lTxt').textContent='31 декабря здесь появится ещё одна вещь.';box.hidden=true;return}
- $('lH').textContent='Письмо о годе';
+ if(T<31){$('lH').textContent=tx('surH');$('lTxt').textContent=tx('surP');box.hidden=true;return}
+ $('lH').textContent=tx('letH');
  box.hidden=false;$('lTxt').hidden=true;
  if(document.activeElement!==ta)ta.value=st.letter||'';
 }
-$('bPrompt').addEventListener('click',async()=>{const m=$('lMsg');if(bookItems().length<3){m.textContent='Нужно хотя бы три окна с ответами.';return}
- const p=tpl(`Ниже мои ответы из адвент-календаря рефлексии об уходящем ${Y} годе. Напиши мне тёплое и честное письмо-итог на русском языке, обращаясь на «ты» (используй {женский|мужской} род). 4–6 коротких абзацев, без заголовков, списков, пафоса, лести и общих мест. Замечай связи между ответами разных дней, называй конкретику из них, можно коротко процитировать мои собственные слова. Если я выбрал{а|} слово на ${N} год, закончи одной фразой о нём. Не больше 300 слов. Выведи только текст письма.\n\n`)+md(false);
- m.textContent=await copy(p)?'Скопировано. Теперь открой ИИ-чат и вставь текст в поле сообщения.':'Не получилось скопировать. Попробуй ещё раз.'});
+$('bPrompt').addEventListener('click',async()=>{const m=$('lMsg');if(bookItems().length<3){m.textContent=tx('need3');return}
+ const p=EN()?`Below are my answers from an advent calendar for reflecting on the year ${Y}. Write me a warm and honest summary letter in English, addressing me directly as “you”. 4–6 short paragraphs, with no headings, lists, grand words, flattery or clichés. Notice connections between answers from different days, mention specific things from them, and feel free to briefly quote my own words. If I chose a word for ${N}, end with one sentence about it. No more than 300 words. Output only the text of the letter.\n\n`+md(false):tpl(`Ниже мои ответы из адвент-календаря рефлексии об уходящем ${Y} годе. Напиши мне тёплое и честное письмо-итог на русском языке, обращаясь на «ты» (используй {женский|мужской} род). 4–6 коротких абзацев, без заголовков, списков, пафоса, лести и общих мест. Замечай связи между ответами разных дней, называй конкретику из них, можно коротко процитировать мои собственные слова. Если я выбрал{а|} слово на ${N} год, закончи одной фразой о нём. Не больше 300 слов. Выведи только текст письма.\n\n`)+md(false);
+ m.textContent=await copy(p)?tx('copiedP'):tx('noCopyP')});
 $('lTa').addEventListener('input',e=>{st.letter=e.target.value;st.lt=Date.now();changed()});
 
 function merge(r){
@@ -417,7 +496,7 @@ function merge(r){
  if((+r.lt||0)>(st.lt||0)&&typeof r.letter==='string'){st.letter=r.letter;st.lt=+r.lt}
 }
 
-render();renderBook();requestAnimationFrame(layout);
+applyLang();render();renderBook();requestAnimationFrame(layout);
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
