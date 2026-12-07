@@ -230,10 +230,12 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 .bsheet .bk-top h2{font-size:clamp(28px,4vw,38px);flex:1;margin:0;outline:none}
 .bsheet .x{background:#2a1f3d;color:var(--ink)}
 .bchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
-.bchips button{min-height:38px;padding:4px 12px;border:0;border-radius:10px;background:transparent;color:var(--mut);box-shadow:inset 0 0 0 1.5px var(--line)}
+.bchips button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:4px 12px;border:0;border-radius:10px;background:transparent;color:var(--mut);box-shadow:inset 0 0 0 1.5px var(--line)}
 .bchips button[aria-pressed=true]{background:var(--acc);color:#1a0f22;font-weight:600;box-shadow:none}
 .bchips button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
-.bchips small{font-size:12px;opacity:.8;margin-left:5px}
+/* the answer count is a small round badge centred on the month name: on the text baseline it looked crooked in Safari (Dasha, 7.12) */
+.bchips small{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;font-size:12px;font-weight:600;line-height:1;background:rgba(255,255,255,.1)}
+.bchips button[aria-pressed=true] small{background:rgba(26,15,34,.14)}
 .mtabs button[aria-disabled=true]{opacity:.35;cursor:default}
 .bars button[aria-disabled=true]{cursor:default}
 .mtabs button.shake,.bars button.shake{animation:shake .45s}
