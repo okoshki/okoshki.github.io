@@ -109,7 +109,16 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .env span{position:absolute;right:14px;bottom:10px;font:600 12px ui-monospace,Menlo,monospace;color:var(--red2)}
 .seatb.out .env{transform:translate(-50%,-80%) rotate(0deg)}
 .seatb.out .env::after{transform:scaleY(-1)}
-@media(prefers-reduced-motion:reduce){.env,.env::after{transition:none}}
+/* the envelope wiggles now and then, so it's clear it can be tapped too (Dasha, 7.12) */
+.seatb:not(.out) .env{animation:envwig 3.2s ease-in-out .8s infinite}
+@keyframes envwig{0%,32%,100%{transform:translate(-50%,0) rotate(-5deg)}7%{transform:translate(-50%,-7%) rotate(-10deg)}14%{transform:translate(-50%,-7%) rotate(0deg)}21%{transform:translate(-50%,-4%) rotate(-8deg)}27%{transform:translate(-50%,-1%) rotate(-3deg)}}
+/* the letter from the envelope: same paper and airmail edge, with the bonus question on it */
+.letter{position:relative;margin:12px 0 14px;padding:20px 20px 18px;border-radius:8px;background:var(--paper);color:var(--ink);box-shadow:0 8px 20px rgba(0,0,0,.35);animation:letter .6s ease-out}
+.letter::before{content:"";position:absolute;inset:0;border:6px solid transparent;border-image:repeating-linear-gradient(135deg,var(--red) 0 8px,var(--paper) 8px 14px,#3f63b8 14px 22px,var(--paper) 22px 28px) 6;pointer-events:none}
+.letter small{display:block;margin-bottom:8px;font:600 12px ui-monospace,Menlo,monospace;color:var(--red2)}
+.pocket .letter .q{margin:0;color:var(--ink)}
+@keyframes letter{from{opacity:0;transform:translateY(-24px) scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.env,.env::after{transition:none}.seatb:not(.out) .env,.letter{animation:none}}
 /* boarding pass */
 .pass{display:grid;grid-template-columns:minmax(0,1fr) 84px;background:var(--paper);color:var(--ink);border-radius:16px;overflow:hidden;position:relative}
 .pass .main{padding:16px 16px 14px;border-right:2px dashed #cfc5b3}
@@ -281,7 +290,7 @@ const I18N = {
   landP: 'Вечером, когда день закончится, отметь посадку. За шторкой иллюминатора будет бортовой журнал.', land: 'Посадка',
   howFlight: 'Как прошёл<br>полёт?', raise: 'Поднять шторку',
   logL: 'Бортовой журнал', ph: 'Пара слов в журнал', ph2: 'Своими словами', back: 'Назад', close: 'Закрыть', next: 'Дальше', save: 'Записать в журнал',
-  rateL: ['болтанка', 'мягкая посадка'], surTag: 'Сюрприз', envBtn: 'Достать конверт', pocketL: 'В кармашке кресла — бонусный вопрос этой субботы', noteL: 'Записка из прошлой субботы',
+  rateL: ['болтанка', 'мягкая посадка'], surTag: 'Сюрприз', fromEnv: 'Бонусный вопрос из конверта', envBtn: 'Достать конверт', pocketL: 'В кармашке кресла — бонусный вопрос этой субботы', noteL: 'Записка из прошлой субботы',
   untakeoff: 'Отменить взлёт', unland: 'Ещё в полёте? Вернуться в полёт', restart: 'Начать рейс заново', restartQ: 'Точно начать заново?', doneH: 'Рейс завершён', doneP: 'Запись в журнале можно поправить до понедельника, 4:00.', edit: 'Изменить',
   bagH: 'Багаж', claimH: 'Выдача багажа', bagSat: 'Сегодня только сдаём. Выдача в воскресенье, на ленте и с галочками.', bagClaim: 'Всё, что ждало интернета. Отмечай, что уже получено.', bagEmpty: 'Багажа пока нет.', got: 'Получено', clear: 'Убрать полученное', clearAll: 'Убрать весь багаж', clearAllQ: 'Точно убрать всё?', del: t => `Убрать «${t}»`,
   board: 'Вылеты 2027', bDate: 'Дата', bFl: 'Рейс', bSt: 'Статус', all: 'Все 52 рейса', fold: 'Свернуть',
@@ -318,7 +327,7 @@ const I18N = {
   landP: 'In the evening, when the day is done, mark the landing. The logbook is behind the window shade.', land: 'Landing',
   howFlight: 'How was<br>the flight?', raise: 'Raise the shade',
   logL: 'Logbook', ph: 'A few words for the logbook', ph2: 'In your own words', back: 'Back', close: 'Close', next: 'Next', save: 'Save to logbook',
-  rateL: ['turbulence', 'soft landing'], surTag: 'Surprise', envBtn: 'Take out the envelope', pocketL: 'In the seat pocket: this Saturday’s bonus question', noteL: 'A note from last Saturday',
+  rateL: ['turbulence', 'soft landing'], surTag: 'Surprise', fromEnv: 'Bonus question from the envelope', envBtn: 'Take out the envelope', pocketL: 'In the seat pocket: this Saturday’s bonus question', noteL: 'A note from last Saturday',
   untakeoff: 'Cancel take-off', unland: 'Still in the air? Back to the flight', restart: 'Restart this flight', restartQ: 'Restart for sure?', doneH: 'Flight completed', doneP: 'You can edit the logbook until Monday, 4 a.m.', edit: 'Edit',
   bagH: 'Baggage', claimH: 'Baggage claim', bagSat: 'Today we only check in. Claim is on Sunday, on the belt, with checkboxes.', bagClaim: 'Everything that waited for the internet. Tick what you’ve picked up.', bagEmpty: 'No baggage yet.', got: 'Picked up', clear: 'Remove picked up', clearAll: 'Remove all baggage', clearAllQ: 'Remove everything?', del: t => `Remove “${t}”`,
   board: 'Departures 2027', bDate: 'Date', bFl: 'Flight', bSt: 'Status', all: 'All 52 flights', fold: 'Collapse',
@@ -462,7 +471,8 @@ function flowView(i) {
   if (q.sur && !(S.ui.env || {})[i]) return `<section class="pocket" data-focus>${dots}<span class="tag">${T.surTag}</span><div class="on2" style="font-size:14px">${T.pocketL}</div>
     <div class="seatb" id="seatb"><button class="env" data-act="env" aria-label="${T.envBtn}"><span>${fno(i)}</span></button><div class="mesh" aria-hidden="true"></div></div>
     <div class="nav"><button class="btn ghost" data-act="back">${T.back}</button><button class="btn" data-act="env">${T.envBtn}</button></div></section>`;
-  if (q.sur) return `<section class="pocket" data-focus>${dots}<span class="tag">${T.surTag}</span><div class="on2" style="font-size:14px">${T.pocketL}</div><div class="q">${esc(q.q)}</div>${body}${nav}</section>`;
+  // once taken out, the envelope turns into a letter that carries the bonus question, so it's clear where the question came from
+  if (q.sur) return `<section class="pocket" data-focus>${dots}<span class="tag">${T.surTag}</span><div class="letter"><small>${T.fromEnv} · ${fno(i)}</small><div class="q">${esc(q.q)}</div></div>${body}${nav}</section>`;
   return `<section class="card log" data-focus>${dots}<div class="lbl">${T.logL} · ${esc(q.l)}</div><div class="q">${esc(q.q)}</div>${body}${nav}</section>`;
 }
 function journal(i) { return `<div class="ans">${steps(i).map(q => { const v = answerOf(i, q); return v ? `<div><b>${esc(q.l)}</b>${esc(v)}</div>` : ''; }).join('')}</div>`; }
@@ -527,7 +537,8 @@ function settings() {
     <p class="muted" style="margin:0">${T.remP}</p><label class="remt"><span>${T.remT}</span><input type="time" id="remT" value="${S.remT || '20:00'}"></label><div><button class="btn ghost" data-act="ics">${T.rem}</button></div>
     <div><button class="btn ghost" data-act="how">${T.howH}</button></div><p class="muted" style="margin:0;font-size:13px">${T.privacy}</p></section>`;
 }
-const header = () => `<div class="top"><div class="bar"><a class="home" href="/${LANG === 'en' ? '?lang=en' : ''}">${T.home}</a><div class="prefs">${langSeg()}${LANG === 'ru' ? genderSeg() : ''}</div></div><h1>${T.title}</h1></div>`;
+// Она / Он first (Russian only), the language switch always last, on the right (Dasha, 7.12).
+const header = () => `<div class="top"><div class="bar"><a class="home" href="/${LANG === 'en' ? '?lang=en' : ''}">${T.home}</a><div class="prefs">${LANG === 'ru' ? genderSeg() : ''}${langSeg()}</div></div><h1>${T.title}</h1></div>`;
 function cover() {
   const d = now(), f = T.firstFlight(T.date(SATS[0]));
   return `${header()}${porthole('half', '', skyOf(d))}
