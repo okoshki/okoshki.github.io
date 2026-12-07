@@ -36,7 +36,7 @@
 @font-face{font-family:Golos;font-weight:600;font-display:fallback;src:url(fonts/golos-text-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Golos;font-weight:700;font-display:fallback;src:url(fonts/golos-text-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:Golos;font-weight:700;font-display:fallback;src:url(fonts/golos-text-latin-700-normal.woff2) format('woff2')}
-:root{color-scheme:dark;--bg:#120e22;--bg2:#1c1733;--paper:#f5f0e6;--paper2:#e9e1d2;--ink:#1c1730;--ink2:#6a6478;--on:#f1ecf6;--on2:#b3abc6;--red:#e8453c;--red2:#b9302a;--board:#141218;--flap:#ffd84d;--ok:#8fe3a8}
+:root{color-scheme:dark;--bg:#120e22;--bg2:#1c1733;--paper:#f5f0e6;--paper2:#e9e1d2;--ink:#1c1730;--ink2:#625c6e;--on:#f1ecf6;--on2:#b3abc6;--red:#d43a31;--red2:#b9302a;--board:#141218;--flap:#ffd84d;--ok:#8fe3a8}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
 html,body{margin:0}
@@ -84,7 +84,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.8}
 .shade{position:absolute;left:0;right:0;top:0;height:100%;background:repeating-linear-gradient(180deg,#ece7f0 0 14px,#dcd5e3 14px 16px);transition:transform 1.3s cubic-bezier(.4,.1,.2,1)}
 .shade .stext{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;text-align:center;color:#3a2d55;padding:24px;font-family:Yeseva,Georgia,serif;font-size:22px;line-height:1.15}
-.shade .stext .sub{font:500 15px/1.3 Golos,sans-serif;color:#6a6478;max-width:12em}
+.shade .stext .sub{font:500 15px/1.3 Golos,sans-serif;color:#625c6e;max-width:12em}
 .shade::after{content:"";position:absolute;left:38%;right:38%;bottom:10px;height:8px;border-radius:4px;background:#b7b0c2}
 .port.half .shade{transform:translateY(-55%)}
 .port.up .shade{transform:translateY(-102%)}
@@ -206,6 +206,7 @@ textarea{min-height:120px;resize:vertical}
 .deckh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 @media(prefers-reduced-motion:reduce){.deck,.deck .pass{transition:none}}
 .linkbtn{border:0;background:none;color:#8f8a99;text-decoration:underline;padding:8px 0 0;font-size:14px}
+.card .linkbtn{color:var(--ink2)}
 .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .fig2{background:var(--paper2);border-radius:12px;padding:10px 12px}
 .fig2 .n{font-family:Yeseva,Georgia,serif;font-size:30px;line-height:1.1}
@@ -511,7 +512,7 @@ function boardTab(d) {
   const sel = S.view || 'moment', sq = Q().find(q => q.k === sel) || Q()[0];
   const list = s.done.slice().reverse().map(i => { const v = answerOf(i, sq); return v ? `<div><b>${T.date(SATS[i])}</b>${esc(v)}</div>` : ''; }).join('');
   return `<section class="board" data-focus><div class="row" style="justify-content:space-between;margin:0 2px 10px"><span class="disp" style="font-size:22px;color:#e9e6ef">${T.board}</span><span style="font:12px ui-monospace,Menlo,monospace;color:var(--flap)">${hm(d.getHours() * 60 + d.getMinutes())}</span></div><div class="bh"><span>${T.bDate}</span><span>${T.bFl}</span><span>${T.bSt}</span></div>${rows}<button class="linkbtn" data-act="rows">${all ? T.fold : T.all}</button></section>
-  <section><div class="deckh"><span class="lbl" style="color:var(--flap)">${T.passesH} · ${s.done.length}</span>${s.done.length > 1 ? `<button class="linkbtn" style="padding:0" data-act="deck">${S.ui.deck ? T.deckClose : T.deckOpen}</button>` : ''}</div>${!s.done.length ? `<p class="note" style="margin:8px 0 0">${T.passesE}</p>` : S.ui.deck && s.done.length > 1 ? `<div class="minis">${s.done.slice().reverse().map((i, k) => { const e = S.e[i], m = e.t1 != null && e.t2 != null ? Math.max(0, e.t2 - e.t1) : 0; return `<button class="mini" data-w="${i}" style="--k:${k}" aria-label="${fno(i)} · ${T.date(SATS[i])}"><span class="mm"><span class="mf">${fno(i)}</span><span class="md">${T.short(SATS[i])}</span><span class="mh">${T.fOff}: ${T.hm(Math.floor(m / 60), m % 60)}</span></span><span class="mb" aria-hidden="true"></span><span class="ms" aria-hidden="true">${T.arrived}</span></button>`; }).join('')}</div>` : `<button class="deck" data-act="deck" style="--n:${s.done.length}" aria-expanded="false" aria-label="${T.passesH}">${s.done.slice().reverse().slice(0, 5).map((i, k) => pass(i, d).replace('<div class="pass">', `<div class="pass" style="--k:${k};--r:${k ? ((k % 2 ? 1 : -1) * (1 + k % 3 * 0.8)).toFixed(1) : 0}deg;z-index:${60 - k}">`)).join('')}</button>`}</section>
+  <section><div class="deckh"><span class="lbl" style="color:var(--flap)">${T.passesH} · ${s.done.length}</span>${s.done.length > 1 ? `<button class="linkbtn" style="padding:0" data-act="deck">${S.ui.deck ? T.deckClose : T.deckOpen}</button>` : ''}</div>${!s.done.length ? `<p class="note" style="margin:8px 0 0">${T.passesE}</p>` : S.ui.deck && s.done.length > 1 ? `<div class="minis">${s.done.slice().reverse().map((i, k) => { const e = S.e[i], m = e.t1 != null && e.t2 != null ? Math.max(0, e.t2 - e.t1) : 0; return `<button class="mini" data-w="${i}" style="--k:${k}" aria-label="${fno(i)} · ${T.date(SATS[i])}"><span class="mm"><span class="mf">${fno(i)}</span><span class="md">${T.short(SATS[i])}</span><span class="mh">${T.fOff}: ${T.hm(Math.floor(m / 60), m % 60)}</span></span><span class="mb" aria-hidden="true"></span><span class="ms" aria-hidden="true">${T.arrived}</span></button>`; }).join('')}</div>` : `<button class="deck" data-act="deck" style="--n:${s.done.length}" aria-expanded="false"><span class="vh">${T.passesH}: ${s.done.length}</span>${s.done.slice().reverse().slice(0, 5).map((i, k) => pass(i, d).replace('<div class="pass">', `<div class="pass" aria-hidden="true" style="--k:${k};--r:${k ? ((k % 2 ? 1 : -1) * (1 + k % 3 * 0.8)).toFixed(1) : 0}deg;z-index:${60 - k}">`)).join('')}</button>`}</section>
   <section class="card"><div class="figs"><div class="fig2"><div class="n">${T.h(s.hours)}</div><div class="t">${T.sHours}</div></div><div class="fig2"><div class="n">${f1}</div><div class="t">${f2}</div></div><div class="fig2"><div class="n">${s.avg}</div><div class="t">${T.sAvg}</div></div><div class="fig2"><div class="n">${T.h(s.longest)}</div><div class="t">${T.sLong}</div></div></div></section>
   <section class="card"><div class="lbl">${T.pullsH}</div><div class="hb">${s.pc.map(([t, n]) => `<div class="hbar"><span>${t[0].toUpperCase() + t.slice(1)}</span><span class="v">${n}</span><span class="tr"><i style="width:${n / pmax * 100}%"></i></span></div>`).join('')}</div></section>
   <section class="card"><div class="lbl">${T.logsH}</div><div class="chips" style="margin-top:10px">${Q().filter(q => !q.rate).map(q => `<button class="chip" data-view="${q.k}" aria-pressed="${q.k === sel}">${q.l}</button>`).join('')}</div><div class="ans">${list || `<p class="muted">${T.empty}</p>`}</div></section>
@@ -599,6 +600,12 @@ function ics() {
   download('subboty.ics', lines.join('\r\n'), 'text/calendar');
 }
 const app = document.getElementById('app');
+// A half-written logbook answer is kept while typing (saved after a short pause) and when the page is hidden or closed.
+let typeT = 0;
+app.addEventListener('input', ev => { if (ev.target.id !== 'ta') return; keepText(); clearTimeout(typeT); typeT = setTimeout(save, 400); });
+const flushText = () => { if (document.getElementById('ta')) { keepText(); save(); } };
+addEventListener('pagehide', flushText);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushText(); });
 app.addEventListener('change', ev => {
   const t = ev.target;
   if (t.id === 'fImp' && t.files && t.files[0]) { const fr = new FileReader(); fr.onload = () => { try { const o = JSON.parse(fr.result); if (!o || o.app !== APP || typeof o.data !== 'object') throw 0; S = Object.assign(fresh(), o.data, {step: -1}); save(); render(); msg(T.impOk); } catch (e) { msg(T.impBad); } }; fr.readAsText(t.files[0]); return; }
