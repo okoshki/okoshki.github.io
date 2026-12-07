@@ -276,7 +276,7 @@ function applyLang(){const D=LANG==='en'?EN:RU;
  document.querySelector('[data-ta="cals"]').setAttribute('aria-label',D.cals);
  document.getElementById('aGod').setAttribute('href',LANG==='en'?'god-s-soboy/?lang=en':'god-s-soboy/?lang=ru');
  document.getElementById('aSlovo').setAttribute('href','slovo-dnya/?lang='+LANG);
- document.getElementById('cItogi').setAttribute('href','itogi/?lang='+LANG);
+ document.getElementById('cItogi').setAttribute('href',LANG==='en'?'itogi/?lang=en':'itogi/');
  document.querySelectorAll('[data-ta=sAlt]').forEach(el=>el.setAttribute('aria-label',LANG==='en'?EN.sAlt:'Отрывной календарь «Слово дня» 2027 висит у окна'));
  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
  if(typeof it!=='undefined')statusText();
