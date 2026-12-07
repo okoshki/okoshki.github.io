@@ -219,6 +219,23 @@ textarea{min-height:120px;resize:vertical}
 .msg{font-size:14px;color:var(--red2);min-height:1em}
 .sheet{position:fixed;inset:0;z-index:9;background:rgba(10,8,20,.65);display:flex;align-items:flex-end;justify-content:center;padding:16px}
 .sheet .card{width:min(100%,460px);max-height:80svh;overflow:auto}
+/* «Как это работает»: 4 steps shown on the first visit, again from the cover and the Board */
+.how .card{max-height:92svh;padding:16px 18px 18px}
+.how .card:focus{outline:none}
+.howtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;font-weight:600;color:var(--ink2)}
+.howtop .x{border:0;background:none;color:var(--ink2);font-size:26px;line-height:1;width:40px;height:40px;margin:-10px -10px -10px 0}
+.howpic{height:178px;display:grid;place-items:center;margin:0 0 14px;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,#2a2150 0%,var(--bg) 75%);overflow:hidden}
+.howpic .port{width:118px;margin:0;padding:9px;box-shadow:inset 0 -4px 0 #b7b0c2,0 8px 20px rgba(0,0,0,.35)}
+.howpic .glass{inset:9px}
+.howpic .shade .stext{font-size:14px;padding:8px;gap:4px}
+.howpic .shade::after{bottom:5px;height:5px}
+.howbag{display:grid;gap:8px;width:min(86%,300px)}
+.howbag .ltag{cursor:default;font-size:14px}
+.howpic .board{width:min(92%,320px);padding:8px 10px}
+.howpic .br{padding:5px 2px}
+.how h2{margin:0 0 6px;font-size:24px}
+.how p{margin:0}
+.how .note{margin-top:14px;font-size:13px;color:var(--ink2)}
 
 .wrap{padding-bottom:120px}
 .sbx{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(10,8,20,.96);border-top:1px solid rgba(255,255,255,.14);padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
@@ -274,7 +291,14 @@ const I18N = {
   setH: 'Копия ответов и напоминание', langL: 'Язык', gL: 'Обращение', gF: 'Она', gM: 'Он',
   bakP: 'Ответы хранятся только в браузере на этом устройстве. Сохраняй копию примерно раз в месяц и держи её в облаке, иначе после очистки браузера или смены телефона ответы не вернуть.', bak: 'Сохранить копию', imp: 'Загрузить копию', impOk: 'Копия загружена.', impBad: 'Не получилось прочитать файл.', bakOk: 'Копия скачивается.',
   remP: 'Напоминание в календарь телефона: каждую субботу вечером заполнить бортовой журнал.', rem: 'Скачать напоминание', remT: 'Во сколько напоминать', remSum: 'Бортовой журнал: как прошла офлайн-суббота?',
-  privacy: 'Сайт не собирает и не хранит личные данные. Ответы никуда не отправляются.'
+  privacy: 'Сайт не собирает и не хранит личные данные. Ответы никуда не отправляются.',
+  howH: 'Как это работает', howOf: (a, b) => `${a} из ${b}`, howGo: 'Понятно', howX: 'Закрыть подсказку',
+  howS: [['Взлёт', 'В субботу с 4:00 открыта посадка. Выключи интернет на телефоне и компьютере и нажми «Взлёт». Кино можно: на борту его тоже показывают.'],
+    ['Багаж', 'Захотелось что-то найти, написать или купить? Не открывай интернет, а сдай это в багаж. В воскресенье всё будет ждать тебя на вкладке «Багаж».'],
+    ['Посадка', 'Вечером, когда день закончится, нажми «Посадка». За шторкой иллюминатора — бортовой журнал, а в кармашке кресла — конверт с сюрпризом.'],
+    ['Табло', 'На табло копятся рейсы года: налёт без сети, посадочные талоны и бортовые журналы.']],
+  howBag: ['Посмотреть погоду на воскресенье', 'Найти рецепт'],
+  howNote: 'Ответы хранятся только на этом устройстве. Копию можно сохранить на вкладке «Табло».'
  },
  en: {
   title: 'Offline Saturdays', home: 'All calendars', MON: ['January','February','March','April','May','June','July','August','September','October','November','December'], MONS: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
@@ -304,7 +328,14 @@ const I18N = {
   setH: 'Backup and reminder', langL: 'Language', gL: '', gF: '', gM: '',
   bakP: 'Answers are stored only in this browser on this device. Save a backup about once a month and keep it in the cloud, otherwise they can’t be recovered after clearing the browser or changing phones.', bak: 'Save a backup', imp: 'Load a backup', impOk: 'Backup loaded.', impBad: 'Couldn’t read the file.', bakOk: 'The backup is downloading.',
   remP: 'A reminder for your phone’s calendar: every Saturday evening, fill in the logbook.', rem: 'Download the reminder', remT: 'Remind me at', remSum: 'Logbook: how was your offline Saturday?',
-  privacy: 'The site doesn’t collect or store personal data. Answers are never sent anywhere.'
+  privacy: 'The site doesn’t collect or store personal data. Answers are never sent anywhere.',
+  howH: 'How it works', howOf: (a, b) => `${a} of ${b}`, howGo: 'Got it', howX: 'Close the guide',
+  howS: [['Take-off', 'On Saturday, boarding opens at 4 a.m. Switch off the internet on your phone and computer and tap Take-off. Films are allowed: they show them on board too.'],
+    ['Baggage', 'Want to look something up, write or buy? Don’t go online: check it into baggage. On Sunday it will all be waiting for you on the Baggage tab.'],
+    ['Landing', 'In the evening, when the day is done, tap Landing. Behind the window shade is the logbook, and in the seat pocket an envelope with a surprise.'],
+    ['Board', 'Your flights of the year add up on the Board: hours flown offline, boarding passes and logbooks.']],
+  howBag: ['Check Sunday’s weather', 'Look up a recipe'],
+  howNote: 'Answers are stored only on this device. You can save a backup on the Board tab.'
  }
 };
 const PULLS = {ru: [['share','хотелось поделиться с кем-то'],['anx','было неспокойно'],['cur','было любопытно'],['avoid','не хотелось что-то делать'],['bored','было скучно'],['habit','просто привычка']],
@@ -493,18 +524,19 @@ function settings() {
     <div class="row"><button class="btn ghost" data-act="bak">${T.bak}</button><label class="btn ghost" style="display:inline-flex;align-items:center"><span>${T.imp}</span><input class="vh" type="file" id="fImp" accept=".json,application/json"></label></div>
     <div class="msg" id="msg" role="status"></div>
     <p class="muted" style="margin:0">${T.remP}</p><label class="remt"><span>${T.remT}</span><input type="time" id="remT" value="${S.remT || '20:00'}"></label><div><button class="btn ghost" data-act="ics">${T.rem}</button></div>
-    <p class="muted" style="margin:0;font-size:13px">${T.privacy}</p></section>`;
+    <div><button class="btn ghost" data-act="how">${T.howH}</button></div><p class="muted" style="margin:0;font-size:13px">${T.privacy}</p></section>`;
 }
 const header = () => `<div class="top"><div class="bar"><a class="home" href="/${LANG === 'en' ? '?lang=en' : ''}">${T.home}</a><div class="prefs">${langSeg()}${LANG === 'ru' ? genderSeg() : ''}</div></div><h1>${T.title}</h1></div>`;
 function cover() {
   const d = now(), f = T.firstFlight(T.date(SATS[0]));
   return `${header()}${porthole('half', '', skyOf(d))}
-  <section class="card"><h2>${T.coverH}</h2>${T.coverP.map(p => `<p>${p}</p>`).join('')}<p class="muted">${T.coverNote}</p>${d.getTime() < opensAt(0) ? `<p style="font-weight:600">${f}</p>` : ''}<button class="btn wide" data-act="start">${T.start}</button></section>`;
+  <section class="card"><h2>${T.coverH}</h2>${T.coverP.map(p => `<p>${p}</p>`).join('')}<p class="muted">${T.coverNote}</p>${d.getTime() < opensAt(0) ? `<p style="font-weight:600">${f}</p>` : ''}<button class="btn wide" data-act="start">${T.start}</button><div class="row" style="justify-content:center"><button class="linkbtn" data-act="how">${T.howH}</button></div></section>`;
 }
 function render(keep) {
   const y = window.scrollY, d = now(); T = I18N[LANG]; document.documentElement.lang = LANG; document.title = T.title;
   const mf = document.getElementById('mf'); if (mf) mf.href = LANG === 'en' ? 'manifest-en.webmanifest' : 'manifest.webmanifest';
   if (typeof sandboxRender === 'function') sandboxRender(d);
+  if (!S.ui.how && !document.querySelector('.sheet.how')) setTimeout(() => { if (!S.ui.how && !document.querySelector('.sheet.how')) howSheet(0); });
   const app = document.getElementById('app');
   if (!S.started) { app.innerHTML = cover(); if (keep) window.scrollTo(0, y); return; }
   const cnt = S.list.filter(x => !x.done).length;
@@ -525,6 +557,35 @@ function sheet(i) {
   el.innerHTML = `<section class="card" role="dialog" aria-modal="true" aria-label="${fno(i)}"><h2>${fno(i)} · ${T.date(SATS[i])}</h2>${st === 'done' ? pass(i, now()) + journal(i) : `<p class="muted">${T.sheet[st === 'future' ? 'fut' : st]}</p>`}<div class="nav"><span></span><button class="btn" data-close>${T.close}</button></div></section>`;
   el.addEventListener('click', ev => { if (ev.target === el || ev.target.closest('[data-close]')) el.remove(); });
   document.body.appendChild(el); el.querySelector('[data-close]').focus();
+}
+// «Как это работает»: opens by itself on the first visit (until closed once), and from the cover and the Board.
+function howPic(k) {
+  const d = now(), sky = skyOf(d), noId = h => h.replace(' id="port"', '').replace(' data-focus', '');
+  if (k === 0) return noId(porthole('half', '', sky, '', 'clouds'));
+  if (k === 1) return `<div class="howbag">${T.howBag.map(t => `<div class="ltag"><span>${esc(t)}<small>${fno(0)} · ${T.date(SATS[0])}</small></span></div>`).join('')}</div>`;
+  if (k === 2) return noId(porthole('', '', sky, `<div>${T.howFlight}</div>`, 'clouds'));
+  const row = (i, t, cls, cur) => `<div class="br${cur ? ' cur' : ''}"><span>${String(SATS[i].getDate()).padStart(2, '0')}.${String(SATS[i].getMonth() + 1).padStart(2, '0')}</span><span>${fno(i)}</span>${flap(t, cls)}</div>`;
+  return `<div class="board" aria-hidden="true"><div class="bh"><span>${T.bDate}</span><span>${T.bFl}</span><span>${T.bSt}</span></div>${row(0, T.ST.done, 'ok')}${row(1, T.ST.fly, '', true)}${row(2, T.ST.fut, 'dim')}</div>`;
+}
+function howSheet(k = 0) {
+  let el = document.querySelector('.sheet.how');
+  if (!el) {
+    el = document.createElement('div'); el.className = 'sheet how';
+    const done = () => { el.remove(); if (!S.ui.how) { S.ui.how = 1; save(); } };
+    el.addEventListener('click', ev => {
+      const b = ev.target.closest('button');
+      if (ev.target === el || (b && b.dataset.hx !== undefined)) return done();
+      if (b && b.dataset.hk !== undefined) { const n = +b.dataset.hk; if (n >= T.howS.length) return done(); howSheet(n); }
+    });
+    el.addEventListener('keydown', ev => { if (ev.key === 'Escape') done(); });
+    document.body.appendChild(el);
+  }
+  const [h, p] = T.howS[k], last = k === T.howS.length - 1;
+  el.innerHTML = `<section class="card" role="dialog" aria-modal="true" aria-label="${T.howH}" tabindex="-1"><div class="howtop"><span>${T.howH} · ${T.howOf(k + 1, T.howS.length)}</span><button class="x" data-hx aria-label="${T.howX}">×</button></div>
+    <div class="howpic" aria-hidden="true">${howPic(k)}</div><div class="dots">${T.howS.map((_, n) => `<i class="${n <= k ? 'on' : ''}"></i>`).join('')}</div>
+    <h2>${h}</h2><p>${p}</p>${last ? `<p class="note">${T.howNote}</p>` : ''}
+    <div class="nav">${k ? `<button class="btn ghost" data-hk="${k - 1}">${T.back}</button>` : '<span></span>'}<button class="btn" data-hk="${k + 1}">${last ? T.howGo : T.next}</button></div></section>`;
+  el.querySelector('.card').focus();
 }
 function msg(t) { const m = document.getElementById('msg'); if (m) m.textContent = t; }
 function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
@@ -575,6 +636,7 @@ app.addEventListener('click', ev => {
   else if (b.dataset.act === 'deck') S.ui.deck = !S.ui.deck;
   else if (b.dataset.act === 'bak') { const k = S.step; S.step = -1; download(`subboty-2027-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({app: APP, v: 1, saved: new Date().toISOString(), data: S}, null, 1), 'application/json'); S.step = k; msg(T.bakOk); return; }
   else if (b.dataset.act === 'ics') { ics(); return; }
+  else if (b.dataset.act === 'how') { howSheet(0); return; }
   else if (b.dataset.act === 'env') {
     const sb = document.getElementById('seatb'); if (sb) sb.classList.add('out');
     setTimeout(() => { S.ui.env = Object.assign({}, S.ui.env, {[i]: true}); save(); render(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1500); return;
@@ -610,7 +672,7 @@ document.getElementById('tDemo').onclick = () => {
     {moment:'Нашла старые фотографии', easy:'Не открывать ноутбук', hard:'Вечер в одиночестве', fail:'Не выспалась', other:'', bored:'Переставила мебель', pull:'Хотелось, чтобы кто-то сказал, что всё нормально', better:'Сон без телефона рядом', p:['anx','share'], r:3, t:[9*60, 19*60+45]},
     {moment:'Рынок и мандарины', easy:'Весь день без соцсетей', hard:'Не гуглить рецепт, а придумать', fail:'', other:'Готовила без рецепта, получилось иначе', bored:'Испекла печенье', pull:'', better:'Вкус еды, когда ничего не смотришь', p:['habit'], r:5, t:[8*60+30, 22*60+40]}
   ];
-  S = fresh(); S.started = true; S.first = 0; S.tab = 'year';
+  S = fresh(); S.started = true; S.first = 0; S.tab = 'year'; S.ui.how = 1;
   A.forEach((a, i) => { if (!a) return; const sh = Math.round((SATS[i].getTime() - baseOf(i)) / 6e4); S.e[i] = {a: {moment:a.moment, easy:a.easy, hard:a.hard, fail:a.fail, other:a.other, bored:a.bored, pull:a.pull, better:a.better}, pull: a.p, rate: a.r, done: true, t1: a.t[0] + sh, t2: a.t[1] + sh}; });
   S.e[1].a.sur = 'Как скрипит снег под ногами';
   S.list = [['Найти рецепт хлеба на закваске', 0, true], ['Узнать, как называется птица с красной грудкой', 4, false], ['Ответить Ане про кино', 5, false], ['Купить батарейки для весов', 6, false]].map(([text, sat, done], j) => ({id: 'demo' + j, text, sat, t: j, done}));
