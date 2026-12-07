@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<link rel="preload" href="fonts/golos-text-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/golos-text-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/yeseva-one-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Офлайн-субботы</title>
 <meta name="description" content="Календарь на каждую субботу 2027 года: выключить интернет, а вечером заполнить бортовой журнал дня.">
@@ -25,16 +26,16 @@
    COLOUR night cabin plum ground, boarding-pass paper, airline red for actions, board yellow
    TYPE Yeseva One + Golos Text (Okoshki), monospace for the board
    LAYOUT one phone column, centred on wide screens */
-@font-face{font-family:Yeseva;font-weight:400;font-display:swap;src:url(fonts/yeseva-one-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:Yeseva;font-weight:400;font-display:swap;src:url(fonts/yeseva-one-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:Golos;font-weight:400;font-display:swap;src:url(fonts/golos-text-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:Golos;font-weight:400;font-display:swap;src:url(fonts/golos-text-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:Golos;font-weight:500;font-display:swap;src:url(fonts/golos-text-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:Golos;font-weight:500;font-display:swap;src:url(fonts/golos-text-latin-500-normal.woff2) format('woff2')}
-@font-face{font-family:Golos;font-weight:600;font-display:swap;src:url(fonts/golos-text-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:Golos;font-weight:600;font-display:swap;src:url(fonts/golos-text-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:Golos;font-weight:700;font-display:swap;src:url(fonts/golos-text-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:Golos;font-weight:700;font-display:swap;src:url(fonts/golos-text-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Yeseva;font-weight:400;font-display:fallback;src:url(fonts/yeseva-one-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Yeseva;font-weight:400;font-display:fallback;src:url(fonts/yeseva-one-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Golos;font-weight:400;font-display:fallback;src:url(fonts/golos-text-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Golos;font-weight:400;font-display:fallback;src:url(fonts/golos-text-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Golos;font-weight:500;font-display:fallback;src:url(fonts/golos-text-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Golos;font-weight:500;font-display:fallback;src:url(fonts/golos-text-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Golos;font-weight:600;font-display:fallback;src:url(fonts/golos-text-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Golos;font-weight:600;font-display:fallback;src:url(fonts/golos-text-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Golos;font-weight:700;font-display:fallback;src:url(fonts/golos-text-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Golos;font-weight:700;font-display:fallback;src:url(fonts/golos-text-latin-700-normal.woff2) format('woff2')}
 :root{color-scheme:dark;--bg:#120e22;--bg2:#1c1733;--paper:#f5f0e6;--paper2:#e9e1d2;--ink:#1c1730;--ink2:#6a6478;--on:#f1ecf6;--on2:#b3abc6;--red:#e8453c;--red2:#b9302a;--board:#141218;--flap:#ffd84d;--ok:#8fe3a8}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg)}
@@ -279,7 +280,7 @@ const I18N = {
   landP: 'Вечером, когда день закончится, отметь посадку. За шторкой иллюминатора будет бортовой журнал.', land: 'Посадка',
   howFlight: 'Как прошёл<br>полёт?', raise: 'Поднять шторку',
   logL: 'Бортовой журнал', ph: 'Пара слов в журнал', ph2: 'Своими словами', back: 'Назад', close: 'Закрыть', next: 'Дальше', save: 'Записать в журнал',
-  rateL: ['болтанка', 'мягкая посадка'], surTag: 'Сюрприз', fromEnv: 'Бонусный вопрос из конверта', envBtn: 'Достать конверт', pocketL: 'В кармашке кресла — бонусный вопрос этой субботы', noteL: 'Записка из прошлой субботы',
+  rateL: ['болтанка', 'мягкая посадка'], surTag: 'Сюрприз', fromEnv: 'Бонусный вопрос из конверта', flightN: i => `рейс ${String(i + 1).padStart(2, '0')}`, envBtn: 'Достать конверт', pocketL: 'В кармашке кресла — бонусный вопрос этой субботы', noteL: 'Записка из прошлой субботы',
   untakeoff: 'Отменить взлёт', unland: 'Ещё в полёте? Вернуться в полёт', restart: 'Начать рейс заново', restartQ: 'Точно начать заново?', doneH: 'Рейс завершён', doneP: 'Запись в журнале можно поправить до понедельника, 4:00.', edit: 'Изменить',
   bagH: 'Багаж', claimH: 'Выдача багажа', bagSat: 'Сегодня только сдаём. Выдача в воскресенье, на ленте и с галочками.', bagClaim: 'Всё, что ждало интернета. Отмечай, что уже получено.', bagEmpty: 'Багажа пока нет.', got: 'Получено', clear: 'Убрать полученное', clearAll: 'Убрать весь багаж', clearAllQ: 'Точно убрать всё?', del: t => `Убрать «${t}»`,
   board: 'Вылеты 2027', bDate: 'Дата', bFl: 'Рейс', bSt: 'Статус', all: 'Все 52 рейса', fold: 'Свернуть',
@@ -316,7 +317,7 @@ const I18N = {
   landP: 'In the evening, when the day is done, mark the landing. The logbook is behind the window shade.', land: 'Landing',
   howFlight: 'How was<br>the flight?', raise: 'Raise the shade',
   logL: 'Logbook', ph: 'A few words for the logbook', ph2: 'In your own words', back: 'Back', close: 'Close', next: 'Next', save: 'Save to logbook',
-  rateL: ['turbulence', 'soft landing'], surTag: 'Surprise', fromEnv: 'Bonus question from the envelope', envBtn: 'Take out the envelope', pocketL: 'In the seat pocket: this Saturday’s bonus question', noteL: 'A note from last Saturday',
+  rateL: ['turbulence', 'soft landing'], surTag: 'Surprise', fromEnv: 'Bonus question from the envelope', flightN: i => `flight ${String(i + 1).padStart(2, '0')}`, envBtn: 'Take out the envelope', pocketL: 'In the seat pocket: this Saturday’s bonus question', noteL: 'A note from last Saturday',
   untakeoff: 'Cancel take-off', unland: 'Still in the air? Back to the flight', restart: 'Restart this flight', restartQ: 'Restart for sure?', doneH: 'Flight completed', doneP: 'You can edit the logbook until Monday, 4 a.m.', edit: 'Edit',
   bagH: 'Baggage', claimH: 'Baggage claim', bagSat: 'Today we only check in. Claim is on Sunday, on the belt, with checkboxes.', bagClaim: 'Everything that waited for the internet. Tick what you’ve picked up.', bagEmpty: 'No baggage yet.', got: 'Picked up', clear: 'Remove picked up', clearAll: 'Remove all baggage', clearAllQ: 'Remove everything?', del: t => `Remove “${t}”`,
   board: 'Departures 2027', bDate: 'Date', bFl: 'Flight', bSt: 'Status', all: 'All 52 flights', fold: 'Collapse',
@@ -461,7 +462,7 @@ function flowView(i) {
     <div class="seatb" id="seatb"><button class="env" data-act="env" aria-label="${T.envBtn}"><span>${fno(i)}</span></button><div class="mesh" aria-hidden="true"></div></div>
     <div class="nav"><button class="btn ghost" data-act="back">${T.back}</button><button class="btn" data-act="env">${T.envBtn}</button></div></section>`;
   // once taken out, the envelope turns into a letter that carries the bonus question, so it's clear where the question came from
-  if (q.sur) return `<section class="pocket" data-focus>${dots}<span class="tag">${T.surTag}</span><div class="letter"><small>${T.fromEnv} · ${fno(i)}</small><div class="q">${esc(q.q)}</div></div>${body}${nav}</section>`;
+  if (q.sur) return `<section class="pocket" data-focus>${dots}<span class="tag">${T.surTag}</span><div class="letter"><small>${T.fromEnv} · ${T.flightN(i)}</small><div class="q">${esc(q.q)}</div></div>${body}${nav}</section>`;
   return `<section class="card log" data-focus>${dots}<div class="lbl">${T.logL} · ${esc(q.l)}</div><div class="q">${esc(q.q)}</div>${body}${nav}</section>`;
 }
 function journal(i) { return `<div class="ans">${steps(i).map(q => { const v = answerOf(i, q); return v ? `<div><b>${esc(q.l)}</b>${esc(v)}</div>` : ''; }).join('')}</div>`; }
