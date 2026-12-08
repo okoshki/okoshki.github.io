@@ -30,8 +30,9 @@ document.head.appendChild(st);document.body.appendChild(el);
 const draw=()=>{const T=L[document.documentElement.lang==='en'?'en':'ru'];el.setAttribute('aria-label',T.a);el.querySelector('#sHead').textContent=T.h;
  el.querySelector('#sNow').textContent=T.f(T.wd[cur.getDay()],cur.getDate(),T.mo[cur.getMonth()],cur.getFullYear(),`${p2(cur.getHours())}:${p2(cur.getMinutes())}`);
  el.querySelector('#sDay').textContent=T.d;el.querySelector('#sMonth').textContent=T.m;el.querySelector('#sReset').textContent=T.r;pad()};
-const pad=()=>{document.body.style.setProperty('--padB',(el.offsetHeight+10)+'px')};
-draw();new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});addEventListener('resize',pad);
+// the page keeps 34px (Neon 48px, its hint sits 16px lower) under the calendar for the hint and «перейти сразу»; the panel comes on top of that (Б-31)
+const pad=()=>{document.body.style.setProperty('--padB',(el.offsetHeight+68)+'px')};
+draw();new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});addEventListener('resize',pad);new ResizeObserver(pad).observe(el);
 el.querySelector('#sDay').onclick=()=>go(new Date(cur.getTime()+864e5));
 el.querySelector('#sMonth').onclick=()=>go(at(cur.getFullYear(),cur.getMonth()+1,1));
 el.querySelector('#sReset').onclick=()=>{try{localStorage.clear()}catch(e){}go(at(2027,0,1))};
