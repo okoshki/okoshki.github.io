@@ -51,6 +51,8 @@ h1{font-size:clamp(38px,6vw,56px)}
 .seg button[aria-pressed=true]{background:var(--rose);color:#2a1030;font-weight:600}
 .seg button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .seg[hidden]{display:none}
+[hidden]{display:none!important}
+.paste textarea,#kTa{min-height:96px;font-size:14px}
 /* Она / Он on the left (Russian only), the language switch always on the right */
 /* Она / Он and RU / EN sit together on the left (Dasha, 7.12) */
 .prog{flex:0 1 330px;width:100%}
@@ -218,7 +220,10 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <p data-i="bakP">Ответы живут только в этом браузере. Сохрани копию, чтобы перенести их на другое устройство или не потерять при очистке браузера.</p>
 <button class="btn alt" id="bBak" data-i="bBak">Сохранить копию</button>
 <label class="btn alt"><span data-i="bImp">Загрузить копию</span><input class="vh" type="file" id="fImp" accept=".json,application/json"></label>
+<button class="btn alt" id="bPaste" type="button" data-i="bPaste" aria-expanded="false" aria-controls="pBox">Вставить копию</button>
+<div class="paste" id="pBox" hidden><label class="vh" for="pTa" data-i="pasteL">Копия ответов</label><textarea id="pTa" placeholder="Вставь сюда скопированную копию ответов"></textarea><button class="btn" id="pGo" type="button" data-i="pGo">Загрузить</button></div>
 <div class="msg" id="kMsg" role="status"></div>
+<textarea id="kTa" readonly hidden></textarea>
 </div>
 <div class="card" id="lCard">
 <h3 id="lH">Сюрприз</h3>
@@ -330,7 +335,7 @@ const X={ru:{title:'Итоги',written:'записано',hasAns:', есть о
  nope:['Пока подглядывать нельзя.','Терпение, это окно ещё спит.','Заперто. Но очень ждёт тебя.','Рано! Снег ещё не выпал.'],soon:d=>`Окно ${d} откроется ${d} декабря. `,
  bookN:n=>`Открыть книгу · ${n} ${plu(n,'ответ','ответа','ответов')}`,bookE:'Книга пока пустая',bookNote:'Ответы появятся здесь, когда откроешь первое окно наверху.',empty:'Пока пусто. Открой первое окно наверху, ответ появится здесь.',
  mdH:'Итоги',mdDay:(d,t)=>`${d} декабря. ${t}`,mdL:'Письмо о годе',pdfT:'Книга года',pdfN:n=>`Окон с ответами: ${n} из 31`,pdfFile:y=>`itogi-${y}-book.pdf`,pdfWait:'Собираю книгу…',pdfDone:'Книга готова.',pdfSave:'Сохранить книгу',pdfFail:'Не получилось собрать книгу. Попробуй ещё раз.',pdfEmpty:'В книге пока нет ответов.',copied:'Скопировано.',noCopy:'Не получилось скопировать. Можно выделить текст слева вручную.',dl:'Файл скачивается.',
- bakName:y=>`itogi-${y}-kopiya.json`,bakMsg:'Копия скачивается. Её можно загрузить на другом устройстве.',other:(r,y)=>`Это копия за ${r||'другой'} год, а календарь сейчас за ${y}.`,loaded:'Копия загружена.',bad:'Не получилось прочитать файл. Нужна копия, сохранённая этой страницей.',
+ bakName:y=>`itogi-${y}-kopiya.json`,bakMsg:'Копия скачивается. Её можно загрузить на другом устройстве.',other:(r,y)=>`Это копия за ${r||'другой'} год, а календарь сейчас за ${y}.`,loaded:'Копия загружена.',bad:'Не получилось прочитать файл. Нужна копия, сохранённая этой страницей.',pasteBad:'Не получилось прочитать текст. Нужна копия, сохранённая этой страницей.',pastePh:'Вставь сюда скопированную копию ответов',bakCopied:'Копия скопирована. Открой Итоги в обычном браузере, например в Safari, нажми «Вставить копию» и вставь её туда.',bakShow:'Скопируй весь текст ниже: это и есть копия ответов.',inApp:'Это приложение не умеет сохранять файлы. Открой Итоги в Safari или другом браузере, а ответы перенеси туда через «Сохранить копию».',
  surH:'Сюрприз',surP:'31 декабря здесь появится ещё одна вещь.',letH:'Письмо о годе',need3:'Нужно хотя бы три окна с ответами.',copiedP:'Скопировано. Теперь открой ИИ-чат и вставь текст в поле сообщения.',noCopyP:'Не получилось скопировать. Попробуй ещё раз.',
  ph:'Вставь сюда письмо из чата',closeBook:'Закрыть книгу',langL:'Язык',whoL:'Обращаться ко мне',locale:'ru-RU'},
 en:{title:'Year in Review',written:'written',hasAns:', answered',openW:d=>`Open window ${d}`,lockW:d=>`Window ${d}, opens on December ${d}`,saved:'Saved',noSave:'This browser won’t let the page save. Copy your answer so you don’t lose it',
@@ -338,7 +343,7 @@ en:{title:'Year in Review',written:'written',hasAns:', answered',openW:d=>`Open 
  nope:['No peeking yet.','Patience, this window is still asleep.','Locked. But it can’t wait to see you.','Too early! The snow hasn’t fallen yet.'],soon:d=>`Window ${d} opens on December ${d}. `,
  bookN:n=>`Open the book · ${n} ${n===1?'answer':'answers'}`,bookE:'The book is empty for now',bookNote:'Your answers will appear here once you open the first window above.',empty:'Nothing here yet. Open the first window above, and your answer will appear here.',
  mdH:'Year in Review',mdDay:(d,t)=>`December ${d}. ${t}`,mdL:'Letter about the year',pdfT:'Book of the Year',pdfN:n=>`Windows with answers: ${n} of 31`,pdfFile:y=>`itogi-${y}-book.pdf`,pdfWait:'Making the book…',pdfDone:'The book is ready.',pdfSave:'Save the book',pdfFail:'Couldn’t make the book. Please try again.',pdfEmpty:'There are no answers in the book yet.',copied:'Copied.',noCopy:'Couldn’t copy. You can select the text in the book by hand.',dl:'Downloading the file.',
- bakName:y=>`itogi-${y}-backup.json`,bakMsg:'Downloading the backup. You can load it on another device.',other:(r,y)=>`This backup is from ${r||'another year'}, but the calendar is for ${y}.`,loaded:'Backup loaded.',bad:'Couldn’t read the file. It needs to be a backup saved by this page.',
+ bakName:y=>`itogi-${y}-backup.json`,bakMsg:'Downloading the backup. You can load it on another device.',other:(r,y)=>`This backup is from ${r||'another year'}, but the calendar is for ${y}.`,loaded:'Backup loaded.',bad:'Couldn’t read the file. It needs to be a backup saved by this page.',pasteBad:'Couldn’t read the text. It needs to be a backup saved by this page.',pastePh:'Paste the copied backup here',bakCopied:'Backup copied. Open Year in Review in a regular browser such as Safari, tap “Paste a backup” and paste it there.',bakShow:'Copy all the text below: this is your backup.',inApp:'This app can’t save files. Open Year in Review in Safari or another browser and move your answers there with “Save a backup”.',
  surH:'Surprise',surP:'On December 31, one more thing will appear here.',letH:'Letter about the year',need3:'You need at least three windows with answers.',copiedP:'Copied. Now open an AI chat and paste the text into the message box.',noCopyP:'Couldn’t copy. Please try again.',
  ph:'Paste the letter from the chat here',closeBook:'Close the book',langL:'Language',whoL:'Address me as',locale:'en-US'}};
 const tx=k=>X[LANG][k];
@@ -346,7 +351,7 @@ const STATIC_EN={home:'All calendars',lead:'One window a day until December 31. 
  pOpen:'Windows opened: <b id="cOpen">0</b> of 31',pDone:'With answers: <b id="cDone">0</b>',lgT:'Today’s window',lgA:'Ready to open',lgL:'Still locked',lgN:'Answers are stored only on this device and never sent anywhere.',
  bookH:'Book of the Year',bookP:'All your answers come together, in order, in a book. You can open it any time, and by the end of December it becomes a text about the year that you can copy or download.',
  takeH:'Take it with you',takeP:'All your answers as a printable book or as one text, with a heading for each day.',bPdf:'Download as a book (PDF)',bCopy:'Copy the text',bDl:'Download a .md file',
- bakH:'Backup of your answers',bakP:'Your answers live only in this browser. Save a backup to move them to another device or to keep them if the browser is cleared.',bBak:'Save a backup',bImp:'Load a backup',
+ bakH:'Backup of your answers',bakP:'Your answers live only in this browser. Save a backup to move them to another device or to keep them if the browser is cleared.',bBak:'Save a backup',bImp:'Load a backup',bPaste:'Paste a backup',pasteL:'Backup of your answers',pGo:'Load',
  letP:'An AI assistant can read all your answers and write you a letter about what this year was like. It takes a minute:',
  st1:'Tap the button below. It copies a request to write the letter, together with all your answers.',
  st2:'Open any AI chat, for example <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> or <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a>, paste the text into the message box and send it.',
@@ -359,7 +364,7 @@ function applyLang(){
  $('h1').textContent=tx('title')+' '+Y;document.title=tx('title')+' '+Y;
  $('lang').setAttribute('aria-label',tx('langL'));$('who').setAttribute('aria-label',tx('whoL'));$('who').hidden=EN();
  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
- $('lTa').placeholder=tx('ph');$('bClose').setAttribute('aria-label',tx('closeBook'));
+ $('lTa').placeholder=tx('ph');$('pTa').placeholder=tx('pastePh');$('kTa').setAttribute('aria-label',(EN()?STATIC_EN:STATIC_RU).pasteL);$('bClose').setAttribute('aria-label',tx('closeBook'));
  document.querySelector('.home').setAttribute('href',EN()?'../?lang=en':'../');
 }
 const L=[[7,31,31,3,18,18,20,25],[26,31,31,14,9,29,2,25],[5,5,22,19,11,1,1,16],[23,4,22,27,10,1,1,13],[12,17,15,15,10,6,28,28],[12,30,15,15,8,8,21,24]];
@@ -484,8 +489,12 @@ $('bOpen').addEventListener('click',openBook);$('bClose').addEventListener('clic
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bveil.classList.contains('on'))closeBook()});
 function md(withLetter=true){let s=`# ${tx('mdH')} ${Y}\n`;for(const it of bookItems()){s+=`\n## ${X[LANG].mdDay(it.d,it.title)}\n\n`;for(const r of it.rows)s+=`**${r.l}**\n${r.v}\n\n`}if(withLetter&&st.letter.trim())s+=`\n## ${tx('mdL')}\n\n${st.letter.trim()}\n`;return s}
 async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch(e){try{const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}catch(x){return false}}}
+// Apps that open links in their own built-in browser (Instagram, Facebook, TikTok…) can't save files: a download just shows the
+// file as text (Dasha's iPhone, 8.12). There the backup is copied as text instead, and any browser can take it back by pasting.
+const INAPP=/Instagram|FBA[NV]|FB_IAB|Barcelona|musical_ly|Bytedance|TikTok|Snapchat|LinkedInApp|Line\/|MicroMessenger/i.test(navigator.userAgent);
 function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 $('bCopy').addEventListener('click',async()=>{$('bMsg').textContent=await copy(md())?tx('copied'):tx('noCopy')});
+$('bDl').hidden=INAPP;
 $('bDl').addEventListener('click',()=>{download(`itogi-${Y}.md`,md(),'text/markdown;charset=utf-8');$('bMsg').textContent=tx('dl')});
 /* «Книга года» as a PDF made right here on the device (nothing is sent anywhere): a cover in the Okoshki style, then a
    section per day — date, question, answers — and the letter about the year, A5, ready to print. jsPDF and the fonts
@@ -552,6 +561,7 @@ function saveBook(f){
 }
 $('bPdf').addEventListener('click',async()=>{const m=$('bMsg'),b=$('bPdf');
  if(!bookItems().length&&!(st.letter||'').trim()){m.textContent=tx('pdfEmpty');return}
+ if(INAPP&&!(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[new File([''],'a.pdf',{type:'application/pdf'})]}))){m.textContent=tx('inApp');return}
  b.disabled=true;m.textContent=tx('pdfWait');
  try{bookFile=await makeBook()}catch(e){m.textContent=tx('pdfFail');b.disabled=false;return}
  b.disabled=false;
@@ -560,10 +570,16 @@ $('bPdf').addEventListener('click',async()=>{const m=$('bMsg'),b=$('bPdf');
  catch(e){m.textContent='';const s=document.createElement('button');s.className='btn';s.type='button';s.textContent=tx('pdfSave');s.onclick=()=>saveBook(bookFile).then(()=>{m.textContent=tx('pdfDone')},()=>{m.textContent=tx('pdfFail')});m.appendChild(s)}
 });
 
-$('bBak').addEventListener('click',()=>{download(X[LANG].bakName(Y),JSON.stringify(Object.assign({app:'itogi',year:Y},st)),'application/json');$('kMsg').textContent=tx('bakMsg')});
-$('fImp').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;const m=$('kMsg');
- try{const r=JSON.parse(await file.text());if(!r||r.app!=='itogi')throw 0;if(+r.year!==Y){m.textContent=X[LANG].other(+r.year,Y);return}merge(r);saveLocal();render();renderBook();m.textContent=tx('loaded')}
- catch(x){m.textContent=tx('bad')}});
+async function bakText(text){const m=$('kMsg'),t=$('kTa');if(await copy(text)){t.hidden=true;m.textContent=tx('bakCopied');return}
+ t.value=text;t.hidden=false;m.textContent=tx('bakShow');t.focus();t.select()}
+$('bBak').addEventListener('click',()=>{const text=JSON.stringify(Object.assign({app:'itogi',year:Y},st));if(INAPP)return bakText(text);download(X[LANG].bakName(Y),text,'application/json');$('kMsg').textContent=tx('bakMsg')});
+// Loading a backup only adds: for each day the newer answer stays (merge). A file and pasted text go the same way.
+function loadCopy(text,bad){const m=$('kMsg');
+ try{const t=String(text),a=t.indexOf('{'),b=t.lastIndexOf('}');const r=JSON.parse(t.slice(a,b+1));if(a<0||!r||r.app!=='itogi')throw 0;if(+r.year!==Y){m.textContent=X[LANG].other(+r.year,Y);return false}merge(r);saveLocal();render();renderBook();m.textContent=tx('loaded');return true}
+ catch(x){m.textContent=tx(bad);return false}}
+$('fImp').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;loadCopy(await file.text(),'bad')});
+$('bPaste').addEventListener('click',()=>{const box=$('pBox'),open=box.hidden;box.hidden=!open;$('bPaste').setAttribute('aria-expanded',String(open));if(open)$('pTa').focus()});
+$('pGo').addEventListener('click',()=>{const ta=$('pTa');if(loadCopy(ta.value,'pasteBad')){ta.value='';$('pBox').hidden=true;$('bPaste').setAttribute('aria-expanded','false')}});
 
 function renderLetter(){
  const T=today(),box=$('lBox'),ta=$('lTa');
