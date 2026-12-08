@@ -149,6 +149,7 @@ button{font:inherit;color:inherit}
 .date{position:relative;display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:14px;
   font:600 calc(var(--W)*.075)/1 'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--ink)}
 .date .n{font-size:calc(var(--W)*.12)}
+.date>*{flex-shrink:0} /* the dot between month and weekday kept its 5px only on short dates (Б-19) */
 .date .sep{width:5px;height:5px;border-radius:50%;background:var(--ink);align-self:center;opacity:.7}
 .fly{z-index:40;pointer-events:none}
 
@@ -642,7 +643,16 @@ function fitKey(el){const k=el.querySelector('.key');if(!k)return;const top=Math
   if(k.scrollWidth>max){k.style.letterSpacing='0';let f=parseFloat(k.style.fontSize);while(k.scrollWidth>max&&f>12){f-=.5;k.style.fontSize=f+'px'}}
   const pre=el.querySelector('.pre'),post=el.querySelector('.post');
   [pre,post].forEach(x=>{if(!x)return;x.style.fontSize='';let f=parseFloat(getComputedStyle(x).fontSize);while(x.scrollHeight>f*2.3&&f>14){f-=.5;x.style.fontSize=f+'px'}});
-  const d=el.querySelector('.date');if(d){d.style.fontSize='';let f=parseFloat(getComputedStyle(d).fontSize);while(d.scrollWidth>el.clientWidth-30&&f>12){f-=.5;d.style.fontSize=f+'px'}}}
+  /* The date: measure the real width (a centred row hides its left overflow from scrollWidth), keep 12px at each side,
+     drop the spacing, then shrink the whole line with the day number down to 10px; if it still won't fit (Неон on a
+     320px phone), the weekday goes to its own line (Б-19, 8.12). */
+  const d=el.querySelector('.date');if(d){const n=d.querySelector('.n'),sep=d.querySelector('.sep'),kids=[...d.children].filter(x=>x!==sep);
+    d.style.fontSize='';d.style.letterSpacing='';d.style.flexWrap='';d.style.rowGap='';if(n)n.style.fontSize='';if(sep)sep.style.display='';
+    const room=el.clientWidth-24,gap=()=>parseFloat(getComputedStyle(d).columnGap)||0,wd=x=>x.getBoundingClientRect().width;
+    const one=()=>kids.reduce((a,x)=>a+wd(x),0)+(sep?wd(sep)+gap()*3:gap()*2),two=()=>Math.max(wd(kids[0])+gap()+wd(kids[1]),wd(kids[2]));
+    if(kids.length===3&&one()>room){const f0=parseFloat(getComputedStyle(d).fontSize),n0=n?parseFloat(getComputedStyle(n).fontSize):0,set=k=>{d.style.fontSize=f0*k+'px';if(n)n.style.fontSize=n0*k+'px'};
+      d.style.letterSpacing='0';let k=1;while(one()>room&&f0*k>10){k-=.02;set(k)}
+      if(one()>room){d.style.flexWrap='wrap';d.style.rowGap='.3em';if(sep)sep.style.display='none';k=1;set(k);while(two()>room&&f0*k>10){k-=.02;set(k)}}}}}
 /* The phrase as it reads on the sheet: beginning, the key word in capitals, the end, one line. No date, no signature, no link. */
 const phraseOf=el=>{const g=q=>{const x=el.querySelector(q);return x?x.textContent:''};return [g('.pre'),g('.key').toLocaleUpperCase(LANG==='en'?'en':'ru'),g('.post')].join(' ').replace(/\s+/g,' ').trim()};
 async function copyText(s){try{await navigator.clipboard.writeText(s);return true}catch(e){

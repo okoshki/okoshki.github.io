@@ -53,7 +53,7 @@ html[lang=en] .pic.slovo{background-image:url(slovo-card-en.jpg?v=1)}
 .chip{font-size:13px;font-weight:600;color:#1a0f22;background:var(--acc);border-radius:99px;padding:2px 10px}
 .cal h2{font-size:clamp(30px,3.6vw,38px)}
 .cal p{margin:0;color:var(--mut)}
-.mine{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--ink)}
+.mine{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--ink);text-wrap:balance}
 .mine:empty{display:none}
 .go{font-weight:600;color:var(--acc)}
 .soon{margin-top:clamp(44px,6vw,72px)}
@@ -261,6 +261,8 @@ function star(W,H){const cx=W/2,cy=H*.53,R=Math.min(H*.44,W*.21),pt=(R,r,cx,cy,n
   +`<polygon points='${hi}' fill='#fff' opacity='.45' stroke='#fff' stroke-width='${(R*.1).toFixed(1)}' stroke-linejoin='round' filter='url(#soft)'/>`
   +`<ellipse cx='${(cx-R*.2).toFixed(1)}' cy='${(cy-R*.32).toFixed(1)}' rx='${(R*.11).toFixed(1)}' ry='${(R*.07).toFixed(1)}' fill='#fff' opacity='.85' filter='url(#soft)'/></svg>`}
 const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
+/* Keep short words and numbers with their neighbours, so a line never ends on «с» or starts with a lone «2.» (Dasha, 8.12). */
+const nb=(s,end=true)=>{for(let i=0;i<2;i++)s=s.replace(/(^|[\s\u00a0(«])([а-яёa-z]{1,2}|\d+) /giu,'$1$2\u00a0');return end?s.replace(/ (\S{1,3})$/,'\u00a0$1'):s};
 /* Language: shared with the calendars through the same storage key. */
 const EN={h1:'Calendars for\u00a0reflection',
  lead:'Okoshki (Russian for “little windows”) is advent-style calendars for conversations with yourself. Each day one window opens, with a question and space for your answer. Your answers stay only on your device.',
@@ -283,15 +285,17 @@ const qs=new URLSearchParams(location.search).get('lang');
 let LANG=qs==='ru'||qs==='en'?qs:(()=>{try{const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return (navigator.languages||[navigator.language||'']).some(l=>/^ru/i.test(l))?'ru':'en'})();
 function statusText(){const en=LANG==='en';
  document.getElementById('sItogi').textContent=M===11?(en?'Running now':'Идёт сейчас'):M===0?(en?'You can still finish it':'Можно дописать'):(en?'Every December':'Каждый декабрь');
- document.getElementById('mItogi').textContent=it.o?(en?`Your ${iy} review: ${it.o} of 31 windows opened, ${it.a} with answers.`:`Твои итоги ${iy}: открыто ${it.o} ${plural(it.o,'окно','окна','окон')} из 31, с ответами ${it.a}.`):'';
+ document.getElementById('mItogi').textContent=nb(it.o?(en?`Your ${iy} review: ${it.o} of 31 windows opened, ${it.a} with answers.`:`Твои итоги ${iy}: открыто\u00a0${it.o} ${plural(it.o,'окно','окна','окон')} из 31, с ответами ${it.a}.`):'');
  document.getElementById('sGod').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):(en?'Running all year':'Идёт весь год');
  document.getElementById('sSlovo').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):Y===2027?(en?'Running all year':'Идёт весь год'):(en?'2027':'2027');
- {const n=(()=>{try{return (JSON.parse(localStorage.getItem('slovo-2027-fav'))||[]).length}catch(e){return 0}})();document.getElementById('mSlovo').textContent=n?(en?`${n} ${n===1?'sheet':'sheets'} in your favorites.`:`В избранном ${n} ${plural(n,'листок','листка','листков')}.`):''}
- document.getElementById('mGod').textContent=gs.o?(en?`Your ${Math.max(Y,2027)}: ${gs.o} ${gs.o===1?'window':'windows'} opened, ${gs.a} with answers.`:`Твой ${Math.max(Y,2027)}: открыто ${gs.o} ${plural(gs.o,'окно','окна','окон')}, с ответами ${gs.a}.`):'';
+ {const n=(()=>{try{return (JSON.parse(localStorage.getItem('slovo-2027-fav'))||[]).length}catch(e){return 0}})();document.getElementById('mSlovo').textContent=nb(n?(en?`${n} ${n===1?'sheet':'sheets'} in your favorites.`:`В избранном ${n} ${plural(n,'листок','листка','листков')}.`):'')}
+ document.getElementById('mGod').textContent=nb(gs.o?(en?`Your ${Math.max(Y,2027)}: ${gs.o} ${gs.o===1?'window':'windows'} opened, ${gs.a} with answers.`:`Твой ${Math.max(Y,2027)}: открыто\u00a0${gs.o} ${plural(gs.o,'окно','окна','окон')}, с ответами ${gs.a}.`):'');
 }
 function applyLang(){const D=LANG==='en'?EN:RU;
  document.documentElement.lang=LANG;document.title=D.title;
  document.querySelectorAll('[data-t]').forEach(el=>{el.innerHTML=D[el.dataset.t]});
+ document.querySelectorAll('.lead,.cal p,.meta span,.soon>p,.idea p,.idea h3,footer p,footer li,footer h3,footer h4,.ct-links span').forEach(el=>{if(el.closest('.pay'))return;
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())t.data=nb(t.data,!t.nextSibling&&t.parentNode===el)});
  document.querySelector('[data-ta="cals"]').setAttribute('aria-label',D.cals);
  document.getElementById('aGod').setAttribute('href',LANG==='en'?'god-s-soboy/?lang=en':'god-s-soboy/?lang=ru');
  document.getElementById('aSlovo').setAttribute('href','slovo-dnya/?lang='+LANG);
