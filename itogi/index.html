@@ -213,21 +213,7 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <p class="bnote" id="bNote"></p>
 </div>
 <aside>
-<div class="card">
-<h3 data-i="takeH">Забрать с собой</h3>
-<p data-i="takeP">Все ответы книгой для печати или одним текстом, с заголовками по дням.</p>
-<button class="btn" id="bPdf" data-i="bPdf">Скачать книгой (PDF)</button>
-<button class="btn alt" id="bCopy" data-i="bCopy">Скопировать текст</button>
-<button class="btn alt" id="bDl" data-i="bDl">Скачать файл .md</button>
-<div class="msg" id="bMsg" role="status"></div>
-</div>
-<div class="card">
-<h3 data-i="bakH">Копия ответов</h3>
-<p data-i="bakP">Ответы живут только в этом браузере. Сохрани копию, чтобы перенести их на другое устройство или не потерять при очистке браузера.</p>
-<button class="btn alt" id="bBak" data-i="bBak">Сохранить копию</button>
-<label class="btn alt"><span data-i="bImp">Загрузить копию</span><input class="vh" type="file" id="fImp" accept=".json,application/json"></label>
-<div class="msg" id="kMsg" role="status"></div>
-</div>
+<!-- The surprise (the letter on December 31) comes first, before the technical cards (Dasha, 8.12) -->
 <div class="card" id="lCard">
 <svg class="szstar" aria-hidden="true" viewBox="0 0 64 64"><defs><radialGradient id='szg' cx='.42' cy='.36' r='.72'><stop offset='0' stop-color='#fff4c2'/><stop offset='.28' stop-color='#ffd447'/><stop offset='.66' stop-color='#ff9f1c'/><stop offset='1' stop-color='#de5f0e'/></radialGradient><filter id='szglow' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='4.8'/></filter><filter id='szsoft' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='1.5'/></filter><filter id='szs' x='-100%' y='-100%' width='300%' height='300%'><feGaussianBlur stdDeviation='1' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs><polygon class='sp' points='7.7,8.3 8.6,11.8 12.2,12.8 8.6,13.8 7.7,17.3 6.7,13.8 3.2,12.8 6.7,11.8' fill='#fff1b0' filter='url(#szs)'/><polygon class='sp' points='57.6,6.4 58.4,9.4 61.4,10.2 58.4,11.1 57.6,14.1 56.8,11.1 53.8,10.2 56.8,9.4' fill='#fff1b0' filter='url(#szs)'/><polygon class='sp' points='58.9,50.6 59.8,54.1 63.4,55.0 59.8,56.0 58.9,59.5 57.9,56.0 54.4,55.0 57.9,54.1' fill='#fff1b0' filter='url(#szs)'/><polygon points='32.0,12.2 38.7,24.8 52.7,27.2 42.8,37.4 44.8,51.5 32.0,45.2 19.2,51.5 21.2,37.4 11.3,27.2 25.3,24.8' fill='#ffc94a' stroke='#ffc94a' stroke-width='8.4' stroke-linejoin='round' opacity='.9' filter='url(#szglow)'/><polygon points='32.0,12.2 38.7,24.8 52.7,27.2 42.8,37.4 44.8,51.5 32.0,45.2 19.2,51.5 21.2,37.4 11.3,27.2 25.3,24.8' fill='#a9460f' stroke='#a9460f' stroke-width='8.2' stroke-linejoin='round'/><polygon points='32.0,12.2 38.7,24.8 52.7,27.2 42.8,37.4 44.8,51.5 32.0,45.2 19.2,51.5 21.2,37.4 11.3,27.2 25.3,24.8' fill='url(#szg)' stroke='url(#szg)' stroke-width='5.2' stroke-linejoin='round'/><polygon points='29.4,21.7 32.1,26.7 37.7,27.7 33.7,31.9 34.5,37.5 29.4,35.0 24.3,37.5 25.0,31.9 21.1,27.7 26.7,26.7' fill='#fff' opacity='.45' stroke='#fff' stroke-width='2.2' stroke-linejoin='round' filter='url(#szsoft)'/><ellipse cx='27.6' cy='27.0' rx='2.4' ry='1.5' fill='#fff' opacity='.85' filter='url(#szsoft)'/></svg>
 <h3 id="lH">Сюрприз</h3>
@@ -245,6 +231,21 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <textarea id="lTa" placeholder="Вставь сюда письмо из чата"></textarea>
 </div>
 <div class="msg" id="lMsg" role="status"></div>
+</div>
+<div class="card">
+<h3 data-i="takeH">Забрать с собой</h3>
+<p data-i="takeP">Все ответы книгой для печати или одним текстом, с заголовками по дням.</p>
+<button class="btn" id="bPdf" data-i="bPdf">Скачать книгой (PDF)</button>
+<button class="btn alt" id="bCopy" data-i="bCopy">Скопировать текст</button>
+<button class="btn alt" id="bDl" data-i="bDl">Скачать файл .md</button>
+<div class="msg" id="bMsg" role="status"></div>
+</div>
+<div class="card">
+<h3 data-i="bakH">Копия ответов</h3>
+<p data-i="bakP">Ответы живут только в этом браузере. Сохрани копию, чтобы перенести их на другое устройство или не потерять при очистке браузера.</p>
+<button class="btn alt" id="bBak" data-i="bBak">Сохранить копию</button>
+<label class="btn alt"><span data-i="bImp">Загрузить копию</span><input class="vh" type="file" id="fImp" accept=".json,application/json"></label>
+<div class="msg" id="kMsg" role="status"></div>
 </div>
 </aside>
 </section>
