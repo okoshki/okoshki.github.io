@@ -207,8 +207,9 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <aside>
 <div class="card">
 <h3 data-i="takeH">Забрать с собой</h3>
-<p data-i="takeP">Все ответы одним текстом, с заголовками по дням.</p>
-<button class="btn" id="bCopy" data-i="bCopy">Скопировать текст</button>
+<p data-i="takeP">Все ответы книгой для печати или одним текстом, с заголовками по дням.</p>
+<button class="btn" id="bPdf" data-i="bPdf">Скачать книгой (PDF)</button>
+<button class="btn alt" id="bCopy" data-i="bCopy">Скопировать текст</button>
 <button class="btn alt" id="bDl" data-i="bDl">Скачать файл .md</button>
 <div class="msg" id="bMsg" role="status"></div>
 </div>
@@ -328,7 +329,7 @@ const X={ru:{title:'Итоги',written:'записано',hasAns:', есть о
  close:'Закрыть',write:'Пиши сколько хочется, всё сохраняется само',win:'Окно',done:'Готово',of10:' из 10',
  nope:['Пока подглядывать нельзя.','Терпение, это окно ещё спит.','Заперто. Но очень ждёт тебя.','Рано! Снег ещё не выпал.'],soon:d=>`Окно ${d} откроется ${d} декабря. `,
  bookN:n=>`Открыть книгу · ${n} ${plu(n,'ответ','ответа','ответов')}`,bookE:'Книга пока пустая',bookNote:'Ответы появятся здесь, когда откроешь первое окно наверху.',empty:'Пока пусто. Открой первое окно наверху, ответ появится здесь.',
- mdH:'Итоги',mdDay:(d,t)=>`${d} декабря. ${t}`,mdL:'Письмо о годе',copied:'Скопировано.',noCopy:'Не получилось скопировать. Можно выделить текст слева вручную.',dl:'Файл скачивается.',
+ mdH:'Итоги',mdDay:(d,t)=>`${d} декабря. ${t}`,mdL:'Письмо о годе',pdfT:'Книга года',pdfN:n=>`Окон с ответами: ${n} из 31`,pdfFile:y=>`Книга года ${y}.pdf`,pdfWait:'Собираю книгу…',pdfDone:'Книга готова.',pdfSave:'Сохранить книгу',pdfFail:'Не получилось собрать книгу. Попробуй ещё раз.',pdfEmpty:'В книге пока нет ответов.',copied:'Скопировано.',noCopy:'Не получилось скопировать. Можно выделить текст слева вручную.',dl:'Файл скачивается.',
  bakName:y=>`itogi-${y}-kopiya.json`,bakMsg:'Копия скачивается. Её можно загрузить на другом устройстве.',other:(r,y)=>`Это копия за ${r||'другой'} год, а календарь сейчас за ${y}.`,loaded:'Копия загружена.',bad:'Не получилось прочитать файл. Нужна копия, сохранённая этой страницей.',
  surH:'Сюрприз',surP:'31 декабря здесь появится ещё одна вещь.',letH:'Письмо о годе',need3:'Нужно хотя бы три окна с ответами.',copiedP:'Скопировано. Теперь открой ИИ-чат и вставь текст в поле сообщения.',noCopyP:'Не получилось скопировать. Попробуй ещё раз.',
  ph:'Вставь сюда письмо из чата',closeBook:'Закрыть книгу',langL:'Язык',whoL:'Обращаться ко мне',locale:'ru-RU'},
@@ -336,7 +337,7 @@ en:{title:'Year in Review',written:'written',hasAns:', answered',openW:d=>`Open 
  close:'Close',write:'Write as much as you like, everything saves by itself',win:'Window',done:'Done',of10:' out of 10',
  nope:['No peeking yet.','Patience, this window is still asleep.','Locked. But it can’t wait to see you.','Too early! The snow hasn’t fallen yet.'],soon:d=>`Window ${d} opens on December ${d}. `,
  bookN:n=>`Open the book · ${n} ${n===1?'answer':'answers'}`,bookE:'The book is empty for now',bookNote:'Your answers will appear here once you open the first window above.',empty:'Nothing here yet. Open the first window above, and your answer will appear here.',
- mdH:'Year in Review',mdDay:(d,t)=>`December ${d}. ${t}`,mdL:'Letter about the year',copied:'Copied.',noCopy:'Couldn’t copy. You can select the text in the book by hand.',dl:'Downloading the file.',
+ mdH:'Year in Review',mdDay:(d,t)=>`December ${d}. ${t}`,mdL:'Letter about the year',pdfT:'Book of the Year',pdfN:n=>`Windows with answers: ${n} of 31`,pdfFile:y=>`Book of the Year ${y}.pdf`,pdfWait:'Making the book…',pdfDone:'The book is ready.',pdfSave:'Save the book',pdfFail:'Couldn’t make the book. Please try again.',pdfEmpty:'There are no answers in the book yet.',copied:'Copied.',noCopy:'Couldn’t copy. You can select the text in the book by hand.',dl:'Downloading the file.',
  bakName:y=>`itogi-${y}-backup.json`,bakMsg:'Downloading the backup. You can load it on another device.',other:(r,y)=>`This backup is from ${r||'another year'}, but the calendar is for ${y}.`,loaded:'Backup loaded.',bad:'Couldn’t read the file. It needs to be a backup saved by this page.',
  surH:'Surprise',surP:'On December 31, one more thing will appear here.',letH:'Letter about the year',need3:'You need at least three windows with answers.',copiedP:'Copied. Now open an AI chat and paste the text into the message box.',noCopyP:'Couldn’t copy. Please try again.',
  ph:'Paste the letter from the chat here',closeBook:'Close the book',langL:'Language',whoL:'Address me as',locale:'en-US'}};
@@ -344,7 +345,7 @@ const tx=k=>X[LANG][k];
 const STATIC_EN={home:'All calendars',lead:'One window a day until December 31. Each window holds a question about the year and room for your answer. Windows of past days open any time; future ones stay locked for now.',
  pOpen:'Windows opened: <b id="cOpen">0</b> of 31',pDone:'With answers: <b id="cDone">0</b>',lgT:'Today’s window',lgA:'Ready to open',lgL:'Still locked',lgN:'Answers are stored only on this device and never sent anywhere.',
  bookH:'Book of the Year',bookP:'All your answers come together, in order, in a book. You can open it any time, and by the end of December it becomes a text about the year that you can copy or download.',
- takeH:'Take it with you',takeP:'All your answers as one text, with a heading for each day.',bCopy:'Copy the text',bDl:'Download a .md file',
+ takeH:'Take it with you',takeP:'All your answers as a printable book or as one text, with a heading for each day.',bPdf:'Download as a book (PDF)',bCopy:'Copy the text',bDl:'Download a .md file',
  bakH:'Backup of your answers',bakP:'Your answers live only in this browser. Save a backup to move them to another device or to keep them if the browser is cleared.',bBak:'Save a backup',bImp:'Load a backup',
  letP:'An AI assistant can read all your answers and write you a letter about what this year was like. It takes a minute:',
  st1:'Tap the button below. It copies a request to write the letter, together with all your answers.',
@@ -486,6 +487,79 @@ async function copy(text){try{await navigator.clipboard.writeText(text);return t
 function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 $('bCopy').addEventListener('click',async()=>{$('bMsg').textContent=await copy(md())?tx('copied'):tx('noCopy')});
 $('bDl').addEventListener('click',()=>{download(`itogi-${Y}.md`,md(),'text/markdown;charset=utf-8');$('bMsg').textContent=tx('dl')});
+/* «Книга года» as a PDF made right here on the device (nothing is sent anywhere): a cover in the Okoshki style, then a
+   section per day — date, question, answers — and the letter about the year, A5, ready to print. jsPDF and the fonts
+   (Golos Text, Yeseva One, OFL) load only when the button is pressed and are cached for offline use (8.12). On phones
+   the file goes to the share sheet (Save to Files, Print…), which also works in the installed app, where downloads
+   don't; elsewhere it downloads. */
+let jspdfP=null;
+const loadJsPDF=()=>jspdfP||(jspdfP=new Promise((ok,no)=>{if(window.jspdf)return ok();const sc=document.createElement('script');sc.src='vendor/jspdf.umd.min.js';sc.onload=ok;sc.onerror=()=>{jspdfP=null;no()};document.head.appendChild(sc)}));
+const fontB64=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{const a=new Uint8Array(b);let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)});
+const clean=t=>String(t).replace(/[\p{Extended_Pictographic}‍️⃣]/gu,'').replace(/\t/g,'  ').replace(/[  ]+\n/g,'\n').trim();
+async function makeBook(){
+ const items=bookItems(),letter=clean(st.letter||'');
+ await loadJsPDF();
+ const [g4,g6,ys]=await Promise.all(['fonts/GolosText-Regular.ttf','fonts/GolosText-SemiBold.ttf','fonts/YesevaOne-Regular.ttf'].map(fontB64));
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'a5',compress:true});
+ doc.addFileToVFS('g4.ttf',g4);doc.addFont('g4.ttf','Golos','normal');
+ doc.addFileToVFS('g6.ttf',g6);doc.addFont('g6.ttf','Golos','bold');
+ doc.addFileToVFS('ys.ttf',ys);doc.addFont('ys.ttf','Yeseva','normal');
+ const W=148,H=210,M=17,CW=W-2*M,BOT=H-17,PT=.3528,title=`${tx('pdfT')} ${Y}`;
+ doc.setProperties({title,creator:'okoshki.space'});
+ const lh=(pt,k)=>pt*PT*(k||1.42);
+ const star=(cx,cy,R,r,n)=>{const p=[];for(let k=0;k<2*n;k++){const a=-Math.PI/2+k*Math.PI/n,q=k%2?r:R;p.push([cx+q*Math.cos(a),cy+q*Math.sin(a)])}return p};
+ const poly=(p,style)=>doc.lines(p.slice(1).map((q,i)=>[q[0]-p[i][0],q[1]-p[i][1]]),p[0][0],p[0][1],[1,1],style,true);
+ /* cover: night sky, the plump golden star, the title */
+ doc.setFillColor(23,12,33);doc.rect(0,0,W,H,'F');
+ doc.setFillColor(255,236,246);for(const [x,y,r] of [[22,24,.5],[118,18,.7],[131,46,.4],[16,70,.6],[134,96,.5],[28,112,.4],[120,140,.6],[20,160,.5],[64,14,.4],[96,34,.3]])doc.circle(x,y,r,'F');
+ const cx=W/2,cy=74,R=27;
+ doc.setLineJoin('round');doc.setFillColor(255,190,90);for(let k=12;k>=1;k--){doc.setGState(new doc.GState({opacity:.035}));doc.circle(cx,cy,R*(.85+k*.075),'F')}doc.setGState(new doc.GState({opacity:1}));
+ doc.setDrawColor(169,70,15);doc.setFillColor(169,70,15);doc.setLineWidth(R*.27);poly(star(cx,cy,R,R*.52,5),'FD');
+ doc.setDrawColor(255,166,40);doc.setFillColor(255,166,40);doc.setLineWidth(R*.2);poly(star(cx,cy,R,R*.52,5),'FD');
+ doc.setDrawColor(255,212,80);doc.setFillColor(255,212,80);doc.setLineWidth(R*.12);poly(star(cx,cy-1,R*.82,R*.43,5),'FD');
+ doc.setGState(new doc.GState({opacity:.55}));doc.setDrawColor(255,248,214);doc.setFillColor(255,248,214);doc.setLineWidth(R*.07);poly(star(cx-R*.12,cy-R*.16,R*.36,R*.19,5),'FD');doc.setGState(new doc.GState({opacity:1}));
+ doc.setFillColor(255,241,176);for(const [x,y,k] of [[cx-42,cy-24,3.2],[cx+40,cy-30,2.6],[cx+44,cy+18,3],[cx-38,cy+26,2.2]])poly(star(x,y,k,k*.3,4),'F');
+ doc.setTextColor(255,245,220);doc.setFont('Yeseva','normal');doc.setFontSize(34);doc.text(tx('pdfT'),cx,134,{align:'center'});
+ doc.setTextColor(255,201,74);doc.setFontSize(46);doc.text(String(Y),cx,153,{align:'center'});
+ doc.setTextColor(191,169,198);doc.setFont('Golos','normal');doc.setFontSize(10);doc.text(tx('pdfN')(items.length),cx,168,{align:'center'});
+ doc.setFontSize(8.5);doc.text('okoshki.space',cx,H-14,{align:'center'});
+ /* the days */
+ let y=0,pg=1;
+ const page=()=>{doc.addPage();pg++;y=M+2};
+ const room=h=>{if(y+h>BOT)page()};
+ const para=(t,font,style,pt,rgb,k,gap)=>{doc.setFont(font,style);doc.setFontSize(pt);doc.setTextColor(...rgb);const L=lh(pt,k);
+  for(const line of doc.splitTextToSize(t,CW)){room(L);doc.text(line,M,y+pt*PT*.8);y+=L}y+=gap||0};
+ const block=(date,head,rows)=>{
+  doc.setFont('Golos','bold');doc.setFontSize(8.5);const dl=lh(8.5);
+  doc.setFont('Yeseva','normal');doc.setFontSize(15);const hl=doc.splitTextToSize(head,CW).length*lh(15,1.25);
+  room(dl+hl+14);
+  if(date)para(date.toUpperCase(),'Golos','bold',8,[176,74,96],1.3,1.2);
+  para(head,'Yeseva','normal',15,[35,22,48],1.25,3);
+  for(const r of rows){room(lh(8.5)+lh(10.5)*2);if(r.l)para(r.l,'Golos','bold',8.5,[122,107,135],1.3,.8);para(r.v,'Golos','normal',10.5,[29,23,38],1.45,3.2)}
+  y+=2;room(10);doc.setFillColor(240,163,160);poly(star(W/2,y+2,1.6,.6,4),'F');y+=10};
+ page();
+ for(const it of items)block(dateLabel(it.d),clean(it.title),it.rows.map(r=>({l:clean(r.l),v:clean(r.v)})));
+ if(letter){if(y>M+40)page();block('',tx('mdL'),[{l:'',v:letter}])}
+ const n=doc.getNumberOfPages();
+ for(let i=2;i<=n;i++){doc.setPage(i);doc.setFont('Golos','normal');doc.setFontSize(8);doc.setTextColor(150,138,160);doc.text(`${title} · ${i-1}`,W/2,H-9,{align:'center'})}
+ return new File([doc.output('blob')],X[LANG].pdfFile(Y),{type:'application/pdf'});
+}
+let bookFile=null;
+function saveBook(f){
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]}))
+  return navigator.share({files:[f],title:f.name.replace(/\.pdf$/,'')}).then(()=>true,e=>{if(e&&e.name==='AbortError')return true;throw e});
+ const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return Promise.resolve(true);
+}
+$('bPdf').addEventListener('click',async()=>{const m=$('bMsg'),b=$('bPdf');
+ if(!bookItems().length&&!(st.letter||'').trim()){m.textContent=tx('pdfEmpty');return}
+ b.disabled=true;m.textContent=tx('pdfWait');
+ try{bookFile=await makeBook()}catch(e){m.textContent=tx('pdfFail');b.disabled=false;return}
+ b.disabled=false;
+ /* the share sheet needs a fresh tap, and making the book can take longer than a tap lasts: then a second button does it */
+ try{await saveBook(bookFile);m.textContent=tx('pdfDone')}
+ catch(e){m.textContent='';const s=document.createElement('button');s.className='btn';s.type='button';s.textContent=tx('pdfSave');s.onclick=()=>saveBook(bookFile).then(()=>{m.textContent=tx('pdfDone')},()=>{m.textContent=tx('pdfFail')});m.appendChild(s)}
+});
+
 $('bBak').addEventListener('click',()=>{download(X[LANG].bakName(Y),JSON.stringify(Object.assign({app:'itogi',year:Y},st)),'application/json');$('kMsg').textContent=tx('bakMsg')});
 $('fImp').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;const m=$('kMsg');
  try{const r=JSON.parse(await file.text());if(!r||r.app!=='itogi')throw 0;if(+r.year!==Y){m.textContent=X[LANG].other(+r.year,Y);return}merge(r);saveLocal();render();renderBook();m.textContent=tx('loaded')}
