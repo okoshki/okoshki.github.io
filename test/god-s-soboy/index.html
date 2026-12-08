@@ -653,6 +653,14 @@ function field(i,spec,v){
  return `${lab}<textarea id="${id}" data-i="${i}" rows="${rows||4}">${esc(v)}</textarea>`;
 }
 function answersBlock(e,a){return e.f.map((s,j)=>{const [t,l]=ps(s),v=String(a[j]??'').trim();return v?`<p class="rk">${esc(tpl(l)||S.answer)}</p><p class="rv">${esc(t==='s'?v+S.of10:v)}</p>`:''}).join('')}
+/* While a window or the book is open, the rest of the page is inert, so Tab stays inside it and nothing hidden behind the veil
+   can be pressed; closing gives the page back and the focus returns to the door or the book button (bug list Б-17, as in Офлайн-субботы). */
+let INERT=[];
+function pageInert(keep){INERT.forEach(n=>{n.inert=false});INERT=[];let el=keep;
+ while(el&&el.parentElement&&el!==document.body){for(const sib of el.parentElement.children)if(sib!==el&&!sib.inert&&!/^(SCRIPT|STYLE|TEMPLATE)$/.test(sib.tagName)){sib.inert=true;INERT.push(sib)}el=el.parentElement}}
+const trapTab=(box,e)=>{const f=[...box.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>x.getClientRects().length);if(!f.length)return;
+ const i=f.indexOf(document.activeElement);if(e.shiftKey){if(i<=0&&(i===0||!box.contains(document.activeElement)||document.activeElement===box)){e.preventDefault();f[f.length-1].focus()}}else if(i===f.length-1||!box.contains(document.activeElement)){e.preventDefault();f[0].focus()}};
+document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const box=bveil.classList.contains('on')?$('bsheet'):veil.classList.contains('on')?sh:null;if(box)trapTab(box,e)});
 function openSheet(k){
  cur=k;const id=slot(k),e=get(id),a=st.ans[k]||{};
  /* ‹ › only lead to windows that can be opened by date: a window marked open for a later day (a copy from another device, a clock that ran ahead) stays locked (bug report 2, no. 9). */
@@ -661,10 +669,10 @@ function openSheet(k){
  if(e.ref){const rk=keyOfSlot(VY,e.ref);if(rk&&answered(rk)){const re=get(e.ref);extra+=`<div class="ref"><p class="rh">${esc(dateLabel(rk))} · ${esc(tpl(re.t))}</p>${answersBlock(re,st.ans[rk])}</div>`}}
  if(e.an>1){const prev=[1,2,3,4].slice(0,e.an-1).map(n=>keyOfSlot(VY,'a-'+n)).filter(answered);if(prev.length){extra+=`<details class="hist"${e.an===5?' open':''}><summary>${e.an===5?S.allChecks:S.prevChecks} (${prev.length})</summary><div class="tw"><table><thead><tr><th></th>${prev.map(x=>`<th>${esc(shortDate(x))}</th>`).join('')}</tr></thead><tbody>${e.f.slice(0,6).map((s,j)=>`<tr><th>${esc(tpl(ps(s)[1]))}</th>${prev.map(x=>`<td>${esc(String((st.ans[x]||{})[j]??'').trim()||'–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`}}
  sh.innerHTML=`<div class="sh-top"><span>${esc(dateLabel(k))}</span><span class="kind">${esc(tpl(kindOf(id)))}</span><button type="button" class="x" data-act="close" aria-label="${S.close}">×</button></div><h2 id="sht" tabindex="-1">${esc(tpl(e.t))}</h2><p class="q">${esc(tpl(e.q))}</p>${e.h?`<p class="hint">${esc(tpl(e.h))}</p>`:''}<div class="fields">${e.f.map((s,j)=>field(j,s,a[j])).join('')}</div>${extra}<div class="sh-foot"><span class="ss" id="ss">${answered(k)?S.saved:S.writeHint}</span>${pv?`<button type="button" class="nav" data-go="${pv}">‹ ${esc(shortDate(pv))}</button>`:''}${nx?`<button type="button" class="nav" data-go="${nx}">${esc(shortDate(nx))} ›</button>`:''}<button type="button" class="done" data-act="close">${S.done}</button></div>`;
- veil.classList.add('on');document.body.style.overflow='hidden';sh.scrollTop=0;$('sht').focus({preventScroll:true});
+ veil.classList.add('on');pageInert(veil);document.body.style.overflow='hidden';sh.scrollTop=0;$('sht').focus({preventScroll:true});
 }
 let reloadLater=false;
-function closeSheet(){veil.classList.remove('on');document.body.style.overflow='';const el=doors.find(x=>x.dataset.k===cur);if(el)el.focus({preventScroll:true});renderBook();if(reloadLater)location.reload()}
+function closeSheet(){veil.classList.remove('on');pageInert(null);document.body.style.overflow='';const el=doors.find(x=>x.dataset.k===cur);if(el)el.focus({preventScroll:true});renderBook();if(reloadLater)location.reload()}
 sh.addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(i==null||!cur)return;const a=st.ans[cur]||(st.ans[cur]={});a[i]=t.value;if(t.type==='range'){t.removeAttribute('data-unset');t.nextElementSibling.textContent=t.value}st.t[cur]=Date.now();changed()});
 sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.act==='close')closeSheet();else if(b.dataset.go){const k=b.dataset.go,m=pk(k)[1];if(m!==VM){VM=m;renderMonth()}openSheet(k)}});
 veil.addEventListener('click',e=>{if(e.target===veil)closeSheet()});
@@ -724,8 +732,8 @@ function renderBookView(){
 }
 /* The book opens as its own window, so the page doesn't turn into an endless scroll. */
 const bveil=$('bveil');
-function openBook(){if($('bOpen').disabled)return;BM=0;renderBookView();bveil.classList.add('on');document.body.style.overflow='hidden';$('bsheet').scrollTop=0;$('bkT').focus({preventScroll:true})}
-function closeBook(){bveil.classList.remove('on');document.body.style.overflow='';$('bOpen').focus({preventScroll:true})}
+function openBook(){if($('bOpen').disabled)return;BM=0;renderBookView();bveil.classList.add('on');pageInert(bveil);document.body.style.overflow='hidden';$('bsheet').scrollTop=0;$('bkT').focus({preventScroll:true})}
+function closeBook(){bveil.classList.remove('on');pageInert(null);document.body.style.overflow='';$('bOpen').focus({preventScroll:true})}
 $('bOpen').addEventListener('click',openBook);$('bClose').addEventListener('click',closeBook);bveil.addEventListener('click',e=>{if(e.target===bveil)closeBook()});
 $('bChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;BM=+b.dataset.m;renderBookView();$('bsheet').scrollTop=0});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bveil.classList.contains('on'))closeBook()});

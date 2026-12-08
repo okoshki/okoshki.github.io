@@ -15,8 +15,10 @@ const kk=S.key,ld=Object.getOwnPropertyDescriptor(S,'length'),own=t=>{const o=[]
 S.key=function(i){const o=own(this);return i>=0&&i<o.length?o[i]:null};Object.defineProperty(S,'length',{configurable:true,enumerable:true,get(){return own(this).length}});
 S.clear=function(){for(const k of own(this))r.call(this,P+k)};
 const kd=Object.getOwnPropertyDescriptor(StorageEvent.prototype,'key');Object.defineProperty(StorageEvent.prototype,'key',{configurable:true,get(){const k=kd.get.call(this);return k==null?k:k.startsWith(P)?k.slice(P.length):'real:'+k}});
-addEventListener('DOMContentLoaded',()=>{const en=document.documentElement.lang==='en',el=document.createElement('nav');el.id='tStand';el.setAttribute('aria-label',en?'Test stands':'Тестовые стенды');
-el.innerHTML=(en?'<b>Test stand</b>':'<b>Тестовый стенд</b>')+[['god-s-soboy/',en?'A Year With Yourself':'Год с собой'],['slovo-dnya/',en?'Word of the Day':'Слово дня'],['subboty/',en?'Offline Saturdays':'Офлайн-субботы'],['itogi/',en?'Year in Review':'Итоги года']].map(([h,t])=>`<a href="${h}">${t}</a>`).join('');
+addEventListener('DOMContentLoaded',()=>{const el=document.createElement('nav');el.id='tStand';
+const draw=()=>{const en=document.documentElement.lang==='en',q='?lang='+(en?'en':'ru');el.setAttribute('aria-label',en?'Test stands':'Тестовые стенды');
+el.innerHTML=(en?'<b>Test stand</b>':'<b>Тестовый стенд</b>')+[['god-s-soboy/',en?'A Year With Yourself':'Год с собой'],['slovo-dnya/',en?'Word of the Day':'Слово дня'],['subboty/',en?'Offline Saturdays':'Офлайн-субботы'],['itogi/',en?'Year in Review':'Итоги года']].map(([h,t])=>`<a href="${h}${q}">${t}</a>`).join('')};
+draw();new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 const st=document.createElement('style');st.textContent='#tStand{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(10,8,20,.96);border-top:2px solid #ffd84d;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;align-items:center;font:13px/1.3 system-ui,sans-serif;color:#f3eefa}#tStand b{color:#ffd84d;font-weight:600}#tStand a{color:inherit;text-underline-offset:2px;padding:6px 2px}';
 document.head.appendChild(st);document.body.appendChild(el);const pad=()=>{document.body.style.paddingBottom=(el.offsetHeight+12)+'px'};pad();addEventListener('resize',pad)});
 })();

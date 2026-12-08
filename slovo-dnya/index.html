@@ -133,7 +133,7 @@ button{font:inherit;color:inherit}
 /* «Скопировать фразу», left of the heart, the same look (bug list Б-12, Dasha's decision 8.12: text selection stays off) */
 .acts{display:flex;align-items:flex-start}
 .cp{width:42px;height:42px;margin:-10px 0 0 0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--key);opacity:.55}
-.cp:last-child{margin-right:-12px}.cp svg{width:24px;height:24px}.cp.done{opacity:1}
+.cp:last-child{margin-right:-12px}.cp svg{width:24px;height:24px}.cp.ok{opacity:1}
 .cpmsg{position:absolute;left:50%;bottom:14px;z-index:3;transform:translate(-50%,6px);opacity:0;pointer-events:none;padding:7px 13px;border-radius:99px;background:rgba(28,20,16,.84);color:#fff;font:600 13px/1.2 system-ui,-apple-system,sans-serif;white-space:nowrap;transition:opacity .2s,transform .2s}
 .cpmsg.on{opacity:1;transform:translate(-50%,0)}
 .fav.on svg{fill:currentColor}
@@ -650,8 +650,8 @@ async function copyText(s){try{await navigator.clipboard.writeText(s);return tru
 function bindCopy(el){const b=el.querySelector('.cp'),m=el.querySelector('.cpmsg');if(!b)return;let tm=0;
   b.addEventListener('pointerdown',e=>e.stopPropagation());
   b.addEventListener('click',async e=>{e.stopPropagation();const ok=await copyText(phraseOf(el));clearTimeout(tm);
-    b.innerHTML=ok?CHECK:COPY;b.classList.toggle('done',ok);m.textContent=t(ok?'cpOk':'cpFail');m.classList.add('on');
-    tm=setTimeout(()=>{b.innerHTML=COPY;b.classList.remove('done');m.classList.remove('on');setTimeout(()=>{if(!m.classList.contains('on'))m.textContent=''},250)},2000)})}
+    b.innerHTML=ok?CHECK:COPY;b.classList.toggle('ok',ok);m.textContent=t(ok?'cpOk':'cpFail');m.classList.add('on');
+    tm=setTimeout(()=>{b.innerHTML=COPY;b.classList.remove('ok');m.classList.remove('on');setTimeout(()=>{if(!m.classList.contains('on'))m.textContent=''},250)},2000)})}
 function makePage(p){
   const el=document.createElement('div');el.className='page';setVars(el,p);el.innerHTML=pageHTML(p);
   el.setAttribute('aria-label',p.cover?`${t('name')} ${YEAR}`:`${p.d} ${monOf(p)}. ${tx(p).pre} ${tx(p).key} ${tx(p).post||''}`);
@@ -882,6 +882,19 @@ function openView(i){
   $('unfav').textContent=fav.has(i)?t('unfav'):t('refav');
 }
 $('favs').onclick=openFavs;
+/* While «Избранное», a sheet opened from it or the style picker is open, the rest of the page is inert: Tab stays inside it and
+   nothing behind the dimmed backdrop can be pressed. When the last one closes, the focus goes back to the button that opened it
+   (bug list Б-17, as in Офлайн-субботы). */
+(()=>{const OV=['sheet','view','tsheet'].map(id=>$(id));let set=[],opener=null;
+  const sync=()=>{const open=OV.find(o=>o.classList.contains('on'));set.forEach(n=>{n.inert=false});set=[];
+    if(open){if(!opener){const a=document.activeElement;opener=a&&a!==document.body&&!OV.some(o=>o.contains(a))?a:null}
+      let el=open;while(el&&el.parentElement&&el!==document.body){for(const sib of el.parentElement.children)if(sib!==el&&!sib.inert&&!/^(SCRIPT|STYLE|TEMPLATE)$/.test(sib.tagName)){sib.inert=true;set.push(sib)}el=el.parentElement}
+      if(!open.contains(document.activeElement)){const f=open.querySelector('button:not([disabled]),[href],input,select,textarea,[tabindex]:not([tabindex="-1"])');if(f)f.focus({preventScroll:true})}}
+    else if(opener){const o=opener;opener=null;if(o.isConnected)o.focus({preventScroll:true})}};
+  const mo=new MutationObserver(sync);OV.forEach(o=>mo.observe(o,{attributes:true,attributeFilter:['class']}));
+  const trapTab=(box,e)=>{const f=[...box.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x=>x.getClientRects().length);if(!f.length)return;
+ const i=f.indexOf(document.activeElement);if(e.shiftKey){if(i<=0&&(i===0||!box.contains(document.activeElement)||document.activeElement===box)){e.preventDefault();f[f.length-1].focus()}}else if(i===f.length-1||!box.contains(document.activeElement)){e.preventDefault();f[0].focus()}};
+  document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const open=OV.find(o=>o.classList.contains('on'));if(open)trapTab(open,e)})})();
 $('sheet').addEventListener('click',e=>{const m=e.target.closest('.mini');if(m){openView(+m.dataset.i);return}if(e.target.closest('[data-close]'))$('sheet').classList.remove('on')});
 $('view').addEventListener('click',e=>{if(e.target.closest('[data-vclose]')){$('view').classList.remove('on');openFavs()}});
 $('unfav').onclick=()=>{toggleFav(viewing);$('unfav').textContent=fav.has(viewing)?t('unfav'):t('refav');

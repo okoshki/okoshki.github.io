@@ -426,7 +426,12 @@ addEventListener('storage', e => {
   if (e.key !== KEY || e.newValue === RAW) return;
   keepText(); adopt(merge3(parse(RAW), S, parse(e.newValue) || fresh())); RAW = e.newValue;
   if (document.activeElement && document.activeElement.id === 'ta') return; // don't pull the text field out from under someone typing
-  render();
+  // a half-typed baggage item survives the redraw, with its focus and cursor (bug list Б-14)
+  const bi = document.querySelector('form[data-form] input'), bv = bi ? bi.value : '', bf = !!bi && document.activeElement === bi, bs = bf ? [bi.selectionStart, bi.selectionEnd] : null;
+  render(bf || !!bv);
+  const nb = document.querySelector('form[data-form] input');
+  if (nb && bv) nb.value = bv;
+  if (nb && bf) { nb.focus({preventScroll: true}); try { nb.setSelectionRange(bs[0], bs[1]); } catch (x) {} }
 });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dayStart = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
