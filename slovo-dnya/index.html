@@ -130,6 +130,12 @@ button{font:inherit;color:inherit}
   display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--key);opacity:.55}
 .fav svg{width:24px;height:24px}
 .fav.on{opacity:1}
+/* «Скопировать фразу», left of the heart, the same look (bug list Б-12, Dasha's decision 8.12: text selection stays off) */
+.acts{display:flex;align-items:flex-start}
+.cp{width:42px;height:42px;margin:-10px 0 0 0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--key);opacity:.55}
+.cp:last-child{margin-right:-12px}.cp svg{width:24px;height:24px}.cp.done{opacity:1}
+.cpmsg{position:absolute;left:50%;bottom:14px;z-index:3;transform:translate(-50%,6px);opacity:0;pointer-events:none;padding:7px 13px;border-radius:99px;background:rgba(28,20,16,.84);color:#fff;font:600 13px/1.2 system-ui,-apple-system,sans-serif;white-space:nowrap;transition:opacity .2s,transform .2s}
+.cpmsg.on{opacity:1;transform:translate(-50%,0)}
 .fav.on svg{fill:currentColor}
 .fav.pop svg{animation:pop .45s cubic-bezier(.3,1.8,.5,1)}
 @keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.28)}100%{transform:scale(1)}}
@@ -222,7 +228,7 @@ button{font:inherit;color:inherit}
 @keyframes zoom{from{transform:scale(.85);opacity:0}}
 @keyframes nudge{0%,100%{transform:none}35%{transform:rotateX(14deg)}65%{transform:rotateX(4deg)}}
 .nudge{animation:nudge .6s ease}
-@media (prefers-reduced-motion:reduce){.nudge,.fav.pop svg{animation:none}}
+@media (prefers-reduced-motion:reduce){.nudge,.fav.pop svg{animation:none}.cpmsg{transition:none}}
 /* ===== styles: paper (default), neon sunset, liquid glass ===== */
 @font-face{font-family:'Lobster';font-weight:400;font-display:fallback;src:url(fonts/lobster-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Lobster';font-weight:400;font-display:fallback;src:url(fonts/lobster-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
@@ -542,7 +548,7 @@ const T={
  ru:{name:'Слово дня',title:'Слово дня · 2027',favs:'Избранное',close:'Закрыть',backBtn:'Назад',home:'Все календари',
   months:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],
   wd:['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'],
-  favAria:'В избранное',undo:'Вернуть листок',sound:'Звук',
+  favAria:'В избранное',cpAria:'Скопировать фразу',cpOk:'Фраза скопирована',cpFail:'Не получилось скопировать',undo:'Вернуть листок',sound:'Звук',
   hint:'потяни листок вниз, чтобы оторвать',hintCover:'потяни обложку вниз, чтобы начать год',
   hintWait:'календарь откроется 1 января',hintTomorrow:'следующий листок будет завтра',
   catchup:n=>`ещё ${n} ${plural(n,'листок','листка','листков')} до сегодня · перейти сразу`,hintLast:'это последний листок года',
@@ -552,7 +558,7 @@ const T={
  en:{name:'Word of the Day',title:'Word of the Day · 2027',favs:'Favorites',close:'Close',backBtn:'Back',home:'All calendars',
   months:['January','February','March','April','May','June','July','August','September','October','November','December'],
   wd:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
-  favAria:'Add to favorites',undo:'Put the sheet back',sound:'Sound',
+  favAria:'Add to favorites',cpAria:'Copy the phrase',cpOk:'Phrase copied',cpFail:'Couldn’t copy',undo:'Put the sheet back',sound:'Sound',
   hint:'pull the sheet down to tear it off',hintCover:'pull the cover down to start the year',
   hintWait:'the calendar opens on January 1',hintTomorrow:'the next sheet comes tomorrow',
   catchup:n=>`${n} more ${n===1?'sheet':'sheets'} until today · skip ahead`,hintLast:'this is the last sheet of the year',
@@ -589,6 +595,8 @@ function dayIndex(){const n=new Date();return Math.round((Date.UTC(n.getFullYear
 let TODAY=dayIndex();
 /* the furthest the pad can be torn: today's sheet stays on top until tomorrow */
 const maxIdx=()=>TODAY<0?-1:Math.min(TODAY,PAGES.length);
+const COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><rect x="8.6" y="8.6" width="11.4" height="11.4" rx="2.4"/><path d="M15.4 8.6V6.4A2.4 2.4 0 0 0 13 4H6.4A2.4 2.4 0 0 0 4 6.4V13a2.4 2.4 0 0 0 2.4 2.4h2.2"/></svg>';
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.6 4.6L19 7.6"/></svg>';
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5s-7.2-4.4-9.2-8.8C1.3 8.2 3.4 4.6 6.9 4.6c2.1 0 3.4 1.1 4.2 2.4h1.8c.8-1.3 2.1-2.4 4.2-2.4 3.5 0 5.6 3.6 4.1 7.1-2 4.4-9.2 8.8-9.2 8.8z"/></svg>';
 
 const stack=$('stack'),stubs=$('stubs'),hint=$('hint');
@@ -615,11 +623,11 @@ function coverHTML(){
 function pageHTML(p,withFav=true){
   if(p.cover)return coverHTML();
   return `<div class="grain"></div><div class="perf"></div>
-  <div class="top"><span class="yr">${YEAR}</span>${withFav?`<button class="fav${fav.has(p.i)?' on':''}" aria-label="${t('favAria')}" aria-pressed="${fav.has(p.i)}">${HEART}</button>`:''}</div>
+  <div class="top"><span class="yr">${YEAR}</span><span class="acts"><button class="cp" type="button" aria-label="${t('cpAria')}">${COPY}</button>${withFav?`<button class="fav${fav.has(p.i)?' on':''}" aria-label="${t('favAria')}" aria-pressed="${fav.has(p.i)}">${HEART}</button>`:''}</span></div>
   <div class="pic">${svgOf(p)}</div>
   <div class="phrase"><div class="pre">${tx(p).pre}</div><div class="key"><span>${tx(p).key}</span></div>${tx(p).post?`<div class="post">${tx(p).post}</div>`:''}</div>
   <div class="date"><span class="n">${p.d}</span><span>${monOf(p)}</span><span class="sep"></span><span>${wdOf(p)}</span></div>
-  <div class="light"></div><div class="shade"></div>`;
+  <div class="light"></div><div class="shade"></div><div class="cpmsg" role="status"></div>`;
 }
 function setVars(el,p){const c=look(p);el.style.setProperty('--paper',c.paper);el.style.setProperty('--key',c.key);el.style.setProperty('--ink',c.ink);el.classList.toggle('ruled',c.grid);el.classList.toggle('glow',!!c.glow);el.classList.toggle('cover',!!p.cover)}
 function fitKey(el){const k=el.querySelector('.key');if(!k)return;const top=Math.min(70,el.clientWidth*.2),max=el.clientWidth-40,lo=Math.max(16,Math.min(24,el.clientWidth*.105));let s=top;
@@ -635,10 +643,19 @@ function fitKey(el){const k=el.querySelector('.key');if(!k)return;const top=Math
   const pre=el.querySelector('.pre'),post=el.querySelector('.post');
   [pre,post].forEach(x=>{if(!x)return;x.style.fontSize='';let f=parseFloat(getComputedStyle(x).fontSize);while(x.scrollHeight>f*2.3&&f>14){f-=.5;x.style.fontSize=f+'px'}});
   const d=el.querySelector('.date');if(d){d.style.fontSize='';let f=parseFloat(getComputedStyle(d).fontSize);while(d.scrollWidth>el.clientWidth-30&&f>12){f-=.5;d.style.fontSize=f+'px'}}}
+/* The phrase as it reads on the sheet: beginning, the key word in capitals, the end, one line. No date, no signature, no link. */
+const phraseOf=el=>{const g=q=>{const x=el.querySelector(q);return x?x.textContent:''};return [g('.pre'),g('.key').toLocaleUpperCase(LANG==='en'?'en':'ru'),g('.post')].join(' ').replace(/\s+/g,' ').trim()};
+async function copyText(s){try{await navigator.clipboard.writeText(s);return true}catch(e){
+  try{const ta=document.createElement('textarea');ta.value=s;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;-webkit-user-select:text;user-select:text';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,s.length);const ok=document.execCommand('copy');ta.remove();return ok}catch(x){return false}}}
+function bindCopy(el){const b=el.querySelector('.cp'),m=el.querySelector('.cpmsg');if(!b)return;let tm=0;
+  b.addEventListener('pointerdown',e=>e.stopPropagation());
+  b.addEventListener('click',async e=>{e.stopPropagation();const ok=await copyText(phraseOf(el));clearTimeout(tm);
+    b.innerHTML=ok?CHECK:COPY;b.classList.toggle('done',ok);m.textContent=t(ok?'cpOk':'cpFail');m.classList.add('on');
+    tm=setTimeout(()=>{b.innerHTML=COPY;b.classList.remove('done');m.classList.remove('on');setTimeout(()=>{if(!m.classList.contains('on'))m.textContent=''},250)},2000)})}
 function makePage(p){
   const el=document.createElement('div');el.className='page';setVars(el,p);el.innerHTML=pageHTML(p);
   el.setAttribute('aria-label',p.cover?`${t('name')} ${YEAR}`:`${p.d} ${monOf(p)}. ${tx(p).pre} ${tx(p).key} ${tx(p).post||''}`);
-  const fb=el.querySelector('.fav');
+  bindCopy(el);const fb=el.querySelector('.fav');
   if(fb){fb.addEventListener('pointerdown',e=>e.stopPropagation());
     fb.addEventListener('click',e=>{e.stopPropagation();toggleFav(p.i,fb)})}
   bindDrag(el);return el;
@@ -860,7 +877,7 @@ function openFavs(){
 let viewing=null;
 function openView(i){
   const p=PAGES[i];if(!p)return;viewing=i;const el=document.createElement('div');el.className='page';setVars(el,p);
-  el.innerHTML=pageHTML(p,false);el.style.clipPath=pageClip(jag(p.i+3,30,8).map(([x,y])=>[x,y+2]));
+  el.innerHTML=pageHTML(p,false);bindCopy(el);el.style.clipPath=pageClip(jag(p.i+3,30,8).map(([x,y])=>[x,y+2]));
   $('vpage').innerHTML='';$('vpage').appendChild(el);$('sheet').classList.remove('on');$('view').classList.add('on');fitKey(el);
   $('unfav').textContent=fav.has(i)?t('unfav'):t('refav');
 }
@@ -919,6 +936,7 @@ document.addEventListener('touchmove',e=>{if(e.cancelable&&!e.target.closest('.p
 $('back').onclick=()=>{if(idx<=0)return;idx--;render()};
 $('catch').onclick=()=>{idx=maxIdx();render()};
 document.addEventListener('keydown',e=>{if($('sheet').classList.contains('on')||$('view').classList.contains('on')||$('tsheet').classList.contains('on'))return;
+  if(e.key===' '&&e.target.closest&&e.target.closest('button,a,input,textarea,select'))return;
   if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();tear()}if(e.key==='ArrowLeft')$('back').click()});
 /* a new day may begin while the page is open */
 function newDay(){const d=dayIndex();if(d!==TODAY){TODAY=d;if(idx<0&&page)render();else updHint()}}

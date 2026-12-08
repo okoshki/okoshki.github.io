@@ -5,8 +5,10 @@
 <script>
 /* TEST STAND: the calendar thinks today is 1 January 2027 on 7 December 2026, the 2nd on the 8th, and so on, and stops at the end of January; a day set with the panel at the bottom runs on from that day.
    Its answers live under 'test:' keys, apart from the real calendar's. Placeholder content only. */
-(()=>{const D=Date;let BASE=null;try{const v=localStorage.getItem('test:god-stand-day'),m=v&&v.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/);if(m)BASE=new D(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime()}catch(e){}
+(()=>{const D=Date,SK='test:god-stand-day',RG=Storage.prototype.getItem,RS=Storage.prototype.setItem;let BASE=null,V0=null;
+try{V0=RG.call(localStorage,SK);const m=V0&&V0.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d))?$/);if(m)BASE=new D(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)).getTime()}catch(e){}
 const T0=D.now(),OFF=Math.round((new D(2027,0,1)-new D(2026,11,7))/864e5)*864e5,END=new D(2027,1,1).getTime()-6e4,now=()=>BASE!=null?BASE+(D.now()-T0):Math.min(D.now()+OFF,END);
+if(BASE!=null)addEventListener('pagehide',()=>{try{if(RG.call(localStorage,SK)!==V0)return;const d=new D(now()),p=n=>String(n).padStart(2,'0');RS.call(localStorage,SK,`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`)}catch(e){}});
 function F(...a){if(!new.target)return new D(now()).toString();return a.length?new D(...a):new D(now())}
 F.prototype=D.prototype;F.now=now;F.UTC=D.UTC;F.parse=D.parse;Object.setPrototypeOf(F,D);window.Date=F;
 const P='test:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
