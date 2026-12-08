@@ -69,6 +69,7 @@ html[lang=en] .pic.slovo{background-image:url(slovo-card-en.jpg?v=1)}
 .cal p{margin:0;color:var(--mut)}
 .mine{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--ink);text-wrap:balance}
 .mine:empty{display:none}
+.mine .mh{display:block}.mine .ml{list-style:none;margin:4px 0 0;padding:0}.mine .ml li{position:relative;padding-left:1.1em}.mine .ml li::before{content:'•';position:absolute;left:.2em;color:var(--acc)}
 .go{font-weight:600;color:var(--acc)}
 .soon{margin-top:clamp(44px,6vw,72px)}
 .soon h2{font-size:clamp(28px,4vw,38px)}
@@ -297,16 +298,19 @@ const EN={h1:'Calendars for\u00a0reflection',
 const RU={};document.querySelectorAll('[data-t]').forEach(el=>{RU[el.dataset.t]=el.innerHTML});RU.cals='Календари';RU.title=document.title;
 const qs=new URLSearchParams(location.search).get('lang');
 let LANG=qs==='ru'||qs==='en'?qs:(()=>{try{const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return (navigator.languages||[navigator.language||'']).some(l=>/^ru/i.test(l))?'ru':'en'})();
+/* Progress under a card: a heading line and a short list (Б-25, Dasha 8.12): what is opened, and what is waiting for an answer. */
+function prog(id,head,rows){const el=document.getElementById(id);el.textContent='';if(!head)return;const h=document.createElement('span');h.className='mh';h.textContent=nb(head);
+ const ul=document.createElement('ul');ul.className='ml';rows.forEach(r=>{const li=document.createElement('li');li.textContent=nb(r);ul.appendChild(li)});el.append(h,ul)}
 function statusText(){const en=LANG==='en';
  /* «ждут ответа»: windows whose day has already come (opened or not) minus those with an answer (Dasha, 8.12). */
  const iw=Math.max(0,(M===11?Math.min(now.getDate(),31):M===0?31:0)-it.a);
  const gy=Math.max(Y,2027),gw=Math.max(0,(Y<gy?0:Math.min(365,Math.floor((Date.UTC(Y,M,now.getDate())-Date.UTC(gy,0,1))/864e5)+1))-gs.a);
  document.getElementById('sItogi').textContent=M===11?(en?'Running now':'Идёт сейчас'):M===0?(en?'You can still finish it':'Можно дописать'):(en?'Every December':'Каждый декабрь');
- document.getElementById('mItogi').textContent=nb(it.o?(en?`Your ${iy} review: ${it.o} of 31 windows opened, ${iw?iw+' waiting for an answer':'all answered so far'}.`:`Твои итоги ${iy}: открыто\u00a0${it.o} ${plural(it.o,'окно','окна','окон')} из 31, ${iw?(iw%10===1&&iw%100!==11?'ждёт':'ждут')+' ответа '+iw:'на все есть ответы'}.`):'');
+ prog('mItogi',it.o&&(en?`Your ${iy} review:`:`Твои итоги ${iy}:`),en?[`${it.o} of 31 windows opened`,iw?`${iw} waiting for an answer`:'all answered so far']:[`открыто ${it.o} ${plural(it.o,'окно','окна','окон')} из 31`,iw?`${iw%10===1&&iw%100!==11?'ждёт':'ждут'} ответа: ${iw}`:'на все есть ответы']);
  document.getElementById('sGod').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):(en?'Running all year':'Идёт весь год');
  document.getElementById('sSlovo').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):Y===2027?(en?'Running all year':'Идёт весь год'):(en?'2027':'2027');
  {const n=(()=>{try{return (JSON.parse(localStorage.getItem('slovo-2027-fav'))||[]).length}catch(e){return 0}})();document.getElementById('mSlovo').textContent=nb(n?(en?`${n} ${n===1?'sheet':'sheets'} in your favorites.`:`В избранном ${n} ${plural(n,'листок','листка','листков')}.`):'')}
- document.getElementById('mGod').textContent=nb(gs.o?(en?`Your ${Math.max(Y,2027)}: ${gs.o} ${gs.o===1?'window':'windows'} opened, ${gw?gw+' waiting for an answer':'all answered so far'}.`:`Твой ${Math.max(Y,2027)}: открыто\u00a0${gs.o} ${plural(gs.o,'окно','окна','окон')}, ${gw?(gw%10===1&&gw%100!==11?'ждёт':'ждут')+' ответа '+gw:'на все есть ответы'}.`):'');
+ prog('mGod',gs.o&&(en?`Your ${gy}:`:`Твой ${gy}:`),en?[`${gs.o} ${gs.o===1?'window':'windows'} opened`,gw?`${gw} waiting for an answer`:'all answered so far']:[`открыто ${gs.o} ${plural(gs.o,'окно','окна','окон')}`,gw?`${gw%10===1&&gw%100!==11?'ждёт':'ждут'} ответа: ${gw}`:'на все есть ответы']);
 }
 function applyLang(){const D=LANG==='en'?EN:RU;
  document.documentElement.lang=LANG;document.title=D.title;

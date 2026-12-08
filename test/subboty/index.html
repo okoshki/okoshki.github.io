@@ -562,7 +562,8 @@ function flowView(i) {
     <div class="nav"><button class="btn ghost" data-act="back">${T.back}</button><button class="btn" data-act="env">${T.envBtn}</button></div></section>`;
   // once taken out, the envelope turns into a letter that carries the bonus question, so it's clear where the question came from
   if (q.sur) return `<section class="pocket" data-focus>${dots}<div class="letter"><small>${T.fromEnv} · ${fno(i)}</small><div class="q">${esc(q.q)}</div></div>${body}${nav}</section>`;
-  return `<section class="card log" data-focus>${dots}<div class="lbl">${T.logL} · ${esc(q.l)}</div><div class="q">${esc(q.q)}</div>${body}${nav}</section>`;
+  // the day rating card is signed with the flight number, not «Суббота»: it is always Saturday anyway (Б-24, Dasha 8.12)
+  return `<section class="card log" data-focus>${dots}<div class="lbl">${T.logL} · ${q.rate ? fno(i) : esc(q.l)}</div><div class="q">${esc(q.q)}</div>${body}${nav}</section>`;
 }
 // The logbook summary: the regular answers and the rating, then the envelope's bonus question as a small airmail letter of its own (Dasha, 7.12).
 function journal(i) {
