@@ -1,0 +1,12 @@
+name: Run okoshki-qa
+on:
+  push:
+    branches: [main]
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask okoshki-qa to test this commit
+        env:
+          GH_TOKEN: ${{ secrets.QA_DISPATCH_TOKEN }}
+        run: gh api repos/DashaYushkova/okoshki-qa/dispatches -f event_type=site-deployed -f "client_payload[sha]=$GITHUB_SHA"
