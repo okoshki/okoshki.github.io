@@ -248,7 +248,8 @@ const NOW=new Date(),Y=NOW.getMonth()===0?NOW.getFullYear()-1:NOW.getFullYear(),
 let G='f';try{G=localStorage.getItem('itogi-g')==='m'?'m':'f'}catch(e){}
 /* Language: ?lang= or the choice made anywhere on okoshki.space (god-lang), Russian by default. Answers don't depend on it:
    they are stored by day and field number, the same in both languages. */
-let LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q==='ru'||q==='en'){localStorage.setItem('god-lang',q);return q}const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return 'ru'})();
+/* ?lang wins even when the browser won't let the page store anything: it is read before, and apart from, saving it (bug report 2, no. 7). */
+let LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='ru'||q==='en'){try{localStorage.setItem('god-lang',q)}catch(e){}return q}try{const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return 'ru'})();
 const EN=()=>LANG==='en';
 const tpl=s=>String(s).replace(/\$N/g,N).replace(/\$Y/g,Y).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(_,a,b)=>G==='m'?b:a);
 const PARTS=['Часть 1 из 5: собрать факты','Часть 2 из 5: люди и чувства','Часть 3 из 5: смыслы и уроки','Часть 4 из 5: отпустить и сохранить','Часть 5 из 5: шаг в $N'];
@@ -368,9 +369,15 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const n=new Date();if(n.getFullYear()>Y)return 99;if(n.getMonth()<11)return 0;return n.getDate()};
 const dateLabel=d=>{const s=new Date(Y,11,d).toLocaleDateString(tx('locale'),{weekday:'long',day:'numeric',month:'long'});return s[0].toUpperCase()+s.slice(1)};
-const KEY='itogi-'+Y;
-let st={opened:{},ans:{},t:{},letter:'',lt:0};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')st=Object.assign(st,s)}catch(e){}
+const KEY='itogi-'+Y,blank=()=>({opened:{},ans:{},t:{},letter:'',lt:0});
+let st=blank(),RAW=null;
+/* Two tabs (or a tab and the installed app) share one storage. RAW keeps what was last read or written; before a
+   save, what changed here is laid over what is stored now, and a save made in another tab is taken in here the
+   same way, so neither tab wipes the other's answers (bug report 2, no. 6). */
+const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v),parse=raw=>{try{const r=JSON.parse(raw||'null');return isObj(r)?r:null}catch(e){return null}};
+function merge3(b,m,t){const J=JSON.stringify;if(J(m)===J(b))return t;if(J(t)===J(b))return m;if(isObj(m)&&isObj(t)){const o={};for(const k of new Set([...Object.keys(isObj(b)?b:{}),...Object.keys(m),...Object.keys(t)])){const v=merge3(isObj(b)?b[k]:undefined,m[k],t[k]);if(v!==undefined)o[k]=v}return o}return m}
+function adopt(m){for(const k of Object.keys(st))delete st[k];Object.assign(st,blank(),m)}
+try{RAW=localStorage.getItem(KEY);const s=parse(RAW);if(s)st=Object.assign(st,s)}catch(e){}
 const answered=d=>Object.values(st.ans[d]||{}).some(v=>String(v).trim());
 let bookT=0,cur=0;
 
@@ -425,7 +432,8 @@ function render(){
  document.querySelectorAll('#who button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g===G)));
 }
 
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(st));return true}catch(e){return false}}
+function saveLocal(){try{const raw=localStorage.getItem(KEY),t=parse(raw);if(t&&raw!==RAW)adopt(merge3(parse(RAW),st,t));const out=JSON.stringify(st);localStorage.setItem(KEY,out);RAW=out;return true}catch(e){return false}}
+addEventListener('storage',e=>{if(e.key!==KEY||e.newValue===RAW)return;adopt(merge3(parse(RAW),st,parse(e.newValue)||blank()));RAW=e.newValue;render();renderBook()});
 function setSave(s){const el=$('ss');if(el)el.textContent=s}
 function changed(){setSave(saveLocal()?tx('saved'):tx('noSave'));render();clearTimeout(bookT);bookT=setTimeout(renderBook,400)}
 
@@ -438,7 +446,7 @@ function field(d,i,spec,v){
  return `<label class="fl" for="${id}">${label}</label><textarea id="${id}" data-i="${i}" rows="${rows||5}">${esc(v)}</textarea>`;
 }
 function openSheet(d){
- cur=d;const D=DD()[d-1],a=st.ans[d]||{},ops=Object.keys(st.opened).map(Number).filter(n=>st.opened[n]).sort((x,y)=>x-y),pv=ops.filter(n=>n<d).pop(),nx=ops.find(n=>n>d);
+ cur=d;const D=DD()[d-1],a=st.ans[d]||{},ops=Object.keys(st.opened).map(Number).filter(n=>st.opened[n]&&n<=today()).sort((x,y)=>x-y),/* ‹ › only to windows open by date (bug report 2, no. 9) */pv=ops.filter(n=>n<d).pop(),nx=ops.find(n=>n>d);
  sh.innerHTML=`<div class="sh-top"><span>${dateLabel(d)}</span><span class="pt">${tpl(PP()[part(d)])}</span><button class="x" data-act="close" aria-label="${tx('close')}">×</button></div><h2 id="sht" tabindex="-1">${tpl(D.t)}</h2><p class="q">${tpl(D.q)}</p>${D.h?`<p class="hint">${tpl(D.h)}</p>`:''}<div class="fields">${D.f.map((s,i)=>field(d,i,s,a[i])).join('')}</div><div class="sh-foot"><span class="ss" id="ss">${answered(d)?tx('saved'):tx('write')}</span>${pv?`<button class="nav" data-go="${pv}">‹ ${tx('win')} ${pv}</button>`:''}${nx?`<button class="nav" data-go="${nx}">${tx('win')} ${nx} ›</button>`:''}<button class="done" data-act="close">${tx('done')}</button></div>`;
  veil.classList.add('on');document.body.style.overflow='hidden';sh.scrollTop=0;$('sht').focus({preventScroll:true});
 }

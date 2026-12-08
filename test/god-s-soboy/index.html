@@ -12,6 +12,7 @@ const P='test:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
 S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const td=Object.getOwnPropertyDescriptor(Document.prototype,'title');Object.defineProperty(document,'title',{configurable:true,get(){return td.get.call(this)},set(v){v=String(v).replace(/ · (тест|test)$/,'');td.set.call(this,v+(/[а-яё]/i.test(v)?' · тест':' · test'))}});
 S.clear=function(){for(let i=this.length-1;i>=0;i--){const k=this.key(i);if(k&&k.startsWith(P))r.call(this,k)}};
+const kd=Object.getOwnPropertyDescriptor(StorageEvent.prototype,'key');Object.defineProperty(StorageEvent.prototype,'key',{configurable:true,get(){const k=kd.get.call(this);return k==null?k:k.startsWith(P)?k.slice(P.length):'real:'+k}});
 addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent=document.documentElement.lang==='en'?'Test stand · placeholders':'Тестовый стенд · заглушки';
 b.style.cssText='position:fixed;left:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:2147483647;pointer-events:none;font:600 11px/1 system-ui,sans-serif;padding:5px 8px;border-radius:99px;background:#ffd84d;color:#3d3100;opacity:.92';document.body.appendChild(b)});
 })();
@@ -359,7 +360,8 @@ const DATA={"L":"Uie8KF0JB8UKSar15M4+dN9kB+LKmZM/rjBZZn0UgSvrtTi8lTpX6HN73mglPuE
 const APP='god-s-soboy',LAUNCH=2027;
 /* Language: ?lang= in the link wins, then the saved choice, otherwise Russian.
    Not guessed from the browser: many Russian speakers keep their devices in English. */
-let LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q==='ru'||q==='en'){localStorage.setItem('god-lang',q);return q}const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return 'ru'})();
+/* ?lang wins even when the browser won't let the page store anything: it is read before, and apart from, saving it (bug report 2, no. 7). */
+let LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='ru'||q==='en'){try{localStorage.setItem('god-lang',q)}catch(e){}return q}try{const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return 'ru'})();
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -484,9 +486,17 @@ function keyOfSlot(y,id){const p=id.split('-');if(p[0]==='a')return [K(y,1,1),K(
 
 const SK=y=>'god-'+y;
 const blank=()=>({opened:{},ans:{},t:{},start:'',letters:{},lt:{}});
-function load(y){let s=blank();try{const r=JSON.parse(localStorage.getItem(SK(y))||'null');if(r&&typeof r==='object')s=Object.assign(s,r)}catch(e){}return s}
+/* Two tabs (or a tab and the installed app) share one storage. RAW keeps what was last read or written for a year;
+   before a save, what changed here is laid over what is stored now, and a save made in another tab is taken in
+   here the same way, so neither tab wipes the other's answers (bug report 2, no. 6). */
+const RAW={},isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+function merge3(b,m,t){const J=JSON.stringify;if(J(m)===J(b))return t;if(J(t)===J(b))return m;if(isObj(m)&&isObj(t)){const o={};for(const k of new Set([...Object.keys(isObj(b)?b:{}),...Object.keys(m),...Object.keys(t)])){const v=merge3(isObj(b)?b[k]:undefined,m[k],t[k]);if(v!==undefined)o[k]=v}return o}return m}
+const parse=raw=>{try{const r=JSON.parse(raw||'null');return isObj(r)?r:null}catch(e){return null}};
+function adopt(m){for(const k of Object.keys(st))delete st[k];Object.assign(st,blank(),m)}
+function load(y){let s=blank();try{const raw=localStorage.getItem(SK(y));RAW[y]=raw;const r=parse(raw);if(r)s=Object.assign(s,r)}catch(e){}return s}
 let st=load(VY);
-function saveLocal(){try{localStorage.setItem(SK(VY),JSON.stringify(st));return true}catch(e){return false}}
+function saveLocal(){try{const raw=localStorage.getItem(SK(VY)),t=parse(raw);if(t&&raw!==RAW[VY])adopt(merge3(parse(RAW[VY]),st,t));const out=JSON.stringify(st);localStorage.setItem(SK(VY),out);RAW[VY]=out;return true}catch(e){return false}}
+addEventListener('storage',e=>{if(e.key!==SK(VY)||e.newValue===RAW[VY])return;const t=parse(e.newValue)||blank();adopt(merge3(parse(RAW[VY]),st,t));RAW[VY]=e.newValue;render();renderBook()});
 function markStart(){if(!PRE&&VY===CY&&!st.start){st.start=TODAY;saveLocal()}}
 markStart();
 const answered=k=>Object.values(st.ans[k]||{}).some(v=>String(v).trim());
@@ -625,7 +635,8 @@ function field(i,spec,v){
 function answersBlock(e,a){return e.f.map((s,j)=>{const [t,l]=ps(s),v=String(a[j]??'').trim();return v?`<p class="rk">${esc(tpl(l)||S.answer)}</p><p class="rv">${esc(t==='s'?v+S.of10:v)}</p>`:''}).join('')}
 function openSheet(k){
  cur=k;const id=slot(k),e=get(id),a=st.ans[k]||{};
- const ops=Object.keys(st.opened).filter(x=>st.opened[x]&&x.startsWith(VY+'-')).sort(),i=ops.indexOf(k),pv=ops[i-1],nx=ops[i+1];
+ /* ‹ › only lead to windows that can be opened by date: a window marked open for a later day (a copy from another device, a clock that ran ahead) stays locked (bug report 2, no. 9). */
+ const ops=Object.keys(st.opened).filter(x=>st.opened[x]&&x.startsWith(VY+'-')&&avail(x)).sort(),i=ops.indexOf(k),pv=ops[i-1],nx=ops[i+1];
  let extra='';
  if(e.ref){const rk=keyOfSlot(VY,e.ref);if(rk&&answered(rk)){const re=get(e.ref);extra+=`<div class="ref"><p class="rh">${esc(dateLabel(rk))} · ${esc(tpl(re.t))}</p>${answersBlock(re,st.ans[rk])}</div>`}}
  if(e.an>1){const prev=[1,2,3,4].slice(0,e.an-1).map(n=>keyOfSlot(VY,'a-'+n)).filter(answered);if(prev.length){extra+=`<details class="hist"${e.an===5?' open':''}><summary>${e.an===5?S.allChecks:S.prevChecks} (${prev.length})</summary><div class="tw"><table><thead><tr><th></th>${prev.map(x=>`<th>${esc(shortDate(x))}</th>`).join('')}</tr></thead><tbody>${e.f.slice(0,6).map((s,j)=>`<tr><th>${esc(tpl(ps(s)[1]))}</th>${prev.map(x=>`<td>${esc(String((st.ans[x]||{})[j]??'').trim()||'–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`}}
