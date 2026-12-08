@@ -956,7 +956,7 @@ function applyLang(){
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
   $('thm').setAttribute('aria-label',t('style'));$('thm').title=t('style');$('back').setAttribute('aria-label',t('undo'));$('back').title=t('undo');$('snd').setAttribute('aria-label',t('sound'));$('snd').title=t('sound');
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
-  if(TEST)$('home').style.display='none';else $('home').href='/?lang='+LANG;
+  if(TEST)$('home').style.display='none';else $('home').href='../?lang='+LANG;
   setAppIcon();
 }
 $('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===LANG)return;

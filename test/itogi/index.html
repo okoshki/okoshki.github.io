@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>
+/* TEST STAND: real time and the real questions (they are public), answers apart under test: keys.
+   Its answers live under 'test:' keys, apart from the real calendar's. Placeholder content only. */
+(()=>{const P='test:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
+S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
+const td=Object.getOwnPropertyDescriptor(Document.prototype,'title');Object.defineProperty(document,'title',{configurable:true,get(){return td.get.call(this)},set(v){v=String(v).replace(/ · (тест|test)$/,'');td.set.call(this,v+(/[а-яё]/i.test(v)?' · тест':' · test'))}});
+const kk=S.key,ld=Object.getOwnPropertyDescriptor(S,'length'),own=t=>{const o=[];for(let i=0,n=ld.get.call(t);i<n;i++){const k=kk.call(t,i);if(k&&k.startsWith(P))o.push(k.slice(P.length))}return o};
+S.key=function(i){const o=own(this);return i>=0&&i<o.length?o[i]:null};Object.defineProperty(S,'length',{configurable:true,enumerable:true,get(){return own(this).length}});
+S.clear=function(){for(const k of own(this))r.call(this,P+k)};
+const kd=Object.getOwnPropertyDescriptor(StorageEvent.prototype,'key');Object.defineProperty(StorageEvent.prototype,'key',{configurable:true,get(){const k=kd.get.call(this);return k==null?k:k.startsWith(P)?k.slice(P.length):'real:'+k}});
+addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent=document.documentElement.lang==='en'?'Test stand':'Тестовый стенд';
+b.style.cssText='position:fixed;left:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:2147483647;pointer-events:none;font:600 11px/1 system-ui,sans-serif;padding:5px 8px;border-radius:99px;background:#ffd84d;color:#3d3100;opacity:.92';document.body.appendChild(b)});
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Итоги года · тест</title>
+<meta name="description" content="Адвент-календарь для рефлексии об уходящем годе: 31 окно, по одному в день, с вопросом и местом для ответа.">
+<meta name="theme-color" content="#170c21">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Итоги">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Yeseva+One&display=fallback" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed and warm: a winter evening spent looking back
+   IDEA a printed paper advent calendar with perforated doors cut into one night scene
+   PICTURE twilight hills, a town with lit windows, snow and pines; 31 doors cut into it that swing open
+   COLOUR deep plum night, rose twilight, snow lilac, lit-window gold inside doors, vermilion for today
+   TYPE Yeseva One for numbers and titles + Golos Text for reading and writing
+   LAYOUT title and progress on top, the calendar full width (8x6 doors; 6x8 on a phone), the book of answers below */
+:root{color-scheme:dark;--bg:#170c21;--ink:#f7eef4;--mut:#bfa9c6;--line:rgba(255,236,246,.14);--rose:#f0a3a0;--acc:#ff5a3c;--paper:#fcf9fc;--pink:#2a1432;--pm:#6d5a76}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 0}
+header{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+h1,h2,h3{font-family:"Yeseva One",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,6vw,56px)}
+.lead{color:var(--mut);max-width:34em;margin:10px 0 0}
+.home{display:inline-flex;align-items:center;gap:7px;margin:0 0 14px;padding:6px 12px 6px 8px;border-radius:99px;color:var(--mut);font-size:15px;text-decoration:none;box-shadow:inset 0 0 0 1px var(--line)}
+.home:hover,.home:focus-visible{color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,240,250,.3)}
+.home svg{width:16px;height:16px}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;font-size:15px;color:var(--mut)}
+.seg{display:inline-flex;border-radius:12px;padding:3px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.seg button{min-height:40px;padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--rose);color:#2a1030;font-weight:600}
+.seg button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.seg[hidden]{display:none}
+/* Она / Он on the left (Russian only), the language switch always on the right */
+/* Она / Он and RU / EN sit together on the left (Dasha, 7.12) */
+.prog{flex:0 1 330px;width:100%}
+.prog p{margin:0 0 8px;display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.prog b{font-weight:600;color:var(--ink)}
+.ticks{display:flex;gap:3px;height:12px}
+.ticks span{flex:1;border-radius:2px;background:rgba(255,255,255,.1)}
+.ticks .av{background:rgba(255,90,60,.55)}
+.ticks .op{background:var(--rose)}
+.ticks .dn{background:#fff}
+.frame{position:relative;padding:10px;border-radius:22px;background:#24132f;box-shadow:0 30px 60px -30px #000,inset 0 0 0 1px var(--line)}
+.grid{position:relative;display:grid;gap:6px;aspect-ratio:16/9.3;border-radius:14px;background:var(--scene) 0 0/100% 100% no-repeat,#3a1b4e}
+.grid.por{aspect-ratio:3/4.3}
+.door{position:relative;padding:0;border:0;background:none;container-type:size;border-radius:5px;-webkit-tap-highlight-color:transparent}
+.door:focus-visible{outline:3px solid #fff;outline-offset:2px;z-index:999}
+.door::after{content:"";position:absolute;inset:0;border:1.5px dashed rgba(255,236,246,.42);border-radius:5px;pointer-events:none;z-index:4}
+.door.open::after{border-style:solid;border-color:rgba(40,10,40,.35)}
+.p{position:absolute;inset:0;perspective:600cqw;perspective-origin:0 50%}
+.in{position:absolute;inset:0;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px;text-align:center;color:#3a1540;background:radial-gradient(120% 95% at 50% 30%,#fff5dc 0%,#ffdca6 48%,#ea9580 100%);box-shadow:inset 3px 5px 14px rgba(70,18,60,.38)}
+.in b{font:400 clamp(18px,min(30cqw,40cqh),58px)/1 "Yeseva One",Georgia,serif}
+/* Door numbers are drawn from data-n, so a door's own text is only what opening it reveals and its name can contain it (WCAG 2.5.3). */
+.in b::before,.tag::before{content:attr(data-n)}
+.in i{font-style:normal;font-size:clamp(11px,11cqw,15px);line-height:1.2;font-weight:500;max-width:100%}
+.in em{display:none;font-style:normal;font-size:12px;font-weight:600;color:#fff;background:#c8392a;border-radius:99px;padding:1px 8px;margin-top:3px}
+.door.done .in em{display:block}
+@container (max-width:96px){.in i{display:none}.in em{font-size:0;width:8px;height:8px;padding:0}}
+/* on phones (the portrait grid) every open door looks the same: number only, a dot for "written", also in the big doors (Dasha, 7.12) */
+.grid.por .in i{display:none}.grid.por .in em{font-size:0;width:8px;height:8px;padding:0}
+.leaf{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.35,.45,1)}
+.fr,.bk{position:absolute;inset:0;border-radius:5px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.fr{background-image:var(--scene);background-repeat:no-repeat}
+.bk{transform:rotateY(180deg);background:linear-gradient(90deg,#d9c6de,#efe4f0);box-shadow:inset 0 0 0 1px rgba(60,20,60,.2)}
+/* Leaves swing out to the left, over the windows on that side, so an open door stacks above every door left of it (--z = its column rank, set in layout). Same rule as the other calendars (Dasha, 7.12). */
+.door.open{z-index:calc(5 + var(--z,0))}
+.door.open .leaf{transform:rotateY(-97deg);pointer-events:none}
+.tag{position:absolute;left:max(5px,7cqw);top:max(5px,7cqh);min-width:1.75em;padding:.12em .42em;border-radius:99px;text-align:center;background:rgba(253,248,251,.62);color:#2a1430;font:400 clamp(14px,min(20cqw,26cqh),36px)/1.15 "Yeseva One",Georgia,serif;transition:box-shadow .3s}
+.door.avail .tag{background:#fdf8fb;box-shadow:0 0 0 3px #ff7b5c}
+.door.today .tag{background:var(--acc);color:#fff;box-shadow:0 0 0 3px #ffd0c2,0 0 22px 6px rgba(255,120,80,.7);animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 3px #ffd0c2,0 0 8px 2px rgba(255,120,80,.35)}}
+.door.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-5px) rotate(-1deg)}40%{transform:translateX(5px) rotate(1deg)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.sp{position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:#fff1c4;box-shadow:0 0 10px 2px #ffd27a;pointer-events:none;z-index:7;opacity:0;animation:sp .95s ease-out forwards}
+@keyframes sp{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.2)}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin:14px 4px 0;font-size:14px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.legend .note{margin-left:auto}
+.book{margin-top:clamp(40px,6vw,72px);padding:clamp(28px,4vw,48px) 0 64px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px 48px;align-items:start}
+.book h2{font-size:clamp(32px,4.5vw,44px)}
+.book .lead{margin-bottom:24px}
+.ent{padding:20px 0;border-top:1px solid var(--line)}
+.ent h3{font-size:22px;margin-bottom:10px}
+.ent h3 small{font:500 14px "Golos Text",sans-serif;color:var(--rose);display:block;margin-bottom:4px;letter-spacing:0}
+.ent .k{font-size:14px;color:var(--mut);margin:10px 0 2px}
+.ent .v{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:44em}
+.empty{color:var(--mut);border:1.5px dashed var(--line);border-radius:14px;padding:24px}
+aside{position:sticky;top:20px;display:grid;gap:14px}
+.card{background:#24132f;border-radius:16px;padding:20px;box-shadow:inset 0 0 0 1px var(--line)}
+.card h3{font-size:22px;margin-bottom:8px}
+.card p{margin:0 0 14px;color:var(--mut);font-size:15px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:12px;border:0;padding:10px 16px;font-weight:600;background:var(--rose);color:#2a1030;margin-top:8px;text-align:center}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:hover{filter:brightness(1.06)}.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.nav:focus-visible,.done:focus-visible,.x:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label.btn{cursor:pointer}
+label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.card textarea{width:100%;margin-top:12px;min-height:140px;font:16px/1.55 "Golos Text",sans-serif;color:var(--ink);background:#1b0e24;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
+.card textarea:focus{outline:none;border-color:var(--rose)}
+.steps{margin:0 0 6px;padding-left:1.3em;color:var(--ink);font-size:15px}
+.steps li{margin-bottom:8px}
+.card a{color:var(--rose);text-underline-offset:2px}
+.card .fine{font-size:14px;margin:10px 0 0}
+.msg:empty{display:none}
+#lTxt{margin-bottom:0}
+.msg{font-size:14px;color:var(--rose);min-height:1.2em;margin-top:8px}
+.veil{position:fixed;inset:0;background:rgba(12,5,18,.72);z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
+.veil.on{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--paper);color:var(--pink);width:min(680px,100%);max-height:min(88svh,900px);overflow:auto;border-radius:22px;padding:clamp(20px,4vw,36px);box-shadow:0 40px 80px -20px #000}
+.sh-top{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--pm);margin-bottom:10px}
+.sh-top .pt{margin-left:auto}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:#f0e6f2;color:var(--pink);font-size:24px;line-height:1;flex:none}
+.sheet h2{font-size:clamp(32px,5vw,44px);margin:4px 0 14px;outline:none}
+.q{font-size:17px;margin:0 0 10px;max-width:38em}
+.hint{font-size:15px;color:var(--pm);margin:0 0 6px;padding-left:12px;border-left:3px solid #f0a3a0}
+.fields{margin-top:18px}
+.fl{display:block;font-size:15px;font-weight:500;margin:14px 0 6px}
+.sheet input[type=text],.sheet textarea{width:100%;font:16px/1.5 "Golos Text",sans-serif;color:var(--pink);background:#fff;border:1.5px solid #dccde3;border-radius:12px;padding:10px 12px}
+.sheet textarea{resize:vertical;min-height:88px}
+.sheet input:focus,.sheet textarea:focus{outline:none;border-color:#c8392a;box-shadow:0 0 0 3px rgba(255,90,60,.18)}
+.row{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;align-items:center;margin:8px 0}
+.row label{font-weight:500;font-size:15px}
+.sc{display:grid;grid-template-columns:9em minmax(0,1fr) 2.2em;gap:12px;align-items:center;min-height:44px}
+.sc label{font-weight:500;font-size:15px}
+.sc output{font:400 22px "Yeseva One",serif;text-align:right;color:#c8392a}
+input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background:transparent;width:100%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#ecdcef}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#ecdcef}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#c8392a;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#c8392a;border:3px solid #fff}
+input[type=range][data-unset]::-webkit-slider-thumb{background:#cbb7d2}
+input[type=range][data-unset]::-moz-range-thumb{background:#cbb7d2}
+input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;border-radius:6px}
+.sh-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:26px;padding-top:16px;border-top:1px solid #ece2ef}
+.ss{font-size:14px;color:var(--pm);margin-right:auto}
+.nav,.done{min-height:44px;border-radius:12px;border:0;padding:8px 16px;font-weight:600}
+.nav{background:#f0e6f2;color:var(--pink)}
+.done{background:var(--pink);color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:#2d1739;color:var(--ink);border:1px solid rgba(240,163,160,.5);padding:12px 18px;border-radius:14px;font-size:15px;max-width:calc(100vw - 32px);opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.bookbtn{display:inline-flex;width:auto;padding:10px 22px;margin-top:6px}
+.bookbtn:disabled{opacity:.55;cursor:default;filter:none}
+.bnote{color:var(--mut);font-size:14px;margin:10px 0 0}
+.bnote:empty{display:none}
+.bsheet{background:#24132f;color:var(--ink);width:min(820px,100%);box-shadow:0 40px 80px -20px #000,inset 0 0 0 1px var(--line)}
+.bk-top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.bsheet .bk-top h2{font-size:clamp(28px,4vw,38px);flex:1;margin:0;outline:none}
+.bsheet .x{background:#33203f;color:var(--ink)}
+.bsheet .ent:first-child{border-top:0}
+@media(max-width:860px){.book{grid-template-columns:minmax(0,1fr)}aside{position:static}}
+@media(max-width:600px){.frame{padding:6px;border-radius:16px}.grid{gap:4px}.legend .note{margin-left:0}.veil{padding:0;align-items:flex-end}.sheet{border-radius:22px 22px 0 0;max-height:92svh;padding-bottom:max(20px,env(safe-area-inset-bottom))}.sc{grid-template-columns:minmax(0,1fr) 2.2em}.sc label{grid-column:1/-1;margin-bottom:-10px}.row{grid-template-columns:5.6em minmax(0,1fr)}.sh-top .pt{display:none}.sh-top .x{margin-left:auto}}
+/* The surprise card until December 31: a puffy star like the one on the hub, a warm glow and a golden heading (Dasha, 8.12) */
+#lCard{position:relative}.szstar{display:none}
+#lCard.sur{box-shadow:inset 0 0 0 1px rgba(255,201,74,.38),0 0 30px -8px rgba(255,190,70,.45);background:radial-gradient(120% 90% at 100% 0,rgba(255,201,74,.13),transparent 60%),#24132f}
+#lCard.sur .szstar{display:block;position:absolute;top:-20px;right:12px;width:64px;height:64px;animation:szt 3.4s ease-in-out infinite}
+#lCard.sur .szstar .sp{animation:szb 2.2s ease-in-out infinite}#lCard.sur .szstar .sp:nth-of-type(2){animation-delay:.7s}#lCard.sur .szstar .sp:nth-of-type(3){animation-delay:1.4s}
+#lCard.sur h3{color:#ffd98a;text-shadow:0 0 18px rgba(255,201,74,.45);padding-right:56px}
+@keyframes szt{0%,100%{transform:rotate(-7deg) scale(1)}50%{transform:rotate(7deg) scale(1.08)}}@keyframes szb{0%,100%{opacity:.25}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#lCard.sur .szstar,#lCard.sur .szstar .sp{animation:none}.leaf{transition:none}.door.today .tag,.door.shake,.veil.on{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div>
+<a class="home" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span data-i="home">Все календари</span></a><br>
+<h1 id="h1">Итоги года</h1>
+<p class="lead" data-i="lead">По окну в день до 31 декабря. В каждом окне вопрос о прожитом годе и место для ответа. Окна прошлых дней открываются в любой момент, будущие пока заперты.</p>
+<!-- The language switch first, then Она / Он (Dasha, 8.12): in English Она / Он hides and RU / EN stays where it was -->
+<div class="who"><div class="seg" id="lang" role="group" aria-label="Язык"><button type="button" data-l="ru" lang="ru" aria-pressed="true">RU</button><button type="button" data-l="en" lang="en" aria-pressed="false">EN</button></div><div class="seg" id="who" role="group" aria-label="Обращаться ко мне"><button type="button" data-g="f" aria-pressed="true">Она</button><button type="button" data-g="m" aria-pressed="false">Он</button></div></div>
+</div>
+<div class="prog" aria-live="polite">
+<p><span data-i="pOpen">Открыто окон: <b id="cOpen">0</b> из 31</span><span data-i="pDone">С ответами: <b id="cDone">0</b></span></p>
+<div class="ticks" id="ticks"></div>
+</div>
+</header>
+<div class="frame"><div class="grid" id="grid"></div></div>
+<div class="legend">
+<span><i style="background:var(--acc)"></i><span data-i="lgT">Сегодняшнее окно</span></span>
+<span><i style="background:#fdf8fb;box-shadow:0 0 0 3px #ff7b5c"></i><span data-i="lgA">Можно открыть</span></span>
+<span><i style="background:rgba(253,248,251,.5)"></i><span data-i="lgL">Ещё заперто</span></span>
+<span class="note" data-i="lgN">Ответы хранятся только на этом устройстве и никуда не отправляются.</span>
+</div>
+<section class="book">
+<div>
+<h2 data-i="bookH">Книга года</h2>
+<p class="lead" data-i="bookP">Все ответы по порядку собираются в книгу. Открыть её можно в любой момент, а к концу декабря получится текст о прожитом годе, который можно скопировать или скачать.</p>
+<button class="btn bookbtn" id="bOpen" type="button">Открыть книгу</button>
+<p class="bnote" id="bNote"></p>
+</div>
+<aside>
+<!-- The surprise (the letter on December 31) comes first, before the technical cards (Dasha, 8.12) -->
+<div class="card" id="lCard">
+<svg class="szstar" aria-hidden="true" viewBox="0 0 64 64"><defs><radialGradient id='szg' cx='.42' cy='.36' r='.72'><stop offset='0' stop-color='#fff4c2'/><stop offset='.28' stop-color='#ffd447'/><stop offset='.66' stop-color='#ff9f1c'/><stop offset='1' stop-color='#de5f0e'/></radialGradient><filter id='szglow' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='4.8'/></filter><filter id='szsoft' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='1.5'/></filter><filter id='szs' x='-100%' y='-100%' width='300%' height='300%'><feGaussianBlur stdDeviation='1' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs><polygon class='sp' points='7.7,8.3 8.6,11.8 12.2,12.8 8.6,13.8 7.7,17.3 6.7,13.8 3.2,12.8 6.7,11.8' fill='#fff1b0' filter='url(#szs)'/><polygon class='sp' points='57.6,6.4 58.4,9.4 61.4,10.2 58.4,11.1 57.6,14.1 56.8,11.1 53.8,10.2 56.8,9.4' fill='#fff1b0' filter='url(#szs)'/><polygon class='sp' points='58.9,50.6 59.8,54.1 63.4,55.0 59.8,56.0 58.9,59.5 57.9,56.0 54.4,55.0 57.9,54.1' fill='#fff1b0' filter='url(#szs)'/><polygon points='32.0,12.2 38.7,24.8 52.7,27.2 42.8,37.4 44.8,51.5 32.0,45.2 19.2,51.5 21.2,37.4 11.3,27.2 25.3,24.8' fill='#ffc94a' stroke='#ffc94a' stroke-width='8.4' stroke-linejoin='round' opacity='.9' filter='url(#szglow)'/><polygon points='32.0,12.2 38.7,24.8 52.7,27.2 42.8,37.4 44.8,51.5 32.0,45.2 19.2,51.5 21.2,37.4 11.3,27.2 25.3,24.8' fill='#a9460f' stroke='#a9460f' stroke-width='8.2' stroke-linejoin='round'/><polygon points='32.0,12.2 38.7,24.8 52.7,27.2 42.8,37.4 44.8,51.5 32.0,45.2 19.2,51.5 21.2,37.4 11.3,27.2 25.3,24.8' fill='url(#szg)' stroke='url(#szg)' stroke-width='5.2' stroke-linejoin='round'/><polygon points='29.4,21.7 32.1,26.7 37.7,27.7 33.7,31.9 34.5,37.5 29.4,35.0 24.3,37.5 25.0,31.9 21.1,27.7 26.7,26.7' fill='#fff' opacity='.45' stroke='#fff' stroke-width='2.2' stroke-linejoin='round' filter='url(#szsoft)'/><ellipse cx='27.6' cy='27.0' rx='2.4' ry='1.5' fill='#fff' opacity='.85' filter='url(#szsoft)'/></svg>
+<h3 id="lH">Сюрприз</h3>
+<p id="lTxt">31 декабря здесь появится ещё одна вещь.</p>
+<div id="lBox" hidden>
+<p data-i="letP">ИИ-помощник может прочитать все твои ответы и написать письмо о том, каким был этот год. Это займёт минуту:</p>
+<ol class="steps">
+<li data-i="st1">Нажми кнопку ниже. Скопируется просьба написать письмо вместе со всеми ответами.</li>
+<li data-i="st2">Открой любой ИИ-чат, например <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> или <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a>, вставь текст в поле сообщения и отправь.</li>
+<li data-i="st3">Скопируй письмо из чата и вставь его в поле внизу. Оно сохранится в книге года.</li>
+</ol>
+<button class="btn" id="bPrompt" data-i="bPrompt">Скопировать запрос для ИИ</button>
+<p class="fine" data-i="letF">Ответы увидит только тот чат, в который ты их вставишь. Без этого шага они не покидают твоё устройство.</p>
+<label class="vh" for="lTa" data-i="letL">Письмо о годе</label>
+<textarea id="lTa" placeholder="Вставь сюда письмо из чата"></textarea>
+</div>
+<div class="msg" id="lMsg" role="status"></div>
+</div>
+<div class="card">
+<h3 data-i="takeH">Забрать с собой</h3>
+<p data-i="takeP">Все ответы книгой для печати или одним текстом, с заголовками по дням.</p>
+<button class="btn" id="bPdf" data-i="bPdf">Скачать книгой (PDF)</button>
+<button class="btn alt" id="bCopy" data-i="bCopy">Скопировать текст</button>
+<button class="btn alt" id="bDl" data-i="bDl">Скачать файл .md</button>
+<div class="msg" id="bMsg" role="status"></div>
+</div>
+<div class="card">
+<h3 data-i="bakH">Копия ответов</h3>
+<p data-i="bakP">Ответы живут только в этом браузере. Сохрани копию, чтобы перенести их на другое устройство или не потерять при очистке браузера.</p>
+<button class="btn alt" id="bBak" data-i="bBak">Сохранить копию</button>
+<label class="btn alt"><span data-i="bImp">Загрузить копию</span><input class="vh" type="file" id="fImp" accept=".json,application/json"></label>
+<div class="msg" id="kMsg" role="status"></div>
+</div>
+</aside>
+</section>
+</div>
+<div class="veil" id="veil"><section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"></section></div>
+<div class="veil" id="bveil"><section class="sheet bsheet" id="bsheet" role="dialog" aria-modal="true" aria-labelledby="bkT"><div class="bk-top"><h2 id="bkT" tabindex="-1" data-i="bookH2">Книга года</h2><button type="button" class="x" id="bClose" aria-label="Закрыть книгу">×</button></div><div id="ents"></div></section></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const NOW=new Date(),Y=NOW.getMonth()===0?NOW.getFullYear()-1:NOW.getFullYear(),N=Y+1;
+let G='f';try{G=localStorage.getItem('itogi-g')==='m'?'m':'f'}catch(e){}
+/* Language: ?lang= or the choice made anywhere on okoshki.space (god-lang), Russian by default. Answers don't depend on it:
+   they are stored by day and field number, the same in both languages. */
+/* ?lang wins even when the browser won't let the page store anything: it is read before, and apart from, saving it (bug report 2, no. 7). */
+let LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='ru'||q==='en'){try{localStorage.setItem('god-lang',q)}catch(e){}return q}try{const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return 'ru'})();
+const EN=()=>LANG==='en';
+const tpl=s=>String(s).replace(/\$N/g,N).replace(/\$Y/g,Y).replace(/\{([^{}|]*)\|([^{}|]*)\}/g,(_,a,b)=>G==='m'?b:a);
+const PARTS=['Часть 1 из 5: собрать факты','Часть 2 из 5: люди и чувства','Часть 3 из 5: смыслы и уроки','Часть 4 из 5: отпустить и сохранить','Часть 5 из 5: шаг в $N'];
+const part=d=>d<=7?0:d<=14?1:d<=21?2:d<=27?3:4;
+const MON=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const DAYS=[
+{t:'Год по месяцам',q:'Пройдись по $Y-му с января и запиши по строчке на каждый месяц: что первым всплывает в памяти. Не обязательно главное, просто то, что приходит.',h:'Открой галерею в телефоне и листай с января. Фотографии помнят лучше нас.',f:MON.map(m=>'m|'+m)},
+{t:'Год в цифрах',q:'Посчитай то, что можно посчитать. Цифры потом удивляют сильнее, чем любые слова.',f:['l|Города и страны, где ты {была|был}','l|Книги, фильмы и сериалы, которые запомнились','l|Новые люди, ставшие важными','l|Большие перемены: переезды, работа, новые начала','l|Твоя собственная цифра года и что она значит']},
+{t:'Десять кадров',q:'Если бы год был фотоальбомом всего на десять снимков, какие бы туда попали? Опиши каждый одной строкой: где ты, кто рядом, какой свет.',f:['a|Десять кадров|8']},
+{t:'Впервые',q:'Что ты {сделала|сделал} в этом году впервые? Большое и смешное вперемешку: первая поездка куда-то, первое новое блюдо, первый трудный разговор, первый раз {сказала|сказал} «нет».',f:['a|Мои первые разы|7']},
+{t:'Обычный вторник',q:'Опиши самый обычный будний день этого года, от будильника до сна. Через пару лет он станет таким же ценным воспоминанием, как любой праздник.',f:['a|Мой обычный день|7']},
+{t:'Саундтрек',q:'Три песни, которые звучат как $Y-й. Для каждой напиши, где ты {была|был} и что {чувствовала|чувствовал}, когда она играла.',h:'Можно собрать их в плейлист «$Y». Пригодится в декабре следующего года.',f:['l|Первая песня и момент','l|Вторая','l|Третья']},
+{t:'Получилось',q:'Список всего, что получилось в этом году. Без скромности и без «но». Минимум пятнадцать пунктов, мелочи тоже считаются.',h:'Если {застряла|застрял}, загляни в окно 1: там подсказки по месяцам.',f:['a|Что получилось|9']},
+{t:'Люди года',q:'Кто сделал этот год таким, какой он есть? Запиши имена и по одной фразе о каждом: что этот человек тебе дал.',f:['a|Мои люди|8']},
+{t:'Спасибо, отправлено',q:'Выбери одного человека из вчерашнего списка и прямо сегодня напиши ему пару строк благодарности. Конкретно: за что и когда это было важно.',h:'Это окно с действием. Заполни его после того, как сообщение ушло.',f:['l|Кому','a|Что я {написала|написал}|4','l|Что мне ответили']},
+{t:'Погода внутри',q:'Какое чувство было главным в каждом сезоне? По одному слову и пару слов о том, почему.',f:['m|Зима','m|Весна','m|Лето','m|Осень']},
+{t:'Самое смешное',q:'Когда ты {смеялась|смеялся} так, что не {могла|мог} остановиться? Запиши историю целиком, с деталями. Именно такие истории потом пересказывают годами.',f:['a|История|7']},
+{t:'Трудное',q:'Какой момент года был самым тяжёлым? Переживать его заново не нужно. Ответь только на два вопроса: что помогло пройти и кто был рядом.',f:['l|Что это было (можно одним словом)','a|Что помогло и кто был рядом|5']},
+{t:'Тело помнит',q:'Как жилось твоему телу в этом году? Что давало энергию, что забирало, какое движение приносило радость, а не только пользу.',f:['a|Что давало силы|4','a|Что забирало|4']},
+{t:'Место силы',q:'Где тебе было лучше всего в этом году? Город, комната, скамейка, кафе. Опиши так, чтобы можно было мысленно туда вернуться: запах, звук, свет.',f:['a|Моё место|6']},
+{t:'Премия года',q:'Церемония награждения! Год закончился, жюри здесь ты. Вручи статуэтки в каждой номинации.',f:['l|Лучшее решение','l|Лучшая покупка','l|Лучшая книга, фильм или сериал','l|Лучшая еда','l|Самый спонтанный поступок','l|Открытие года','l|Своя номинация: придумай и вручи']},
+{t:'Привет из января',q:'Что бы ты {сказала|сказал} себе 1 января $Y-го, если бы {знала|знал} всё, что знаешь сейчас? Напиши {ей|ему} короткую записку.',f:['a|Записка себе в январь|6']},
+{t:'Чему {научилась|научился}',q:'Два списка. Навыки: что ты теперь умеешь руками и головой. Понимания: что ты теперь знаешь о себе, людях и мире.',f:['a|Навыки|5','a|Понимания|5']},
+{t:'Год по шкалам',q:'Оцени каждую сферу от 1 до 10, по ощущению, а не по справедливости. Потом одна строчка: где самый большой разрыв между тем, что есть, и тем, чего хочется?',f:['s|Работа','s|Близкие люди','s|Здоровье и тело','s|Отдых','s|Деньги','s|Рост и учёба','s|Радость','l|Самый большой разрыв']},
+{t:'Решения',q:'Какие решения этого года изменили больше всего? Вспомни одно смелое и одно, которое ты {откладывала|откладывал} слишком долго.',f:['a|Смелое решение|4','a|Отложенное|4']},
+{t:'Не по плану',q:'Что в этом году оказалось совсем не таким, как ты {ожидала|ожидал}? В хорошую сторону, в плохую или просто в другую.',f:['a|Не по плану|6']},
+{t:'Если бы это была книга',q:'Если бы $Y-й был книгой, как бы она называлась? Придумай название, жанр и первую фразу.',f:['l|Название','l|Жанр','a|Первая фраза|3']},
+{t:'Отпускаю',q:'Что ты не берёшь с собой в $N-й? Привычки, обиды, ожидания, вещи, мысли «я {должна|должен}».',h:'Можно переписать список на бумагу и порвать. Работает лучше, чем кажется.',f:['a|Отпускаю|7']},
+{t:'Беру с собой',q:'А что точно забираешь? Привычки, людей, ритуалы, вещи, ощущения, которые хочется сохранить.',f:['a|Беру с собой|7']},
+{t:'Мир с собой',q:'Есть ли что-то, за что пора простить себя? Напиши предложение, которое начинается со слов «Я прощаю себе…». Можно не одно.',f:['a|Я прощаю себе…|5']},
+{t:'Хвосты',q:'Что осталось недоделанным? Для каждого пункта реши: доделать до 31-го, перенести в $N-й или честно отпустить.',f:['a|Доделать|3','a|Перенести|3','a|Отпустить|3']},
+{t:'Глазами друга',q:'Напиши о себе так, как написал бы самый любящий друг, который видел весь твой год изнутри. Что он заметил такого, чего ты {сама|сам} не замечаешь?',f:['a|Обо мне|7']},
+{t:'Капсула года',q:'Найди одну вещь, которая символизирует $Y-й: билет, камень, чек, открытку, фотографию. Убери её в коробку на память или сфотографируй.',f:['l|Предмет','a|Почему именно он|4']},
+{t:'Одно слово',q:'Выбери слово-ориентир на $N-й. Не цель, а интонация: «легче», «глубже», «смелее», «дома»…',f:['l|Моё слово','a|Как оно выглядит в обычном дне|4']},
+{t:'Декабрь $N',q:'Представь, что через год ты снова открываешь этот календарь. Что тебе хочется в нём вспомнить? Опиши три сцены так, будто они уже случились.',f:['a|Три сцены|7']},
+{t:'Маленькие правила',q:'Три–пять простых правил на следующий год, которые помогут жить по твоему слову. Чем конкретнее, тем лучше: «телефон не берётся в кровать» сильнее, чем «больше отдыхать».',f:['a|Мои правила|6']},
+{t:'Письмо в $N',q:'Последнее окно. Напиши письмо себе, которое откроешь 1 декабря $N года. А ниже на странице лежит вся книга года целиком.',h:'Под календарём, в «Книге года», сегодня появилась карточка «Письмо о годе»: ИИ-чат может прочитать все твои ответы и написать тебе письмо о прошедшем годе. И поставь в телефоне напоминание на 1 декабря $N, чтобы открыть этот календарь.',f:['a|{Дорогая|Дорогой} я…|10']}
+];
+const MON_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const PARTS_EN=['Part 1 of 5: gathering the facts','Part 2 of 5: people and feelings','Part 3 of 5: meanings and lessons','Part 4 of 5: letting go and keeping','Part 5 of 5: a step into $N'];
+const DAYS_EN=[
+{t:'The year month by month',q:'Walk through $Y starting from January and write one line for each month: whatever comes to mind first. It doesn’t have to be the main thing, just whatever surfaces.',h:'Open the photo gallery on your phone and scroll from January. Photos remember better than we do.',f:MON_EN.map(m=>'m|'+m)},
+{t:'The year in numbers',q:'Count what can be counted. Numbers end up surprising you more than any words.',f:['l|Cities and countries you visited','l|Books, films and series that stayed with you','l|New people who became important','l|Big changes: moves, work, new beginnings','l|Your own number of the year and what it means']},
+{t:'Ten shots',q:'If the year were a photo album of just ten pictures, which ones would make it in? Describe each in one line: where you are, who’s with you, what the light is like.',f:['a|Ten shots|8']},
+{t:'For the first time',q:'What did you do for the first time this year? Big and silly all mixed together: a first trip somewhere, a first new dish, a first difficult conversation, the first time you said “no”.',f:['a|My firsts|7']},
+{t:'An ordinary Tuesday',q:'Describe the most ordinary weekday of this year, from the alarm clock to bedtime. In a couple of years it will be as precious a memory as any holiday.',f:['a|My ordinary day|7']},
+{t:'Soundtrack',q:'Three songs that sound like $Y. For each one, write where you were and what you felt while it was playing.',h:'You can put them together in a playlist called “$Y”. It’ll come in handy next December.',f:['l|First song and the moment','l|Second','l|Third']},
+{t:'It worked out',q:'A list of everything that worked out this year. No modesty and no “but”. At least fifteen items, and small things count too.',h:'If you’re stuck, look at window 1: there are hints there, month by month.',f:['a|What worked out|9']},
+{t:'People of the year',q:'Who made this year what it was? Write down their names and one sentence about each: what this person gave you.',f:['a|My people|8']},
+{t:'Thank you, sent',q:'Pick one person from yesterday’s list and write them a few lines of thanks today. Be specific: what for, and when it mattered.',h:'This window comes with an action. Fill it in once the message has gone.',f:['l|To whom','a|What I wrote|4','l|What they replied']},
+{t:'Inner weather',q:'Which feeling ruled each season? One word each, and a couple of words on why.',f:['m|Winter','m|Spring','m|Summer','m|Autumn']},
+{t:'The funniest moment',q:'When did you laugh so hard you couldn’t stop? Write down the whole story, with all the details. These are the stories people retell for years.',f:['a|The story|7']},
+{t:'The hard part',q:'What was the hardest moment of the year? You don’t need to live through it again. Answer just two questions: what helped you get through it, and who was by your side.',f:['l|What it was (one word is enough)','a|What helped and who was by my side|5']},
+{t:'The body remembers',q:'How was this year for your body? What gave you energy, what took it away, and which kinds of movement brought you joy, not just benefit.',f:['a|What gave me strength|4','a|What drained me|4']},
+{t:'Happy place',q:'Where did you feel best this year? A city, a room, a bench, a café. Describe it so you can go back there in your mind: the smell, the sound, the light.',f:['a|My place|6']},
+{t:'Awards of the year',q:'Awards ceremony! The year is over, and you’re the jury. Hand out a statuette in every category.',f:['l|Best decision','l|Best purchase','l|Best book, film or series','l|Best food','l|Most spontaneous move','l|Discovery of the year','l|Your own category: invent it and award it']},
+{t:'Hello from January',q:'What would you say to yourself on January 1, $Y, if you knew everything you know now? Write that person a short note.',f:['a|A note to myself in January|6']},
+{t:'What I learned',q:'Two lists. Skills: what you can now do with your hands and your head. Insights: what you now know about yourself, people and the world.',f:['a|Skills|5','a|Insights|5']},
+{t:'The year on a scale',q:'Rate each area from 1 to 10, by feel rather than by fairness. Then one line: where is the biggest gap between what is and what you want?',f:['s|Work','s|Close people','s|Health and body','s|Rest','s|Money','s|Growth and learning','s|Joy','l|The biggest gap']},
+{t:'Decisions',q:'Which decisions this year changed the most? Think of one brave one and one you put off for too long.',f:['a|A brave decision|4','a|One I put off|4']},
+{t:'Not according to plan',q:'What turned out completely different this year from what you expected? For the better, for the worse, or just different.',f:['a|Not according to plan|6']},
+{t:'If it were a book',q:'If $Y were a book, what would it be called? Come up with a title, a genre and an opening line.',f:['l|Title','l|Genre','a|Opening line|3']},
+{t:'Letting go',q:'What are you not taking with you into $N? Habits, grudges, expectations, things, “I should” thoughts.',h:'You can copy the list onto paper and tear it up. It works better than you’d think.',f:['a|I’m letting go of|7']}, 
+{t:'Taking with me',q:'And what are you definitely taking? Habits, people, rituals, things, feelings you want to keep.',f:['a|I’m taking with me|7']},
+{t:'At peace with myself',q:'Is there something it’s time to forgive yourself for? Write a sentence that begins with “I forgive myself for…”. It can be more than one.',f:['a|I forgive myself for…|5']},
+{t:'Loose ends',q:'What’s been left unfinished? For each item, decide: finish it by the 31st, move it to $N, or honestly let it go.',f:['a|Finish|3','a|Move|3','a|Let go|3']},
+{t:'Through a friend’s eyes',q:'Write about yourself the way your most loving friend would, someone who saw your whole year from the inside. What did they notice that you don’t notice yourself?',f:['a|About me|7']},
+{t:'Time capsule',q:'Find one thing that stands for $Y: a ticket, a stone, a receipt, a postcard, a photo. Put it away in a keepsake box or take a picture of it.',f:['l|The object','a|Why this one|4']},
+{t:'One word',q:'Choose a guiding word for $N. Not a goal, but a tone: “lighter”, “deeper”, “braver”, “home”…',f:['l|My word','a|What it looks like on an ordinary day|4']},
+{t:'December $N',q:'Imagine that a year from now you open this calendar again. What would you like to remember in it? Describe three scenes as if they had already happened.',f:['a|Three scenes|7']},
+{t:'Little rules',q:'Three to five simple rules for next year that will help you live by your word. The more specific, the better: “the phone doesn’t come to bed” works better than “rest more”.',f:['a|My rules|6']},
+{t:'A letter to $N',q:'The last window. Write a letter to yourself that you will open on December 1, $N. And further down the page is the whole book of the year.',h:'Below the calendar, in the Book of the Year, a “Letter about the year” card appeared today: an AI chat can read all your answers and write you a letter about the year that has passed. And set a reminder on your phone for December 1, $N, to open this calendar.',f:['a|Dear me…|10']}
+];
+const DD=()=>EN()?DAYS_EN:DAYS,PP=()=>EN()?PARTS_EN:PARTS;
+const X={ru:{title:'Итоги',written:'записано',hasAns:', есть ответ',openW:d=>`Открыть окно ${d}`,lockW:d=>`Окно ${d}, откроется ${d} декабря`,saved:'Сохранено',noSave:'Этот браузер не даёт сохранять. Скопируй ответ, чтобы не потерять',
+ close:'Закрыть',write:'Пиши сколько хочется, всё сохраняется само',win:'Окно',done:'Готово',of10:' из 10',
+ nope:['Пока подглядывать нельзя.','Терпение, это окно ещё спит.','Заперто. Но очень ждёт тебя.','Рано! Снег ещё не выпал.'],soon:d=>`Окно ${d} откроется ${d} декабря. `,
+ bookN:n=>`Открыть книгу · ${n} ${plu(n,'ответ','ответа','ответов')}`,bookE:'Книга пока пустая',bookNote:'Ответы появятся здесь, когда откроешь первое окно наверху.',empty:'Пока пусто. Открой первое окно наверху, ответ появится здесь.',
+ mdH:'Итоги',mdDay:(d,t)=>`${d} декабря. ${t}`,mdL:'Письмо о годе',pdfT:'Книга года',pdfN:n=>`Окон с ответами: ${n} из 31`,pdfFile:y=>`itogi-${y}-book.pdf`,pdfWait:'Собираю книгу…',pdfDone:'Книга готова.',pdfSave:'Сохранить книгу',pdfFail:'Не получилось собрать книгу. Попробуй ещё раз.',pdfEmpty:'В книге пока нет ответов.',copied:'Скопировано.',noCopy:'Не получилось скопировать. Можно выделить текст слева вручную.',dl:'Файл скачивается.',
+ bakName:y=>`itogi-${y}-kopiya.json`,bakMsg:'Копия скачивается. Её можно загрузить на другом устройстве.',other:(r,y)=>`Это копия за ${r||'другой'} год, а календарь сейчас за ${y}.`,loaded:'Копия загружена.',bad:'Не получилось прочитать файл. Нужна копия, сохранённая этой страницей.',
+ surH:'Сюрприз',surP:'31 декабря здесь появится ещё одна вещь.',letH:'Письмо о годе',need3:'Нужно хотя бы три окна с ответами.',copiedP:'Скопировано. Теперь открой ИИ-чат и вставь текст в поле сообщения.',noCopyP:'Не получилось скопировать. Попробуй ещё раз.',
+ ph:'Вставь сюда письмо из чата',closeBook:'Закрыть книгу',langL:'Язык',whoL:'Обращаться ко мне',locale:'ru-RU'},
+en:{title:'Year in Review',written:'written',hasAns:', answered',openW:d=>`Open window ${d}`,lockW:d=>`Window ${d}, opens on December ${d}`,saved:'Saved',noSave:'This browser won’t let the page save. Copy your answer so you don’t lose it',
+ close:'Close',write:'Write as much as you like, everything saves by itself',win:'Window',done:'Done',of10:' out of 10',
+ nope:['No peeking yet.','Patience, this window is still asleep.','Locked. But it can’t wait to see you.','Too early! The snow hasn’t fallen yet.'],soon:d=>`Window ${d} opens on December ${d}. `,
+ bookN:n=>`Open the book · ${n} ${n===1?'answer':'answers'}`,bookE:'The book is empty for now',bookNote:'Your answers will appear here once you open the first window above.',empty:'Nothing here yet. Open the first window above, and your answer will appear here.',
+ mdH:'Year in Review',mdDay:(d,t)=>`December ${d}. ${t}`,mdL:'Letter about the year',pdfT:'Book of the Year',pdfN:n=>`Windows with answers: ${n} of 31`,pdfFile:y=>`itogi-${y}-book.pdf`,pdfWait:'Making the book…',pdfDone:'The book is ready.',pdfSave:'Save the book',pdfFail:'Couldn’t make the book. Please try again.',pdfEmpty:'There are no answers in the book yet.',copied:'Copied.',noCopy:'Couldn’t copy. You can select the text in the book by hand.',dl:'Downloading the file.',
+ bakName:y=>`itogi-${y}-backup.json`,bakMsg:'Downloading the backup. You can load it on another device.',other:(r,y)=>`This backup is from ${r||'another year'}, but the calendar is for ${y}.`,loaded:'Backup loaded.',bad:'Couldn’t read the file. It needs to be a backup saved by this page.',
+ surH:'Surprise',surP:'On December 31, one more thing will appear here.',letH:'Letter about the year',need3:'You need at least three windows with answers.',copiedP:'Copied. Now open an AI chat and paste the text into the message box.',noCopyP:'Couldn’t copy. Please try again.',
+ ph:'Paste the letter from the chat here',closeBook:'Close the book',langL:'Language',whoL:'Address me as',locale:'en-US'}};
+const tx=k=>X[LANG][k];
+const STATIC_EN={home:'All calendars',lead:'One window a day until December 31. Each window holds a question about the year and room for your answer. Windows of past days open any time; future ones stay locked for now.',
+ pOpen:'Windows opened: <b id="cOpen">0</b> of 31',pDone:'With answers: <b id="cDone">0</b>',lgT:'Today’s window',lgA:'Ready to open',lgL:'Still locked',lgN:'Answers are stored only on this device and never sent anywhere.',
+ bookH:'Book of the Year',bookP:'All your answers come together, in order, in a book. You can open it any time, and by the end of December it becomes a text about the year that you can copy or download.',
+ takeH:'Take it with you',takeP:'All your answers as a printable book or as one text, with a heading for each day.',bPdf:'Download as a book (PDF)',bCopy:'Copy the text',bDl:'Download a .md file',
+ bakH:'Backup of your answers',bakP:'Your answers live only in this browser. Save a backup to move them to another device or to keep them if the browser is cleared.',bBak:'Save a backup',bImp:'Load a backup',
+ letP:'An AI assistant can read all your answers and write you a letter about what this year was like. It takes a minute:',
+ st1:'Tap the button below. It copies a request to write the letter, together with all your answers.',
+ st2:'Open any AI chat, for example <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> or <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a>, paste the text into the message box and send it.',
+ st3:'Copy the letter from the chat and paste it into the box below. It will be kept in the Book of the Year.',
+ bPrompt:'Copy the request for AI',letF:'Only the chat you paste them into will see your answers. Without this step, they never leave your device.',letL:'Letter about the year',bookH2:'Book of the Year'};
+const STATIC_RU={};document.querySelectorAll('[data-i]').forEach(el=>{STATIC_RU[el.dataset.i]=el.innerHTML});
+function applyLang(){
+ document.documentElement.lang=LANG;
+ document.querySelectorAll('[data-i]').forEach(el=>{const k=el.dataset.i,v=EN()?STATIC_EN[k]:STATIC_RU[k];if(v!=null&&el.innerHTML!==v)el.innerHTML=v});
+ $('h1').textContent=tx('title')+' '+Y;document.title=tx('title')+' '+Y;
+ $('lang').setAttribute('aria-label',tx('langL'));$('who').setAttribute('aria-label',tx('whoL'));$('who').hidden=EN();
+ document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
+ $('lTa').placeholder=tx('ph');$('bClose').setAttribute('aria-label',tx('closeBook'));
+ document.querySelector('.home').setAttribute('href',EN()?'../?lang=en':'../');
+}
+const L=[[7,31,31,3,18,18,20,25],[26,31,31,14,9,29,2,25],[5,5,22,19,11,1,1,16],[23,4,22,27,10,1,1,13],[12,17,15,15,10,6,28,28],[12,30,15,15,8,8,21,24]];
+const PT=L[0].map((_,c)=>L.map(r=>r[c]));
+const $=id=>document.getElementById(id);
+const grid=$('grid'),veil=$('veil'),sh=$('sheet');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const n=new Date();if(n.getFullYear()>Y)return 99;if(n.getMonth()<11)return 0;return n.getDate()};
+const dateLabel=d=>{const s=new Date(Y,11,d).toLocaleDateString(tx('locale'),{weekday:'long',day:'numeric',month:'long'});return s[0].toUpperCase()+s.slice(1)};
+const KEY='itogi-'+Y,blank=()=>({opened:{},ans:{},t:{},letter:'',lt:0});
+let st=blank(),RAW=null;
+/* Two tabs (or a tab and the installed app) share one storage. RAW keeps what was last read or written; before a
+   save, what changed here is laid over what is stored now, and a save made in another tab is taken in here the
+   same way, so neither tab wipes the other's answers (bug report 2, no. 6). */
+const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v),parse=raw=>{try{const r=JSON.parse(raw||'null');return isObj(r)?r:null}catch(e){return null}};
+function merge3(b,m,t){const J=JSON.stringify;if(J(m)===J(b))return t;if(J(t)===J(b))return m;if(isObj(m)&&isObj(t)){const o={};for(const k of new Set([...Object.keys(isObj(b)?b:{}),...Object.keys(m),...Object.keys(t)])){const v=merge3(isObj(b)?b[k]:undefined,m[k],t[k]);if(v!==undefined)o[k]=v}return o}return m}
+function adopt(m){for(const k of Object.keys(st))delete st[k];Object.assign(st,blank(),m)}
+try{RAW=localStorage.getItem(KEY);const s=parse(RAW);if(s)st=Object.assign(st,s)}catch(e){}
+const answered=d=>Object.values(st.ans[d]||{}).some(v=>String(v).trim());
+let bookT=0,cur=0;
+
+/* scene */
+function scene(W,H){
+ let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;const m=Math.min(W,H),f=v=>v.toFixed(1);
+ let o=`<svg xmlns='http://www.w3.org/2000/svg' width='${W}' height='${H}' viewBox='0 0 ${W} ${H}'><defs><linearGradient id='k' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#140b29'/><stop offset='.42' stop-color='#3a1b4e'/><stop offset='.66' stop-color='#86395f'/><stop offset='.8' stop-color='#d9796f'/></linearGradient><radialGradient id='g'><stop offset='0' stop-color='#ffe9c9' stop-opacity='.45'/><stop offset='1' stop-color='#ffe9c9' stop-opacity='0'/></radialGradient><linearGradient id='sn' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#f6eef6'/><stop offset='1' stop-color='#cdb9da'/></linearGradient></defs><rect width='${W}' height='${H}' fill='url(#k)'/>`;
+ const n=Math.round(W*H/4200);for(let i=0;i<n;i++)o+=`<circle cx='${f(r()*W)}' cy='${f(r()*H*.58)}' r='${f(r()*1.2+.4)}' fill='#fff' opacity='${(r()*.6+.2).toFixed(2)}'/>`;
+ /* crescent moon drawn as a path: Safari skips masks in large images and painted the whole sky moon-coloured */
+const moon=(x1,y1,r1,x2,y2,r2)=>{const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy),a=(r1*r1-r2*r2+d*d)/(2*d),h=Math.sqrt(r1*r1-a*a),ux=dx/d,uy=dy/d,px=x1+a*ux,py=y1+a*uy,P=[px-h*uy,py+h*ux],Q=[px+h*uy,py-h*ux],T=2*Math.PI,nm=v=>(v%T+T)%T,arc=(cx,cy,r,A,B,M)=>{const an=p=>Math.atan2(p[1]-cy,p[0]-cx),dq=nm(an(B)-an(A)),dm=nm(an(M)-an(A)),sw=dm<dq?1:0,sp=sw?dq:T-dq;return `A${f(r)},${f(r)} 0 ${sp>Math.PI?1:0},${sw} ${f(B[0])},${f(B[1])}`};return `M${f(P[0])},${f(P[1])} ${arc(x1,y1,r1,P,Q,[x1-r1*ux,y1-r1*uy])} ${arc(x2,y2,r2,Q,P,[x2-r2*ux,y2-r2*uy])}Z`};
+o+=`<circle cx='${f(W*.84)}' cy='${f(H*.16)}' r='${f(m*.2)}' fill='url(#g)'/><path fill='#fff3d8' d='${moon(W*.84,H*.16,m*.055,W*.84+m*.024,H*.16-m*.012,m*.05)}'/>`;
+ const pk=[];let x=-W*.05;while(x<W*1.05){pk.push([x,H*(.6+r()*.03)]);x+=W*(.05+r()*.05);pk.push([x,H*(.4+r()*.1)]);x+=W*(.05+r()*.06)}pk.push([W*1.1,H*.6]);
+ o+=`<polygon fill='#55305f' points='${pk.map(p=>f(p[0])+','+f(p[1])).join(' ')} ${f(W*1.1)},${H} ${f(-W*.1)},${H}'/>`;
+ for(let i=1;i<pk.length-1;i+=2){const [px,py]=pk[i],a=pk[i-1],b=pk[i+1],l=t=>[px+(a[0]-px)*t,py+(a[1]-py)*t],q=t=>[px+(b[0]-px)*t,py+(b[1]-py)*t],P=[[px,py],l(.34),l(.2).map((v,j)=>j?v+H*.012:v),q(.18),q(.36)];o+=`<polygon fill='#d8bfd9' opacity='.85' points='${P.map(p=>f(p[0])+','+f(p[1])).join(' ')}'/>`}
+ const hy=x=>H*(.73-.03*Math.sin(x/W*5+.8)-.012*Math.sin(x/W*13));
+ const ridge=(dy,c)=>{let d=`M0,${f(hy(0)+dy)}`;for(let i=1;i<=40;i++){const xx=W*i/40;d+=` L${f(xx)},${f(hy(xx)+dy)}`}return `<path fill='${c}' d='${d} L${W},${H} L0,${H}Z'/>`};
+ const houses=(dy,k,body,win)=>{let s2='',xx=W*.02;while(xx<W*.97){const w=m*(.035+r()*.035)*k,h=m*(.045+r()*.05)*k,y=hy(xx+w/2)+dy-h+m*.012;s2+=`<rect x='${f(xx)}' y='${f(y)}' width='${f(w)}' height='${f(h+m*.05)}' fill='${body[(r()*body.length)|0]}'/>`;s2+=r()<.6?`<polygon fill='#1f0e2a' points='${f(xx-w*.08)},${f(y)} ${f(xx+w/2)},${f(y-h*.38)} ${f(xx+w*1.08)},${f(y)}'/>`:`<rect x='${f(xx-w*.06)}' y='${f(y-m*.006)}' width='${f(w*1.12)}' height='${f(m*.008)}' fill='#1f0e2a'/>`;const cols=w>m*.05*k?3:2;for(let c=0;c<cols;c++)for(let rr=0;rr<2;rr++){const ww=w*.16,wx=xx+w*(.16+c*(.68/(cols-1||1)))-ww/2,wy=y+h*(.22+rr*.38);if(wy+ww*1.4<y+h+m*.02)s2+=`<rect x='${f(wx)}' y='${f(wy)}' width='${f(ww)}' height='${f(ww*1.35)}' fill='${r()<.55?win:'#4b2a57'}'/>`}if(r()<.35)s2+=`<rect x='${f(xx)}' y='${f(y+h*.62)}' width='${f(w)}' height='${f(m*.005)}' fill='#7b4f86'/>`;xx+=w+m*(.004+r()*.02)}return s2};
+ o+=ridge(-m*.05,'#44255a')+houses(-m*.05,.8,['#4a2a5f','#53306a'],'#f7c879');
+ const tx=W*.31,ty=hy(tx)-m*.05;o+=`<rect x='${f(tx-m*.018)}' y='${f(ty-m*.13)}' width='${f(m*.036)}' height='${f(m*.15)}' fill='#4a2a5f'/><polygon fill='#2a1436' points='${f(tx-m*.026)},${f(ty-m*.13)} ${f(tx)},${f(ty-m*.2)} ${f(tx+m*.026)},${f(ty-m*.13)}'/><rect x='${f(tx-m*.005)}' y='${f(ty-m*.1)}' width='${f(m*.01)}' height='${f(m*.022)}' fill='#ffd88a'/>`;
+ o+=ridge(0,'#2f173d')+houses(0,1,['#3a1d49','#43224f','#361a44'],'#ffd27a');
+ o+=`<path fill='#d6c4df' d='M0,${f(H*.86)} Q${f(W*.28)},${f(H*.8)} ${f(W*.55)},${f(H*.87)} T${W},${f(H*.83)} L${W},${H} L0,${H}Z'/><path fill='url(#sn)' d='M0,${f(H*.9)} Q${f(W*.35)},${f(H*.85)} ${f(W*.68)},${f(H*.92)} T${W},${f(H*.9)} L${W},${H} L0,${H}Z'/>`;
+ for(let i=0;i<9;i++){const px=W*(.04+i*.115+r()*.04),sz=m*(.07+r()*.08),by=H*(.9+r()*.04);for(let t=0;t<3;t++){const yy=by-sz*(.32+t*.3),hw=sz*(.38-t*.09);o+=`<polygon fill='#1d0f2e' points='${f(px-hw)},${f(yy+sz*.28)} ${f(px)},${f(yy-sz*.12)} ${f(px+hw)},${f(yy+sz*.28)}'/><polyline fill='none' stroke='#efe3f2' stroke-width='${f(Math.max(1,sz*.03))}' stroke-linecap='round' points='${f(px-hw*.8)},${f(yy+sz*.25)} ${f(px-hw*.3)},${f(yy+sz*.18)} ${f(px)},${f(yy+sz*.24)}'/>`}o+=`<rect x='${f(px-sz*.03)}' y='${f(by-sz*.06)}' width='${f(sz*.06)}' height='${f(sz*.1)}' fill='#1d0f2e'/>`}
+ for(let i=0;i<Math.round(n/3);i++)o+=`<circle cx='${f(r()*W)}' cy='${f(r()*H)}' r='${f(r()*1.8+.8)}' fill='#fff' opacity='${(r()*.35+.25).toFixed(2)}'/>`;
+ return o+'</svg>';
+}
+let blobU='',tok=0,lastW=0,lastH=0,mode='';
+/* A new picture replaces the old one only once it is fully decoded, so Safari never shows bare doors for a moment. */
+function setScene(W,H){const my=++tok,uri='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(scene(W,H)),raw=()=>{if(my===tok)grid.style.setProperty('--scene',`url("${uri}")`)};if(!blobU)raw();const img=new Image();img.onload=()=>{if(my!==tok)return;try{const k=Math.min(2,window.devicePixelRatio||1),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{if(!b)return raw();const u=URL.createObjectURL(b),p=new Image(),swap=()=>{if(my!==tok){URL.revokeObjectURL(u);return}const old=blobU;blobU=u;grid.style.setProperty('--scene',`url("${u}")`);if(old)setTimeout(()=>URL.revokeObjectURL(old),2000)};p.onload=()=>{(p.decode?p.decode():Promise.resolve()).then(swap,swap)};p.onerror=raw;p.src=u})}catch(e){raw()}};img.src=uri}
+
+grid.innerHTML=DAYS.map((D,i)=>{const d=i+1;return `<button class="door" data-d="${d}" style="grid-area:d${d}"><span class="p"><span class="in"><b data-n="${d}"></b><i></i> <em>записано</em></span><span class="leaf"><span class="fr"><span class="tag" data-n="${d}"></span></span><span class="bk"></span></span></span></button>`}).join('');
+const doors=[...grid.querySelectorAll('.door')];
+$('ticks').innerHTML=DAYS.map(()=>'<span></span>').join('');
+
+function layout(){
+ const m=grid.parentElement.clientWidth<600?'p':'l';
+ if(m!==mode){mode=m;const M=m==='p'?PT:L;grid.classList.toggle('por',m==='p');grid.style.gridTemplateAreas=M.map(r=>'"'+r.map(n=>'d'+n).join(' ')+'"').join(' ');grid.style.gridTemplateColumns=`repeat(${M[0].length},minmax(0,1fr))`;grid.style.gridTemplateRows=`repeat(${M.length},minmax(0,1fr))`}
+ const W=grid.clientWidth,H=grid.clientHeight;if(!W||!H)return;
+ if(Math.abs(W-lastW)>1||Math.abs(H-lastH)>1){lastW=W;lastH=H;setScene(W,H)}
+ for(const el of doors){const fr=el.querySelector('.fr');fr.style.backgroundSize=`${W}px ${H}px`;fr.style.backgroundPosition=`${-el.offsetLeft}px ${-el.offsetTop}px`}
+ const xs=[...new Set(doors.map(el=>el.offsetLeft))].sort((a,b)=>a-b);for(const el of doors)el.style.setProperty('--z',xs.indexOf(el.offsetLeft));
+}
+const ro=new ResizeObserver(()=>requestAnimationFrame(layout));ro.observe(grid.parentElement);
+
+function render(){
+ const T=today();let o=0,dn=0;const tk=$('ticks').children;
+ doors.forEach(el=>{const d=+el.dataset.d,op=!!st.opened[d],ok=d<=T,a=op&&answered(d),title=tpl(DD()[d-1].t);if(op)o++;if(a)dn++;
+  el.querySelector('.in i').textContent=op?title:'';el.querySelector('.in em').textContent=tx('written');
+  el.classList.toggle('open',op);el.classList.toggle('done',a);el.classList.toggle('avail',ok&&!op);el.classList.toggle('today',d===T&&!op);el.classList.toggle('lock',!ok);
+  el.setAttribute('aria-label',op?`${dateLabel(d)}: ${title}${a?', '+tx('written'):''}`:ok?X[LANG].openW(d):X[LANG].lockW(d));
+  tk[d-1].className=a?'dn':op?'op':ok?'av':''});
+ $('cOpen').textContent=o;$('cDone').textContent=dn;
+ document.querySelectorAll('#who button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.g===G)));
+}
+
+function saveLocal(){try{const raw=localStorage.getItem(KEY),t=parse(raw);if(t&&raw!==RAW)adopt(merge3(parse(RAW),st,t));const out=JSON.stringify(st);localStorage.setItem(KEY,out);RAW=out;return true}catch(e){return false}}
+addEventListener('storage',e=>{if(e.key!==KEY||e.newValue===RAW)return;adopt(merge3(parse(RAW),st,parse(e.newValue)||blank()));RAW=e.newValue;render();renderBook()});
+function setSave(s){const el=$('ss');if(el)el.textContent=s}
+function changed(){setSave(saveLocal()?tx('saved'):tx('noSave'));render();clearTimeout(bookT);bookT=setTimeout(renderBook,400)}
+
+const ps=s=>{const m=/^(\w)\|(.*?)(?:\|(\d+))?$/.exec(s);return [m[1],m[2],m[3]]};
+function field(d,i,spec,v){
+ const [t,label0,rows]=ps(spec),label=tpl(label0),id=`f${d}_${i}`;v=v??'';
+ if(t==='m')return `<div class="row"><label for="${id}">${label}</label><input id="${id}" data-i="${i}" type="text" value="${esc(v)}" autocomplete="off"></div>`;
+ if(t==='l')return `<label class="fl" for="${id}">${label}</label><input id="${id}" data-i="${i}" type="text" value="${esc(v)}" autocomplete="off">`;
+ if(t==='s')return `<div class="sc"><label for="${id}">${label}</label><input id="${id}" data-i="${i}" type="range" min="1" max="10" step="1" value="${esc(v||5)}"${v?'':' data-unset'}><output for="${id}">${v?esc(v):'–'}</output></div>`;
+ return `<label class="fl" for="${id}">${label}</label><textarea id="${id}" data-i="${i}" rows="${rows||5}">${esc(v)}</textarea>`;
+}
+function openSheet(d){
+ cur=d;const D=DD()[d-1],a=st.ans[d]||{},ops=Object.keys(st.opened).map(Number).filter(n=>st.opened[n]&&n<=today()).sort((x,y)=>x-y),/* ‹ › only to windows open by date (bug report 2, no. 9) */pv=ops.filter(n=>n<d).pop(),nx=ops.find(n=>n>d);
+ sh.innerHTML=`<div class="sh-top"><span>${dateLabel(d)}</span><span class="pt">${tpl(PP()[part(d)])}</span><button class="x" data-act="close" aria-label="${tx('close')}">×</button></div><h2 id="sht" tabindex="-1">${tpl(D.t)}</h2><p class="q">${tpl(D.q)}</p>${D.h?`<p class="hint">${tpl(D.h)}</p>`:''}<div class="fields">${D.f.map((s,i)=>field(d,i,s,a[i])).join('')}</div><div class="sh-foot"><span class="ss" id="ss">${answered(d)?tx('saved'):tx('write')}</span>${pv?`<button class="nav" data-go="${pv}">‹ ${tx('win')} ${pv}</button>`:''}${nx?`<button class="nav" data-go="${nx}">${tx('win')} ${nx} ›</button>`:''}<button class="done" data-act="close">${tx('done')}</button></div>`;
+ veil.classList.add('on');document.body.style.overflow='hidden';sh.scrollTop=0;$('sht').focus({preventScroll:true});
+}
+function closeSheet(){veil.classList.remove('on');document.body.style.overflow='';const el=doors.find(x=>+x.dataset.d===cur);if(el)el.focus({preventScroll:true});renderBook()}
+sh.addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(i==null||!cur)return;const a=st.ans[cur]||(st.ans[cur]={});a[i]=t.value;if(t.type==='range'){t.removeAttribute('data-unset');t.nextElementSibling.textContent=t.value}st.t[cur]=Date.now();changed()});
+sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.act==='close')closeSheet();else if(b.dataset.go)openSheet(+b.dataset.go)});
+veil.addEventListener('click',e=>{if(e.target===veil)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&veil.classList.contains('on'))closeSheet()});
+
+let toastT=0;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+const f2=v=>v.toFixed(1);
+function sparks(el){if(RM)return;for(let i=0;i<16;i++){const s=document.createElement('span');s.className='sp';const a=Math.random()*Math.PI*2,r=26+Math.random()*60;s.style.setProperty('--x',f2(Math.cos(a)*r)+'px');s.style.setProperty('--y',f2(Math.sin(a)*r-24)+'px');s.style.animationDelay=(120+Math.random()*200|0)+'ms';el.appendChild(s);setTimeout(()=>s.remove(),1400)}}
+grid.addEventListener('click',e=>{const el=e.target.closest('.door');if(!el)return;const d=+el.dataset.d;
+ if(st.opened[d]){openSheet(d);return}
+ if(d>today()){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');toast(X[LANG].soon(d)+tx('nope')[d%4]);return}
+ st.opened[d]=1;sparks(el);changed();setTimeout(()=>openSheet(d),RM?0:820)});
+$('who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G=b.dataset.g==='m'?'m':'f';try{localStorage.setItem('itogi-g',G)}catch(x){}render();renderBook();if(veil.classList.contains('on'))openSheet(cur)});
+$('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===LANG)return;LANG=b.dataset.l;try{localStorage.setItem('god-lang',LANG)}catch(x){}try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.set('lang',LANG);history.replaceState(null,'',u)}}catch(x){}applyLang();render();renderBook();if(veil.classList.contains('on'))openSheet(cur)});
+
+function bookItems(){const out=[];for(let d=1;d<=31;d++){if(!answered(d))continue;const D=DD()[d-1],a=st.ans[d];out.push({d,title:tpl(D.t),rows:D.f.map((s,i)=>{const [t,l]=ps(s),v=String(a[i]??'').trim();return v?{l:tpl(l),v:t==='s'?v+tx('of10'):v}:null}).filter(Boolean)})}return out}
+function renderBook(){
+ const box=$('ents'),items=bookItems();box.textContent='';
+ const n=items.length,bo=$('bOpen');bo.disabled=!n;bo.textContent=n?X[LANG].bookN(n):tx('bookE');$('bNote').textContent=n?'':tx('bookNote');if(!n&&bveil.classList.contains('on'))closeBook();
+ if(!items.length){const p=document.createElement('p');p.className='empty';p.textContent=tx('empty');box.appendChild(p)}
+ for(const it of items){const ar=document.createElement('article');ar.className='ent';const h=document.createElement('h3'),sm=document.createElement('small');sm.textContent=dateLabel(it.d);h.append(sm,it.title);ar.appendChild(h);
+  for(const r of it.rows){const k=document.createElement('p');k.className='k';k.textContent=r.l;const v=document.createElement('p');v.className='v';v.textContent=r.v;ar.append(k,v)}box.appendChild(ar)}
+ renderLetter();
+}
+/* The book opens as its own window, so the page doesn't turn into an endless scroll. */
+const bveil=$('bveil'),plu=(n,a,b,c)=>{const t=n%10,h=n%100;return t===1&&h!==11?a:t>=2&&t<=4&&(h<12||h>14)?b:c};
+function openBook(){if($('bOpen').disabled)return;bveil.classList.add('on');document.body.style.overflow='hidden';$('bsheet').scrollTop=0;$('bkT').focus({preventScroll:true})}
+function closeBook(){bveil.classList.remove('on');document.body.style.overflow='';$('bOpen').focus({preventScroll:true})}
+$('bOpen').addEventListener('click',openBook);$('bClose').addEventListener('click',closeBook);bveil.addEventListener('click',e=>{if(e.target===bveil)closeBook()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bveil.classList.contains('on'))closeBook()});
+function md(withLetter=true){let s=`# ${tx('mdH')} ${Y}\n`;for(const it of bookItems()){s+=`\n## ${X[LANG].mdDay(it.d,it.title)}\n\n`;for(const r of it.rows)s+=`**${r.l}**\n${r.v}\n\n`}if(withLetter&&st.letter.trim())s+=`\n## ${tx('mdL')}\n\n${st.letter.trim()}\n`;return s}
+async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch(e){try{const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();return ok}catch(x){return false}}}
+function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+$('bCopy').addEventListener('click',async()=>{$('bMsg').textContent=await copy(md())?tx('copied'):tx('noCopy')});
+$('bDl').addEventListener('click',()=>{download(`itogi-${Y}.md`,md(),'text/markdown;charset=utf-8');$('bMsg').textContent=tx('dl')});
+/* «Книга года» as a PDF made right here on the device (nothing is sent anywhere): a cover in the Okoshki style, then a
+   section per day — date, question, answers — and the letter about the year, A5, ready to print. jsPDF and the fonts
+   (Golos Text, Yeseva One, OFL) load only when the button is pressed and are cached for offline use (8.12). On phones
+   the file goes to the share sheet (Save to Files, Print…), which also works in the installed app, where downloads
+   don't; elsewhere it downloads. */
+let jspdfP=null;
+const loadJsPDF=()=>jspdfP||(jspdfP=new Promise((ok,no)=>{if(window.jspdf)return ok();const sc=document.createElement('script');sc.src='vendor/jspdf.umd.min.js';sc.onload=ok;sc.onerror=()=>{jspdfP=null;no()};document.head.appendChild(sc)}));
+const fontB64=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{const a=new Uint8Array(b);let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)});
+const clean=t=>String(t).replace(/[\p{Extended_Pictographic}‍️⃣]/gu,'').replace(/\t/g,'  ').replace(/[  ]+\n/g,'\n').trim();
+async function makeBook(){
+ const items=bookItems(),letter=clean(st.letter||'');
+ await loadJsPDF();
+ const [g4,g6,ys]=await Promise.all(['fonts/GolosText-Regular.ttf','fonts/GolosText-SemiBold.ttf','fonts/YesevaOne-Regular.ttf'].map(fontB64));
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'a5',compress:true});
+ doc.addFileToVFS('g4.ttf',g4);doc.addFont('g4.ttf','Golos','normal');
+ doc.addFileToVFS('g6.ttf',g6);doc.addFont('g6.ttf','Golos','bold');
+ doc.addFileToVFS('ys.ttf',ys);doc.addFont('ys.ttf','Yeseva','normal');
+ const W=148,H=210,M=17,CW=W-2*M,BOT=H-17,PT=.3528,title=`${tx('pdfT')} ${Y}`;
+ doc.setProperties({title,creator:'okoshki.space'});
+ const lh=(pt,k)=>pt*PT*(k||1.42);
+ const star=(cx,cy,R,r,n)=>{const p=[];for(let k=0;k<2*n;k++){const a=-Math.PI/2+k*Math.PI/n,q=k%2?r:R;p.push([cx+q*Math.cos(a),cy+q*Math.sin(a)])}return p};
+ const poly=(p,style)=>doc.lines(p.slice(1).map((q,i)=>[q[0]-p[i][0],q[1]-p[i][1]]),p[0][0],p[0][1],[1,1],style,true);
+ /* cover: night sky, the plump golden star, the title */
+ doc.setFillColor(23,12,33);doc.rect(0,0,W,H,'F');
+ doc.setFillColor(255,236,246);for(const [x,y,r] of [[22,24,.5],[118,18,.7],[131,46,.4],[16,70,.6],[134,96,.5],[28,112,.4],[120,140,.6],[20,160,.5],[64,14,.4],[96,34,.3]])doc.circle(x,y,r,'F');
+ const cx=W/2,cy=74,R=27;
+ doc.setLineJoin('round');doc.setFillColor(255,190,90);for(let k=12;k>=1;k--){doc.setGState(new doc.GState({opacity:.035}));doc.circle(cx,cy,R*(.85+k*.075),'F')}doc.setGState(new doc.GState({opacity:1}));
+ doc.setDrawColor(169,70,15);doc.setFillColor(169,70,15);doc.setLineWidth(R*.27);poly(star(cx,cy,R,R*.52,5),'FD');
+ doc.setDrawColor(255,166,40);doc.setFillColor(255,166,40);doc.setLineWidth(R*.2);poly(star(cx,cy,R,R*.52,5),'FD');
+ doc.setDrawColor(255,212,80);doc.setFillColor(255,212,80);doc.setLineWidth(R*.12);poly(star(cx,cy-1,R*.82,R*.43,5),'FD');
+ doc.setGState(new doc.GState({opacity:.55}));doc.setDrawColor(255,248,214);doc.setFillColor(255,248,214);doc.setLineWidth(R*.07);poly(star(cx-R*.12,cy-R*.16,R*.36,R*.19,5),'FD');doc.setGState(new doc.GState({opacity:1}));
+ doc.setFillColor(255,241,176);for(const [x,y,k] of [[cx-42,cy-24,3.2],[cx+40,cy-30,2.6],[cx+44,cy+18,3],[cx-38,cy+26,2.2]])poly(star(x,y,k,k*.3,4),'F');
+ doc.setTextColor(255,245,220);doc.setFont('Yeseva','normal');doc.setFontSize(34);doc.text(tx('pdfT'),cx,134,{align:'center'});
+ doc.setTextColor(255,201,74);doc.setFontSize(46);doc.text(String(Y),cx,153,{align:'center'});
+ doc.setTextColor(191,169,198);doc.setFont('Golos','normal');doc.setFontSize(10);doc.text(tx('pdfN')(items.length),cx,168,{align:'center'});
+ doc.setFontSize(8.5);doc.text('okoshki.space',cx,H-14,{align:'center'});
+ /* the days */
+ let y=0,pg=1;
+ const page=()=>{doc.addPage();pg++;y=M+2};
+ const room=h=>{if(y+h>BOT)page()};
+ const para=(t,font,style,pt,rgb,k,gap)=>{doc.setFont(font,style);doc.setFontSize(pt);doc.setTextColor(...rgb);const L=lh(pt,k);
+  for(const line of doc.splitTextToSize(t,CW)){room(L);doc.text(line,M,y+pt*PT*.8);y+=L}y+=gap||0};
+ const block=(date,head,rows)=>{
+  doc.setFont('Golos','bold');doc.setFontSize(8.5);const dl=lh(8.5);
+  doc.setFont('Yeseva','normal');doc.setFontSize(15);const hl=doc.splitTextToSize(head,CW).length*lh(15,1.25);
+  room(dl+hl+14);
+  if(date)para(date.toUpperCase(),'Golos','bold',8,[176,74,96],1.3,1.2);
+  para(head,'Yeseva','normal',15,[35,22,48],1.25,3);
+  for(const r of rows){room(lh(8.5)+lh(10.5)*2);if(r.l)para(r.l,'Golos','bold',8.5,[122,107,135],1.3,.8);para(r.v,'Golos','normal',10.5,[29,23,38],1.45,3.2)}
+  y+=2;room(10);doc.setFillColor(240,163,160);poly(star(W/2,y+2,1.6,.6,4),'F');y+=10};
+ page();
+ for(const it of items)block(dateLabel(it.d),clean(it.title),it.rows.map(r=>({l:clean(r.l),v:clean(r.v)})));
+ if(letter){if(y>M+40)page();block('',tx('mdL'),[{l:'',v:letter}])}
+ const n=doc.getNumberOfPages();
+ for(let i=2;i<=n;i++){doc.setPage(i);doc.setFont('Golos','normal');doc.setFontSize(8);doc.setTextColor(150,138,160);doc.text(`${title} · ${i-1}`,W/2,H-9,{align:'center'})}
+ return new File([doc.output('blob')],X[LANG].pdfFile(Y),{type:'application/pdf'});
+}
+let bookFile=null;
+function saveBook(f){
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]}))
+  return navigator.share({files:[f],title:f.name.replace(/\.pdf$/,'')}).then(()=>true,e=>{if(e&&e.name==='AbortError')return true;throw e});
+ const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return Promise.resolve(true);
+}
+$('bPdf').addEventListener('click',async()=>{const m=$('bMsg'),b=$('bPdf');
+ if(!bookItems().length&&!(st.letter||'').trim()){m.textContent=tx('pdfEmpty');return}
+ b.disabled=true;m.textContent=tx('pdfWait');
+ try{bookFile=await makeBook()}catch(e){m.textContent=tx('pdfFail');b.disabled=false;return}
+ b.disabled=false;
+ /* the share sheet needs a fresh tap, and making the book can take longer than a tap lasts: then a second button does it */
+ try{await saveBook(bookFile);m.textContent=tx('pdfDone')}
+ catch(e){m.textContent='';const s=document.createElement('button');s.className='btn';s.type='button';s.textContent=tx('pdfSave');s.onclick=()=>saveBook(bookFile).then(()=>{m.textContent=tx('pdfDone')},()=>{m.textContent=tx('pdfFail')});m.appendChild(s)}
+});
+
+$('bBak').addEventListener('click',()=>{download(X[LANG].bakName(Y),JSON.stringify(Object.assign({app:'itogi',year:Y},st)),'application/json');$('kMsg').textContent=tx('bakMsg')});
+$('fImp').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;const m=$('kMsg');
+ try{const r=JSON.parse(await file.text());if(!r||r.app!=='itogi')throw 0;if(+r.year!==Y){m.textContent=X[LANG].other(+r.year,Y);return}merge(r);saveLocal();render();renderBook();m.textContent=tx('loaded')}
+ catch(x){m.textContent=tx('bad')}});
+
+function renderLetter(){
+ const T=today(),box=$('lBox'),ta=$('lTa');
+ $('lCard').classList.toggle('sur',T<31);
+ if(T<31){$('lH').textContent=tx('surH');$('lTxt').textContent=tx('surP');box.hidden=true;return}
+ $('lH').textContent=tx('letH');
+ box.hidden=false;$('lTxt').hidden=true;
+ if(document.activeElement!==ta)ta.value=st.letter||'';
+}
+$('bPrompt').addEventListener('click',async()=>{const m=$('lMsg');if(bookItems().length<3){m.textContent=tx('need3');return}
+ const p=EN()?`Below are my answers from an advent calendar for reflecting on the year ${Y}. Write me a warm and honest summary letter in English, addressing me directly as “you”. 4–6 short paragraphs, with no headings, lists, grand words, flattery or clichés. Notice connections between answers from different days, mention specific things from them, and feel free to briefly quote my own words. If I chose a word for ${N}, end with one sentence about it. No more than 300 words. Output only the text of the letter.\n\n`+md(false):tpl(`Ниже мои ответы из адвент-календаря рефлексии об уходящем ${Y} годе. Напиши мне тёплое и честное письмо-итог на русском языке, обращаясь на «ты» (используй {женский|мужской} род). 4–6 коротких абзацев, без заголовков, списков, пафоса, лести и общих мест. Замечай связи между ответами разных дней, называй конкретику из них, можно коротко процитировать мои собственные слова. Если я выбрал{а|} слово на ${N} год, закончи одной фразой о нём. Не больше 300 слов. Выведи только текст письма.\n\n`)+md(false);
+ m.textContent=await copy(p)?tx('copiedP'):tx('noCopyP')});
+$('lTa').addEventListener('input',e=>{st.letter=e.target.value;st.lt=Date.now();changed()});
+
+function merge(r){
+ const ro2=r.opened&&typeof r.opened==='object'?r.opened:{},ra=r.ans&&typeof r.ans==='object'?r.ans:{},rt=r.t&&typeof r.t==='object'?r.t:{};
+ for(const k in ro2)if(ro2[k]&&+k>=1&&+k<=31)st.opened[k]=1;
+ for(const k in ra){const a=+rt[k]||0,b=+st.t[k]||0;if(+k>=1&&+k<=31&&a>=b&&ra[k]&&typeof ra[k]==='object'){const c={};for(const i in ra[k])c[i]=String(ra[k][i]);st.ans[k]=c;st.t[k]=a}}
+ if((+r.lt||0)>(st.lt||0)&&typeof r.letter==='string'){st.letter=r.letter;st.lt=+r.lt}
+}
+
+applyLang();render();renderBook();requestAnimationFrame(layout);
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
