@@ -760,7 +760,10 @@ function renderBookView(){
 /* The book opens as its own window, so the page doesn't turn into an endless scroll. */
 const bveil=$('bveil');
 function openBook(){if($('bOpen').disabled)return;BM=0;renderBookView();bveil.classList.add('on');pageInert(bveil);document.body.style.overflow='hidden';$('bsheet').scrollTop=0;$('bkT').focus({preventScroll:true})}
-function closeBook(){bveil.classList.remove('on');pageInert(null);document.body.style.overflow='';$('bOpen').focus({preventScroll:true})}
+/* When the last answer was erased (in another tab) the book closes and «Открыть книгу» is disabled, so the focus goes to the note
+   under it, which says why, or to the heading of the block, and not to the page body (bug list Б-30). */
+function closeBook(){bveil.classList.remove('on');pageInert(null);document.body.style.overflow='';const bo=$('bOpen'),bn=$('bNote');
+ const f=!bo.disabled?bo:bn.textContent.trim()?bn:bo.closest('.book').querySelector('h2');if(f!==bo)f.tabIndex=-1;f.focus({preventScroll:true})}
 $('bOpen').addEventListener('click',openBook);$('bClose').addEventListener('click',closeBook);bveil.addEventListener('click',e=>{if(e.target===bveil)closeBook()});
 $('bChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;BM=+b.dataset.m;renderBookView();$('bsheet').scrollTop=0});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bveil.classList.contains('on'))closeBook()});

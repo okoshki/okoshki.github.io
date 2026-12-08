@@ -948,6 +948,11 @@ $('favs').onclick=openFavs;
   document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const open=OV.find(o=>o.classList.contains('on'));if(open)trapTab(open,e)})})();
 $('sheet').addEventListener('click',e=>{const m=e.target.closest('.mini');if(m){openView(+m.dataset.i);return}if(e.target.closest('[data-close]'))$('sheet').classList.remove('on')});
 $('view').addEventListener('click',e=>{if(e.target.closest('[data-vclose]')){$('view').classList.remove('on');openFavs()}});
+/* Escape closes the topmost of them with its own close button: a sheet opened from «Избранное» goes back to «Избранное», then
+   «Избранное» or the style picker closes and the focus returns to the button that opened it (bug list Б-28, as in Год с собой). */
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const on=id=>$(id).classList.contains('on');
+  const b=on('view')?$('view').querySelector('button[data-vclose]'):on('sheet')?$('sheet').querySelector('button[data-close]'):on('tsheet')?$('tsheet').querySelector('button[data-tclose]'):null;
+  if(b){e.preventDefault();b.click()}});
 $('unfav').onclick=()=>{toggleFav(viewing);$('unfav').textContent=fav.has(viewing)?t('unfav'):t('refav');
   const fb=page&&idx===viewing&&page.querySelector('.fav');if(fb)fb.classList.toggle('on',fav.has(viewing))};
 updFavCount();
