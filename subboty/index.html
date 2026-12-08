@@ -602,7 +602,7 @@ function settings() {
     <div><button class="btn ghost" data-act="how">${T.howH}</button></div><p class="muted" style="margin:0;font-size:13px">${T.privacy}</p></section>`;
 }
 // Она / Он first (Russian only), the language switch always last, on the right (Dasha, 7.12).
-const header = () => `<div class="top"><div class="bar"><a class="home" href="../${LANG === 'en' ? '?lang=en' : ''}">${T.home}</a><div class="prefs">${LANG === 'ru' ? genderSeg() : ''}${langSeg()}</div></div><h1>${T.title}</h1></div>`;
+const header = () => `<div class="top"><div class="bar"><a class="home" href="../${LANG === 'en' ? '?lang=en' : ''}">${T.home}</a><div class="prefs">${langSeg()}${LANG === 'ru' ? genderSeg() : ''}</div></div><h1>${T.title}</h1></div>`;
 function cover() {
   const d = now(), f = T.firstFlight(T.date(SATS[0]));
   return `${header()}${porthole('half', '', skyOf(d))}
