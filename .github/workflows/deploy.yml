@@ -1,0 +1,118 @@
+name: Deploy
+# Publishes okoshki.space with GitHub Pages (Settings → Pages → Source: GitHub Actions).
+# Release lock (Б-27, Dasha 8 Dec 2026): a push that changes anything outside the test stands (/test/) and service files
+# is published only if it names the stand commit it comes from, "(stand <sha>)" in a commit message, and okoshki-qa
+# recorded a green stand verdict for that commit (gate/verdicts.json in DashaYushkova/okoshki-qa).
+# Stand-only pushes are published straight away. Only Dasha can publish without the lock: Run workflow → override.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      override:
+        description: "Publish without the QA gate (Dasha only; write why in «Изменения для тестов»)"
+        type: boolean
+        default: false
+      reason:
+        description: "Why the gate is skipped"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: QA gate
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.gate.outputs.ok }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Check the stand verdict for production changes
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          OVERRIDE: ${{ inputs.override }}
+          REASON: ${{ inputs.reason }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = workflow_dispatch ] && [ "$OVERRIDE" = true ]; then
+            if [ "$ACTOR" != DashaYushkova ]; then echo "::error::Only Dasha can publish without the QA gate."; exit 1; fi
+            echo "::warning::QA gate skipped by Dasha: ${REASON:-no reason given}"
+            echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          ZERO=0000000000000000000000000000000000000000
+          if [ "$EVENT" = push ] && [ -n "$BEFORE" ] && [ "$BEFORE" != "$ZERO" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            RANGE="$BEFORE..$GITHUB_SHA"
+          else
+            RANGE="$GITHUB_SHA~1..$GITHUB_SHA"
+          fi
+          CHANGED=$(git -c core.quotepath=false diff --name-only "$RANGE")
+          echo "Changed in $RANGE:"; echo "$CHANGED" | sed 's/^/  /'
+          # The test stands and service files never wait for the lock.
+          PROD=$(echo "$CHANGED" | grep -v -E '^(test/|\.github/|README\.md$|ИНСТРУКЦИЯ\.md$)' | grep -v '^$' || true)
+          if [ -z "$PROD" ]; then
+            echo "Only the test stands or service files changed: publishing."
+            echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "Production files changed:"; echo "$PROD" | sed 's/^/  /'
+          STANDS=$(git log --format=%B "$RANGE" | grep -oE '\(stand [0-9a-f]{7,40}\)' | grep -oE '[0-9a-f]{7,40}' | sort -u || true)
+          if [ -z "$STANDS" ]; then
+            echo "::error::Production changes must name the stand commit they come from, e.g. «Release to prod: … (stand 67bd7fc)»."; exit 1
+          fi
+          curl -fsSL https://raw.githubusercontent.com/DashaYushkova/okoshki-qa/main/gate/verdicts.json -o verdicts.json \
+            || { echo "::error::Could not read the okoshki-qa verdicts (gate/verdicts.json)."; exit 1; }
+          for S in $STANDS; do
+            FULL=$(git rev-parse --verify "$S^{commit}" 2>/dev/null) || { echo "::error::Stand commit $S is not in this repository."; exit 1; }
+            KEY=${FULL:0:12}
+            V=$(jq -r --arg k "$KEY" '.[$k].stand.verdict // "none"' verdicts.json)
+            echo "Stand $KEY: $V"
+            if [ "$V" != green ]; then
+              NB=$(jq -r --arg k "$KEY" '(.[$k].stand.knownBugsNotApproved // []) | if type=="array" then join(", ") else tostring end' verdicts.json)
+              echo "::error::okoshki-qa has no green stand verdict for $KEY (verdict: $V${NB:+; known bugs not approved by Dasha: $NB}). Production is not published."
+              exit 1
+            fi
+          done
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    name: Publish
+    needs: gate
+    if: needs.gate.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Pages source
+        id: mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          MODE=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type 2>/dev/null || echo unknown)
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          if [ "$MODE" != workflow ]; then
+            echo "::notice::Pages still publishes from the branch (build_type: $MODE), so this workflow only ran the QA gate. Switch Settings → Pages → Source to GitHub Actions to turn the lock on."
+          fi
+      - uses: actions/checkout@v5
+        if: steps.mode.outputs.mode == 'workflow'
+      - uses: actions/configure-pages@v5
+        if: steps.mode.outputs.mode == 'workflow'
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.mode.outputs.mode == 'workflow'
+        with:
+          path: .
+      - id: deployment
+        if: steps.mode.outputs.mode == 'workflow'
+        uses: actions/deploy-pages@v4
