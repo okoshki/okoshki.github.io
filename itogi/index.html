@@ -173,7 +173,14 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 .bsheet .ent:first-child{border-top:0}
 @media(max-width:860px){.book{grid-template-columns:minmax(0,1fr)}aside{position:static}}
 @media(max-width:600px){.frame{padding:6px;border-radius:16px}.grid{gap:4px}.legend .note{margin-left:0}.veil{padding:0;align-items:flex-end}.sheet{border-radius:22px 22px 0 0;max-height:92svh;padding-bottom:max(20px,env(safe-area-inset-bottom))}.sc{grid-template-columns:minmax(0,1fr) 2.2em}.sc label{grid-column:1/-1;margin-bottom:-10px}.row{grid-template-columns:5.6em minmax(0,1fr)}.sh-top .pt{display:none}.sh-top .x{margin-left:auto}}
-@media(prefers-reduced-motion:reduce){.leaf{transition:none}.door.today .tag,.door.shake,.veil.on{animation:none}}
+/* The surprise card until December 31: a puffy star like the one on the hub, a warm glow and a golden heading (Dasha, 8.12) */
+#lCard{position:relative}.szstar{display:none}
+#lCard.sur{box-shadow:inset 0 0 0 1px rgba(255,201,74,.38),0 0 30px -8px rgba(255,190,70,.45);background:radial-gradient(120% 90% at 100% 0,rgba(255,201,74,.13),transparent 60%),#24132f}
+#lCard.sur .szstar{display:block;position:absolute;top:-20px;right:12px;width:64px;height:64px;animation:szt 3.4s ease-in-out infinite}
+#lCard.sur .szstar .sp{animation:szb 2.2s ease-in-out infinite}#lCard.sur .szstar .sp:nth-of-type(2){animation-delay:.7s}#lCard.sur .szstar .sp:nth-of-type(3){animation-delay:1.4s}
+#lCard.sur h3{color:#ffd98a;text-shadow:0 0 18px rgba(255,201,74,.45);padding-right:56px}
+@keyframes szt{0%,100%{transform:rotate(-7deg) scale(1)}50%{transform:rotate(7deg) scale(1.08)}}@keyframes szb{0%,100%{opacity:.25}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){#lCard.sur .szstar,#lCard.sur .szstar .sp{animation:none}.leaf{transition:none}.door.today .tag,.door.shake,.veil.on{animation:none}}
 </style>
 </head>
 <body>
@@ -222,6 +229,7 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <div class="msg" id="kMsg" role="status"></div>
 </div>
 <div class="card" id="lCard">
+<svg class="szstar" aria-hidden="true" viewBox="0 0 64 64"><defs><radialGradient id='szg' cx='.42' cy='.36' r='.72'><stop offset='0' stop-color='#fff4c2'/><stop offset='.28' stop-color='#ffd447'/><stop offset='.66' stop-color='#ff9f1c'/><stop offset='1' stop-color='#de5f0e'/></radialGradient><filter id='szglow' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='4.8'/></filter><filter id='szsoft' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='1.5'/></filter><filter id='szs' x='-100%' y='-100%' width='300%' height='300%'><feGaussianBlur stdDeviation='1' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs><polygon class='sp' points='7.7,8.3 8.6,11.8 12.2,12.8 8.6,13.8 7.7,17.3 6.7,13.8 3.2,12.8 6.7,11.8' fill='#fff1b0' filter='url(#szs)'/><polygon class='sp' points='57.6,6.4 58.4,9.4 61.4,10.2 58.4,11.1 57.6,14.1 56.8,11.1 53.8,10.2 56.8,9.4' fill='#fff1b0' filter='url(#szs)'/><polygon class='sp' points='58.9,50.6 59.8,54.1 63.4,55.0 59.8,56.0 58.9,59.5 57.9,56.0 54.4,55.0 57.9,54.1' fill='#fff1b0' filter='url(#szs)'/><polygon points='32.0,12.2 38.7,24.8 52.7,27.2 42.8,37.4 44.8,51.5 32.0,45.2 19.2,51.5 21.2,37.4 11.3,27.2 25.3,24.8' fill='#ffc94a' stroke='#ffc94a' stroke-width='8.4' stroke-linejoin='round' opacity='.9' filter='url(#szglow)'/><polygon points='32.0,12.2 38.7,24.8 52.7,27.2 42.8,37.4 44.8,51.5 32.0,45.2 19.2,51.5 21.2,37.4 11.3,27.2 25.3,24.8' fill='#a9460f' stroke='#a9460f' stroke-width='8.2' stroke-linejoin='round'/><polygon points='32.0,12.2 38.7,24.8 52.7,27.2 42.8,37.4 44.8,51.5 32.0,45.2 19.2,51.5 21.2,37.4 11.3,27.2 25.3,24.8' fill='url(#szg)' stroke='url(#szg)' stroke-width='5.2' stroke-linejoin='round'/><polygon points='29.4,21.7 32.1,26.7 37.7,27.7 33.7,31.9 34.5,37.5 29.4,35.0 24.3,37.5 25.0,31.9 21.1,27.7 26.7,26.7' fill='#fff' opacity='.45' stroke='#fff' stroke-width='2.2' stroke-linejoin='round' filter='url(#szsoft)'/><ellipse cx='27.6' cy='27.0' rx='2.4' ry='1.5' fill='#fff' opacity='.85' filter='url(#szsoft)'/></svg>
 <h3 id="lH">Сюрприз</h3>
 <p id="lTxt">31 декабря здесь появится ещё одна вещь.</p>
 <div id="lBox" hidden>
@@ -568,6 +576,7 @@ $('fImp').addEventListener('change',async e=>{const file=e.target.files&&e.targe
 
 function renderLetter(){
  const T=today(),box=$('lBox'),ta=$('lTa');
+ $('lCard').classList.toggle('sur',T<31);
  if(T<31){$('lH').textContent=tx('surH');$('lTxt').textContent=tx('surP');box.hidden=true;return}
  $('lH').textContent=tx('letH');
  box.hidden=false;$('lTxt').hidden=true;
