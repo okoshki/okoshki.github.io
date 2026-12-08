@@ -401,9 +401,25 @@ function noSave(on) {
   if (!b) { b = document.createElement('div'); b.id = 'nosave'; b.setAttribute('role', 'alert'); document.body.appendChild(b); }
   b.textContent = T.noSave;
 }
+// Each flight's entry carries the time it last changed here (at), so a backup can be laid in flight by flight.
+function stamp() { const prev = parse(RAW), pe = prev && isObj(prev.e) ? prev.e : {}, J = JSON.stringify; for (const k in S.e) if (J(S.e[k]) !== J(pe[k])) S.e[k].at = Date.now(); }
+// Loading a backup lays it into what is here instead of replacing the year (bug report 3, no. 10): for each flight the
+// entry that changed last wins (without times: a logged one over an unlogged one, then the fuller one, then this one);
+// baggage is joined by id; this device keeps its own settings and view.
+function importMerge(o) {
+  const b = Object.assign(fresh(), isObj(o) ? o : {}), L = S, be = isObj(b.e) ? b.e : {};
+  const fill = x => (x.done ? 1e6 : 0) + (x.t1 != null) + (x.t2 != null) + Object.values(x.a || {}).filter(v => String(v).trim()).length + (Array.isArray(x.pull) ? x.pull.length : 0) + (x.rate ? 1 : 0);
+  const e = {};
+  for (const k of new Set([...Object.keys(be), ...Object.keys(L.e)])) {
+    const x = L.e[k], y = isObj(be[k]) ? be[k] : null;
+    e[k] = !y ? x : !x ? y : x.at && y.at ? (y.at > x.at ? y : x) : fill(y) > fill(x) ? y : x;
+  }
+  const have = new Set(L.list.map(it => it.id)), list = [...L.list, ...(Array.isArray(b.list) ? b.list.filter(it => isObj(it) && !have.has(it.id)) : [])];
+  S = Object.assign(fresh(), b, L, {e, list, started: !!(L.started || b.started), first: L.first ?? b.first, step: -1, ui: Object.assign({}, b.ui, L.ui)});
+}
 const save = () => {
   let ok = true;
-  try { const raw = localStorage.getItem(KEY), t = parse(raw); if (t && raw !== RAW) adopt(merge3(parse(RAW), S, t)); const out = JSON.stringify(S); localStorage.setItem(KEY, out); RAW = out; } catch (e) { ok = false; }
+  try { stamp(); const raw = localStorage.getItem(KEY), t = parse(raw); if (t && raw !== RAW) adopt(merge3(parse(RAW), S, t)); const out = JSON.stringify(S); localStorage.setItem(KEY, out); RAW = out; } catch (e) { ok = false; }
   noSave(!ok); return ok;
 };
 addEventListener('storage', e => {
@@ -682,7 +698,7 @@ addEventListener('pagehide', flushText);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushText(); });
 app.addEventListener('change', ev => {
   const t = ev.target;
-  if (t.id === 'fImp' && t.files && t.files[0]) { const fr = new FileReader(); fr.onload = () => { try { const o = JSON.parse(fr.result); if (!o || o.app !== APP || typeof o.data !== 'object') throw 0; S = Object.assign(fresh(), o.data, {step: -1}); save(); render(); msg(T.impOk); } catch (e) { msg(T.impBad); } }; fr.readAsText(t.files[0]); return; }
+  if (t.id === 'fImp' && t.files && t.files[0]) { const fr = new FileReader(); fr.onload = () => { try { const o = JSON.parse(fr.result); if (!o || o.app !== APP || typeof o.data !== 'object') throw 0; importMerge(o.data); save(); render(); msg(T.impOk); } catch (e) { msg(T.impBad); } }; fr.readAsText(t.files[0]); return; }
   if (t.id === 'remT') { if (/^\d\d:\d\d/.test(t.value)) { S.remT = t.value.slice(0, 5); save(); } return; }
   if (!t.dataset.time) return; const i = openIdx(now()); if (i < 0 || !t.value) return;
   const [h, m] = t.value.split(':').map(Number); let v = Math.round((dayStart(now()).getTime() - baseOf(i)) / 6e4) + h * 60 + m;
