@@ -456,7 +456,7 @@ grid.addEventListener('click',e=>{const el=e.target.closest('.door');if(!el)retu
  if(d>today()){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');toast(X[LANG].soon(d)+tx('nope')[d%4]);return}
  st.opened[d]=1;sparks(el);changed();setTimeout(()=>openSheet(d),RM?0:820)});
 $('who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G=b.dataset.g==='m'?'m':'f';try{localStorage.setItem('itogi-g',G)}catch(x){}render();renderBook();if(veil.classList.contains('on'))openSheet(cur)});
-$('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===LANG)return;LANG=b.dataset.l;try{localStorage.setItem('god-lang',LANG)}catch(x){}applyLang();render();renderBook();if(veil.classList.contains('on'))openSheet(cur)});
+$('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===LANG)return;LANG=b.dataset.l;try{localStorage.setItem('god-lang',LANG)}catch(x){}try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.set('lang',LANG);history.replaceState(null,'',u)}}catch(x){}applyLang();render();renderBook();if(veil.classList.contains('on'))openSheet(cur)});
 
 function bookItems(){const out=[];for(let d=1;d<=31;d++){if(!answered(d))continue;const D=DD()[d-1],a=st.ans[d];out.push({d,title:tpl(D.t),rows:D.f.map((s,i)=>{const [t,l]=ps(s),v=String(a[i]??'').trim();return v?{l:tpl(l),v:t==='s'?v+tx('of10'):v}:null}).filter(Boolean)})}return out}
 function renderBook(){

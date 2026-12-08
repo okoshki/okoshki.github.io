@@ -301,7 +301,7 @@ function applyLang(){const D=LANG==='en'?EN:RU;
  if(typeof it!=='undefined')statusText();
 }
 document.getElementById('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===LANG)return;
- LANG=b.dataset.l;try{localStorage.setItem('god-lang',LANG)}catch(e){}applyLang()});
+ LANG=b.dataset.l;try{localStorage.setItem('god-lang',LANG)}catch(e){}try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.set('lang',LANG);history.replaceState(null,'',u)}}catch(x){}applyLang()});
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const count=s=>({o:s&&s.opened?Object.values(s.opened).filter(Boolean).length:0,a:s&&s.ans?Object.values(s.ans).filter(v=>v&&Object.values(v).some(x=>String(x).trim())).length:0});
 const plural=(n,a,b,c)=>{const t=n%10,h=n%100;return t===1&&h!==11?a:t>=2&&t<=4&&(h<12||h>14)?b:c};

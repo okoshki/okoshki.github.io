@@ -931,7 +931,7 @@ function applyLang(){
   setAppIcon();
 }
 $('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.l===LANG)return;
-  LANG=b.dataset.l;try{localStorage.setItem('god-lang',LANG)}catch(_){}applyLang();render();
+  LANG=b.dataset.l;try{localStorage.setItem('god-lang',LANG)}catch(_){}try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.set('lang',LANG);history.replaceState(null,'',u)}}catch(x){}applyLang();render();
   if($('sheet').classList.contains('on'))openFavs()});
 $('thm').onclick=()=>{$('tsheet').classList.add('on')};
 $('tsheet').addEventListener('click',e=>{const o=e.target.closest('.topt');
