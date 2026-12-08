@@ -271,7 +271,9 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
    word with a non-breaking space. Runs on every text the page shows, as it appears, except fields people type into. */
 (()=>{const RX=/(^|[\s («"])([а-яёa-z]{1,2}|\d+) /giu,nb=s=>{let t=s;for(let i=0;i<2;i++)t=t.replace(RX,'$1$2 ');return t};
 const SKIP='script,style,textarea,input,select,option,[contenteditable],code,pre,[data-nonb]';
-const fix=n=>{if(!n)return;if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(SKIP))return;const v=nb(n.data);if(v!==n.data)n.data=v}
+/* a number or short word in its own tag (<b>0</b> of 365): the space that follows it sits in the next text node (Б-21) */
+const TAIL=/(^|[\s\u00a0(«"])([а-яёa-z]{1,2}|\d+)$/iu,lead=t=>{if(!t||t.nodeType!==3||t.data[0]!==' ')return;const e=t.previousSibling;if(!e||e.nodeType!==1||e.closest(SKIP))return;if(TAIL.test(e.textContent||''))t.data='\u00a0'+t.data.slice(1)};
+const fix=n=>{if(!n)return;if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(SKIP))return;const v=nb(n.data);if(v!==n.data)n.data=v;lead(n);lead(p.nextSibling)}
  else if(n.nodeType===1){if(n.closest(SKIP))return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);const a=[];let t;while(t=w.nextNode())a.push(t);a.forEach(fix)}};
 window.NB=fix;
 const go=()=>{fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}}).observe(document.body,{childList:true,subtree:true,characterData:true})};

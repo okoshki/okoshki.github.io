@@ -308,7 +308,7 @@ function statusText(){const en=LANG==='en';
 function applyLang(){const D=LANG==='en'?EN:RU;
  document.documentElement.lang=LANG;document.title=D.title;
  document.querySelectorAll('[data-t]').forEach(el=>{el.innerHTML=D[el.dataset.t]});
- document.querySelectorAll('.lead,.cal p,.meta span,.soon>p,.idea p,.idea h3,footer p,footer li,footer h3,footer h4,.ct-links span').forEach(el=>{if(el.closest('.pay'))return;
+ document.querySelectorAll('.lead,.cal p,.meta span,.soon>p,.idea p,.idea h3,.idea .n span,footer p,footer li,footer h3,footer h4,.ct-links span').forEach(el=>{if(el.closest('.pay'))return;
   const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())t.data=nb(t.data,!t.nextSibling&&t.parentNode===el)});
  document.querySelector('[data-ta="cals"]').setAttribute('aria-label',D.cals);
  document.getElementById('aGod').setAttribute('href',LANG==='en'?'god-s-soboy/?lang=en':'god-s-soboy/?lang=ru');
