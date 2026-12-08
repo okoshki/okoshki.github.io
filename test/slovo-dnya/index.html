@@ -425,6 +425,15 @@ body.th-neon .cov svg.sunset{width:86%;margin:calc(var(--W)*.03) 0 calc(var(--W)
 </style>
 </head>
 <body>
+<script>/* Typography (Б-20, Dasha 8.12): a one- or two-letter word or a number never ends a line — it is glued to the next
+   word with a non-breaking space. Runs on every text the page shows, as it appears, except fields people type into. */
+(()=>{const RX=/(^|[\s («"])([а-яёa-z]{1,2}|\d+) /giu,nb=s=>{let t=s;for(let i=0;i<2;i++)t=t.replace(RX,'$1$2 ');return t};
+const SKIP='script,style,textarea,input,select,option,[contenteditable],code,pre,[data-nonb]';
+const fix=n=>{if(!n)return;if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(SKIP))return;const v=nb(n.data);if(v!==n.data)n.data=v}
+ else if(n.nodeType===1){if(n.closest(SKIP))return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);const a=[];let t;while(t=w.nextNode())a.push(t);a.forEach(fix)}};
+window.NB=fix;
+const go=()=>{fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})();</script>
 <div class="scene" id="scene"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="glow" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -641,7 +650,7 @@ function pageHTML(p,withFav=true){
   <div class="light"></div><div class="shade"></div><div class="cpmsg" role="status"></div>`;
 }
 function setVars(el,p){const c=look(p);el.style.setProperty('--paper',c.paper);el.style.setProperty('--key',c.key);el.style.setProperty('--ink',c.ink);el.classList.toggle('ruled',c.grid);el.classList.toggle('glow',!!c.glow);el.classList.toggle('cover',!!p.cover)}
-function fitKey(el){const k=el.querySelector('.key');if(!k)return;const top=Math.min(70,el.clientWidth*.2),max=el.clientWidth-40,lo=Math.max(16,Math.min(24,el.clientWidth*.105));let s=top;
+function fitKey(el){if(window.NB)NB(el);const k=el.querySelector('.key');if(!k)return;const top=Math.min(70,el.clientWidth*.2),max=el.clientWidth-40,lo=Math.max(16,Math.min(24,el.clientWidth*.105));let s=top;
   k.style.whiteSpace='nowrap';k.style.letterSpacing='';k.style.lineHeight='';k.style.fontSize=s+'px';
   while(k.scrollWidth>max&&s>lo){s-=1;k.style.fontSize=s+'px'}
   if(s<40){k.style.letterSpacing='1px';while(k.scrollWidth>max*.98&&s<top){s+=1;k.style.fontSize=s+'px'}while(k.scrollWidth>max&&s>lo){s-=1;k.style.fontSize=s+'px'}}

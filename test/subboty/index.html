@@ -269,6 +269,15 @@ textarea{min-height:120px;resize:vertical}
 </style>
 </head>
 <body>
+<script>/* Typography (Б-20, Dasha 8.12): a one- or two-letter word or a number never ends a line — it is glued to the next
+   word with a non-breaking space. Runs on every text the page shows, as it appears, except fields people type into. */
+(()=>{const RX=/(^|[\s («"])([а-яёa-z]{1,2}|\d+) /giu,nb=s=>{let t=s;for(let i=0;i<2;i++)t=t.replace(RX,'$1$2 ');return t};
+const SKIP='script,style,textarea,input,select,option,[contenteditable],code,pre,[data-nonb]';
+const fix=n=>{if(!n)return;if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(SKIP))return;const v=nb(n.data);if(v!==n.data)n.data=v}
+ else if(n.nodeType===1){if(n.closest(SKIP))return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);const a=[];let t;while(t=w.nextNode())a.push(t);a.forEach(fix)}};
+window.NB=fix;
+const go=()=>{fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})();</script>
 <div class="wrap"><main class="app" id="app" aria-live="polite"></main></div>
 <div class="sbx" aria-label="Тестовая панель"><span class="now"><b>Тестовый стенд</b> · <span id="sbxNow"></span></span><button id="tHour">+3 часа</button><button id="tDay">+1 день</button><button id="tSat">Суббота →</button><button id="tDemo">Пример</button><button id="tReset">Сначала</button></div>
 <script>
