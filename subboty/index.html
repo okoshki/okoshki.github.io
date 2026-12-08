@@ -440,9 +440,13 @@ const hm = m => m == null ? '—' : `${String(Math.floor(m / 60) % 24).padStart(
 // Minutes since the start of the day the window opened (a Sunday landing adds 24 h), so a late landing still counts.
 const baseOf = i => dayStart(new Date(opensAt(i))).getTime();
 const minutesOf = (d, i) => Math.round((d.getTime() - baseOf(i)) / 6e4);
+// A flight has landed once it has both take-off and landing times; the logbook is optional:
+// the person really was offline that day, so the flight is «ПРИБЫЛ» and its hours count (Dasha, 8.12, bug report 3).
+// A flight that took off and never landed stays «ОТМЕНЁН».
+const landed = e => !!e && (e.done || (e.t1 != null && e.t2 != null));
 function status(i, d) {
   const e = S.e[i];
-  if (e && e.done) return 'done';
+  if (landed(e)) return 'done';
   if (i === openIdx(d)) return 'now';
   if (opensAt(i) > d.getTime()) return 'future';
   if (S.first === null || i < S.first) return 'pre';
@@ -456,7 +460,7 @@ function answerOf(i, q) {
 }
 function stats(d) {
   const c = []; if (S.first !== null) for (let i = S.first; i <= lastIdx(d); i++) if (status(i, d) !== 'now' || ent(i).done) c.push(i);
-  const done = c.filter(i => S.e[i] && S.e[i].done), rated = done.filter(i => S.e[i].rate);
+  const done = c.filter(i => landed(S.e[i])), rated = done.filter(i => S.e[i].rate);
   const avg = rated.length ? (rated.reduce((s, i) => s + S.e[i].rate, 0) / rated.length).toFixed(1).replace('.', LANG === 'ru' ? ',' : '.') : '—';
   const pc = PULLS[LANG].map(([k, t]) => [t, done.filter(i => S.e[i].pull.includes(k)).length]).sort((a, b) => b[1] - a[1]);
   const dur = i => (S.e[i].t1 != null && S.e[i].t2 != null) ? Math.max(0, S.e[i].t2 - S.e[i].t1) : 0;
@@ -507,7 +511,7 @@ function pass(i, d, opts = {}) {
   const lab = k => k === 't1' ? T.fUp : T.fDown;
   const tf = (k, v) => !opts.edit ? `<b>${hm(v)}</b>` : S.ui.et ? `<input type="time" data-time="${k}" value="${v == null ? '' : hm(v)}" aria-label="${lab(k)}">` : `<button class="tb" data-act="et" aria-label="${lab(k)}: ${hm(v)}">${hm(v)}</button>`;
   const bags = S.list.filter(x => x.sat === i).length;
-  return `<div class="pass">${e.done ? `<span class="stamp">${T.arrived}</span>` : ''}
+  return `<div class="pass">${landed(e) ? `<span class="stamp">${T.arrived}</span>` : ''}
     <div class="main"><div class="ph"><span class="air">${T.air}</span><span class="fl">${fno(i)}</span></div>
       <div class="route"><div class="c"><small>${T.from}</small>${T.morning}</div><div class="pl" aria-hidden="true">✈</div><div class="c" style="text-align:right"><small>${T.to}</small>${T.evening}</div></div>
       <div class="f3"><div class="fld"><small>${T.fDate}</small><b>${T.short(sat)}</b></div><div class="fld"><small>${T.fUp}</small>${tf('t1', e.t1)}</div><div class="fld"><small>${T.fDown}</small>${tf('t2', e.t2)}</div></div>
