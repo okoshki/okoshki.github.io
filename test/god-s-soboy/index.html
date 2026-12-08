@@ -3,18 +3,36 @@
 <head>
 <meta name="robots" content="noindex, nofollow">
 <script>
-/* TEST STAND: the calendar thinks today is 1 January 2027 on 7 December 2026, the 2nd on the 8th, and so on, and stops at the end of January.
+/* TEST STAND: the calendar thinks today is 1 January 2027 on 7 December 2026, the 2nd on the 8th, and so on, and stops at the end of January; a day set with the panel at the bottom runs on from that day.
    Its answers live under 'test:' keys, apart from the real calendar's. Placeholder content only. */
-(()=>{const D=Date,OFF=Math.round((new D(2027,0,1)-new D(2026,11,7))/864e5)*864e5,END=new D(2027,1,1).getTime()-6e4,now=()=>Math.min(D.now()+OFF,END);
+(()=>{const D=Date;let BASE=null;try{const v=localStorage.getItem('test:god-stand-day'),m=v&&v.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/);if(m)BASE=new D(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime()}catch(e){}
+const T0=D.now(),OFF=Math.round((new D(2027,0,1)-new D(2026,11,7))/864e5)*864e5,END=new D(2027,1,1).getTime()-6e4,now=()=>BASE!=null?BASE+(D.now()-T0):Math.min(D.now()+OFF,END);
 function F(...a){if(!new.target)return new D(now()).toString();return a.length?new D(...a):new D(now())}
 F.prototype=D.prototype;F.now=now;F.UTC=D.UTC;F.parse=D.parse;Object.setPrototypeOf(F,D);window.Date=F;
 const P='test:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
 S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
 const td=Object.getOwnPropertyDescriptor(Document.prototype,'title');Object.defineProperty(document,'title',{configurable:true,get(){return td.get.call(this)},set(v){v=String(v).replace(/ · (тест|test)$/,'');td.set.call(this,v+(/[а-яё]/i.test(v)?' · тест':' · test'))}});
-S.clear=function(){for(let i=this.length-1;i>=0;i--){const k=this.key(i);if(k&&k.startsWith(P))r.call(this,k)}};
+const kk=S.key,ld=Object.getOwnPropertyDescriptor(S,'length'),own=t=>{const o=[];for(let i=0,n=ld.get.call(t);i<n;i++){const k=kk.call(t,i);if(k&&k.startsWith(P))o.push(k.slice(P.length))}return o};
+S.key=function(i){const o=own(this);return i>=0&&i<o.length?o[i]:null};Object.defineProperty(S,'length',{configurable:true,enumerable:true,get(){return own(this).length}});
+S.clear=function(){for(const k of own(this))r.call(this,P+k)};
 const kd=Object.getOwnPropertyDescriptor(StorageEvent.prototype,'key');Object.defineProperty(StorageEvent.prototype,'key',{configurable:true,get(){const k=kd.get.call(this);return k==null?k:k.startsWith(P)?k.slice(P.length):'real:'+k}});
-addEventListener('DOMContentLoaded',()=>{const b=document.createElement('div');b.textContent=document.documentElement.lang==='en'?'Test stand · placeholders':'Тестовый стенд · заглушки';
-b.style.cssText='position:fixed;left:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:2147483647;pointer-events:none;font:600 11px/1 system-ui,sans-serif;padding:5px 8px;border-radius:99px;background:#ffd84d;color:#3d3100;opacity:.92';document.body.appendChild(b)});
+addEventListener('DOMContentLoaded',()=>{const K='god-stand-day',p2=n=>String(n).padStart(2,'0');
+const WD=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],MO=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const cur=new Date(),fmt=d=>`${WD[d.getDay()]}, ${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()} · ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const go=d=>{try{localStorage.setItem(K,iso(d))}catch(e){}location.reload()};
+const el=document.createElement('div');el.id='gStand';el.setAttribute('role','region');el.setAttribute('aria-label','Панель тестового стенда');
+el.innerHTML='<span class="gs-now"><b>Тестовый стенд · заглушки</b> · <span id="gNow"></span></span><button type="button" id="gDay">+1 день</button><button type="button" id="gMonth">Месяц →</button><button type="button" id="gDec31">31 декабря</button><button type="button" id="gYear">2028 →</button><button type="button" id="gReset">Сначала</button>';
+const st=document.createElement('style');st.textContent='#gStand{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(10,8,20,.96);border-top:2px solid #ffd84d;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font:13px/1.3 system-ui,sans-serif;color:#f3eefa}#gStand .gs-now{flex-basis:100%;text-align:center}#gStand b{color:#ffd84d;font-weight:600}#gStand button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;border-radius:10px;padding:6px 10px;font:inherit;min-height:38px;white-space:nowrap;cursor:pointer}';
+document.head.appendChild(st);document.body.appendChild(el);el.querySelector('#gNow').textContent=fmt(cur);
+const pad=()=>{document.body.style.paddingBottom=(el.offsetHeight+12)+'px'};pad();addEventListener('resize',pad);
+const at=(y,m,d)=>new Date(y,m,d,12,0);
+el.querySelector('#gDay').onclick=()=>go(new Date(cur.getTime()+864e5));
+el.querySelector('#gMonth').onclick=()=>go(at(cur.getFullYear(),cur.getMonth()+1,1));
+el.querySelector('#gDec31').onclick=()=>go(at(Math.max(2027,cur.getFullYear()),11,31));
+el.querySelector('#gYear').onclick=()=>go(at(2028,0,1));
+el.querySelector('#gReset').onclick=()=>{try{localStorage.clear()}catch(e){}go(at(2027,0,1))};
+});
 })();
 </script>
 <meta charset="utf-8">
