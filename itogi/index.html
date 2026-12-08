@@ -183,7 +183,8 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <a class="home" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span data-i="home">Все календари</span></a><br>
 <h1 id="h1">Итоги года</h1>
 <p class="lead" data-i="lead">По окну в день до 31 декабря. В каждом окне вопрос о прожитом годе и место для ответа. Окна прошлых дней открываются в любой момент, будущие пока заперты.</p>
-<div class="who"><div class="seg" id="who" role="group" aria-label="Обращаться ко мне"><button type="button" data-g="f" aria-pressed="true">Она</button><button type="button" data-g="m" aria-pressed="false">Он</button></div><div class="seg" id="lang" role="group" aria-label="Язык"><button type="button" data-l="ru" lang="ru" aria-pressed="true">RU</button><button type="button" data-l="en" lang="en" aria-pressed="false">EN</button></div></div>
+<!-- The language switch first, then Она / Он (Dasha, 8.12): in English Она / Он hides and RU / EN stays where it was -->
+<div class="who"><div class="seg" id="lang" role="group" aria-label="Язык"><button type="button" data-l="ru" lang="ru" aria-pressed="true">RU</button><button type="button" data-l="en" lang="en" aria-pressed="false">EN</button></div><div class="seg" id="who" role="group" aria-label="Обращаться ко мне"><button type="button" data-g="f" aria-pressed="true">Она</button><button type="button" data-g="m" aria-pressed="false">Он</button></div></div>
 </div>
 <div class="prog" aria-live="polite">
 <p><span data-i="pOpen">Открыто окон: <b id="cOpen">0</b> из 31</span><span data-i="pDone">С ответами: <b id="cDone">0</b></span></p>
