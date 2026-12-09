@@ -58,11 +58,11 @@ el.querySelector('#pReset').onclick=()=>{try{localStorage.clear()}catch(e){}go(n
 @font-face{font-family:'Cormorant Garamond';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Cormorant Garamond';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Pixelify Sans';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-fix-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Pixelify Sans';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-fix-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Pixelify Sans';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-fix-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Pixelify Sans';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-fix-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:'Pixelify Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-fix-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Pixelify Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-fix-latin-600-normal.woff2) format('woff2')}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--fb);transition:background .4s}
@@ -94,6 +94,7 @@ body[data-t=crystal][data-c=silver]{--lt:#f8fafc;--lt2:#dde4ea;--k:#c5ced7;--g1:
 body[data-t=crystal][data-c=pink]{--lt:#fff2f7;--lt2:#ffcfe0;--k:#f59ac0;--g1:#ffc2da;--g2:#d9588e;--tint:255,170,205;--sh:#2a0f1b;--bg:#13060c;--ink:#ffeef5;--mut:#cf9fb5;--acc:#f58cb4;--onacc:#3d0b22}
 body[data-t=crystal] h1{font-size:10.8cqw;color:var(--lt)}
 .habit{margin-top:1.8cqw;font-size:max(14px,3.9cqw);color:var(--mut)}.habit+.habit{margin-top:.6cqw}
+.hb{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}.hb .habit{margin:0;font-size:15px;line-height:1.4}.hb .habit+.habit{margin-top:4px}.hb .ed{margin-top:10px;font-size:14px}
 .ed{margin-top:2.6cqw;min-height:36px;padding:5px 14px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 75%,transparent);color:var(--acc);font-size:max(14px,3.7cqw);font-family:var(--fbb);font-weight:var(--fbw)}
 .habit b{color:var(--ink);font-weight:600}
 body[data-t=pet] .habit b{font-weight:600}
@@ -707,7 +708,8 @@ function setHTML(){return `<section class="card" aria-labelledby="sH"><h2 id="sH
 function foot(){return `<footer><p><button class="lnk" type="button" data-act="how">${T.how}</button></p><p>${T.privacy}</p></footer>`}
 // «Цветёт зимой…»: only while it is winter (December to February), on the day the first flower opens and at the end (Dasha, 9.12, 20:59)
 function camNote(h,n){const m=new Date().getMonth();return h.design==='camellia'&&(n===19||n===26)&&(m===11||m<2)?`<p class="camnote">${T.cam}</p>`:''}
-function habitHead(h,ed){return `<div class="habit">${T.habitL} <b>${esc(h.name)}</b></div>${h.mini?`<div class="habit">${T.miniL} <b>${esc(h.mini)}</b></div>`:''}${ed?`<button class="ed" type="button" data-act="edit">${T.edit}</button>`:''}`}
+// the habit, its tiny version and «Изменить привычку» open the card, under the picture: over the picture a long habit ran into it (Dasha, 9.12, 22:48)
+function habitHead(h,ed){return `<div class="hb"><div class="habit">${T.habitL} <b>${esc(h.name)}</b></div>${h.mini?`<div class="habit">${T.miniL} <b>${esc(h.mini)}</b></div>`:''}${ed?`<button class="ed" type="button" data-act="edit">${T.edit}</button>`:''}</div>`}
 function stageHTML(h,sub){return `<div class="stage" id="stage"><div class="hd">${topBar()}<h1>${T.title}</h1>${sub||''}</div><div class="note" id="note"></div></div>`}
 function mountPicture(design,st,N,color,mood){const box=document.getElementById('stage');if(!box)return;const {svg,note}=picture(design,st,N,color,mood);box.insertBefore(svg,box.firstChild);
  svg.removeAttribute('aria-hidden');svg.setAttribute('role','img');svg.setAttribute('aria-label',T.alt[design]+(design==='pet'?': '+petStatus(st):''));
@@ -742,9 +744,9 @@ function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start'
 function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=h.w.length-1,w=h.w[i],st=marks(h),N=Math.min(26,st.length+1);document.body.dataset.t=h.design;
  const prev=i>0?h.w[i-1]:null,c=content(i)||{m:T.empty,t:''},t=today();
  const mood=h.design!=='pet'?null:w.m?w.m:prev&&prev.m==='x'?'wait':null;
- const sub=habitHead(h,true);
- app.innerHTML=`${stageHTML(h,sub)}
- <section class="card" aria-labelledby="wK"><div class="k" id="wK">${T.kick(i+1)}</div>${prev&&prev.m==='x'?`<p class="miss">${T.miss}</p>`:''}
+ 
+ app.innerHTML=`${stageHTML(h)}
+ <section class="card" aria-labelledby="wK">${habitHead(h,true)}<div class="k" id="wK">${T.kick(i+1)}</div>${prev&&prev.m==='x'?`<p class="miss">${T.miss}</p>`:''}
  ${camNote(h,i+1)}<p class="msg">${esc(c.m)}</p>${c.t?`<p class="task">${esc(c.t)}</p>`:''}${c.q?`<textarea class="ans" id="ans" name="ans" rows="2" placeholder="${T.ansP}" aria-label="${T.ansL}">${esc(w.a||'')}</textarea>`:''}
  ${w.d<t&&!w.m?`<p class="miss">${T.stale(fmtD(w.d))}</p>`:''}
  <p class="ev" id="evL">${T.ev}</p><div class="marks" role="group" aria-labelledby="evL">${['d','m','x'].map(k=>`<button type="button" data-mark="${k}" aria-pressed="${w.m===k}">${T.marks[k]}</button>`).join('')}</div>
@@ -753,8 +755,8 @@ function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=
  ${laterHTML()}${pastHTML()}${setHTML()}${foot()}`;
  mountPicture(h.design,st,N,h.color,mood);pastPictures();tilt(h.design==='crystal')}
 function renderFinal(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,st=marks(h),c={d:0,m:0,x:0};st.forEach(k=>c[k]++);document.body.dataset.t=h.design;
- app.innerHTML=`${stageHTML(h,habitHead(h,false))}
- <section class="card"><h2>${T.finH}</h2>${camNote(h,26)}<div class="stats">${['d','m','x'].map(k=>`<div><b>${c[k]}</b>${T.st[k]}</div>`).join('')}</div><p class="p">${T.finP}</p>
+ app.innerHTML=`${stageHTML(h)}
+ <section class="card">${habitHead(h,false)}<h2>${T.finH}</h2>${camNote(h,26)}<div class="stats">${['d','m','x'].map(k=>`<div><b>${c[k]}</b>${T.st[k]}</div>`).join('')}</div><p class="p">${T.finP}</p>
  <div class="row"><button class="btn ghost" type="button" data-act="pic">${T.pic}</button><button class="btn" type="button" data-act="next">${T.next}</button></div><div style="margin-top:16px">${stripHTML(h)}</div></section>
  ${laterHTML()}${pastHTML()}${setHTML()}${foot()}`;
  mountPicture(h.design,st,26,h.color,h.design==='pet'?'d':null);pastPictures();tilt(h.design==='crystal')}
