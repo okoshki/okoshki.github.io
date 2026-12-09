@@ -235,10 +235,34 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 @media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.book{grid-template-columns:minmax(0,1fr)}aside{position:static}}
 @media(max-width:600px){.frame{padding:6px;border-radius:16px}.grid,.wd{gap:4px}.wd{font-size:12px}.legend .note{margin-left:0}.arrow{display:none}.mtabs{margin:0 -4px}.veil{padding:0;align-items:flex-end}.sheet{border-radius:22px 22px 0 0;max-height:92svh;padding-bottom:max(20px,env(safe-area-inset-bottom))}.sc{grid-template-columns:minmax(0,1fr) 2.2em}.sc label{grid-column:1/-1;margin-bottom:-10px}.row{grid-template-columns:6.4em minmax(0,1fr)}}
+/* The letter card is the surprise of the year: first in the column, a warm glow and a little envelope that rocks (Б-23, like the «Сюрприз» card in Итоги). When a letter can be written (the last day of a month and later) the envelope opens and the glow gets brighter. */
+#lCard{position:relative}.lenv{display:none}
+#lCard.sur{box-shadow:inset 0 0 0 1px rgba(255,201,74,.38),0 0 30px -8px rgba(255,190,70,.45);background:radial-gradient(120% 90% at 100% 0,rgba(255,201,74,.13),transparent 60%),#1f1630}
+#lCard.sur.ready{box-shadow:inset 0 0 0 1px rgba(255,201,74,.6),0 0 42px -6px rgba(255,190,70,.65)}
+#lCard.sur .lenv{display:block;position:absolute;top:-22px;right:12px;width:64px;height:64px;animation:lvt 3.4s ease-in-out infinite;transform-origin:50% 60%}
+#lCard.sur .lenv .sp{animation:lvb 2.2s ease-in-out infinite}#lCard.sur .lenv .sp:nth-of-type(2){animation-delay:.7s}#lCard.sur .lenv .sp:nth-of-type(3){animation-delay:1.4s}
+#lCard .lenv .flo,#lCard .lenv .pap{display:none}#lCard.ready .lenv .flo,#lCard.ready .lenv .pap{display:inline}#lCard.ready .lenv .flc,#lCard.ready .lenv .seal{display:none}
+#lCard.ready .lenv .pap{animation:lvp 2.8s ease-in-out infinite}
+#lCard.sur h3{color:#ffd98a;text-shadow:0 0 18px rgba(255,201,74,.45);padding-right:58px}
+@keyframes lvt{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-2px)}}
+@keyframes lvb{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes lvp{0%,100%{transform:translateY(2px)}50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){#lCard.sur .lenv,#lCard.sur .lenv .sp,#lCard.ready .lenv .pap{animation:none}}
 @media(prefers-reduced-motion:reduce){.leaf{transition:none}.door.today .tag,.door.shake,.mtabs button.shake,.bars button.shake,.veil.on{animation:none}}
 </style>
 </head>
 <body>
+<script>/* Typography (Б-20, Dasha 8.12): a one- or two-letter word or a number never ends a line — it is glued to the next
+   word with a non-breaking space. Runs on every text the page shows, as it appears, except fields people type into. */
+(()=>{const RX=/(^|[\s («"])([а-яёa-z]{1,2}|\d+) /giu,nb=s=>{let t=s;for(let i=0;i<2;i++)t=t.replace(RX,'$1$2 ');return t};
+const SKIP='script,style,textarea,input,select,option,[contenteditable],code,pre,[data-nonb]';
+/* a number or short word in its own tag (<b>0</b> of 365): the space that follows it sits in the next text node (Б-21) */
+const TAIL=/(^|[\s\u00a0(«"])([а-яёa-z]{1,2}|\d+)$/iu,lead=t=>{if(!t||t.nodeType!==3||t.data[0]!==' ')return;const e=t.previousSibling;if(!e||e.nodeType!==1||e.closest(SKIP))return;if(TAIL.test(e.textContent||''))t.data='\u00a0'+t.data.slice(1)};
+const fix=n=>{if(!n)return;if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(SKIP))return;const v=nb(n.data);if(v!==n.data)n.data=v;lead(n);lead(p.nextSibling)}
+ else if(n.nodeType===1){if(n.closest(SKIP))return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);const a=[];let t;while(t=w.nextNode())a.push(t);a.forEach(fix)}};
+window.NB=fix;
+const go=()=>{fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})();</script>
 <div class="wrap">
 <header>
 <div>
@@ -275,6 +299,25 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <p class="bnote" id="bNote"></p>
 </div>
 <aside>
+<div class="card sur" id="lCard"><svg class="lenv" aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id='lvg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff1c4'/><stop offset='.55' stop-color='#ffd06a'/><stop offset='1' stop-color='#f2a23c'/></linearGradient><linearGradient id='lvf' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#ffe08a'/><stop offset='1' stop-color='#e9952f'/></linearGradient><filter id='lvglow' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='4.6'/></filter><filter id='lvs' x='-100%' y='-100%' width='300%' height='300%'><feGaussianBlur stdDeviation='1' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs><polygon class='sp' points='7.7,8.3 8.6,11.8 12.2,12.8 8.6,13.8 7.7,17.3 6.7,13.8 3.2,12.8 6.7,11.8' fill='#fff1b0' filter='url(#lvs)'/><polygon class='sp' points='57.6,4.4 58.4,7.4 61.4,8.2 58.4,9.1 57.6,12.1 56.8,9.1 53.8,8.2 56.8,7.4' fill='#fff1b0' filter='url(#lvs)'/><polygon class='sp' points='58.9,52.6 59.8,56.1 63.4,57.0 59.8,58.0 58.9,61.5 57.9,58.0 54.4,57.0 57.9,56.1' fill='#fff1b0' filter='url(#lvs)'/><rect x='10' y='24' width='44' height='29' rx='5' fill='#ffc94a' stroke='#ffc94a' stroke-width='7' opacity='.85' filter='url(#lvglow)'/><path class='flo' d='M11 26 L32 8 L53 26 Z' fill='url(#lvf)' stroke='#a9460f' stroke-width='3' stroke-linejoin='round'/><g class='pap'><rect x='17' y='13' width='30' height='26' rx='2.5' fill='#fffaf0' stroke='#a9460f' stroke-width='2.4'/><path d='M22 20h20M22 25h20M22 30h13' stroke='#e2a3a0' stroke-width='2' stroke-linecap='round'/></g><rect x='10' y='24' width='44' height='29' rx='5' fill='url(#lvg)' stroke='#a9460f' stroke-width='3.2'/><path d='M12 51 L32 36 L52 51' fill='none' stroke='#d98a2b' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'/><path class='flc' d='M11 26 L32 42 L53 26' fill='url(#lvf)' stroke='#a9460f' stroke-width='3' stroke-linejoin='round'/><path class='seal' d='M32 46.5c-3.2-2.3-5.2-4.1-5.2-6.2 0-1.6 1.2-2.8 2.7-2.8 1 0 1.9.5 2.5 1.3.6-.8 1.5-1.3 2.5-1.3 1.5 0 2.7 1.2 2.7 2.8 0 2.1-2 3.9-5.2 6.2z' fill='#f0607a' stroke='#a9460f' stroke-width='1.4'/><ellipse cx='19' cy='31' rx='3' ry='1.6' fill='#fff' opacity='.7'/></svg>
+<h3 data-i="c4h">Письмо</h3>
+<p id="lTxt" data-i="lTxt">В последний день каждого месяца здесь будет появляться ещё одна вещь.</p>
+<div id="lBox" hidden>
+<p data-i="c4p">ИИ-помощник может прочитать твои ответы и написать письмо о прошедшем месяце. В последний день года здесь появится и письмо обо всём годе.</p>
+<label class="fl2" for="lSel" data-i="lSelL">О чём письмо</label>
+<select id="lSel"></select>
+<ol class="steps" style="margin-top:14px" data-i="steps">
+<li>Нажми кнопку ниже. Скопируется просьба написать письмо вместе с ответами.</li>
+<li>Открой любой ИИ-чат, например <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> или <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a>, вставь текст и отправь.</li>
+<li>Скопируй письмо из чата и вставь его в поле внизу. Оно сохранится в книге года.</li>
+</ol>
+<button class="btn" id="bPrompt" type="button" data-i="bPrompt">Скопировать запрос для ИИ</button>
+<p class="fine" data-i="fine">Ответы увидит только тот чат, в который ты их вставишь. Без этого шага они не покидают твоё устройство.</p>
+<label class="vh" for="lTa" id="lLab">Письмо</label>
+<textarea id="lTa" placeholder="Вставь сюда письмо из чата" data-ia="placeholder:lTaP"></textarea>
+</div>
+<div class="msg" id="lMsg" role="status"></div>
+</div>
 <div class="card">
 <h3 data-i="c1h">Забрать с собой</h3>
 <p data-i="c1p">Все ответы года одним текстом, по месяцам и дням.</p>
@@ -296,25 +339,6 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <input type="time" id="rTime" value="21:00">
 <button class="btn alt" id="bIcs" type="button" data-i="bIcs">Скачать напоминание</button>
 <div class="msg" id="rMsg" role="status"></div>
-</div>
-<div class="card">
-<h3 data-i="c4h">Письмо</h3>
-<p id="lTxt" data-i="lTxt">В последний день каждого месяца здесь будет появляться ещё одна вещь.</p>
-<div id="lBox" hidden>
-<p data-i="c4p">ИИ-помощник может прочитать твои ответы и написать письмо о прошедшем месяце. В последний день года здесь появится и письмо обо всём годе.</p>
-<label class="fl2" for="lSel" data-i="lSelL">О чём письмо</label>
-<select id="lSel"></select>
-<ol class="steps" style="margin-top:14px" data-i="steps">
-<li>Нажми кнопку ниже. Скопируется просьба написать письмо вместе с ответами.</li>
-<li>Открой любой ИИ-чат, например <a href="https://claude.ai" target="_blank" rel="noopener">claude.ai</a> или <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a>, вставь текст и отправь.</li>
-<li>Скопируй письмо из чата и вставь его в поле внизу. Оно сохранится в книге года.</li>
-</ol>
-<button class="btn" id="bPrompt" type="button" data-i="bPrompt">Скопировать запрос для ИИ</button>
-<p class="fine" data-i="fine">Ответы увидит только тот чат, в который ты их вставишь. Без этого шага они не покидают твоё устройство.</p>
-<label class="vh" for="lTa" id="lLab">Письмо</label>
-<textarea id="lTa" placeholder="Вставь сюда письмо из чата" data-ia="placeholder:lTaP"></textarea>
-</div>
-<div class="msg" id="lMsg" role="status"></div>
 </div>
 </aside>
 </section>
@@ -693,7 +717,10 @@ function renderBook(){
 }
 function renderBookView(){
  const ms=bookMonths(),box=$('ents');if(!ms.includes(BM))BM=ms.includes(VM)?VM:ms[ms.length-1];
+ /* The chips are rebuilt: keep the keyboard focus on the same month (Б-26, a save in this or another tab redraws the book). */
+ const ae=document.activeElement,fm=ae&&ae.closest&&ae.closest('#bChips')?ae.dataset.m:null;
  $('bChips').innerHTML=ms.map(m=>`<button type="button" data-m="${m}" aria-pressed="${m===BM}">${MONS[m-1]}<small>${items(m).length}</small></button>`).join('');
+ if(fm!=null){const b=$('bChips').querySelector(`button[data-m="${fm}"]`)||$('bChips').querySelector('button[aria-pressed="true"]');(b||$('bkT')).focus({preventScroll:true})}
  box.textContent='';
  const yl=(st.letters.year||'').trim();if(yl)box.appendChild(letterBox(S.letterYear,yl));
  if(!BM)return;
@@ -705,7 +732,10 @@ function renderBookView(){
 /* The book opens as its own window, so the page doesn't turn into an endless scroll. */
 const bveil=$('bveil');
 function openBook(){if($('bOpen').disabled)return;BM=0;renderBookView();bveil.classList.add('on');pageInert(bveil);document.body.style.overflow='hidden';$('bsheet').scrollTop=0;$('bkT').focus({preventScroll:true})}
-function closeBook(){bveil.classList.remove('on');pageInert(null);document.body.style.overflow='';$('bOpen').focus({preventScroll:true})}
+/* When the last answer was erased (in another tab) the book closes and «Открыть книгу» is disabled, so the focus goes to the note
+   under it, which says why, or to the heading of the block, and not to the page body (bug list Б-30). */
+function closeBook(){bveil.classList.remove('on');pageInert(null);document.body.style.overflow='';const bo=$('bOpen'),bn=$('bNote');
+ const f=!bo.disabled?bo:bn.textContent.trim()?bn:bo.closest('.book').querySelector('h2');if(f!==bo)f.tabIndex=-1;f.focus({preventScroll:true})}
 $('bOpen').addEventListener('click',openBook);$('bClose').addEventListener('click',closeBook);bveil.addEventListener('click',e=>{if(e.target===bveil)closeBook()});
 $('bChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;BM=+b.dataset.m;renderBookView();$('bsheet').scrollTop=0});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bveil.classList.contains('on'))closeBook()});
@@ -735,6 +765,7 @@ let LSEL='';
 function letterOpts(){const o=[];for(let m=1;m<=12;m++)if(VY<CY||(!PRE&&TODAY>=K(VY,m,dim(VY,m))))o.push(String(m));if(VY<CY||(!PRE&&TODAY>=K(VY,12,31)))o.push('year');return o}
 function renderLetter(){
  const o=letterOpts(),box=$('lBox');
+ $('lCard').classList.toggle('ready',!!o.length);
  if(!o.length){$('lTxt').hidden=false;box.hidden=true;return}
  $('lTxt').hidden=true;box.hidden=false;
  if(!o.includes(LSEL))LSEL=o[o.length-1];

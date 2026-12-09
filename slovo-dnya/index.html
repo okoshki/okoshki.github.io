@@ -415,6 +415,17 @@ body.th-neon .cov svg.sunset{width:86%;margin:calc(var(--W)*.03) 0 calc(var(--W)
 </style>
 </head>
 <body>
+<script>/* Typography (Б-20, Dasha 8.12): a one- or two-letter word or a number never ends a line — it is glued to the next
+   word with a non-breaking space. Runs on every text the page shows, as it appears, except fields people type into. */
+(()=>{const RX=/(^|[\s («"])([а-яёa-z]{1,2}|\d+) /giu,nb=s=>{let t=s;for(let i=0;i<2;i++)t=t.replace(RX,'$1$2 ');return t};
+const SKIP='script,style,textarea,input,select,option,[contenteditable],code,pre,[data-nonb]';
+/* a number or short word in its own tag (<b>0</b> of 365): the space that follows it sits in the next text node (Б-21) */
+const TAIL=/(^|[\s\u00a0(«"])([а-яёa-z]{1,2}|\d+)$/iu,lead=t=>{if(!t||t.nodeType!==3||t.data[0]!==' ')return;const e=t.previousSibling;if(!e||e.nodeType!==1||e.closest(SKIP))return;if(TAIL.test(e.textContent||''))t.data='\u00a0'+t.data.slice(1)};
+const fix=n=>{if(!n)return;if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(SKIP))return;const v=nb(n.data);if(v!==n.data)n.data=v;lead(n);lead(p.nextSibling)}
+ else if(n.nodeType===1){if(n.closest(SKIP))return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);const a=[];let t;while(t=w.nextNode())a.push(t);a.forEach(fix)}};
+window.NB=fix;
+const go=()=>{fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})();</script>
 <div class="scene" id="scene"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <filter id="glow" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -631,7 +642,7 @@ function pageHTML(p,withFav=true){
   <div class="light"></div><div class="shade"></div><div class="cpmsg" role="status"></div>`;
 }
 function setVars(el,p){const c=look(p);el.style.setProperty('--paper',c.paper);el.style.setProperty('--key',c.key);el.style.setProperty('--ink',c.ink);el.classList.toggle('ruled',c.grid);el.classList.toggle('glow',!!c.glow);el.classList.toggle('cover',!!p.cover)}
-function fitKey(el){const k=el.querySelector('.key');if(!k)return;const top=Math.min(70,el.clientWidth*.2),max=el.clientWidth-40,lo=Math.max(16,Math.min(24,el.clientWidth*.105));let s=top;
+function fitKey(el){if(window.NB)NB(el);const k=el.querySelector('.key');if(!k)return;const top=Math.min(70,el.clientWidth*.2),max=el.clientWidth-40,lo=Math.max(16,Math.min(24,el.clientWidth*.105));let s=top;
   k.style.whiteSpace='nowrap';k.style.letterSpacing='';k.style.lineHeight='';k.style.fontSize=s+'px';
   while(k.scrollWidth>max&&s>lo){s-=1;k.style.fontSize=s+'px'}
   if(s<40){k.style.letterSpacing='1px';while(k.scrollWidth>max*.98&&s<top){s+=1;k.style.fontSize=s+'px'}while(k.scrollWidth>max&&s>lo){s-=1;k.style.fontSize=s+'px'}}
@@ -650,9 +661,13 @@ function fitKey(el){const k=el.querySelector('.key');if(!k)return;const top=Math
     d.style.fontSize='';d.style.letterSpacing='';d.style.flexWrap='';d.style.rowGap='';if(n)n.style.fontSize='';if(sep)sep.style.display='';
     const room=el.clientWidth-24,gap=()=>parseFloat(getComputedStyle(d).columnGap)||0,wd=x=>x.getBoundingClientRect().width;
     const one=()=>kids.reduce((a,x)=>a+wd(x),0)+(sep?wd(sep)+gap()*3:gap()*2),two=()=>Math.max(wd(kids[0])+gap()+wd(kids[1]),wd(kids[2]));
+    {const f=parseFloat(getComputedStyle(d).fontSize);if(f<10){const nf=n?parseFloat(getComputedStyle(n).fontSize):0;d.style.fontSize='10px';if(n)n.style.fontSize=nf*10/f+'px'}}
+    /* the date is never smaller than 10 px in any style, even when it fits without fitting (Стекло on short phones, bug list Б-36) */
     if(kids.length===3&&one()>room){const f0=parseFloat(getComputedStyle(d).fontSize),n0=n?parseFloat(getComputedStyle(n).fontSize):0,set=k=>{d.style.fontSize=f0*k+'px';if(n)n.style.fontSize=n0*k+'px'};
-      d.style.letterSpacing='0';let k=1;while(one()>room&&f0*k>10){k-=.02;set(k)}
-      if(one()>room){d.style.flexWrap='wrap';d.style.rowGap='.3em';if(sep)sep.style.display='none';k=1;set(k);while(two()>room&&f0*k>10){k-=.02;set(k)}}}}}
+      d.style.letterSpacing='0';let k=1;const floor=()=>{if(f0*k<10){k=10/f0;set(k)}};/* never smaller than 10 px once the date is being fitted: the last 2 % step may pass it, and in Неон
+      on the narrowest phones the date starts below it (bug list Б-33) */
+      while(one()>room&&f0*k>10){k-=.02;set(k)}floor();
+      if(one()>room){d.style.flexWrap='wrap';d.style.rowGap='.3em';if(sep)sep.style.display='none';k=1;set(k);while(two()>room&&f0*k>10){k-=.02;set(k)}floor()}}}}
 /* The phrase as it reads on the sheet: beginning, the key word in capitals, the end, one line. No date, no signature, no link. */
 const phraseOf=el=>{const g=q=>{const x=el.querySelector(q);return x?x.textContent:''};return [g('.pre'),g('.key').toLocaleUpperCase(LANG==='en'?'en':'ru'),g('.post')].join(' ').replace(/\s+/g,' ').trim()};
 async function copyText(s){try{await navigator.clipboard.writeText(s);return true}catch(e){
@@ -907,6 +922,11 @@ $('favs').onclick=openFavs;
   document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const open=OV.find(o=>o.classList.contains('on'));if(open)trapTab(open,e)})})();
 $('sheet').addEventListener('click',e=>{const m=e.target.closest('.mini');if(m){openView(+m.dataset.i);return}if(e.target.closest('[data-close]'))$('sheet').classList.remove('on')});
 $('view').addEventListener('click',e=>{if(e.target.closest('[data-vclose]')){$('view').classList.remove('on');openFavs()}});
+/* Escape closes the topmost of them with its own close button: a sheet opened from «Избранное» goes back to «Избранное», then
+   «Избранное» or the style picker closes and the focus returns to the button that opened it (bug list Б-28, as in Год с собой). */
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const on=id=>$(id).classList.contains('on');
+  const b=on('view')?$('view').querySelector('button[data-vclose]'):on('sheet')?$('sheet').querySelector('button[data-close]'):on('tsheet')?$('tsheet').querySelector('button[data-tclose]'):null;
+  if(b){e.preventDefault();b.click()}});
 $('unfav').onclick=()=>{toggleFav(viewing);$('unfav').textContent=fav.has(viewing)?t('unfav'):t('refav');
   const fb=page&&idx===viewing&&page.querySelector('.fav');if(fb)fb.classList.toggle('on',fav.has(viewing))};
 updFavCount();

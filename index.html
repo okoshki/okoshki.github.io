@@ -54,12 +54,13 @@ html[lang=en] .pic.slovo{background-image:url(slovo-card-en.jpg?v=1)}
 .cal h2{font-size:clamp(30px,3.6vw,38px)}
 .cal p{margin:0;color:var(--mut)}
 .mine{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--ink);text-wrap:balance}
-.mine:empty{display:none}
+.mine:empty{display:none}.mine.hint{color:var(--mut);font-style:italic}.mine:empty+.go{margin-top:auto}
+.mine .mh{display:block}.mine .ml{list-style:none;margin:4px 0 0;padding:0}.mine .ml li{position:relative;padding-left:1.1em}.mine .ml li::before{content:'•';position:absolute;left:.2em;color:var(--acc)}
 .go{font-weight:600;color:var(--acc)}
 .soon{margin-top:clamp(44px,6vw,72px)}
 .soon h2{font-size:clamp(28px,4vw,38px)}
 .soon>p{color:var(--mut);margin:8px 0 0}
-.next{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:20px}
+.next{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
 .idea{border-radius:18px;padding:20px;background:#181026;box-shadow:inset 0 0 0 1.5px var(--line);border:1.5px dashed transparent}
 .idea .n{font:400 15px "Golos Text",sans-serif;color:var(--mut);margin-bottom:8px}
 .idea h3{font-size:24px;margin-bottom:8px}
@@ -104,7 +105,7 @@ footer b{color:var(--ink);font-weight:600}
 .qr{width:92px;height:92px;flex:none;border-radius:8px;background:#fff}
 .pay .cp{margin-top:auto}
 .cp{font:600 12.5px/1 inherit;color:var(--ink);background:none;border:0;box-shadow:inset 0 0 0 1px rgba(255,240,250,.3);border-radius:99px;padding:5px 10px;cursor:pointer}
-@media(max-width:1100px){.next{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 @media(max-width:860px){.live{grid-template-columns:minmax(0,1fr)}.next{grid-template-columns:minmax(0,1fr)}footer{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.cal{transition:none}}
 </style>
@@ -131,7 +132,7 @@ footer b{color:var(--ink);font-weight:600}
 <div class="body">
 <div class="meta"><span class="chip" id="sGod">Старт 1 января 2027</span><span data-t="gM">365 окон, весь год</span></div>
 <h2 data-t="gH">Год с собой</h2>
-<p data-t="gP">Вопросы к себе на целый год. В будни короткие окна на пару минут, по воскресеньям побольше, у каждого месяца своя тема.</p>
+<p data-t="gP">Вопросы к себе на целый год. Окна по будням короткие, на пару минут, а воскресные побольше. У каждого месяца своя тема.</p>
 <div class="mine" id="mGod"></div>
 <span class="go" data-t="open">Открыть календарь →</span>
 </div>
@@ -155,7 +156,7 @@ footer b{color:var(--ink);font-weight:600}
 <div class="idea"><div class="n"><span data-t="mSat">Со 2 января</span> · <span data-t="n52">52 окна</span></div><h3 data-t="stH">Офлайн-субботы</h3><p data-t="stP">Каждую субботу 2027 года выключить интернет на телефоне и компьютере, а вечером ответить на несколько вопросов о том, как прошёл день. Всё, что захочется найти в интернете, можно записать в список на воскресенье.</p></div>
 <div class="idea"><div class="n"><span data-t="mJan">В январе</span> · <span data-t="n25">25 окон</span></div><h3 data-t="hbH">Одна привычка</h3><p data-t="hbP">Привить одну новую привычку. Каждое утро короткое послание и задание, которое помогает сделать её сегодня. С опорой на «Атомные привычки» и не только.</p></div>
 <div class="idea"><div class="n"><span data-t="mJan">В январе</span> · <span data-t="n25">25 окон</span></div><h3 data-t="nwH">Что-то новое</h3><p data-t="nwP">Каждый день маленький новый опыт без денежных затрат и без лишнего общения: подойдёт интровертам и тем, кому тревожно среди людей.</p></div>
-<div class="idea"><div class="n"><span data-t="mFeb">В феврале</span> · <span data-t="n25">25 окон</span></div><h3 data-t="crH">Креативность</h3><p data-t="crP">Творчество в широком смысле: делать привычные вещи по-новому и выходить за рамки своих шаблонов. С опорой на исследования, всё можно делать в одиночку.</p></div></div>
+<div class="idea"><div class="n"><span data-t="mFeb">В феврале</span> · <span data-t="n25">25 окон</span></div><h3 data-t="crH">Креативность</h3><p data-t="crP">Творчество в широком смысле: делать привычные вещи по-новому и выходить за рамки своих шаблонов. Задания опираются на исследования, и все их можно выполнить в одиночку.</p></div></div>
 </section>
 
 <footer>
@@ -283,18 +284,28 @@ const EN={h1:'Calendars for\u00a0reflection',
 const RU={};document.querySelectorAll('[data-t]').forEach(el=>{RU[el.dataset.t]=el.innerHTML});RU.cals='Календари';RU.title=document.title;
 const qs=new URLSearchParams(location.search).get('lang');
 let LANG=qs==='ru'||qs==='en'?qs:(()=>{try{const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return (navigator.languages||[navigator.language||'']).some(l=>/^ru/i.test(l))?'ru':'en'})();
+/* Progress under a card: a heading line and a short list (Б-25, Dasha 8.12): what is opened, and what is waiting for an answer. */
+function prog(id,head,rows,hint){const el=document.getElementById(id);el.textContent='';el.classList.toggle('hint',!head&&!!hint);if(!head){if(hint)el.textContent=nb(hint);return}const h=document.createElement('span');h.className='mh';h.textContent=nb(head);
+ const ul=document.createElement('ul');ul.className='ml';rows.forEach(r=>{const li=document.createElement('li');li.textContent=nb(r);ul.appendChild(li)});el.append(h,ul)}
 function statusText(){const en=LANG==='en';
- document.getElementById('sItogi').textContent=M===11?(en?'Running now':'Идёт сейчас'):M===0?(en?'You can still finish it':'Можно дописать'):(en?'Every December':'Каждый декабрь');
- document.getElementById('mItogi').textContent=nb(it.o?(en?`Your ${iy} review: ${it.o} of 31 windows opened, ${it.a} with answers.`:`Твои итоги ${iy}: открыто\u00a0${it.o} ${plural(it.o,'окно','окна','окон')} из 31, с ответами ${it.a}.`):'');
- document.getElementById('sGod').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):(en?'Running all year':'Идёт весь год');
- document.getElementById('sSlovo').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):Y===2027?(en?'Running all year':'Идёт весь год'):(en?'2027':'2027');
- {const n=(()=>{try{return (JSON.parse(localStorage.getItem('slovo-2027-fav'))||[]).length}catch(e){return 0}})();document.getElementById('mSlovo').textContent=nb(n?(en?`${n} ${n===1?'sheet':'sheets'} in your favorites.`:`В избранном ${n} ${plural(n,'листок','листка','листков')}.`):'')}
- document.getElementById('mGod').textContent=nb(gs.o?(en?`Your ${Math.max(Y,2027)}: ${gs.o} ${gs.o===1?'window':'windows'} opened, ${gs.a} with answers.`:`Твой ${Math.max(Y,2027)}: открыто\u00a0${gs.o} ${plural(gs.o,'окно','окна','окон')}, с ответами ${gs.a}.`):'');
+ /* «ждут ответа»: windows whose day has already come (opened or not) minus those with an answer (Dasha, 8.12). */
+ /* The card never ends in an empty space (Dasha, 9.12): while a calendar runs, its progress block shows even at zero (Итоги in December and January,
+    Год с собой from 2027); before the start or out of season a short italic hint takes its place. */
+ const td=now.getDate(),dl=Math.round((Date.UTC(2027,0,1)-Date.UTC(Y,M,td))/864e5);
+ const days=n=>en?`${n} ${n===1?'day':'days'}`:`${n} ${plural(n,'день','дня','дней')}`;
+ const iw=Math.max(0,(M===11?Math.min(now.getDate(),31):M===0?31:0)-it.a);
+ const gy=Math.max(Y,2027),gw=Math.max(0,(Y<gy?0:Math.min(new Date(gy,1,29).getMonth()===1?366:365,/* leap years have 366 windows (bug list Б-34) */Math.floor((Date.UTC(Y,M,now.getDate())-Date.UTC(gy,0,1))/864e5)+1))-gs.a);
+ document.getElementById('sItogi').textContent=M===11?(en?'Running now':'Идёт сейчас'):M===0?(en?'Open until January 31':'Открыто до 31 января'):(en?'Every December':'Каждый декабрь');
+ prog('mItogi',(M===11||M===0||it.o)&&(en?`Your ${iy} review:`:`Твои итоги ${iy}:`),en?[`${it.o} of 31 windows opened`,iw?`${iw} waiting for an answer`:'all answered so far']:[`открыто ${it.o} ${plural(it.o,'окно','окна','окон')} из 31`,iw?`${iw===1?'ждёт':'ждут'} ответа: ${iw}`:'на все есть ответы'],en?'The next review opens on December 1':'Следующие итоги откроются 1 декабря');
+ document.getElementById('sGod').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):(en?`All of ${Y}`:`Весь ${Y}-й год`);
+ document.getElementById('sSlovo').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):Y===2027?(en?'All of 2027':'Весь 2027-й год'):(en?'2027':'2027');
+ {const n=(()=>{try{return (JSON.parse(localStorage.getItem('slovo-2027-fav'))||[]).length}catch(e){return 0}})();const ms=document.getElementById('mSlovo');const tx=n?(en?`${n} ${n===1?'sheet':'sheets'} in your favorites.`:`В избранном ${n} ${plural(n,'листок','листка','листков')}.`):Y<2027?(dl===1?(en?'The first page tomorrow':'Первый листок завтра'):(en?`${days(dl)} to the first page`:`До первого листка ${days(dl)}`)):Y===2027?(en?'Tap the heart on a page to keep it in your favorites':'Сердечко на листке сохраняет его в избранное'):'';/* after 2027 there are no pages left to save, so no hint (bug list Б-35) */ms.classList.toggle('hint',!n&&!!tx);ms.textContent=tx?nb(tx):''}
+ prog('mGod',(Y>=2027||gs.o)&&(en?`Your ${gy}:`:`Твой ${gy}:`),en?[`${gs.o} ${gs.o===1?'window':'windows'} opened`,gw?`${gw} waiting for an answer`:'all answered so far']:[`открыто ${gs.o} ${plural(gs.o,'окно','окна','окон')}`,gw?`${gw===1?'ждёт':'ждут'} ответа: ${gw}`:'на все есть ответы'],dl===1?(en?'Starts tomorrow':'Старт завтра'):(en?`${days(dl)} to go`:`До старта ${days(dl)}`));
 }
 function applyLang(){const D=LANG==='en'?EN:RU;
  document.documentElement.lang=LANG;document.title=D.title;
  document.querySelectorAll('[data-t]').forEach(el=>{el.innerHTML=D[el.dataset.t]});
- document.querySelectorAll('.lead,.cal p,.meta span,.soon>p,.idea p,.idea h3,footer p,footer li,footer h3,footer h4,.ct-links span').forEach(el=>{if(el.closest('.pay'))return;
+ document.querySelectorAll('.lead,.cal p,.meta span,.soon>p,.idea p,.idea h3,.idea .n span,footer p,footer li,footer h3,footer h4,.ct-links span').forEach(el=>{if(el.closest('.pay'))return;
   const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())t.data=nb(t.data,!t.nextSibling&&t.parentNode===el)});
  document.querySelector('[data-ta="cals"]').setAttribute('aria-label',D.cals);
  document.getElementById('aGod').setAttribute('href',LANG==='en'?'god-s-soboy/?lang=en':'god-s-soboy/?lang=ru');

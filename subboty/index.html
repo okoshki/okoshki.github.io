@@ -258,6 +258,17 @@ textarea{min-height:120px;resize:vertical}
 </style>
 </head>
 <body>
+<script>/* Typography (Б-20, Dasha 8.12): a one- or two-letter word or a number never ends a line — it is glued to the next
+   word with a non-breaking space. Runs on every text the page shows, as it appears, except fields people type into. */
+(()=>{const RX=/(^|[\s («"])([а-яёa-z]{1,2}|\d+) /giu,nb=s=>{let t=s;for(let i=0;i<2;i++)t=t.replace(RX,'$1$2 ');return t};
+const SKIP='script,style,textarea,input,select,option,[contenteditable],code,pre,[data-nonb]';
+/* a number or short word in its own tag (<b>0</b> of 365): the space that follows it sits in the next text node (Б-21) */
+const TAIL=/(^|[\s\u00a0(«"])([а-яёa-z]{1,2}|\d+)$/iu,lead=t=>{if(!t||t.nodeType!==3||t.data[0]!==' ')return;const e=t.previousSibling;if(!e||e.nodeType!==1||e.closest(SKIP))return;if(TAIL.test(e.textContent||''))t.data='\u00a0'+t.data.slice(1)};
+const fix=n=>{if(!n)return;if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(SKIP))return;const v=nb(n.data);if(v!==n.data)n.data=v;lead(n);lead(p.nextSibling)}
+ else if(n.nodeType===1){if(n.closest(SKIP))return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);const a=[];let t;while(t=w.nextNode())a.push(t);a.forEach(fix)}};
+window.NB=fix;
+const go=()=>{fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})();</script>
 <div class="wrap"><main class="app" id="app" aria-live="polite"></main></div>
 
 <script>
@@ -537,7 +548,8 @@ function flowView(i) {
     <div class="nav"><button class="btn ghost" data-act="back">${T.back}</button><button class="btn" data-act="env">${T.envBtn}</button></div></section>`;
   // once taken out, the envelope turns into a letter that carries the bonus question, so it's clear where the question came from
   if (q.sur) return `<section class="pocket" data-focus>${dots}<div class="letter"><small>${T.fromEnv} · ${fno(i)}</small><div class="q">${esc(q.q)}</div></div>${body}${nav}</section>`;
-  return `<section class="card log" data-focus>${dots}<div class="lbl">${T.logL} · ${esc(q.l)}</div><div class="q">${esc(q.q)}</div>${body}${nav}</section>`;
+  // the day rating card is signed with the flight number, not «Суббота»: it is always Saturday anyway (Б-24, Dasha 8.12)
+  return `<section class="card log" data-focus>${dots}<div class="lbl">${T.logL} · ${q.rate ? fno(i) : esc(q.l)}</div><div class="q">${esc(q.q)}</div>${body}${nav}</section>`;
 }
 // The logbook summary: the regular answers and the rating, then the envelope's bonus question as a small airmail letter of its own (Dasha, 7.12).
 function journal(i) {
