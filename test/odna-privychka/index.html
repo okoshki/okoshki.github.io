@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<script>
+/* TEST STAND: the calendar thinks today is 1 January 2027 on 7 December 2026, the 2nd on the 8th, and so on, and stops at the end of January; a day set with the panel at the bottom runs on from that day.
+   Its answers live under 'test:' keys, apart from the real calendar's. Placeholder content only. */
+(()=>{const D=Date,SK='test:privychka-stand-day',RG=Storage.prototype.getItem,RS=Storage.prototype.setItem;let BASE=null,V0=null;
+try{V0=RG.call(localStorage,SK);const m=V0&&V0.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d))?$/);if(m)BASE=new D(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0)).getTime()}catch(e){}
+const T0=D.now(),OFF=Math.round((new D(2027,0,1)-new D(2026,11,7))/864e5)*864e5,END=new D(2027,1,1).getTime()-6e4,now=()=>BASE!=null?BASE+(D.now()-T0):Math.min(D.now()+OFF,END);
+if(BASE!=null)addEventListener('pagehide',()=>{try{if(RG.call(localStorage,SK)!==V0)return;const d=new D(now()),p=n=>String(n).padStart(2,'0');RS.call(localStorage,SK,`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`)}catch(e){}});
+function F(...a){if(!new.target)return new D(now()).toString();return a.length?new D(...a):new D(now())}
+F.prototype=D.prototype;F.now=now;F.UTC=D.UTC;F.parse=D.parse;Object.setPrototypeOf(F,D);window.Date=F;
+const P='test:',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
+S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
+const td=Object.getOwnPropertyDescriptor(Document.prototype,'title');Object.defineProperty(document,'title',{configurable:true,get(){return td.get.call(this)},set(v){v=String(v).replace(/ · (тест|test)$/,'');td.set.call(this,v+(/[а-яё]/i.test(v)?' · тест':' · test'))}});
+const kk=S.key,ld=Object.getOwnPropertyDescriptor(S,'length'),own=t=>{const o=[];for(let i=0,n=ld.get.call(t);i<n;i++){const k=kk.call(t,i);if(k&&k.startsWith(P))o.push(k.slice(P.length))}return o};
+S.key=function(i){const o=own(this);return i>=0&&i<o.length?o[i]:null};Object.defineProperty(S,'length',{configurable:true,enumerable:true,get(){return own(this).length}});
+S.clear=function(){for(const k of own(this))r.call(this,P+k)};
+const kd=Object.getOwnPropertyDescriptor(StorageEvent.prototype,'key');Object.defineProperty(StorageEvent.prototype,'key',{configurable:true,get(){const k=kd.get.call(this);return k==null?k:k.startsWith(P)?k.slice(P.length):'real:'+k}});
+addEventListener('DOMContentLoaded',()=>{const K='privychka-stand-day',p2=n=>String(n).padStart(2,'0'),cur=new Date();
+const L={ru:{h:'Тестовый стенд · заглушки',a:'Панель тестового стенда',d:'+1 день',r:'Сначала',wd:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],mo:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],f:(w,d,M,y,t)=>`${w}, ${d} ${M} ${y} · ${t}`},
+ en:{h:'Test stand · placeholders',a:'Test stand panel',d:'+1 day',r:'Start over',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mo:['January','February','March','April','May','June','July','August','September','October','November','December'],f:(w,d,M,y,t)=>`${w}, ${M} ${d}, ${y} · ${t}`}};
+const iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const go=d=>{try{localStorage.setItem(K,iso(d))}catch(e){}location.reload()};
+const el=document.createElement('div');el.id='pStand';el.setAttribute('role','region');
+el.innerHTML='<span class="ps-now"><b id="pHead"></b> · <span id="pNow"></span></span><button type="button" id="pDay"></button><button type="button" id="pReset"></button>';
+const st=document.createElement('style');st.textContent='#pStand{position:fixed;left:0;right:0;bottom:0;z-index:7;background:rgba(10,8,20,.96);border-top:2px solid #ffd84d;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font:13px/1.3 system-ui,sans-serif;color:#f3eefa}#pStand .ps-now{flex-basis:100%;text-align:center}#pStand b{color:#ffd84d;font-weight:600}#pStand button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;border-radius:10px;padding:5px 12px;font:inherit;min-height:36px}';
+document.head.appendChild(st);document.body.appendChild(el);
+const pad=()=>{document.body.style.paddingBottom=(el.offsetHeight+12)+'px'};
+const draw=()=>{const T=L[document.documentElement.lang==='en'?'en':'ru'];el.setAttribute('aria-label',T.a);el.querySelector('#pHead').textContent=T.h;
+ el.querySelector('#pNow').textContent=T.f(T.wd[cur.getDay()],cur.getDate(),T.mo[cur.getMonth()],cur.getFullYear(),`${p2(cur.getHours())}:${p2(cur.getMinutes())}`);
+ el.querySelector('#pDay').textContent=T.d;el.querySelector('#pReset').textContent=T.r;pad()};
+draw();new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});addEventListener('resize',pad);
+el.querySelector('#pDay').onclick=()=>go(new Date(cur.getTime()+864e5));
+el.querySelector('#pReset').onclick=()=>{try{localStorage.clear()}catch(e){}go(new Date(2027,0,1,12,0))};
+});
+})();
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Одна привычка · тест</title>
+<meta name="description" content="Календарь на одну привычку: 25 окон по утрам и одна отметка вечером. Начать можно в любой день с 1 января.">
+<meta name="theme-color" content="#f1ede4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:'Zen Antique Soft';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/zen-antique-soft-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Zen Antique Soft';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/zen-antique-soft-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Zen Kurenaido';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/zen-kurenaido-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Zen Kurenaido';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/zen-kurenaido-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Zen Kaku Gothic New';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/zen-kaku-gothic-new-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Zen Kaku Gothic New';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/zen-kaku-gothic-new-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Zen Kaku Gothic New';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/zen-kaku-gothic-new-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Zen Kaku Gothic New';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/zen-kaku-gothic-new-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-weight:300;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-cyrillic-300-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Cormorant Garamond';font-weight:300;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-weight:400;font-style:italic;font-display:swap;src:url(fonts/cormorant-garamond-cyrillic-400-italic.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Cormorant Garamond';font-weight:400;font-style:italic;font-display:swap;src:url(fonts/cormorant-garamond-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/manrope-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/manrope-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/manrope-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Press Start 2P';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/press-start-2p-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Press Start 2P';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/press-start-2p-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Rubik';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/rubik-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Rubik';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/rubik-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Rubik';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/rubik-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Rubik';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/rubik-latin-500-normal.woff2) format('woff2')}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--fb);transition:background .4s}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.col{max-width:480px;margin:0 auto;padding-bottom:48px}
+/* themes: the start screen and the three designs, each with its own fonts and colours */
+body{--bg:#eef3f1;--ink:#20322f;--mut:#5f7471;--acc:#2a9d8f;--acc2:#e9f6f3;--card:#ffffff;--line:#d6e3df;--fh:'Cormorant Garamond',Georgia,serif;--fhw:300;--fb:Manrope,system-ui,sans-serif;--note:'Cormorant Garamond',serif;--onacc:#fff}
+body[data-t=camellia]{--bg:#f1ede4;--ink:#2b2e26;--mut:#7c7a6c;--acc:#4f7a42;--acc2:#efebe0;--card:#fbf9f3;--line:#e1dccd;--fh:'Zen Antique Soft',serif;--fhw:400;--fb:'Zen Kaku Gothic New',system-ui,sans-serif;--note:'Zen Kurenaido',sans-serif;--onacc:#f6f9ef}
+body[data-t=crystal]{--bg:#061215;--ink:#e8fbf8;--mut:#8fbab5;--acc:#5fd6cb;--acc2:rgba(255,255,255,.06);--card:rgba(150,255,240,.06);--line:rgba(150,240,228,.18);--fh:'Cormorant Garamond',serif;--fhw:300;--fb:Manrope,system-ui,sans-serif;--note:'Cormorant Garamond',serif;--onacc:#05302d}
+body[data-t=pet]{--bg:#f3ecff;--ink:#2d2442;--mut:#7c6f99;--acc:#7d5cf0;--acc2:#f2edff;--card:#fff;--line:#e6ddfb;--fh:'Press Start 2P',monospace;--fhw:400;--fb:Rubik,system-ui,sans-serif;--note:'Press Start 2P',monospace;--onacc:#fff}
+/* the picture at the top, with the title over it */
+.stage{position:relative;container-type:inline-size;aspect-ratio:390/600;overflow:hidden}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media (min-width:520px){.stage>svg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}}
+.hd{position:absolute;left:5.1cqw;right:5.1cqw;top:4.6cqw}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:max(13px,3.6cqw);color:var(--mut)}
+.top a{color:inherit;text-decoration:none}
+.lng{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.lng button{border:0;background:none;padding:2px 10px;font-size:max(12px,3.3cqw);color:var(--mut);min-height:28px}
+.lng button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+h1{margin:3.5cqw 0 0;font:var(--fhw) 9.6cqw/1.1 var(--fh);color:var(--ink)}
+body[data-t=pet] h1{font-size:5.2cqw;line-height:1.5;color:#3a2d63}
+body[data-t=crystal] h1{font-size:10.8cqw;color:#f2fffd}
+.habit{margin-top:1.8cqw;font-size:max(14px,3.9cqw);color:var(--mut)}
+.habit b{color:var(--ink);font-weight:600}
+body[data-t=pet] .habit b{font-weight:500}
+.note{position:absolute;font:400 max(13px,4.6cqw)/1.2 var(--note);color:var(--acc);pointer-events:none}
+body[data-t=camellia] .note{color:#5d7a4c}
+body[data-t=crystal] .note{font-style:italic;color:#bff5ee;font-size:max(14px,4.9cqw)}
+body[data-t=pet] .note{font-size:max(9px,2.4cqw);color:#5b45c0;text-align:center}
+/* cards */
+.card{margin:14px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+body[data-t=camellia] .card{border:0;box-shadow:0 10px 28px rgba(60,60,40,.12)}
+body[data-t=pet] .card{border:2px solid var(--line);box-shadow:0 10px 30px rgba(90,60,140,.12)}
+body[data-t=crystal] .card{background:linear-gradient(160deg,rgba(150,255,240,.09),rgba(255,255,255,.03));box-shadow:0 20px 40px rgba(0,0,0,.35)}
+.stage+.card{margin-top:-6px;position:relative}
+.k{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--acc);font-weight:700}
+body[data-t=pet] .k{font:400 9px/1.6 'Press Start 2P';letter-spacing:0;color:#e0559a}
+body[data-t=crystal] .k{color:#6fd9cd;font-weight:600}
+.miss{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--acc2);font-size:15px}
+.msg{font:var(--fhw) 22px/1.3 var(--fh);margin:10px 0 6px}
+body[data-t=pet] .msg{font:500 18px/1.35 Rubik}
+body[data-t=crystal] .msg{font-size:25px}
+.task{color:var(--mut);margin:0 0 14px}
+.ev{font-size:14px;color:var(--mut);margin:14px 0 8px}
+.marks{display:flex;gap:8px}
+.marks button{flex:1;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--acc2);font-size:14px;font-weight:600;padding:6px 4px}
+.marks button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+body[data-t=pet] .marks button{border:0;box-shadow:inset 0 -3px 0 #ddd3fa;font-weight:500}
+body[data-t=pet] .marks button[aria-pressed=true]{box-shadow:inset 0 -3px 0 #5b3cd0}
+body[data-t=crystal] .marks button[aria-pressed=true]{background:linear-gradient(180deg,#8ff0e4,#3cb8ad)}
+.after{margin:10px 0 0;font-size:14px;color:var(--mut)}
+.mini{font-size:14px;color:var(--mut);margin-top:12px}
+.mini b{color:var(--ink);font-weight:600}
+.lnk{border:0;background:none;padding:0;color:var(--acc);text-decoration:underline;text-underline-offset:3px;font-size:14px}
+/* the 25 days */
+.strip{display:grid;grid-template-columns:repeat(25,1fr);gap:3px;margin:6px 0 8px}
+.strip i{aspect-ratio:1;border-radius:3px;background:var(--acc2);border:1px solid var(--line)}
+.strip i.d{background:var(--acc);border-color:var(--acc)}
+.strip i.m{background:color-mix(in srgb,var(--acc) 45%,var(--card));border-color:transparent}
+.strip i.x{background:color-mix(in srgb,#e0559a 22%,var(--card));border-color:transparent}
+.strip i.t{border:2px solid var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}
+.legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
+h2{font:var(--fhw) 22px/1.25 var(--fh);margin:0 0 10px}
+body[data-t=pet] h2{font-size:12px;line-height:1.6}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.list li span{flex:1}
+.list li button{border:0;background:none;color:var(--mut);font-size:20px;line-height:1;min-width:32px;min-height:32px}
+.add{display:flex;gap:8px;margin-top:10px}
+input[type=text],input[type=time]{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px}
+body[data-t=crystal] input{background:rgba(255,255,255,.05)}
+.btn{border:0;border-radius:14px;background:var(--acc);color:var(--onacc);font-weight:600;padding:10px 16px;min-height:44px;white-space:nowrap}
+.btn.ghost{background:var(--acc2);color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.p{color:var(--mut);font-size:14px;margin:6px 0 0}
+/* start: choose what will grow */
+.lead{margin:8px 0 0;font-size:16px}
+.honest{margin:12px 0 0;font-size:14px;color:var(--mut)}
+label.f{display:block;font-weight:600;margin:16px 0 6px}
+.hint{font-size:13px;color:var(--mut);margin-top:6px}
+.designs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.dz{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:0 0 8px;overflow:hidden;text-align:center;font-weight:600;font-size:14px}
+.dz[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.dz svg{display:block;width:100%;aspect-ratio:390/470}
+.dz small{display:block;font-weight:400;font-size:12px;color:var(--mut);padding:0 6px;margin-top:2px}
+.colors{display:flex;gap:8px;margin-top:10px;align-items:center;font-size:14px;color:var(--mut)}
+.colors button{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.colors button[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc)}
+/* final and collection */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stats div{background:var(--acc2);border-radius:14px;padding:10px;text-align:center;font-size:13px;color:var(--mut)}
+.stats b{display:block;font:var(--fhw) 26px/1.1 var(--fh);color:var(--ink)}
+body[data-t=pet] .stats b{font-size:16px;line-height:1.6}
+.past{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.past div{font-size:12px;color:var(--mut);text-align:center}
+.past svg{display:block;width:100%;aspect-ratio:390/470;border-radius:12px;margin-bottom:4px}
+.past b{display:block;color:var(--ink);font-weight:600;font-size:13px}
+footer{margin:22px 20px 0;font-size:13px;color:var(--mut)}
+#nosave{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;background:#7a1f36;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px}
+.sheet{position:fixed;inset:0;z-index:8;background:rgba(10,10,20,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--card);color:var(--ink);max-width:480px;width:100%;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow:auto}
+body[data-t=crystal] .sheet>div{background:#0b2226}
+.sheet ol{padding-left:20px;margin:8px 0 14px}
+.sheet li{margin:6px 0}
+/* motion: the pet hops and the crystal glitters; still for people who turn motion off */
+.pet-bob{animation:bob 1.6s steps(1) infinite}
+.pet-jump{animation:jump .9s steps(1) infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+@keyframes jump{0%,100%{transform:translateY(0)}33%{transform:translateY(-12px)}66%{transform:translateY(-4px)}}
+.pet-mood{animation:blink 1.4s steps(1) infinite}
+@keyframes blink{50%{opacity:.35}}
+.spark{transform-box:fill-box;transform-origin:center;animation:tw 2.8s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.55)}50%{opacity:1;transform:scale(1.15)}}
+.spec{transform:translateX(var(--tx,0px));transition:transform .25s ease-out}
+.spec2{transform:translateX(calc(var(--tx,0px) * -.6));transition:transform .25s ease-out}
+@media (prefers-reduced-motion:reduce){.pet-bob,.pet-jump,.pet-mood,.spark{animation:none}.spec,.spec2{transition:none}}
+</style>
+</head>
+<body data-t="start">
+<script>/* Typography: a one- or two-letter word or a number never ends a line — it is glued to the next word with a
+   non-breaking space. Runs on every text the page shows, as it appears, except fields people type into. */
+(()=>{const RX=/(^|[\s («"])([а-яёa-z]{1,2}|\d+) /giu,nb=s=>{let t=s;for(let i=0;i<2;i++)t=t.replace(RX,'$1$2 ');return t};
+const SKIP='script,style,textarea,input,select,option,[contenteditable],code,pre,[data-nonb],svg';
+const TAIL=/(^|[\s («"])([а-яёa-z]{1,2}|\d+)$/iu,lead=t=>{if(!t||t.nodeType!==3||t.data[0]!==' ')return;const e=t.previousSibling;if(!e||e.nodeType!==1||e.closest(SKIP))return;if(TAIL.test(e.textContent||''))t.data=' '+t.data.slice(1)};
+const fix=n=>{if(!n)return;if(n.nodeType===3){const p=n.parentElement;if(!p||p.closest(SKIP))return;const v=nb(n.data);if(v!==n.data)n.data=v;lead(n);lead(p.nextSibling)}
+ else if(n.nodeType===1){if(n.closest(SKIP))return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);const a=[];let t;while(t=w.nextNode())a.push(t);a.forEach(fix)}};
+const go=()=>{fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})();</script>
+<div class="col" id="app" aria-live="polite"></div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function el(p,n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+// The three designs of «Одна привычка», drawn into an <svg viewBox="0 0 390 600"> from the day marks.
+// st: marks so far ('d' done, 'm' minimum, 'x' didn't happen), N: the number of the window shown (st.length+1, 26 when all are marked).
+
+function drawCamellia(H,st,N){
+
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const defs=el(H,'defs',{});
+function lg(id,stops,x2='0',y2='1',x1='0',y1='0'){const g=el(defs,'linearGradient',{id,x1,y1,x2,y2});stops.forEach(s=>el(g,'stop',{offset:s[0],'stop-color':s[1],'stop-opacity':s[2]??1}))}
+lg('wall',[['0','#f5f2ea'],['1','#e9e4d6']]);lg('sill',[['0','#fbfaf5'],['1','#ddd8c8']]);
+lg('pot',[['0','#f3ece0'],['.55','#e6dccb'],['1','#cbbfa9']],'1','0');lg('soil',[['0','#5a4330'],['1','#3a2a1d']]);
+lg('leaf',[['0','#9cc977'],['.5','#5f9a48'],['1','#3c6e32']],'0','0','1','1');
+const bl=el(defs,'filter',{id:'bl',x:'-50%',y:'-50%',width:'200%',height:'200%'});el(bl,'feGaussianBlur',{stdDeviation:'7'});
+const bl1=el(defs,'filter',{id:'bl1',x:'-50%',y:'-50%',width:'200%',height:'200%'});el(bl1,'feGaussianBlur',{stdDeviation:'1.2'});
+el(H,'rect',{width:390,height:844,fill:'url(#wall)'});
+const lt=el(H,'g',{opacity:.55,filter:'url(#bl)'});[[200,130],[300,130]].forEach(([x,y])=>{el(lt,'path',{d:`M${x} ${y} l 80 0 l 60 260 l -80 0 Z`,fill:'#fffbe6'})});
+el(H,'rect',{x:0,y:570,width:390,height:36,fill:'url(#sill)'});el(H,'rect',{x:0,y:568,width:390,height:3,fill:'#fff',opacity:.8});
+// pot (speckled ceramic) and saucer
+el(H,'ellipse',{cx:200,cy:574,rx:96,ry:9,fill:'#5a5240',opacity:.22,filter:'url(#bl)'});
+el(H,'ellipse',{cx:195,cy:566,rx:84,ry:9,fill:'#d8cdb9'});
+const potD='M128 470 L 262 470 L 248 562 Q 246 570 236 570 L 154 570 Q 144 570 142 562 Z';
+el(H,'path',{d:potD,fill:'url(#pot)'});
+const cp=el(defs,'clipPath',{id:'potc'});el(cp,'path',{d:potD});const sp=el(H,'g',{'clip-path':'url(#potc)'});
+for(let i=0;i<70;i++)el(sp,'circle',{cx:128+rnd()*134,cy:470+rnd()*100,r:.6+rnd()*1.1,fill:'#8a7a62',opacity:.5});
+el(H,'rect',{x:122,y:462,width:146,height:14,rx:4,fill:'#efe7da'});el(H,'rect',{x:122,y:474,width:146,height:2,fill:'#c9bda7',opacity:.6});
+el(H,'rect',{x:140,y:486,width:10,height:64,rx:5,fill:'#fff',opacity:.35,filter:'url(#bl1)'});
+el(H,'ellipse',{cx:195,cy:466,rx:66,ry:6,fill:'url(#soil)'});
+for(let i=0;i<30;i++)el(H,'circle',{cx:135+rnd()*120,cy:463+rnd()*6,r:.8+rnd()*1.6,fill:['#6b5038','#2e2117','#7a5c40'][i%3]});
+// statuses: done 1, minimum 0.5
+// growth events: each done day = 2 new leaf twigs, minimum = 1; 8 twigs from the start (a young camellia, not a bare stick)
+const ev=[];for(let i=0;i<8;i++)ev.push({day:-1});st.forEach((s,i)=>{const n=s==='d'?2:s==='m'?1:0;for(let j=0;j<n;j++)ev.push({day:i+1})});
+const n=ev.length,lastDay=N-1;
+let s2=21;const r2=()=>{s2=(s2*16807)%2147483647;return s2/2147483647};
+const bx=196,by=466;
+// two stems; nodes climb them, so old leaves stay where they were and new ones appear higher
+const A=[],B=[];ev.forEach((e,k)=>{(k%3===2?B:A).push(k)});
+const stepA=5.6,stepB=5.2,baseA=34,baseB=30;
+const hA=baseA+A.length*stepA+16,hB=baseB+B.length*stepB+10;
+const stemX=(st,h)=>st==='A'?bx+Math.sin(h/60)*4-h*.01:bx+8+h*.22+Math.sin(h/45)*3;
+const stemPath=(st,H)=>{let d='';for(let h=0;h<=H;h+=6)d+=(h?' L ':'M ')+stemX(st,h).toFixed(1)+' '+(by-h-(st==='B'?0:0)).toFixed(1);return d};
+// gradients
+const lgr=(id,c1,c2)=>{const g=el(defs,'linearGradient',{id,x1:'0',y1:'0',x2:'0',y2:'1'});el(g,'stop',{offset:'0','stop-color':c1});el(g,'stop',{offset:'1','stop-color':c2})};
+lgr('lf','#4d8f43','#173f1f');lgr('lfb','#3a6f35','#0f2c16');lgr('lfy','#b38a3e','#4f6b26');lgr('stem','#7a5a3e','#5a4130');
+const rgr=(id,st)=>{const g=el(defs,'radialGradient',{id,cx:'50%',cy:'55%',r:'60%'});st.forEach(q=>el(g,'stop',{offset:q[0],'stop-color':q[1]}))};
+const pg=(id,a,b,c)=>{const g=el(defs,'linearGradient',{id,x1:'0',y1:'1',x2:'0',y2:'0'});[['0',a],['.55',b],['1',c]].forEach(q=>el(g,'stop',{offset:q[0],'stop-color':q[1]}))};
+pg('petA','#a50f39','#e61d4e','#ff5d83');pg('petB','#920b32','#d61847','#f64b73');pg('petC','#7b0828','#be113e','#e93b64');rgr('budg',[['0','#dfe08f'],['.6','#a3b54f'],['1','#5f7d2c']]);rgr('budp',[['0','#ffb0c0'],['.6','#e66a86'],['1','#a8a43e']]);
+function leaf(p,x,y,ang,len,w,kind){const g=el(p,'g',{transform:`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)})`});
+ el(g,'path',{d:`M0 0 C ${len*.22} ${-w}, ${len*.72} ${-w*.95}, ${len} 0 C ${len*.72} ${w*.95}, ${len*.22} ${w}, 0 0Z`,fill:`url(#${kind})`,stroke:'#0f2a14','stroke-width':.5,'stroke-opacity':.5});
+ el(g,'path',{d:`M1 0 Q ${len*.5} ${-w*.12} ${len*.96} 0`,fill:'none',stroke:'#a9cf8f','stroke-width':.8,opacity:kind==='lfb'?.25:.5});
+ el(g,'ellipse',{cx:len*.42,cy:-w*.38,rx:len*.26,ry:w*.17,fill:'#fff',opacity:kind==='lfb'?.12:.32,transform:`rotate(-4 ${len*.42} ${-w*.38})`})}
+function camellia(p,x,y,R,rot=0){const F=el(p,'g',{transform:`translate(${x} ${y}) rotate(${rot}) scale(1 .8)`});
+ el(F,'ellipse',{cx:2,cy:R*.22,rx:R*1.02,ry:R*.95,fill:'#5c1a2c',opacity:.22,filter:'url(#bl1)'});
+ const petal=(g,w,h,fill)=>{el(g,'path',{d:`M0 0 C ${-w*.55} ${-h*.15}, ${-w*.62} ${-h*.82}, ${-w*.2} ${-h*.98} Q 0 ${-h*1.06} ${w*.2} ${-h*.98} C ${w*.62} ${-h*.82}, ${w*.55} ${-h*.15}, 0 0Z`,fill,stroke:'#ff8aa6','stroke-width':.7,'stroke-opacity':.6});
+  el(g,'path',{d:`M${-w*.3} ${-h*.9} Q 0 ${-h*1.02} ${w*.3} ${-h*.9}`,fill:'none',stroke:'#fff','stroke-width':1,opacity:.28});
+  el(g,'path',{d:`M0 ${-h*.1} L 0 ${-h*.75}`,stroke:'#fff','stroke-width':.6,opacity:.18})};
+ // rows from outside in; each inner row sits a little higher (we look at the flower from slightly above and in front)
+ const rows=[[8,1,.86,0,'url(#petA)'],[7,.8,.84,22,'url(#petA)'],[6,.62,.82,8,'url(#petB)'],[5,.46,.8,34,'url(#petB)'],[4,.31,.78,14,'url(#petC)'],[3,.19,.74,50,'url(#petC)']];
+ rows.forEach(([cnt,f,wf,off,fill],ri)=>{const r=R*f,cy=-ri*R*.035;if(ri)el(F,'circle',{cx:0,cy:cy+R*.04,r:r*.82,fill:'#6e1028',opacity:.2,filter:'url(#bl1)'});for(let i=0;i<cnt;i++){const ang=i/cnt*360+off+(ri%2?6:-4);
+  const g=el(F,'g',{transform:`translate(0 ${cy.toFixed(1)}) rotate(${ang.toFixed(1)})`});petal(g,r*wf*1.25,r,fill)}});
+ el(F,'circle',{cx:0,cy:-R*.2,r:R*.1,fill:'#8a0a2c'});el(F,'circle',{cx:-R*.03,cy:-R*.23,r:R*.05,fill:'#e34a72'})}
+function bud(p,x,y,s,pink){const g=el(p,'g',{transform:`translate(${x} ${y})`});
+ el(g,'ellipse',{cx:0,cy:0,rx:s*.78,ry:s*.9,fill:'url(#budg)'});
+ if(pink)el(g,'path',{d:`M${-s*.32} ${-s*.6} Q 0 ${-s*1.05} ${s*.32} ${-s*.6} Q 0 ${-s*.42} ${-s*.32} ${-s*.6}Z`,fill:'#e02a58'});
+ for(const [a,sc] of [[-40,.95],[40,.95],[-12,1],[14,1],[0,.8]])el(g,'path',{d:`M0 ${s*.9} C ${-s*.62} ${s*.55}, ${-s*.55} ${-s*.2}, 0 ${-s*.42} C ${s*.55} ${-s*.2}, ${s*.62} ${s*.55}, 0 ${s*.9}Z`,fill:a===0?'#9cab4a':'#6f8a35',stroke:'#4d6a26','stroke-width':.4,transform:`rotate(${a} 0 ${s*.9}) scale(${sc})`});
+ el(g,'ellipse',{cx:-s*.25,cy:-s*.25,rx:s*.18,ry:s*.12,fill:'#fff',opacity:.4})}
+const BACK=el(H,'g',{}),STEM=el(H,'g',{}),FRONT=el(H,'g',{}),FL=el(H,'g',{});
+// wall shadow
+el(H,'ellipse',{cx:bx+24,cy:by-hA*.55,rx:70+n*1.2,ry:hA*.5,fill:'#6b6450',opacity:.08,filter:'url(#bl)'});
+H.insertBefore(H.lastChild,BACK);
+// stems taper towards the tip, like a living shoot
+const stemPoly=(st,H,w0,w1)=>{const L=[],R=[];for(let h=0;h<=H;h+=5){const w=w0+(w1-w0)*h/H,x=stemX(st,h),y=by-h;L.push([x-w/2,y]);R.push([x+w/2,y])}
+ return 'M'+L.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L ')+' L '+R.reverse().map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L ')+'Z'};
+el(STEM,'path',{d:stemPoly('A',hA,4.6,1.6),fill:'url(#stem)'});
+el(STEM,'path',{d:stemPoly('B',hB,3.6,1.3),fill:'url(#stem)'});
+const buds=[];let newest=null;
+ev.forEach((e,k)=>{const onA=k%3!==2,idx=(onA?A:B).indexOf(k),h=(onA?baseA+idx*stepA:baseB+idx*stepB),H0=onA?hA:hB;
+ const x0=stemX(onA?'A':'B',h),y0=by-h,side=(k%2?1:-1)*(onA?1:1),rel=h/H0;
+ const age=e.day<0?99:lastDay-e.day+1,young=age<=1;
+ const tl=(22+r2()*30)*(1.25-rel*.55)*(young?.75:1),ta=side*(48+r2()*28);
+ const ar=ta*Math.PI/180,tx=x0+Math.sin(ar)*tl,ty=y0-Math.cos(ar)*tl*.75;
+ el(STEM,'path',{d:`M${x0.toFixed(1)} ${y0} Q ${(x0+tx)/2} ${(y0+ty)/2-4} ${tx.toFixed(1)} ${ty.toFixed(1)}`,fill:'none',stroke:'#6a4c34','stroke-width':1.3,opacity:.85});
+ const kind=young?'lfy':'lf',back=r2()<.3;
+ const L=(young?19:28)+r2()*7,W=L*.42;
+ // leaves along and at the end of the twig, drooping outward
+ const tgt=back?BACK:FRONT,kk=back?'lfb':kind;
+ leaf(tgt,tx,ty,(side>0?-10:190)+side*(r2()*40),L,W,kk);
+ leaf(tgt,tx,ty,(side>0?-55:235)+side*(r2()*25),L*.9,W*.9,kk);
+ leaf(tgt,(x0+tx)/2,(y0+ty)/2,(side>0?20:160)+side*r2()*30,L*.85,W*.85,kk);
+ if(r2()<.55)leaf(r2()<.5?BACK:FRONT,x0*.7+tx*.3,y0*.7+ty*.3,(side>0?-80:260)+side*r2()*30,L*.8,W*.8,r2()<.5?'lfb':kind);
+ // leaves on the stem itself: none at first, then more and more as the bush grows; by day 25 about half the stem is covered
+ {const u=((k*2654435761)%1000)/1000,v=((k*40503+7)%1000)/1000,gNow=st.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0),p=Math.min(.5,gNow/41);
+  if(rel>.15&&u<p)leaf(FRONT,x0+(v-.5)*6,y0+2,(k%2?45:135)+(v-.5)*50,L*.78,W*.95,kind)}
+ if(k%7===3&&e.day<=lastDay)buds.push({x:tx+side*3,y:ty-4,age:e.day<0?lastDay+4:lastDay-e.day+1});
+ if(young)newest={x:tx,y:ty}});
+// the top: a terminal bud that becomes the main flower on day 25
+const topX=stemX('A',hA),topY=by-hA;
+// growing tips: a pair of young leaves turned upwards at the top of each stem, so the stems end like shoots, not cut
+const tipKind=st.length&&st[st.length-1]!=='x'?'lfy':'lf';
+leaf(FRONT,topX,topY+7,-58,19,7.5,tipKind);leaf(FRONT,topX,topY+7,-122,18,7,tipKind);leaf(BACK,topX,topY+12,-150,17,7,'lfb');leaf(BACK,topX,topY+12,-30,17,7,'lfb');
+{const tbX=stemX('B',hB),tbY=by-hB;leaf(FRONT,tbX,tbY+4,-62,15,6,tipKind);leaf(FRONT,tbX,tbY+4,-112,14,5.6,tipKind);leaf(BACK,tbX,tbY+8,-20,15,6,'lfb')}
+// flowers open one by one: the lower left on day 19, the lower right on day 22, the top one last, on day 25;
+// each first half-opens the day before. The two lower ones are the oldest buds on each side, so they stay in place day to day.
+const bL=buds.find(b=>b.x<topX-10),bR=buds.find(b=>b.x>topX+10&&b.y>topY+80);
+const bloom=(b,at,R,seed,rot)=>{const up=N>=at-1?18:0;if(up)el(FL,'path',{d:`M${b.x} ${b.y+6} q ${rot>0?-3:3} -9 0 ${-up}`,fill:'none',stroke:'#5f4a33','stroke-width':1.6});if(N>=at)camelliaFlower(defs,FL,b.x,b.y-up,R,seed,rot);else if(N===at-1)camelliaFlower(defs,FL,b.x,b.y-up,R*.55,seed,rot);else bud(FL,b.x,b.y,Math.min(8,3.5+b.age*.25),b.age>10)};
+buds.forEach(b=>{if(b===bL)bloom(b,19,21,23,-14);else if(b===bR)bloom(b,22,20,41,12);else bud(FL,b.x,b.y,Math.min(8,3.5+b.age*.25),b.age>10)});
+if(N>=25)camelliaFlower(defs,FL,topX,topY-10,31,7,-6);else if(N===24)camelliaFlower(defs,FL,topX,topY-6,17,7,-6);else bud(FL,topX,topY-3,4.5+N*.22,N>=12);
+// note
+const note={textContent:'',style:{}};
+if(N===1){note.textContent='на макушке — бутон ↙';note.style.left=(topX+18)+'px';note.style.top=(topY-40)+'px'}
+else if(N>=25){note.textContent='камелия зацвела ↙';note.style.left=(topX+30)+'px';note.style.top=(topY-62)+'px'}
+else if((N===18||N===19)&&bL){note.textContent=N===18?'раскрывается первый цветок':'распустился первый цветок';note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
+else if((N===21||N===22)&&bR){note.textContent=N===21?'раскрывается второй цветок':'распустился второй цветок';note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
+else if(N===24){note.textContent='раскрывается верхний бутон';note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
+else if(newest){note.textContent='бронзовые — новые листья';note.style.left='22px';note.style.top='496px';note.style.width='110px';note.style.lineHeight='1.2';note.style.fontSize='15px'}
+
+return note}
+
+function drawCrystal(H,st,N){
+
+let seed=5;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const defs=el(H,'defs',{});
+function lg(id,stops,x1=0,y1=1,x2=0,y2=0){const g=el(defs,'linearGradient',{id,x1,y1,x2,y2});stops.forEach(s=>el(g,'stop',{offset:s[0],'stop-color':s[1],'stop-opacity':s[2]??1}));return g}
+function rg(id,stops,cx='50%',cy='50%',r='50%'){const g=el(defs,'radialGradient',{id,cx,cy,r});stops.forEach(s=>el(g,'stop',{offset:s[0],'stop-color':s[1],'stop-opacity':s[2]??1}));return g}
+function blur(id,sd){const f=el(defs,'filter',{id,x:'-60%',y:'-60%',width:'220%',height:'220%'});el(f,'feGaussianBlur',{stdDeviation:sd});}
+blur('b1',.7);blur('b3',3);blur('b8',8);blur('b20',20);
+// background: deep sea-glass dark with a soft spotlight
+rg('bg',[['0','#165a5c'],['.35','#0c3236'],['.75','#071a1d'],['1','#040c0e']],'50%','40%','75%');
+el(H,'rect',{width:390,height:844,fill:'url(#bg)'});
+const cone=el(H,'path',{d:'M150 0 L 240 0 L 330 560 L 60 560 Z',fill:'#9ff6ea',opacity:.05,filter:'url(#b20)'});
+for(let i=0;i<14;i++){const x=rnd()*390,y=120+rnd()*420,r=3+rnd()*12;el(H,'circle',{cx:x,cy:y,r,fill:i%3?'#7ff0e2':'#fff',opacity:.05+rnd()*.08,filter:'url(#b3)'})}
+// growth
+const g=st.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0);
+const SURF=548;
+// gradients for the faces
+const HUES=[[0,0],[1,14],[2,-12]];
+HUES.forEach(([n,h])=>{const c=(l,s=62)=>`hsl(${174+h},${s}%,${l}%)`;
+ lg('fL'+n,[['0',c(20),.9],['.55',c(48),.72],['1',c(82,80),.82]]);
+ lg('fC'+n,[['0',c(15),.9],['.45',c(38),.68],['1',c(88,90),.85]]);
+ lg('fR'+n,[['0',c(8),.95],['.6',c(22),.85],['1',c(52),.85]]);});
+lg('rain',[['0','#ff8fd8',0],['.25','#ffd98f',.55],['.5','#9dffcf',.6],['.75','#8fc4ff',.55],['1','#c99bff',0]],0,0,1,1);
+rg('core',[['0','#fff',.45],['1','#fff',0]]);
+lg('tL',[['0','#bdfdf5'],['1','#f4fffd']]);lg('tC',[['0','#6fdcd2'],['1','#dcfffb']]);lg('tR',[['0','#239a99'],['1','#79dcd4']]);
+lg('spec',[['0','#fff',0],['.35','#fff',.75],['.7','#fff',.25],['1','#fff',0]]);
+const scene=el(H,'g',{id:'scene'});
+const glowG=el(scene,'g',{filter:'url(#b20)',opacity:.4});
+const backG=el(scene,'g',{});const rockG=el(scene,'g',{});const frontG=el(scene,'g',{});
+function crystal(p,x,y,ang,len,w,o={}){
+ const a=w/2,T=a*1.7,Lb=len-T,d=a*.24,ax=a*.06,hn=o.hue||0;
+ const P=(arr)=>arr.map(q=>q.join(',')).join(' ');
+ const G=el(p,'g',{transform:`translate(${x} ${y}) rotate(${ang})`});
+ // glow behind
+ el(glowG,'polygon',{points:P([[-a,10],[a,10],[a,-Lb],[ax,-len],[-a,-Lb]]),fill:'#5ff2e3',transform:`translate(${x} ${y}) rotate(${ang})`,opacity:o.fresh?1:.6});
+ const L=[[-a,14],[-a/2,14+d],[-a/2,-Lb+d],[-a,-Lb]],C=[[-a/2,14+d],[a/2,14+d],[a/2,-Lb+d],[-a/2,-Lb+d]],R=[[a/2,14+d],[a,14],[a,-Lb],[a/2,-Lb+d]];
+ const tl=[[-a,-Lb],[-a/2,-Lb+d],[ax,-len]],tc=[[-a/2,-Lb+d],[a/2,-Lb+d],[ax,-len]],tr=[[a/2,-Lb+d],[a,-Lb],[ax,-len]];
+ el(G,'polygon',{points:P(L),fill:`url(#fL${hn})`});el(G,'polygon',{points:P(C),fill:`url(#fC${hn})`});el(G,'polygon',{points:P(R),fill:`url(#fR${hn})`});
+ el(G,'ellipse',{cx:0,cy:-Lb*.45,rx:a*.55,ry:Lb*.35,fill:'url(#core)'});
+ // inner phantoms and a refraction band
+ for(let k=1;k<=2;k++){const yy=-Lb*(.25+k*.22);el(G,'polyline',{points:P([[-a,yy],[-a/2,yy+d],[ax,yy-T*.55],[a/2,yy+d],[a,yy]]),fill:'none',stroke:'#e6fffb','stroke-width':.5,opacity:.16})}
+ el(G,'polygon',{points:P([[-a/2,-Lb*.35],[a/2,-Lb*.55],[a/2,-Lb*.48],[-a/2,-Lb*.27]]),fill:'#fff',opacity:.1});
+ el(G,'polygon',{points:P(tl),fill:'url(#tL)',opacity:.95});el(G,'polygon',{points:P([[-a*.92,-Lb-1],[-a*.62,-Lb+d*.6],[ax*.6-a*.1,-len+T*.25],[ax*.6-a*.22,-len+T*.38]]),fill:'url(#rain)',opacity:.8});el(G,'polygon',{points:P(tc),fill:'url(#tC)',opacity:.92});el(G,'polygon',{points:P(tr),fill:'url(#tR)',opacity:.92});
+ // specular streaks
+ el(G,'rect',{class:'spec',x:-a*.38,y:-Lb*.92,width:Math.max(1.2,a*.13),height:Lb*.78,fill:'url(#spec)',filter:'url(#b1)',opacity:.9});
+ el(G,'rect',{class:'spec2',x:-a*.86,y:-Lb*.7,width:Math.max(.8,a*.07),height:Lb*.5,fill:'url(#spec)',opacity:.6});
+ // edges
+ const E=(q1,q2,op,wd)=>el(G,'line',{x1:q1[0],y1:q1[1],x2:q2[0],y2:q2[1],stroke:'#f2fffd','stroke-width':wd,opacity:op});
+ E([-a/2,14+d],[-a/2,-Lb+d],.55,.8);E([a/2,14+d],[a/2,-Lb+d],.3,.7);
+ E([-a,-Lb],[ax,-len],.8,.8);E([-a/2,-Lb+d],[ax,-len],.9,.9);E([a/2,-Lb+d],[ax,-len],.45,.7);E([-a,-Lb],[-a/2,-Lb+d],.7,.7);E([-a/2,-Lb+d],[a/2,-Lb+d],.6,.7);E([a/2,-Lb+d],[a,-Lb],.35,.6);
+ el(G,'polygon',{points:P([[-a,14],[-a,-Lb],[ax,-len],[a,-Lb],[a,14]]),fill:'none',stroke:'#03282c','stroke-width':.6,opacity:.55});
+ el(G,'line',{x1:a-.4,y1:10,x2:a-.4,y2:-Lb,stroke:'#a5fff3','stroke-width':.7,opacity:.45});
+ if(o.back)el(G,'polygon',{points:P([[-a,14],[-a,-Lb],[ax,-len],[a,-Lb],[a,14]]),fill:'#031417',opacity:.38});
+ const r=ang*Math.PI/180;return {tx:x+Math.sin(r)*len,ty:y-Math.cos(r)*len}}
+// layout: the main crystal grows every good day; each good day also adds a crystal around it
+const tips=[];const items=[];let k=0;
+st.forEach((s,i)=>{if(s==='x')return;const side=k%2?1:-1,age=N-1-i,j=k++;
+ const ang=side*(12+((j*23)%52)),off=side*(12+((j*17)%84));
+ const base=s==='d'?(62+((j*29)%72)):(34+((j*11)%20));
+ const len=base*(1-Math.abs(ang)/150)*Math.min(1,.55+age*.16);
+ items.push({x:195+off,ang,len,w:Math.max(12,len*.29),back:j%3===0,fresh:age===1,age,hue:j%3})});
+const rockTop=x=>SURF-50+Math.pow((x-195)/125,2)*34;
+items.filter(c=>c.back).forEach(c=>{const t=crystal(backG,c.x,rockTop(c.x)+6,c.ang,c.len,c.w,{back:1,fresh:c.fresh,hue:c.hue});tips.push({...t,c})});
+const mainLen=88+g*6.4,mainW=30+g*1.1;
+const mt=crystal(backG,197,rockTop(197)+8,-3,mainLen,mainW,{fresh:N===1});
+items.filter(c=>!c.back).forEach(c=>{const t=crystal(frontG,c.x,rockTop(c.x)+10,c.ang,c.len*.85,c.w,{fresh:c.fresh,hue:c.hue});tips.push({...t,c})});
+// the stone: rough, dark, with a sparkling druse on top
+const rf=el(defs,'filter',{id:'rough',x:'-10%',y:'-10%',width:'120%',height:'130%'});
+el(rf,'feTurbulence',{type:'fractalNoise',baseFrequency:'.045',numOctaves:'3',seed:'3',result:'n'});el(rf,'feDisplacementMap',{in:'SourceGraphic',in2:'n',scale:'9'});
+lg('rock',[['0','#0a1012'],['.5','#1c272a'],['.85','#3a4a4d'],['1','#5b6d70']]);
+const tx=el(defs,'filter',{id:'tex'});el(tx,'feTurbulence',{type:'fractalNoise',baseFrequency:'.9',numOctaves:'2',seed:'8'});el(tx,'feColorMatrix',{values:'0 0 0 0 .7  0 0 0 0 .85  0 0 0 0 .85  0 0 0 .55 -.2'});
+let rp='M58 '+(SURF+4);for(let x=58;x<=332;x+=6)rp+=` L ${x} ${rockTop(x)+(rnd()-.5)*5}`;rp+=` L 332 ${SURF+4} Z`;
+el(rockG,'path',{d:rp,fill:'url(#rock)',filter:'url(#rough)'});
+const rc=el(defs,'clipPath',{id:'rc'});el(rc,'path',{d:rp});
+el(rockG,'rect',{x:50,y:SURF-80,width:290,height:90,filter:'url(#tex)','clip-path':'url(#rc)',opacity:.35});
+for(let i=0;i<260;i++){const x=80+rnd()*230,y=rockTop(x)+1+rnd()*9,s=.6+rnd()*1.4;
+ el(rockG,'path',{d:`M${x} ${y-s} L ${x+s*.6} ${y} L ${x} ${y+s*.5} L ${x-s*.6} ${y} Z`,fill:rnd()<.4?'#e8fffb':'#6fdccf',opacity:.35+rnd()*.6})}
+el(rockG,'path',{d:`M80 ${rockTop(80)+3} Q 195 ${SURF-56} 310 ${rockTop(310)+3}`,fill:'none',stroke:'#dffffa','stroke-width':1.4,opacity:.22,filter:'url(#b1)'});
+// sparkles on tips
+function star(x,y,r,op){const W=el(H,'g',{transform:`translate(${x} ${y})`}),S=el(W,'g',{class:'spark',opacity:op,style:`animation-delay:${(rnd()*2.6).toFixed(2)}s`});
+ el(S,'circle',{r:r*1.4,fill:'#bff9f2',opacity:.35,filter:'url(#b3)'});
+ el(S,'path',{d:`M0 ${-r*2.2} L ${r*.18} ${-r*.18} L ${r*2.2} 0 L ${r*.18} ${r*.18} L 0 ${r*2.2} L ${-r*.18} ${r*.18} L ${-r*2.2} 0 L ${-r*.18} ${-r*.18} Z`,fill:'#fff'});
+ el(S,'circle',{r:r*.35,fill:'#fff'})}
+// surface and reflection
+lg('floor',[['0','#000',0],['1','#000',.0]]);
+el(H,'rect',{x:0,y:SURF,width:390,height:90,fill:'#03090b',opacity:.55});
+const mk=el(defs,'mask',{id:'fade'});lg('fadeG',[['0','#fff',0],['1','#fff',.5]]);el(mk,'rect',{x:0,y:SURF,width:390,height:80,fill:'url(#fadeG)'});
+const refl=el(H,'g',{mask:'url(#fade)'});el(refl,'use',{href:'#scene',transform:`translate(0 ${SURF*2}) scale(1 -1)`,opacity:.55});
+el(H,'rect',{x:0,y:SURF,width:390,height:1,fill:'#9ff3e8',opacity:.15});
+star(mt.tx,mt.ty-2,N===1?4.5:3.6,.95);
+tips.sort((p,q)=>q.c.len-p.c.len).slice(0,5).forEach((t,i)=>star(t.tx,t.ty,1.6+(t.c.fresh?2.2:0)+(i<2?.8:0),.9));
+for(let i=0;i<22;i++){const x=120+rnd()*150,y=SURF-40-rnd()*(mainLen+60);el(H,'circle',{cx:x,cy:y,r:.6+rnd()*1.1,fill:'#e9fffc',opacity:.2+rnd()*.5})}
+// note
+const note={textContent:'',style:{}};
+const fr=tips.find(t=>t.c.fresh);
+if(N===1){note.textContent='первый кристалл ↙';note.style.left=(mt.tx+14)+'px';note.style.top=(mt.ty-40)+'px'}
+else if(N>=25){note.textContent='друза готова';note.style.left='238px';note.style.top='170px'}
+else if(fr){note.textContent='вчерашний ↙';note.style.left=Math.min(285,fr.tx+10)+'px';note.style.top=(fr.ty-36)+'px'}
+
+return note}
+
+function drawPet(H,st,N,COL,mood){
+
+const PAL={aqua:{shell:['#f1fffc','#9be9e0','#43bdb3','#24958e'],side:['#3fb6ac','#167d77'],bez:['#2f7f79','#1b5652'],ring:'#1d7a74',ins:'#0d5a55',pl:'#bdeee7',bl:'#7fd4cc'},
+ pink:{shell:['#fff6fa','#ffd2e6','#ff96c2','#e55f9c'],side:['#f383b6','#c64586'],bez:['#b54d82','#7b2c56'],ring:'#a23d70',ins:'#6b1f47',pl:'#ffe2ef',bl:'#ffb6d6'},
+ lilac:{shell:['#fbf7ff','#dccbff','#a184f2','#7352d8'],side:['#9273ea','#5a3cc0'],bez:['#5f47aa','#3c2a7b'],ring:'#4b35a0',ins:'#2d1d6b',pl:'#e2d6ff',bl:'#b9a3ff'},
+ peach:{shell:['#fff9f4','#ffd9c9','#ffa48e','#ea735f'],side:['#f28b75','#c65340'],bez:['#b65a4c','#7d3a31'],ring:'#a24b3e',ins:'#6e2a20',pl:'#ffe2d6',bl:'#ffb6a3'}}[COL||'aqua'];
+let seed=3;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const defs=el(H,'defs',{});
+function lg(id,stops,x1=0,y1=0,x2=0,y2=1){const g=el(defs,'linearGradient',{id,x1,y1,x2,y2});stops.forEach(s=>el(g,'stop',{offset:s[0],'stop-color':s[1],'stop-opacity':s[2]??1}));return g}
+function rg(id,stops,cx='50%',cy='50%',r='50%',fx,fy){const a={id,cx,cy,r};if(fx){a.fx=fx;a.fy=fy}const g=el(defs,'radialGradient',a);stops.forEach(s=>el(g,'stop',{offset:s[0],'stop-color':s[1],'stop-opacity':s[2]??1}));return g}
+function blur(id,sd){const f=el(defs,'filter',{id,x:'-50%',y:'-50%',width:'200%',height:'200%'});el(f,'feGaussianBlur',{stdDeviation:sd})}
+blur('b1',1);blur('b3',3);blur('b10',10);blur('b24',24);
+// background: soft pastel with grain
+lg('bg',[['0','#efe6ff'],['.5','#fde7f2'],['1','#e2f7f3']],0,0,.3,1);el(H,'rect',{width:390,height:844,fill:'url(#bg)'});
+const gr=el(defs,'filter',{id:'grain'});el(gr,'feTurbulence',{type:'fractalNoise',baseFrequency:'.8',numOctaves:'2',seed:'4'});el(gr,'feColorMatrix',{values:'0 0 0 0 .4  0 0 0 0 .3  0 0 0 0 .6  0 0 0 .09 0'});
+el(H,'rect',{width:390,height:844,filter:'url(#grain)'});
+el(H,'circle',{cx:300,cy:190,r:110,fill:'#c9f3ec',opacity:.6,filter:'url(#b24)'});el(H,'circle',{cx:80,cy:470,r:100,fill:'#ffd3ea',opacity:.6,filter:'url(#b24)'});
+// growth: done 1, minimum 0.5
+const g=st.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0);
+const stage=g<1?0:g<6?1:g<13?2:g<20?3:4;
+const names=['яйцо','малыш','ростик','подросток','взрослый'];
+// the device: translucent aqua egg with thickness, faceplate, screen, three buttons, ball chain
+const cx=195,cy=330,W=128,Hh=170;
+const eggPath=(s,dx=0,dy=0)=>{const w=W*s,h=Hh*s,x=cx+dx,y=cy+dy;return `M ${x} ${y-h} C ${x+w*.86} ${y-h}, ${x+w*1.1} ${y-h*.18}, ${x+w*1.03} ${y+h*.35} C ${x+w*.95} ${y+h*.86}, ${x+w*.47} ${y+h}, ${x} ${y+h} C ${x-w*.47} ${y+h}, ${x-w*.95} ${y+h*.86}, ${x-w*1.03} ${y+h*.35} C ${x-w*1.1} ${y-h*.18}, ${x-w*.86} ${y-h}, ${x} ${y-h} Z`};
+// ball chain
+for(let i=0;i<26;i++){const t=i/25*Math.PI*1.6+Math.PI*1.2,x=cx+Math.cos(t)*18,y=cy-Hh-26+Math.sin(t)*19;el(H,'circle',{cx:x,cy:y,r:2.6,fill:'#c8c3d6'});el(H,'circle',{cx:x-.8,cy:y-.8,r:.9,fill:'#fff'})}
+el(H,'rect',{x:cx-9,y:cy-Hh-16,width:18,height:14,rx:5,fill:PAL.pl});
+el(H,'ellipse',{cx:cx,cy:cy+Hh+22,rx:W*.85,ry:14,fill:'#4b2f7a',opacity:.22,filter:'url(#b10)'});
+lg('side',[['0',PAL.side[0]],['1',PAL.side[1]]]);
+el(H,'path',{d:eggPath(1,0,9),fill:'url(#side)'});
+rg('shell',[['0',PAL.shell[0],.95],['.35',PAL.shell[1],.9],['.8',PAL.shell[2],.92],['1',PAL.shell[3],.95]],'38%','30%','78%');
+el(H,'path',{d:eggPath(1),fill:'url(#shell)'});
+// see-through insides: a faint circuit board behind the faceplate
+const cl=el(defs,'clipPath',{id:'eggc'});el(cl,'path',{d:eggPath(.96)});const ins=el(H,'g',{'clip-path':'url(#eggc)',opacity:.16});
+el(ins,'rect',{x:cx-96,y:cy-70,width:192,height:230,rx:18,fill:PAL.ins});
+for(let i=0;i<16;i++){const x=cx-90+rnd()*180,y=cy-60+rnd()*210;el(ins,'path',{d:`M${x} ${y} h ${(rnd()-.5)*60} v ${(rnd()-.5)*50}`,stroke:'#e9fffb','stroke-width':1.4,fill:'none'});el(ins,'circle',{cx:x,cy:y,r:2.2,fill:'#e9fffb'})}
+el(ins,'circle',{cx:cx+60,cy:cy+120,r:22,fill:'#0b3d3a'});
+// faceplate: a pearly inner plate with printed stars
+rg('plate',[['0','#ffffff',.85],['.6','#ffffff',.6],['1',PAL.pl,.55]],'40%','30%','80%');
+el(H,'path',{d:eggPath(.86,0,4),fill:'url(#plate)',stroke:'#ffffff','stroke-opacity':.7,'stroke-width':1.2});
+[[cx-92,cy-40],[cx+88,cy-58],[cx-70,cy+118],[cx+78,cy+112],[cx-40,cy-128],[cx+46,cy-126]].forEach(([x,y],i)=>{const r=i%2?4:5.5;el(H,'path',{d:`M${x} ${y-r} L ${x+r*.3} ${y-r*.3} L ${x+r} ${y} L ${x+r*.3} ${y+r*.3} L ${x} ${y+r} L ${x-r*.3} ${y+r*.3} L ${x-r} ${y} L ${x-r*.3} ${y-r*.3} Z`,fill:i%2?'#ff9ccc':'#9b84f5',opacity:.8})});
+// screen
+const sx=cx-86,sy=cy-104,sw=172,sh=152;
+el(H,'rect',{x:sx-1,y:sy+3,width:sw+2,height:sh,rx:24,fill:PAL.ins,opacity:.4,filter:'url(#b3)'});
+lg('bez',[['0',PAL.bez[0]],['1',PAL.bez[1]]]);el(H,'rect',{x:sx,y:sy,width:sw,height:sh,rx:24,fill:'url(#bez)'});
+el(H,'rect',{x:sx+1,y:sy+1,width:sw-2,height:sh-2,rx:23,fill:'none',stroke:PAL.bl,'stroke-width':1,opacity:.5});
+const lx=sx+12,ly=sy+12,lw=sw-24,lh=sh-24;
+lg('lcd',[['0','#d3e0b6'],['1','#b2c294']]);el(H,'rect',{x:lx,y:ly,width:lw,height:lh,rx:10,fill:'url(#lcd)'});
+el(H,'rect',{x:lx,y:ly,width:lw,height:lh,rx:10,fill:'none',stroke:'#7d8f63','stroke-width':1.5,opacity:.6});
+const P=4,cols=Math.floor((lw-6)/P),rows=Math.floor((lh-6)/P),ox=lx+(lw-cols*P)/2,oy=ly+(lh-rows*P)/2;
+const grid=el(H,'g',{opacity:.22});for(let c=0;c<=cols;c++)el(grid,'line',{x1:ox+c*P,y1:oy,x2:ox+c*P,y2:oy+rows*P,stroke:'#8c9c70','stroke-width':.5});for(let r=0;r<=rows;r++)el(grid,'line',{x1:ox,y1:oy+r*P,x2:ox+cols*P,y2:oy+r*P,stroke:'#8c9c70','stroke-width':.5});
+let PG=H;const px=(c,r,ghost=1)=>{el(PG,'rect',{x:ox+c*P+1.1,y:oy+r*P+1.1,width:P-1,height:P-1,fill:'#2b3424',opacity:.16*ghost});el(PG,'rect',{x:ox+c*P+.5,y:oy+r*P+.5,width:P-1,height:P-1,fill:'#26301f'})};
+const draw=(spr,c0,r0)=>spr.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch==='#')px(c0+c,r0+r)}));
+// original pet sprites, one per stage
+const SPR=[
+[ '....####....','..##....##..','.#..#.#...#.','.#...#.....#'.slice(0,12),'#..........#','#...##.....#','#..####....#','#...##.....#','#.........##','#.......#..#','.#....###.#.','.#.....#..#.','..##....##..','....####....'],
+[ '....####....','..##....##..','.#........#.','#..#....#..#','#..........#','#...####...#','.#........#.','..########..','..#......#..'],
+[ '.....#......','....#.#.....','.....#......','.....#......','...######...','..#......#..','.#..#..#..#.','.#........#.','.#..#..#..#.','.#...##...#.','..#......#..','...######...','...#....#...','..##....##..'],
+[ '.....#..#.....','....#.##.#....','.....####.....','.......#......','....######....','...#......#...','..#........#..','..#..#..#..#..','#.#........#.#','.##........##.','..#..#..#..#..','...#..##..#...','....######....','....#....#....','...##....##...'],
+[ '......###.......','.....#.#.#......','......###.......','.......#........','....########....','...#........#...','..#..........#..','..#..#....#..#..','..#.#.#..#.#.#..','#.#..........#.#','.##..........##.','..#..#....#..#..','..#...####...#..','...#........#...','....########....','....#......#....','...##......##...']];
+const spr=SPR[stage],sc=Math.floor(cols/2-spr[0].length/2),sr=Math.max(7,Math.floor(7+(rows-11-spr.length)/2));
+const petG=el(H,'g',{class:'pet-bob'+(mood==='d'?' pet-jump':'')});PG=petG;draw(spr,sc,sr);
+if(stage===0){draw(['#.#','.#.'],sc+5,sr-2)} // a crack line above: about to hatch
+if(stage===4){draw(['.#.','###','.#.'],sc+spr[0].length+1,sr+1);draw(['#'],sc-2,sr+3)}
+// the pet's mood after the evening mark (and in the morning after a day that didn't happen)
+{const mg=el(H,'g',{class:'pet-mood'});PG=mg;const w=spr[0].length,hh=spr.length,heart=['.#.#.','#####','.###.','..#..'];
+ if(mood==='d'){draw(heart,Math.max(0,sc-6),sr+1);draw(heart,Math.min(cols-5,sc+w+1),sr+3)}
+ else if(mood==='m'){draw(['.###.','#####','##.##','#####','.###.'],Math.min(cols-5,sc+w+1),sr+hh-6)}
+ else if(mood==='x'){draw(['.####.','######','.####.'],Math.min(cols-6,sc+w),sr);draw(['#','.','#'],Math.min(cols-5,sc+w+1),sr+4);draw(['#','.','#'],Math.min(cols-3,sc+w+3),sr+5)}
+ else if(mood==='wait'){draw(['.###.','#...#','...#.','..#..','.....','..#..'],Math.min(cols-5,sc+w+1),sr)}
+ PG=H}
+// top icons (sprout, heart, sun, star) and bottom hearts
+const icons=[['..#..','.#.#.','..#..','..#..'],['.#.#.','#####','.###.','..#..'],['#.#.#','.###.','##.##','.###.'],['..#..','#####','.###.','#...#']];
+icons.forEach((ic,i)=>draw(ic,3+Math.round(i*(cols-17)/3),1));
+const hearts=Math.min(5,Math.ceil(g/4));const hr=rows-4;
+for(let i=0;i<5;i++){const c0=3+Math.round(i*(cols-9)/4);const hs=['#.#','###','.#.'];hs.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch==='#'){if(i<hearts)px(c0+c,hr+r);else if(r===0||c!==1)el(H,'rect',{x:ox+(c0+c)*P+.5,y:oy+(hr+r)*P+.5,width:P-1,height:P-1,fill:'#26301f',opacity:.18})}}))}
+const lv=el(H,'text',{x:lx+lw-7,y:ly+15,'text-anchor':'end','font-family':'Press Start 2P','font-size':6,fill:'#26301f'});lv.textContent=`${typeof LANG!=='undefined'&&LANG==='en'?'Lv.':'Ур.'}${stage}`;
+// screen glass reflection
+lg('glass',[['0','#fff',.32],['.45','#fff',.06],['1','#fff',0]],0,0,1,1);el(H,'rect',{x:lx,y:ly,width:lw,height:lh,rx:10,fill:'url(#glass)'});
+// shell gloss
+el(H,'path',{d:`M ${cx-96} ${cy-70} C ${cx-90} ${cy-130}, ${cx-50} ${cy-160}, ${cx-10} ${cy-164}`,fill:'none',stroke:'#fff','stroke-width':10,'stroke-linecap':'round',opacity:.55,filter:'url(#b3)'});
+el(H,'ellipse',{cx:cx+96,cy:cy+40,rx:7,ry:30,fill:'#fff',opacity:.3,filter:'url(#b3)',transform:`rotate(12 ${cx+96} ${cy+40})`});
+// three pearl buttons in recessed holes
+rg('bY',[['0','#fff7d6'],['.5','#ffd65c'],['1','#e7a92e']],'35%','30%','70%');rg('bP',[['0','#ffe6f2'],['.5','#ff86bd'],['1','#d9578f']],'35%','30%','70%');
+[[cx-52,cy+84,'bY'],[cx,cy+100,'bP'],[cx+52,cy+84,'bY']].forEach(([x,y,f])=>{el(H,'ellipse',{cx:x,cy:y+2,rx:17,ry:16,fill:PAL.ring,opacity:.55});el(H,'ellipse',{cx:x,cy:y+4,rx:14,ry:12,fill:'#000',opacity:.2,filter:'url(#b1)'});el(H,'circle',{cx:x,cy:y,r:13,fill:`url(#${f})`});el(H,'ellipse',{cx:x-4,cy:y-5,rx:5,ry:2.6,fill:'#fff',opacity:.75})});
+const note={textContent:'',style:{}};
+const gY=st.slice(0,-1).reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0),stY=gY<1?0:gY<6?1:gY<13?2:gY<20?3:4,last=st[st.length-1];
+const grew=['','вылупился!','подрос: теперь ростик','уже подросток','вырос!'];
+note.textContent=stage===0?'вот-вот вылупится':stage>stY?grew[stage]:last==='d'?'сыт и счастлив':last==='m'?'перекусил, доволен':'скучал, но ждёт тебя';
+Object.assign(note.style,{left:'0',width:'390px',textAlign:'center',top:'522px',fontSize:'9px',color:'#5b45c0'});
+
+note.stage=stage;return note}
+
+// A semi-double camellia, drawn loose and uneven: wavy irregular petals in two rows, a few twisted petaloids,
+// and the dense golden bouquet of stamens that every camellia has in the middle.
+function camelliaFlower(defs,p,x,y,R,seed,rot){
+ let sd=seed||1;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+ if(!defs.querySelector('#cpA')){
+  const lg=(id,st)=>{const g=el(defs,'linearGradient',{id,x1:'0',y1:'1',x2:'0',y2:'0'});st.forEach(q=>el(g,'stop',{offset:q[0],'stop-color':q[1]}))};
+  lg('cpA',[['0','#9c0c36'],['.35','#d81b4d'],['.8','#ef3a68'],['1','#f8628a']]);
+  lg('cpB',[['0','#8a0a2f'],['.4','#cc1645'],['1','#f04d77']]);
+  lg('cpC',[['0','#7a0828'],['1','#e0325f']]);
+  const rg=el(defs,'radialGradient',{id:'cst',cx:'50%',cy:'50%',r:'50%'});[['0','#fff7c2'],['.6','#f7d24a'],['1','#e3a41b']].forEach(q=>el(rg,'stop',{offset:q[0],'stop-color':q[1]}));
+  const f=el(defs,'filter',{id:'csh',x:'-50%',y:'-50%',width:'200%',height:'200%'});el(f,'feGaussianBlur',{stdDeviation:'1.6'});
+ }
+ const F=el(p,'g',{transform:`translate(${x} ${y}) rotate(${rot||0}) scale(1 .8)`});
+ // smooth closed path through points (Catmull-Rom)
+ const smooth=pts=>{let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;for(let i=0;i<pts.length;i++){const p0=pts[(i-1+pts.length)%pts.length],p1=pts[i],p2=pts[(i+1)%pts.length],p3=pts[(i+2)%pts.length];
+  d+=` C ${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)}, ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`}return d+'Z'};
+ // one petal: narrow at the base, broad rounded uneven top with a wavy edge
+ function petal(ang,len,wid,fill,cup){const pts=[],n=14,ph=rn()*6,wv=.05+rn()*.06,skew=(rn()-.5)*.35;
+  pts.push([0,0]);
+  for(let i=0;i<=n;i++){const t=i/n,a=Math.PI*(1-t);
+   const bx=Math.cos(a)*wid*(1+skew*Math.cos(a)),by=-len*.55-Math.sin(a)*len*.45;
+   const w=1+wv*Math.sin(t*Math.PI*3+ph)+(rn()-.5)*.04;
+   pts.push([bx*w,by*w])}
+  pts.splice(1,0,[-wid*.45,-len*.25]);pts.push([wid*.45,-len*.25]);
+  const g=el(F,'g',{transform:`rotate(${ang.toFixed(1)})`});
+  el(g,'path',{d:smooth(pts),fill:'#4a0618',opacity:.25,filter:'url(#csh)',transform:'translate(1.2 2)'});
+  el(g,'path',{d:smooth(pts),fill,stroke:'#ff8eaa','stroke-width':.6,'stroke-opacity':.55});
+  for(let v=0;v<5;v++){const vx=(v-2)/2*wid*.6;el(g,'path',{d:`M0 ${-len*.08} Q ${vx*.5} ${-len*.5} ${vx} ${-len*.86}`,fill:'none',stroke:'#ffd0dc','stroke-width':.45,opacity:.22})}
+  if(cup)el(g,'path',{d:`M${-wid*.55} ${-len*.72} Q 0 ${-len*(.6+rn()*.1)} ${wid*.55} ${-len*.74}`,fill:'none',stroke:'#7a0a2a','stroke-width':.7,opacity:.18,filter:'url(#csh)'});
+  el(g,'path',{d:`M${-wid*.5} ${-len*.93} Q 0 ${-len*1.02} ${wid*.45} ${-len*.94}`,fill:'none',stroke:'#fff','stroke-width':1.1,opacity:.22})}
+ // outer row: 7 big petals, uneven angles and sizes
+ for(let i=0;i<7;i++)petal(i*360/7+(rn()-.5)*16,R*(.9+rn()*.2),R*(.46+rn()*.12),'url(#cpA)',rn()<.4);
+ // second row: 6 smaller, more upright
+ for(let i=0;i<6;i++)petal(i*60+25+(rn()-.5)*20,R*(.66+rn()*.14),R*(.36+rn()*.1),'url(#cpB)',true);
+ // a few twisted petaloids among the stamens
+ for(let i=0;i<4;i++)petal(rn()*360,R*(.32+rn()*.12),R*(.18+rn()*.08),'url(#cpC)',true);
+ // golden stamens: a dense, slightly lopsided bouquet
+ el(F,'ellipse',{cx:0,cy:-R*.04,rx:R*.3,ry:R*.26,fill:'#5c0a20',opacity:.35,filter:'url(#csh)'});
+ const S=el(F,'g',{transform:'scale(1 1.25)'});
+ const tips=[];for(let i=0;i<120;i++){const a=rn()*Math.PI*2,rr=Math.pow(rn(),.6)*R*.24;tips.push([Math.cos(a)*rr,Math.sin(a)*rr*.75-R*.13])}
+ tips.sort((a,b)=>a[1]-b[1]);
+ tips.forEach(([tx,ty])=>el(S,'line',{x1:tx*.3,y1:R*.02,x2:tx,y2:ty,stroke:'#fbf1cf','stroke-width':.55,opacity:.9}));
+ tips.forEach(([tx,ty])=>el(S,'ellipse',{cx:tx,cy:ty,rx:R*(.02+rn()*.01),ry:R*(.016+rn()*.008),fill:rn()<.3?'#e39a16':'url(#cst)'}));
+ return F}
+
+</script>
+<script>
+'use strict';
+const APP='privychka',KEY='privychka',WIN=25;
+const OPEN=new Date(2026,11,31,4,0).getTime(); // shown as «from 1 January»; the first window really opens a day early, at 4:00
+const C = [{"ru": {"m": "Послание 1", "t": "Задание 1"}, "en": {"m": "Message 1", "t": "Task 1"}}, {"ru": {"m": "Послание 2", "t": "Задание 2"}, "en": {"m": "Message 2", "t": "Task 2"}}, {"ru": {"m": "Послание 3", "t": "Задание 3"}, "en": {"m": "Message 3", "t": "Task 3"}}, {"ru": {"m": "Послание 4", "t": "Задание 4"}, "en": {"m": "Message 4", "t": "Task 4"}}, {"ru": {"m": "Послание 5", "t": "Задание 5"}, "en": {"m": "Message 5", "t": "Task 5"}}, {"ru": {"m": "Послание 6", "t": "Задание 6"}, "en": {"m": "Message 6", "t": "Task 6"}}, {"ru": {"m": "Послание 7", "t": "Задание 7"}, "en": {"m": "Message 7", "t": "Task 7"}}, {"ru": {"m": "Послание 8", "t": "Задание 8"}, "en": {"m": "Message 8", "t": "Task 8"}}, {"ru": {"m": "Послание 9", "t": "Задание 9"}, "en": {"m": "Message 9", "t": "Task 9"}}, {"ru": {"m": "Послание 10", "t": "Задание 10"}, "en": {"m": "Message 10", "t": "Task 10"}}, {"ru": {"m": "Послание 11", "t": "Задание 11"}, "en": {"m": "Message 11", "t": "Task 11"}}, {"ru": {"m": "Послание 12", "t": "Задание 12"}, "en": {"m": "Message 12", "t": "Task 12"}}, {"ru": {"m": "Послание 13", "t": "Задание 13"}, "en": {"m": "Message 13", "t": "Task 13"}}, {"ru": {"m": "Послание 14", "t": "Задание 14"}, "en": {"m": "Message 14", "t": "Task 14"}}, {"ru": {"m": "Послание 15", "t": "Задание 15"}, "en": {"m": "Message 15", "t": "Task 15"}}, {"ru": {"m": "Послание 16", "t": "Задание 16"}, "en": {"m": "Message 16", "t": "Task 16"}}, {"ru": {"m": "Послание 17", "t": "Задание 17"}, "en": {"m": "Message 17", "t": "Task 17"}}, {"ru": {"m": "Послание 18", "t": "Задание 18"}, "en": {"m": "Message 18", "t": "Task 18"}}, {"ru": {"m": "Послание 19", "t": "Задание 19"}, "en": {"m": "Message 19", "t": "Task 19"}}, {"ru": {"m": "Послание 20", "t": "Задание 20"}, "en": {"m": "Message 20", "t": "Task 20"}}, {"ru": {"m": "Послание 21", "t": "Задание 21"}, "en": {"m": "Message 21", "t": "Task 21"}}, {"ru": {"m": "Послание 22", "t": "Задание 22"}, "en": {"m": "Message 22", "t": "Task 22"}}, {"ru": {"m": "Послание 23", "t": "Задание 23"}, "en": {"m": "Message 23", "t": "Task 23"}}, {"ru": {"m": "Послание 24", "t": "Задание 24"}, "en": {"m": "Message 24", "t": "Task 24"}}, {"ru": {"m": "Послание 25", "t": "Задание 25"}, "en": {"m": "Message 25", "t": "Task 25"}}];
+const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const mb=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return(t^t>>>14)>>>0};
+function content(i){const c=C[i];if(c==null)return null;if(typeof c!=='string')return c[LANG];
+ try{const s=atob(c),r=mb(fnv(APP+':'+i)),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k)^(r()&255);return JSON.parse(new TextDecoder().decode(u))[LANG]}catch(e){return null}}
+const p2=n=>String(n).padStart(2,'0');
+const dk=t=>{const d=new Date(t-4*36e5);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`}; // a day starts at 4:00, as in every calendar
+const today=()=>dk(Date.now());
+let LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='ru'||q==='en'){try{localStorage.setItem(APP+'-lang',q)}catch(e){}return q}try{const v=localStorage.getItem(APP+'-lang');if(v==='ru'||v==='en')return v}catch(e){}return 'ru'})();
+const plural=(n,a,b,c)=>{const m10=n%10,m100=n%100;return m10===1&&m100!==11?a:m10>=2&&m10<=4&&(m100<12||m100>14)?b:c};
+const I18N={
+ru:{title:'Одна привычка',home:'Все календари',dz:{camellia:'Камелия',crystal:'Кристалл',pet:'Тамагочи'},cam:'Цветёт зимой, когда почти всё вокруг спит.',
+ colors:{aqua:'аква',pink:'розовый',peach:'персик'},colorL:'Цвет:',
+ lead:'Месяц на одну привычку. Каждое утро окно с посланием и маленьким заданием, вечером одна отметка: «сделано», «по минимуму» или «не вышло». С каждым днём растёт то, что выберешь.',
+ honest:'Честно о сроках: привычка становится автоматической примерно за два месяца, у кого-то быстрее, у кого-то дольше. Поэтому 25 окон — сильный старт, а не финиш.',
+ soonH:'Откроется 1 января',soonP:n=>n<=1?'Уже завтра.':`Через ${n} ${plural(n,'день','дня','дней')}. Начать можно в любой день, когда будет удобно.`,
+ q1:'Какая привычка?',q1p:'например, читать перед сном',q1h:'Одна. Своими словами.',q2:'Её версия на две минуты',q2p:'например, прочитать одну страницу',q2h:'Так привычка выглядит в самый трудный день. Это тоже считается.',
+ q3:'Что будет расти',q4:'Другие привычки — на потом',q4h:'Сейчас одна. Остальные подождут здесь.',start:'Начать',need:'Напиши привычку и выбери, что будет расти.',
+ habitL:'Моя привычка:',miniL:'Минимум:',edit:'изменить',save:'Сохранить',cancel:'Отмена',
+ kick:n=>`Утро · окно ${n} из 25`,miss:'Вчера не вышло. Бывает. Главное — не пропустить второй раз.',ev:'Вечером отметь, как прошёл день:',
+ marks:{d:'сделано',m:'по минимуму',x:'не вышло'},after:{d:'Отмечено: сделано.',m:'Отмечено: по минимуму. Это тоже считается.',x:'Отмечено: не вышло. Завтра новый день.'},
+ change:'Поменять отметку можно до следующего окна. Оно откроется завтра утром.',stale:d=>`Это окно открылось ${d}. Отметь, как прошёл тот день, и на следующий день откроется новое окно.`,
+ empty:'Здесь будет послание этого утра.',days:'Дни',lg:{d:'сделано',m:'по минимуму',x:'не вышло'},
+ later:'На потом',laterE:'Пока пусто.',add:'Добавить',addP:'привычка на потом',del:'Убрать',
+ finH:'Двадцать пять окон позади',finP:'Это сильный старт. Привычке нужно ещё около месяца, чтобы стать автоматической: продолжай и без окон.',st:{d:'сделано',m:'по минимуму',x:'не вышло'},
+ pic:'Сохранить картинку',next:'Начать следующую привычку',fromLater:'Взять из списка «на потом»:',coll:'Мои привычки',
+ setH:'Копия и напоминание',bakP:'Ответы хранятся только в браузере на этом устройстве.',bak:'Сохранить копию',imp:'Загрузить копию',impOk:'Копия загружена.',impBad:'Не получилось прочитать файл.',bakOk:'Копия скачивается.',
+ remP:'Напоминание в календарь телефона: каждое утро открыть окно.',remT:'Во сколько',rem:'Скачать напоминание',remSum:'Одна привычка: окно этого утра',
+ how:'Как это работает',howS:['Выбери одну привычку и её версию на две минуты: так она выглядит в самый трудный день.','Каждое утро открывается окно: послание и маленькое задание, чтобы привычка случилась.','Вечером одна отметка: «сделано», «по минимуму» или «не вышло». От отметок растёт то, что ты выбрал(а) в начале.'.replace('ты выбрал(а) в начале','выбрано в начале'),'Следующее окно открывается на следующий день, когда это отмечено. Пропуск не страшен: главное — не пропустить второй раз.','Ответы хранятся только на этом устройстве.'],ok:'Понятно',
+ privacy:'Сайт не собирает и не хранит личные данные. Ответы никуда не отправляются.',noSave:'Этот браузер не даёт сохранять. Отметки могут пропасть.',
+ pet:{grew:['','вылупился!','подрос: теперь ростик','уже подросток','вырос!'],egg:'вот-вот вылупится',d:'сыт и счастлив',m:'перекусил, доволен',x:'скучал, но ждёт тебя'},
+ alt:{camellia:'Камелия в горшке',crystal:'Кристалл на камне',pet:'Питомец в тамагочи'}},
+en:{title:'One Habit',home:'All calendars',dz:{camellia:'Camellia',crystal:'Crystal',pet:'Tamagotchi'},cam:'It blooms in winter, when almost everything else is asleep.',
+ colors:{aqua:'aqua',pink:'pink',peach:'peach'},colorL:'Color:',
+ lead:'A month for one habit. Every morning a window opens with a note and a small task; every evening, one check-in: “done,” “the minimum,” or “didn’t happen.” Day by day, what you choose grows.',
+ honest:'An honest note on timing: it takes about two months for a habit to become automatic, faster for some people and slower for others. So 25 windows are a strong start, not the finish line.',
+ soonH:'Opens on January 1',soonP:n=>n<=1?'Tomorrow.':`In ${n} days. You can start on any day that works for you.`,
+ q1:'Which habit?',q1p:'e.g., read before bed',q1h:'Just one. In your own words.',q2:'Its two-minute version',q2p:'e.g., read one page',q2h:'This is the habit on your hardest day. It still counts.',
+ q3:'What will grow',q4:'Other habits — for later',q4h:'One for now. The rest can wait here.',start:'Start',need:'Write down your habit and choose what will grow.',
+ habitL:'My habit:',miniL:'The minimum:',edit:'edit',save:'Save',cancel:'Cancel',
+ kick:n=>`Morning · window ${n} of 25`,miss:'Yesterday didn’t happen. That’s okay. The main thing is not to miss twice.',ev:'In the evening, check in on how the day went:',
+ marks:{d:'done',m:'the minimum',x:'didn’t happen'},after:{d:'Checked in: done.',m:'Checked in: the minimum. It still counts.',x:'Checked in: didn’t happen. Tomorrow is a new day.'},
+ change:'You can change it until the next window opens tomorrow morning.',stale:d=>`This window opened on ${d}. Check in on how that day went, and a new window will open the next day.`,
+ empty:'This morning’s note will be here.',days:'Days',lg:{d:'done',m:'the minimum',x:'didn’t happen'},
+ later:'For later',laterE:'Nothing here yet.',add:'Add',addP:'a habit for later',del:'Remove',
+ finH:'Twenty-five windows done',finP:'That’s a strong start. Your habit needs about another month to become automatic, so keep going, even without the windows.',st:{d:'done',m:'the minimum',x:'didn’t happen'},
+ pic:'Save the picture',next:'Start the next habit',fromLater:'Pick from your “for later” list:',coll:'My habits',
+ setH:'Backup and reminder',bakP:'Your answers are stored only in this browser on this device.',bak:'Save a backup',imp:'Load a backup',impOk:'Backup loaded.',impBad:'Couldn’t read the file.',bakOk:'Downloading your backup.',
+ remP:'A reminder for your phone’s calendar: open the window every morning.',remT:'Time',rem:'Download the reminder',remSum:'One Habit: this morning’s window',
+ how:'How it works',howS:['Choose one habit and its two-minute version: that’s what it looks like on your hardest day.','Every morning a window opens with a note and a small task to help the habit happen.','In the evening, one check-in: “done,” “the minimum,” or “didn’t happen.” Your check-ins make what you chose at the start grow.','The next window opens the next day, once this one is checked in. Missing a day is okay; the main thing is not to miss twice.','Your answers stay on this device only.'],ok:'Got it',
+ privacy:'This site doesn’t collect or store any personal data. Your answers never leave your device.',noSave:'This browser won’t let the page save. Your check-ins may be lost.',
+ pet:{grew:['','hatched!','growing up: a little sprout now','a teenager already','all grown up!'],egg:'about to hatch',d:'full and happy',m:'had a snack, content',x:'missed you, still waiting'},
+ alt:{camellia:'A camellia in a pot',crystal:'A crystal on a stone',pet:'A pet in a tamagotchi'}}};
+let T=I18N[LANG];
+const MO={ru:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
+const fmtD=k=>{const [y,m,d]=k.split('-').map(Number);return LANG==='en'?`${MO.en[m-1]} ${d}`:`${d} ${MO.ru[m-1]}`};
+// ---- state: the current habit, the «for later» list, past habits; saved in this browser only ----
+const fresh=()=>({v:1,h:null,later:[],past:[],draft:{name:'',mini:'',design:null,color:'aqua'}});
+const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
+const parse=r=>{try{const o=JSON.parse(r);return isObj(o)?o:null}catch(e){return null}};
+let S=fresh(),RAW=null;
+try{RAW=localStorage.getItem(KEY);const r=parse(RAW);if(r)S=Object.assign(fresh(),r)}catch(e){}
+function noSave(on){let b=document.getElementById('nosave');if(!on){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='nosave';b.setAttribute('role','alert');document.body.appendChild(b)}b.textContent=T.noSave}
+function save(){let ok=true;try{const out=JSON.stringify(S);localStorage.setItem(KEY,out);RAW=out}catch(e){ok=false}noSave(!ok);return ok}
+addEventListener('storage',e=>{if(e.key!==KEY||e.newValue===RAW)return;const r=parse(e.newValue);if(!r)return;RAW=e.newValue;
+ const a=document.activeElement,typing=a&&a.tagName==='INPUT'&&a.type==='text';S=Object.assign(fresh(),r);if(!typing)render()});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+// ---- windows: open in order; the next one opens on a new day (from 4:00) once this one is checked in ----
+function sync(){const h=S.h;if(!h||!Array.isArray(h.w)||!h.w.length)return false;const last=h.w[h.w.length-1],t=today();
+ if(last.m&&h.w.length<WIN&&t>last.d){h.w.push({d:t,m:null});return true}return false}
+const marks=h=>h.w.filter(x=>x.m).map(x=>x.m);
+const finished=h=>h&&h.w.length===WIN&&!!h.w[WIN-1].m;
+// ---- drawing: each design renders into its own svg; ids get a prefix so several pictures can share a page ----
+let SEQ=0;
+function uniq(svg){const P='u'+(++SEQ)+'_';svg.querySelectorAll('[id]').forEach(e=>{e.id=P+e.id});
+ svg.querySelectorAll('*').forEach(e=>{for(const a of [...e.attributes]){if(a.value.includes('url(#'))e.setAttribute(a.name,a.value.replace(/url\(#/g,'url(#'+P));if(a.name==='href'&&a.value[0]==='#')e.setAttribute('href','#'+P+a.value.slice(1))}})}
+function picture(design,st,N,color,mood,vb){const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',vb||'0 0 390 600');svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.setAttribute('aria-hidden','true');
+ let note={textContent:'',style:{}};try{note=design==='camellia'?drawCamellia(svg,st,N):design==='crystal'?drawCrystal(svg,st,N):drawPet(svg,st,N,color||'aqua',mood)}catch(e){console.error(e)}
+ uniq(svg);return {svg,note}}
+const VB={camellia:'0 110 390 470',crystal:'0 120 390 470',pet:'0 120 390 470'};
+// ---- rendering ----
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let EDIT=false,MSG='';
+function topBar(){return `<div class="top"><a href="../${LANG==='en'?'?lang=en':''}">‹ ${T.home}</a><div class="lng" role="group" aria-label="Язык / Language"><button type="button" data-lang="ru" aria-pressed="${LANG==='ru'}">RU</button><button type="button" data-lang="en" aria-pressed="${LANG==='en'}">EN</button></div></div>`}
+function stripHTML(h){const w=h.w;let s='';for(let i=0;i<WIN;i++){const x=w[i];s+=`<i class="${x&&x.m?x.m:''}${x&&!x.m?' t':''}" title="${i+1}"></i>`}
+ return `<div class="strip" role="img" aria-label="${T.days}: ${['d','m','x'].map(k=>T.lg[k]+' '+w.filter(x=>x.m===k).length).join(', ')}">${s}</div><div class="legend"><span style="--c:var(--acc)">${T.lg.d}</span><span style="--c:color-mix(in srgb,var(--acc) 45%,var(--card))">${T.lg.m}</span><span style="--c:color-mix(in srgb,#e0559a 22%,var(--card))">${T.lg.x}</span></div>`}
+function laterHTML(){return `<section class="card" aria-labelledby="lH"><h2 id="lH">${T.later}</h2>${S.later.length?`<ul class="list">${S.later.map(x=>`<li><span>${esc(x.t)}</span><button type="button" data-del="${x.id}" aria-label="${T.del}: ${esc(x.t)}">×</button></li>`).join('')}</ul>`:`<p class="p">${T.laterE}</p>`}
+ <form class="add" data-form="later"><input type="text" name="t" maxlength="120" placeholder="${T.addP}" aria-label="${T.addP}"><button class="btn ghost" type="submit">${T.add}</button></form></section>`}
+function pastHTML(){if(!S.past.length)return '';return `<section class="card" aria-labelledby="pH"><h2 id="pH">${T.coll}</h2><div class="past" id="past">${S.past.map((h,i)=>{const c={d:0,m:0,x:0};h.w.forEach(x=>{if(x.m)c[x.m]++});return `<div data-pi="${i}"><b>${esc(h.name)}</b>${fmtD(h.w[0].d)} — ${fmtD(h.w[h.w.length-1].d)}<br>${c.d} · ${c.m} · ${c.x}</div>`}).join('')}</div></section>`}
+function setHTML(){return `<section class="card" aria-labelledby="sH"><h2 id="sH">${T.setH}</h2><p class="p">${T.bakP}</p><div class="row"><button class="btn ghost" type="button" data-act="bak">${T.bak}</button><button class="btn ghost" type="button" data-act="imp">${T.imp}</button><input type="file" id="impF" accept=".json,application/json" hidden></div>
+ <p class="p" style="margin-top:14px">${T.remP}</p><div class="row"><label style="flex:0 0 120px"><span class="p" style="display:block;margin:0 0 4px">${T.remT}</span><input type="time" id="remT" value="${esc(S.rem||'08:00')}"></label><button class="btn ghost" type="button" data-act="rem" style="align-self:flex-end">${T.rem}</button></div>
+ <p class="p" id="setMsg" role="status">${esc(MSG)}</p></section>`}
+function foot(){return `<footer><p><button class="lnk" type="button" data-act="how">${T.how}</button></p><p>${T.privacy}</p></footer>`}
+function stageHTML(h,sub){return `<div class="stage" id="stage"><div class="hd">${topBar()}<h1>${T.title}</h1>${sub||''}</div><div class="note" id="note"></div></div>`}
+function mountPicture(design,st,N,color,mood){const box=document.getElementById('stage');if(!box)return;const {svg,note}=picture(design,st,N,color,mood);box.insertBefore(svg,box.firstChild);
+ box.setAttribute('role','img');box.setAttribute('aria-label',T.alt[design]+(design==='pet'&&note.textContent?': '+note.textContent:''));
+ const n=document.getElementById('note');if(!n)return;if(design==='pet'){n.textContent=petStatus(st);}else n.textContent=note.textContent||'';
+ const px=v=>v==null||v===''?null:parseFloat(v);const L=px(note.style.left),Tp=px(note.style.top),Wd=px(note.style.width);
+ if(L!=null)n.style.left=(L/390*100)+'%';if(Tp!=null)n.style.top=(Tp/600*100)+'%';if(Wd!=null)n.style.width=(Wd/390*100)+'%';if(design==='pet'){n.style.left='0';n.style.width='100%';n.style.top='86%'}}
+function petStatus(st){const g=a=>a.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0),stage=v=>v<1?0:v<6?1:v<13?2:v<20?3:4,s=stage(g(st)),y=stage(g(st.slice(0,-1))),last=st[st.length-1];
+ return s===0?T.pet.egg:s>y?T.pet.grew[s]:T.pet[last]||''}
+function render(){T=I18N[LANG];document.documentElement.lang=LANG;document.title=T.title;
+ const now=Date.now();
+ if(now<OFF_OPEN()){return renderSoon()}
+ if(sync())save();
+ if(!S.h)return renderSetup();
+ if(finished(S.h))return renderFinal();
+ renderWindow()}
+const OFF_OPEN=()=>OPEN;
+function renderSoon(){document.body.dataset.t='start';const n=Math.max(1,Math.ceil((new Date(2027,0,1).getTime()-Date.now())/864e5));
+ app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.honest}</p></div><section class="card"><h2>${T.soonH}</h2><p class="p">${T.soonP(n)}</p><div class="designs" id="dzs">${['camellia','crystal','pet'].map(d=>`<div class="dz" data-prev="${d}">${T.dz[d]}${d==='camellia'?`<small>${T.cam}</small>`:''}</div>`).join('')}</div></section>${foot()}`;
+ previews(false)}
+function previews(interactive){document.querySelectorAll('[data-prev]').forEach(b=>{const d=b.dataset.prev,all=['d','d','m','d','d','d','d','d','d','m','d','d','d','d','d','d','d','d','d','m','d','d','d','d'];
+ const {svg}=picture(d,all,25,S.draft.color,null,VB[d]);svg.setAttribute('preserveAspectRatio','xMidYMid slice');b.insertBefore(svg,b.firstChild)})}
+function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start';
+ const ok=D.name.trim()&&D.design;
+ app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.honest}</p></div>
+ <form class="card" data-form="setup"><label class="f" for="q1">${T.q1}</label><input type="text" id="q1" name="name" maxlength="80" value="${esc(D.name)}" placeholder="${T.q1p}"><div class="hint">${T.q1h}</div>
+ <label class="f" for="q2">${T.q2}</label><input type="text" id="q2" name="mini" maxlength="80" value="${esc(D.mini)}" placeholder="${T.q2p}"><div class="hint">${T.q2h}</div>
+ <div class="f" style="font-weight:600;margin:16px 0 0" id="q3">${T.q3}</div><div class="designs" role="group" aria-labelledby="q3">${['camellia','crystal','pet'].map(d=>`<button type="button" class="dz" data-prev="${d}" data-design="${d}" aria-pressed="${D.design===d}">${T.dz[d]}${d==='camellia'?`<small>${T.cam}</small>`:''}</button>`).join('')}</div>
+ ${D.design==='pet'?`<div class="colors" role="group" aria-label="${T.colorL}">${T.colorL} ${[['aqua','#43bdb3'],['pink','#ff96c2'],['peach','#ffa48e']].map(([c,v])=>`<button type="button" data-color="${c}" style="background:${v}" aria-pressed="${D.color===c}" aria-label="${T.colors[c]}"></button>`).join('')}</div>`:''}
+ <div class="row" style="margin-top:18px"><button class="btn" type="submit" ${ok?'':'disabled'}>${T.start}</button></div>${ok?'':`<p class="hint">${T.need}</p>`}</form>
+ ${laterHTML()}${pastHTML()}${foot()}`;
+ previews(true);pastPictures()}
+function renderWindow(){const h=S.h,i=h.w.length-1,w=h.w[i],st=marks(h),N=Math.min(26,st.length+1);document.body.dataset.t=h.design;
+ const prev=i>0?h.w[i-1]:null,c=content(i)||{m:T.empty,t:''},t=today();
+ const mood=h.design!=='pet'?null:w.m?w.m:prev&&prev.m==='x'?'wait':null;
+ const sub=`<div class="habit">${T.habitL} <b>${esc(h.name)}</b></div>`;
+ app.innerHTML=`${stageHTML(h,sub)}
+ <section class="card" aria-labelledby="wK"><div class="k" id="wK">${T.kick(i+1)}</div>${prev&&prev.m==='x'?`<p class="miss">${T.miss}</p>`:''}
+ <p class="msg">${esc(c.m)}</p>${c.t?`<p class="task">${esc(c.t)}</p>`:''}
+ ${h.mini?`<p class="mini">${T.miniL} <b>${esc(h.mini)}</b></p>`:''}
+ ${EDIT?`<form data-form="edit" style="margin-top:10px"><label class="f" for="e1">${T.q1}</label><input type="text" id="e1" name="name" maxlength="80" value="${esc(h.name)}"><label class="f" for="e2">${T.q2}</label><input type="text" id="e2" name="mini" maxlength="80" value="${esc(h.mini)}"><div class="row"><button class="btn" type="submit">${T.save}</button><button class="btn ghost" type="button" data-act="noedit">${T.cancel}</button></div></form>`:`<p style="margin:6px 0 0"><button class="lnk" type="button" data-act="edit">${T.edit}</button></p>`}
+ ${w.d<t&&!w.m?`<p class="miss">${T.stale(fmtD(w.d))}</p>`:''}
+ <p class="ev" id="evL">${T.ev}</p><div class="marks" role="group" aria-labelledby="evL">${['d','m','x'].map(k=>`<button type="button" data-mark="${k}" aria-pressed="${w.m===k}">${T.marks[k]}</button>`).join('')}</div>
+ ${w.m?`<p class="after" role="status">${T.after[w.m]} ${i<WIN-1?T.change:''}</p>`:''}
+ <div style="margin-top:16px">${stripHTML(h)}</div></section>
+ ${laterHTML()}${pastHTML()}${setHTML()}${foot()}`;
+ mountPicture(h.design,st,N,h.color,mood);pastPictures();tilt(h.design==='crystal')}
+function renderFinal(){const h=S.h,st=marks(h),c={d:0,m:0,x:0};st.forEach(k=>c[k]++);document.body.dataset.t=h.design;
+ app.innerHTML=`${stageHTML(h,`<div class="habit">${T.habitL} <b>${esc(h.name)}</b></div>`)}
+ <section class="card"><h2>${T.finH}</h2><div class="stats">${['d','m','x'].map(k=>`<div><b>${c[k]}</b>${T.st[k]}</div>`).join('')}</div><p class="p">${T.finP}</p>
+ <div class="row"><button class="btn ghost" type="button" data-act="pic">${T.pic}</button><button class="btn" type="button" data-act="next">${T.next}</button></div><div style="margin-top:16px">${stripHTML(h)}</div></section>
+ ${laterHTML()}${pastHTML()}${setHTML()}${foot()}`;
+ mountPicture(h.design,st,26,h.color,h.design==='pet'?'d':null);pastPictures();tilt(h.design==='crystal')}
+function pastPictures(){document.querySelectorAll('[data-pi]').forEach(b=>{const h=S.past[+b.dataset.pi];if(!h)return;const {svg}=picture(h.design,marks(h),26,h.color,null,VB[h.design]);b.insertBefore(svg,b.firstChild)})}
+// crystal: highlights glide across the faces as the phone tilts (or the pointer moves on a computer)
+let TILT=false;
+function tilt(on){const st=document.getElementById('stage');if(!on||!st)return;const set=v=>st.style.setProperty('--tx',(Math.max(-1,Math.min(1,v))*7).toFixed(2)+'px');
+ if(TILT)return;TILT=true;addEventListener('deviceorientation',e=>{if(e.gamma!=null){const s=document.getElementById('stage');if(s)s.style.setProperty('--tx',(Math.max(-1,Math.min(1,e.gamma/35))*7).toFixed(2)+'px')}});
+ addEventListener('pointermove',e=>{const s=document.getElementById('stage');if(!s||e.pointerType==='touch')return;const r=s.getBoundingClientRect();s.style.setProperty('--tx',(((e.clientX-r.left)/r.width-.5)*14).toFixed(2)+'px')});
+ // iOS asks before giving the tilt: on the first tap
+ if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')addEventListener('click',()=>{DeviceOrientationEvent.requestPermission().catch(()=>{})},{once:true})}
+// ---- actions ----
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function msg(t){MSG=t;const m=document.getElementById('setMsg');if(m)m.textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>{MSG='';const m2=document.getElementById('setMsg');if(m2)m2.textContent=''},4000)}
+function importMerge(o){const b=Object.assign(fresh(),isObj(o)?o:{});
+ const byId=(a,c)=>{const m=new Map();[...(Array.isArray(a)?a:[]),...(Array.isArray(c)?c:[])].forEach(x=>{if(isObj(x)&&x.id&&!m.has(x.id))m.set(x.id,x)});return [...m.values()]};
+ S.later=byId(S.later,b.later);S.past=byId(S.past,b.past);
+ if(isObj(b.h)&&Array.isArray(b.h.w)){if(!S.h)S.h=b.h;else if(S.h.id===b.h.id){const w=S.h.w.map((x,i)=>{const y=b.h.w[i];return !y?x:(y.at||0)>(x.at||0)?y:x});for(let i=w.length;i<b.h.w.length;i++)w.push(b.h.w[i]);S.h.w=w}
+  else if(!S.past.some(p=>p.id===b.h.id)&&finished(b.h))S.past.push(b.h)}}
+function ics(){const t=(document.getElementById('remT')||{}).value||'08:00',[hh,mm]=t.split(':');S.rem=t;save();const u=location.href.split(/[?#]/)[0]+(LANG==='en'?'?lang=en':'');
+ const d=new Date(Date.now()+864e5),ds=`${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}`;
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Okoshki//Privychka//RU','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:privychka-${Date.now()}@okoshki.space`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'')}`,`DTSTART:${ds}T${hh}${mm}00`,'DURATION:PT10M','RRULE:FREQ=DAILY;COUNT=30',`SUMMARY:${T.remSum}`,`DESCRIPTION:${u}`,`URL:${u}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${T.title}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'];
+ download('odna-privychka.ics',L.join('\r\n'),'text/calendar')}
+function savePicture(){const s=document.querySelector('#stage>svg');if(!s)return;const W=1080,H=Math.round(W*600/390),x=new XMLSerializer().serializeToString(s).replace('<svg ','<svg width="'+W+'" height="'+H+'" ');
+ const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H+220;const g=c.getContext('2d');g.fillStyle=getComputedStyle(document.body).getPropertyValue('--bg')||'#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,W,H);
+  const st=getComputedStyle(document.body),cnt={d:0,m:0,x:0};marks(S.h).forEach(k=>cnt[k]++);g.fillStyle=st.getPropertyValue('--ink');g.font='600 54px '+st.getPropertyValue('--fb');g.fillText(S.h.name,64,H+90);
+  g.fillStyle=st.getPropertyValue('--mut');g.font='400 38px '+st.getPropertyValue('--fb');g.fillText(`${T.st.d} ${cnt.d} · ${T.st.m} ${cnt.m} · ${T.st.x} ${cnt.x}`,64,H+150);
+  c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='odna-privychka.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},'image/png')};
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)}
+function how(){const d=document.createElement('div');d.className='sheet';d.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="hH"><h2 id="hH">${T.how}</h2><ol>${T.howS.map(s=>`<li>${s}</li>`).join('')}</ol><button class="btn" type="button" data-close>${T.ok}</button></div>`;
+ const opener=document.activeElement;document.body.appendChild(d);const b=d.querySelector('[data-close]');b.focus();const close=()=>{d.remove();removeEventListener('keydown',k);if(opener&&opener.focus)opener.focus()};
+ const k=e=>{if(e.key==='Escape')close();if(e.key==='Tab'){e.preventDefault();b.focus()}};addEventListener('keydown',k);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))close()})}
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!app.contains(b))return;
+ if(b.dataset.lang){LANG=b.dataset.lang;try{localStorage.setItem(APP+'-lang',LANG)}catch(e){}try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.set('lang',LANG);history.replaceState(null,'',u)}}catch(e){}render();const f=document.querySelector(`[data-lang="${LANG}"]`);if(f)f.focus();return}
+ if(b.dataset.design){S.draft.design=b.dataset.design;save();render();const f=document.querySelector(`[data-design="${b.dataset.design}"]`);if(f)f.focus();return}
+ if(b.dataset.color){S.draft.color=b.dataset.color;save();render();const f=document.querySelector(`[data-color="${b.dataset.color}"]`);if(f)f.focus();return}
+ if(b.dataset.mark){const w=S.h.w[S.h.w.length-1];w.m=b.dataset.mark;w.at=Date.now();save();render();const f=document.querySelector(`[data-mark="${w.m}"]`);if(f)f.focus();return}
+ if(b.dataset.del){S.later=S.later.filter(x=>x.id!==b.dataset.del);save();render();return}
+ if(b.dataset.pick){const it=S.later.find(x=>x.id===b.dataset.pick);if(it){S.draft.name=it.t;S.later=S.later.filter(x=>x!==it);save();render()}return}
+ const a=b.dataset.act;
+ if(a==='edit'){EDIT=true;render();const f=document.getElementById('e1');if(f)f.focus()}
+ else if(a==='noedit'){EDIT=false;render()}
+ else if(a==='bak'){download(`odna-privychka-${today()}.json`,JSON.stringify({app:APP,v:1,saved:new Date().toISOString(),data:S},null,1),'application/json');msg(T.bakOk)}
+ else if(a==='imp'){const f=document.getElementById('impF');if(f)f.click()}
+ else if(a==='rem')ics();
+ else if(a==='pic')savePicture();
+ else if(a==='next'){S.past.push(S.h);S.h=null;S.draft={name:'',mini:'',design:null,color:S.draft.color||'aqua'};save();render();scrollTo(0,0)}
+ else if(a==='how')how()});
+app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.dataset.form;
+ if(k==='later'){const v=f.t.value.trim();if(!v)return;S.later.push({id:uid(),t:v});save();render();const i=document.querySelector('form[data-form=later] input');if(i)i.focus()}
+ else if(k==='setup'){const D=S.draft;D.name=f.name.value.trim();D.mini=f.mini.value.trim();if(!D.name||!D.design){render();return}
+  S.h={id:uid(),name:D.name,mini:D.mini,design:D.design,color:D.color||'aqua',w:[{d:today(),m:null}]};S.draft={name:'',mini:'',design:null,color:D.color||'aqua'};save();render();scrollTo(0,0)}
+ else if(k==='edit'){const n=f.name.value.trim();if(n){S.h.name=n;S.h.mini=f.mini.value.trim();save()}EDIT=false;render()}});
+// the start form keeps what is typed, so nothing is lost on a reload
+app.addEventListener('input',e=>{const t=e.target;if(t.closest('form[data-form=setup]')&&(t.name==='name'||t.name==='mini')){S.draft[t.name]=t.value;save();const ok=S.draft.name.trim()&&S.draft.design,btn=document.querySelector('form[data-form=setup] [type=submit]');if(btn)btn.disabled=!ok}});
+app.addEventListener('change',e=>{if(e.target.id!=='impF')return;const file=e.target.files[0];if(!file)return;file.text().then(tx=>{const o=JSON.parse(tx);if(!o||o.app!==APP||!isObj(o.data))throw 0;importMerge(o.data);save();render();msg(T.impOk)}).catch(()=>msg(T.impBad))});
+// a new window may open at 4:00; check then, and whenever the page comes back
+function nextTick(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate(),4,0,5);if(t<=n)t.setDate(t.getDate()+1);setTimeout(()=>{render();nextTick()},Math.min(t-n,2147483000))}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.activeElement.matches('input'))render()});
+render();nextTick();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
