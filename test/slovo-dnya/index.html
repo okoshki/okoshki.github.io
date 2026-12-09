@@ -692,8 +692,10 @@ function fitKey(el){if(window.NB)NB(el);const k=el.querySelector('.key');if(!k)r
     const room=el.clientWidth-24,gap=()=>parseFloat(getComputedStyle(d).columnGap)||0,wd=x=>x.getBoundingClientRect().width;
     const one=()=>kids.reduce((a,x)=>a+wd(x),0)+(sep?wd(sep)+gap()*3:gap()*2),two=()=>Math.max(wd(kids[0])+gap()+wd(kids[1]),wd(kids[2]));
     if(kids.length===3&&one()>room){const f0=parseFloat(getComputedStyle(d).fontSize),n0=n?parseFloat(getComputedStyle(n).fontSize):0,set=k=>{d.style.fontSize=f0*k+'px';if(n)n.style.fontSize=n0*k+'px'};
-      d.style.letterSpacing='0';let k=1;while(one()>room&&f0*k>10){k-=.02;set(k)}
-      if(one()>room){d.style.flexWrap='wrap';d.style.rowGap='.3em';if(sep)sep.style.display='none';k=1;set(k);while(two()>room&&f0*k>10){k-=.02;set(k)}}}}}
+      d.style.letterSpacing='0';let k=1;const floor=()=>{if(f0*k<10){k=10/f0;set(k)}};/* never smaller than 10 px once the date is being fitted: the last 2 % step may pass it, and in Неон
+      on the narrowest phones the date starts below it (bug list Б-33) */
+      while(one()>room&&f0*k>10){k-=.02;set(k)}floor();
+      if(one()>room){d.style.flexWrap='wrap';d.style.rowGap='.3em';if(sep)sep.style.display='none';k=1;set(k);while(two()>room&&f0*k>10){k-=.02;set(k)}floor()}}}}
 /* The phrase as it reads on the sheet: beginning, the key word in capitals, the end, one line. No date, no signature, no link. */
 const phraseOf=el=>{const g=q=>{const x=el.querySelector(q);return x?x.textContent:''};return [g('.pre'),g('.key').toLocaleUpperCase(LANG==='en'?'en':'ru'),g('.post')].join(' ').replace(/\s+/g,' ').trim()};
 async function copyText(s){try{await navigator.clipboard.writeText(s);return true}catch(e){
