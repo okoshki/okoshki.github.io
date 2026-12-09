@@ -460,12 +460,17 @@ const minutesOf = (d, i) => Math.round((d.getTime() - baseOf(i)) / 6e4);
 // the person really was offline that day, so the flight is «ПРИБЫЛ» and its hours count (Dasha, 8.12, bug report 3).
 // A flight that took off and never landed stays «ОТМЕНЁН».
 const landed = e => !!e && (e.done || (e.t1 != null && e.t2 != null));
+// The count starts with the first flight that actually took off, not with the boarding pass (Dasha, 9.12): a person who
+// got the pass in January and first flew in March has «—» for January and February, not «ОТМЕНЁН», and they are not counted.
+const tookOff = e => !!e && (e.done || e.t1 != null);
+function firstFlown() { for (let i = 0; i < SATS.length; i++) if (tookOff(S.e[i])) return i; return null; }
 function status(i, d) {
   const e = S.e[i];
   if (landed(e)) return 'done';
   if (i === openIdx(d)) return 'now';
   if (opensAt(i) > d.getTime()) return 'future';
-  if (S.first === null || i < S.first) return 'pre';
+  const f = firstFlown();
+  if (!S.started || f === null || i < f) return 'pre';
   return 'miss';
 }
 function answerOf(i, q) {
@@ -475,7 +480,7 @@ function answerOf(i, q) {
   return e.a[q.k] || '';
 }
 function stats(d) {
-  const c = []; if (S.first !== null) for (let i = S.first; i <= lastIdx(d); i++) if (status(i, d) !== 'now' || ent(i).done) c.push(i);
+  const c = [], f = firstFlown(); if (S.started && f !== null) for (let i = f; i <= lastIdx(d); i++) if (status(i, d) !== 'now' || ent(i).done) c.push(i);
   const done = c.filter(i => landed(S.e[i])), rated = done.filter(i => S.e[i].rate);
   const avg = rated.length ? (rated.reduce((s, i) => s + S.e[i].rate, 0) / rated.length).toFixed(1).replace('.', LANG === 'ru' ? ',' : '.') : '—';
   const pc = PULLS[LANG].map(([k, t]) => [t, done.filter(i => S.e[i].pull.includes(k)).length]).sort((a, b) => b[1] - a[1]);
