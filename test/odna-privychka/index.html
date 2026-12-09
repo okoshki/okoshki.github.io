@@ -150,6 +150,8 @@ body[data-t=crystal] input{background:rgba(255,255,255,.05)}
 .btn[disabled]{opacity:.45;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .picks .btn{white-space:normal;text-align:left;min-height:40px;padding:8px 14px}
+/* Б-44: a button in a row never runs past the screen; a long label wraps inside it (320 px, tamagotchi, «Начать следующую привычку») */
+.row .btn{max-width:100%;white-space:normal}
 .p{color:var(--mut);font-size:14px;margin:6px 0 0}
 /* start: choose what will grow */
 .lead{margin:8px 0 0;font-size:16px}
@@ -165,8 +167,8 @@ label.f{display:block;font-weight:600;margin:16px 0 6px}
 .colors button{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 .colors button[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc)}
 /* final and collection */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.stats div{background:var(--acc2);border-radius:14px;padding:10px;text-align:center;font-size:13px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.stats div{background:var(--acc2);border-radius:14px;padding:10px 4px;text-align:center;font-size:13px;color:var(--mut)}body[data-t=pet] .stats div{letter-spacing:0}
 .stats b{display:block;font:var(--fhw) 26px/1.1 var(--fh);color:var(--ink)}
 body[data-t=pet] .stats b{font-size:28px;line-height:1.1}
 .past{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -758,7 +760,7 @@ function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=
  mountPicture(h.design,st,N,h.color,mood);pastPictures();tilt(h.design==='crystal')}
 function renderFinal(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,st=marks(h),c={d:0,m:0,x:0};st.forEach(k=>c[k]++);document.body.dataset.t=h.design;
  app.innerHTML=`${stageHTML(h)}
- <section class="card">${habitHead(h)}<h2>${T.finH}</h2>${camNote(h,26)}<div class="stats">${['d','m','x'].map(k=>`<div><b>${c[k]}</b>${T.st[k]}</div>`).join('')}</div><p class="p">${T.finP}</p>
+ <section class="card">${habitHead(h)}<h2>${T.finH}</h2>${camNote(h,26)}<div class="stats">${['d','m','x'].map(k=>`<div data-nonb><b>${c[k]}</b>${T.st[k]}</div>`).join('')}</div><p class="p">${T.finP}</p>
  <div class="row"><button class="btn ghost" type="button" data-act="pic">${T.pic}</button><button class="btn" type="button" data-act="next">${T.next}</button></div><div style="margin-top:16px">${stripHTML(h)}</div></section>
  ${laterHTML()}${pastHTML()}${setHTML()}${foot()}`;
  mountPicture(h.design,st,26,h.color,h.design==='pet'?'d':null);pastPictures();tilt(h.design==='crystal')}
