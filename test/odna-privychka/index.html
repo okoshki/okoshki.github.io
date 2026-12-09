@@ -57,14 +57,12 @@ el.querySelector('#pReset').onclick=()=>{try{localStorage.clear()}catch(e){}go(n
 @font-face{font-family:'Cormorant Garamond';font-weight:400;font-style:italic;font-display:swap;src:url(fonts/cormorant-garamond-latin-400-italic.woff2) format('woff2')}
 @font-face{font-family:'Cormorant Garamond';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Cormorant Garamond';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:'Pixelify Sans';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Pixelify Sans';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-fix-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Pixelify Sans';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Pixelify Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Pixelify Sans';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-fix-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Pixelify Sans';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-fix-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Pixelify Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:'Nunito';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/nunito-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Nunito';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/nunito-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Nunito';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/nunito-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Nunito';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--fb);transition:background .4s}
@@ -76,7 +74,7 @@ button{cursor:pointer}
 body{--bg:#eef3f1;--ink:#20322f;--mut:#546864;--acc:#1b6e64;--acc2:#e9f6f3;--card:#ffffff;--line:#d6e3df;--fh:'Cormorant Garamond',Georgia,serif;--fhw:300;--fb:'Cormorant Garamond',Georgia,serif;--note:'Cormorant Garamond',serif;--onacc:#fff}
 body[data-t=camellia]{--bg:#f1ede4;--ink:#2b2e26;--mut:#66645a;--acc:#456b39;--acc2:#efebe0;--card:#fbf9f3;--line:#e1dccd;--fh:'Cormorant Garamond',Georgia,serif;--fhw:300;--fb:'Cormorant Garamond',Georgia,serif;--note:'Cormorant Garamond',serif;--onacc:#f6f9ef}
 body[data-t=crystal]{--lt:#f2fffd;--lt2:#bff5ee;--k:#6fd9cd;--g1:#8ff0e4;--g2:#3cb8ad;--tint:150,255,240;--sh:#0b2226;--bg:#061215;--ink:#e8fbf8;--mut:#8fbab5;--acc:#5fd6cb;--acc2:rgba(255,255,255,.06);--card:rgba(var(--tint),.06);--line:rgba(var(--tint),.18);--fh:'Cormorant Garamond',serif;--fhw:300;--fb:'Cormorant Garamond',Georgia,serif;--note:'Cormorant Garamond',serif;--onacc:#05302d}
-body[data-t=pet]{--bg:#f3ecff;--ink:#2d2442;--mut:#65587f;--acc:#6a47e0;--acc2:#f2edff;--card:#fff;--line:#e6ddfb;--fh:'Pixelify Sans',monospace;--fhw:600;--fb:Nunito,system-ui,sans-serif;--note:'Pixelify Sans',monospace;--onacc:#fff}
+body[data-t=pet]{--bg:#f3ecff;--ink:#2d2442;--mut:#65587f;--acc:#6a47e0;--acc2:#f2edff;--card:#fff;--line:#e6ddfb;--fh:'Pixelify Sans',monospace;--fhw:600;--fb:'Pixelify Sans',system-ui,sans-serif;--note:'Pixelify Sans',monospace;--onacc:#fff}
 /* the picture at the top, with the title over it */
 .stage{position:relative;container-type:inline-size;aspect-ratio:390/600;overflow:hidden}
 .stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -110,18 +108,18 @@ body[data-t=pet] .card{border:2px solid var(--line);box-shadow:0 10px 30px rgba(
 body[data-t=crystal] .card{background:linear-gradient(160deg,rgba(var(--tint),.09),rgba(255,255,255,.03));box-shadow:0 20px 40px rgba(0,0,0,.35)}
 .stage+.card{margin-top:-6px;position:relative}
 .k{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--acc);font-weight:700}
-body[data-t=pet] .k{font:600 13px/1.4 'Pixelify Sans';letter-spacing:1px;color:#c23a7e}
+body[data-t=pet] .k{font:500 14px/1.4 'Pixelify Sans',monospace;letter-spacing:.1em;color:#c23a7e}
 body[data-t=crystal] .k{color:var(--k);font-weight:600}
 .miss{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--acc2);font-size:15px}
 .msg{font:var(--fhw) 22px/1.3 var(--fh);margin:10px 0 6px}
-body[data-t=pet] .msg{font:700 20px/1.3 Nunito,sans-serif}
+body[data-t=pet] .msg{font:500 21px/1.35 'Pixelify Sans',monospace;letter-spacing:.015em}
 body[data-t=crystal] .msg{font-size:25px}
 .task{color:var(--mut);margin:0 0 14px}
 .ev{font-size:14px;color:var(--mut);margin:14px 0 8px}
 .marks{display:flex;gap:8px}
 .marks button{flex:1;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--acc2);font-size:14px;font-weight:600;padding:6px 4px}
 .marks button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
-body[data-t=pet] .marks button{border:0;box-shadow:inset 0 -3px 0 #ddd3fa;font-weight:600;font-size:15px}
+body[data-t=pet] .marks button{border:0;box-shadow:inset 0 -3px 0 #ddd3fa;font-weight:500;font-size:16px}
 body[data-t=pet] .marks button[aria-pressed=true]{box-shadow:inset 0 -3px 0 #5b3cd0}
 body[data-t=crystal] .marks button[aria-pressed=true]{background:linear-gradient(180deg,var(--g1),var(--g2))}
 .after{margin:10px 0 0;font-size:14px;color:var(--mut)}
@@ -195,10 +193,12 @@ body[data-t=crystal] .sheet>div{background:var(--sh)}
 @media (prefers-reduced-motion:reduce){.pet-bob,.pet-jump,.pet-mood,.spark{animation:none}.spec,.spec2{transition:none}}
 
 /* bold labels, buttons and the morning line: the font of the text, a little heavier. One family on a page: Cormorant Garamond;
-   the tamagotchi: pixel headings, Nunito text (Dasha, 9.12, 21:25 and 21:30);
+   the tamagotchi: Pixelify Sans everywhere, with О, П and a short ы added to it (pixelify_fix.py; Dasha, 9.12, 21:25–21:57);
    the tamagotchi keeps its one pixel font */
 label.f,.dz,.btn,.marks button,.habit b,.mini b,.past b{font-family:var(--fbb);font-weight:var(--fbw)}.k{font-family:var(--fbb)}
-body{--fbb:var(--fb);--fbw:600} body[data-t=pet]{--fbb:Nunito,sans-serif;--fbw:700}
+body{--fbb:var(--fb);--fbw:600} body[data-t=pet]{--fbb:'Pixelify Sans',monospace;--fbw:500}
+/* the tamagotchi: all pixel, lighter and a little larger, so it reads easily (Dasha, 9.12, 21:57: option 1) */
+body[data-t=pet]{font-size:17px;line-height:1.55;letter-spacing:.025em}body[data-t=pet] .task{font-size:17px;line-height:1.55}body[data-t=pet] .p,body[data-t=pet] .legend{font-size:15px}body[data-t=pet] .task,body[data-t=pet] .ev{color:#4a3f63}
 /* Cormorant has a small x-height: text set in it is scaled to read like the rest; headings keep their sizes (their font shorthand resets this) */
 body:not([data-t=pet]){font-size-adjust:.47}
 .marks button{padding:6px 2px}body:not([data-t=pet]) .marks button{font-size:13.5px}
