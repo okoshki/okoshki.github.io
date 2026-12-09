@@ -650,7 +650,9 @@ let T=I18N[LANG];
 const MO={ru:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
 const fmtD=k=>{const [y,m,d]=k.split('-').map(Number);return LANG==='en'?`${MO.en[m-1]} ${d}`:`${d} ${MO.ru[m-1]}`};
 // ---- state: the current habit, the «for later» list, past habits; saved in this browser only ----
-const fresh=()=>({v:1,h:null,later:[],past:[],draft:{name:'',mini:'',design:null,color:'aqua'}});
+const fresh=()=>({v:1,h:null,later:[],past:[],draft:{name:'',mini:'',design:null,cols:{}}});
+// on the start screen each design keeps its own colour: choosing one for the tamagotchi does not repaint the crystal (Dasha, 9.12, 21:55)
+const dcol=d=>colorOf(d,(S.draft&&S.draft.cols&&typeof S.draft.cols==='object'?S.draft.cols:{})[d]);
 const isObj=o=>o&&typeof o==='object'&&!Array.isArray(o);
 const parse=r=>{try{const o=JSON.parse(r);return isObj(o)?o:null}catch(e){return null}};
 let S=fresh(),RAW=null;
@@ -725,15 +727,15 @@ const OFF_OPEN=()=>OPEN;
 function renderSoon(){document.body.dataset.t='start';const n=Math.max(1,Math.ceil((new Date(2027,0,1).getTime()-Date.now())/864e5));
  app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.honest}</p></div><section class="card"><h2>${T.soonH}</h2><p class="p">${T.soonP(n)}</p><div class="designs" id="dzs">${['pet','crystal','camellia'].map(d=>`<div class="dz" data-prev="${d}">${T.dz[d]}</div>`).join('')}</div></section>${foot()}`;
  previews(false)}
-function previews(interactive){document.querySelectorAll('[data-prev]').forEach(b=>{const d=b.dataset.prev;const {svg}=picture(d,[],1,colorOf(d,S.draft.color),null,PVB[d]);svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.querySelectorAll('text').forEach(t=>t.remove());/* a card shows the beginning: no «Ур.0» / «Lv.0» on it, so the visible text of the button is its label (bug list Б-42) */b.insertBefore(svg,b.firstChild)})}
-function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start';document.body.dataset.c=colorOf(D.design,D.color);
+function previews(interactive){document.querySelectorAll('[data-prev]').forEach(b=>{const d=b.dataset.prev;const {svg}=picture(d,[],1,dcol(d),null,PVB[d]);svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.querySelectorAll('text').forEach(t=>t.remove());/* a card shows the beginning: no «Ур.0» / «Lv.0» on it, so the visible text of the button is its label (bug list Б-42) */b.insertBefore(svg,b.firstChild)})}
+function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start';document.body.dataset.c=dcol(D.design);
  const ok=D.name.trim()&&D.design;
  app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.honest}</p></div>
  <form class="card" data-form="setup"><label class="f" for="q1">${T.q1}</label><input type="text" id="q1" name="name" maxlength="80" value="${esc(D.name)}" placeholder="${T.q1p}"><div class="hint">${T.q1h}</div>
  ${S.past.length&&S.later.length?`<p class="p" style="margin-top:12px" id="pickL">${T.fromLater}</p><div class="row picks" role="group" aria-labelledby="pickL">${S.later.map(x=>`<button class="btn ghost" type="button" data-pick="${x.id}">${esc(x.t)}</button>`).join('')}</div>`:''}
  <label class="f" for="q2">${T.q2} <span class="opt">(${T.opt})</span></label><input type="text" id="q2" name="mini" maxlength="80" value="${esc(D.mini)}" placeholder="${T.q2p}"><div class="hint">${T.q2h}</div>
  <div class="f" style="font-weight:600;margin:16px 0 0" id="q3">${T.q3}</div><div class="designs" role="group" aria-labelledby="q3">${['pet','crystal','camellia'].map(d=>`<button type="button" class="dz" data-prev="${d}" data-design="${d}" aria-pressed="${D.design===d}" aria-label="${T.dz[d]}">${T.dz[d]}</button>`).join('')}</div>
- ${PALS[D.design]?`<div class="colors" role="group" aria-label="${T.colorL}">${T.colorL} ${PALS[D.design].map(([c,v])=>`<button type="button" data-color="${c}" style="background:${v}" aria-pressed="${colorOf(D.design,D.color)===c}" aria-label="${T.colors[c]}"></button>`).join('')}</div>`:''}
+ ${PALS[D.design]?`<div class="colors" role="group" aria-label="${T.colorL}">${T.colorL} ${PALS[D.design].map(([c,v])=>`<button type="button" data-color="${c}" style="background:${v}" aria-pressed="${dcol(D.design)===c}" aria-label="${T.colors[c]}"></button>`).join('')}</div>`:''}
  <div class="row" style="margin-top:18px"><button class="btn" type="submit" ${ok?'':'disabled'}>${T.start}</button></div>${ok?'':`<p class="hint">${T.need}</p>`}</form>
  ${laterHTML()}${pastHTML()}${foot()}`;
  previews(true);pastPictures()}
@@ -795,7 +797,7 @@ function how(){const d=document.createElement('div');d.className='sheet';d.inner
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!app.contains(b))return;
  if(b.dataset.lang){LANG=b.dataset.lang;try{localStorage.setItem(APP+'-lang',LANG)}catch(e){}try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.set('lang',LANG);history.replaceState(null,'',u)}}catch(e){}render();const f=document.querySelector(`[data-lang="${LANG}"]`);if(f)f.focus();return}
  if(b.dataset.design){S.draft.design=b.dataset.design;save();render();const f=document.querySelector(`[data-design="${b.dataset.design}"]`);if(f)f.focus();return}
- if(b.dataset.color){S.draft.color=b.dataset.color;save();render();const f=document.querySelector(`[data-color="${b.dataset.color}"]`);if(f)f.focus();return}
+ if(b.dataset.color){const D=S.draft;if(!D.cols||typeof D.cols!=='object')D.cols={};if(D.design)D.cols[D.design]=b.dataset.color;delete D['color'];save();render();const f=document.querySelector(`[data-color="${b.dataset.color}"]`);if(f)f.focus();return}
  if(b.dataset.mark){const w=S.h.w[S.h.w.length-1];w.m=b.dataset.mark;w.at=Date.now();w.md=today();save();render();const f=document.querySelector(`[data-mark="${w.m}"]`);if(f)f.focus();return}
  if(b.dataset.del){S.later=S.later.filter(x=>x.id!==b.dataset.del);save();render();return}
  if(b.dataset.pick){const it=S.later.find(x=>x.id===b.dataset.pick);if(it){S.draft.name=it.t;S.later=S.later.filter(x=>x!==it);save();render()}return}
@@ -805,12 +807,12 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!app.
  else if(a==='imp'){const f=document.getElementById('impF');if(f)f.click()}
  else if(a==='rem')ics();
  else if(a==='pic')savePicture();
- else if(a==='next'){S.past.push(S.h);S.h=null;S.draft={name:'',mini:'',design:null,color:S.draft.color||'aqua'};save();render();scrollTo(0,0)}
+ else if(a==='next'){S.past.push(S.h);S.h=null;S.draft={name:'',mini:'',design:null,cols:S.draft.cols||{}};save();render();scrollTo(0,0)}
  else if(a==='how')how()});
 app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.dataset.form;
  if(k==='later'){const v=f.t.value.trim();if(!v)return;S.later.push({id:uid(),t:v});save();render();const i=document.querySelector('form[data-form=later] input');if(i)i.focus()}
  else if(k==='setup'){const D=S.draft;D.name=f.name.value.trim();D.mini=f.mini.value.trim();if(!D.name||!D.design){render();return}
-  S.h={id:uid(),name:D.name,mini:D.mini,design:D.design,color:colorOf(D.design,D.color),w:[{d:today(),m:null}]};S.draft={name:'',mini:'',design:null,color:D.color||'aqua'};save();render();scrollTo(0,0)}
+  S.h={id:uid(),name:D.name,mini:D.mini,design:D.design,color:dcol(D.design),w:[{d:today(),m:null}]};S.draft={name:'',mini:'',design:null,cols:D.cols||{}};save();render();scrollTo(0,0)}
 });
 // the start form keeps what is typed, so nothing is lost on a reload
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='ans'&&S.h){const w=S.h.w[S.h.w.length-1];w.a=t.value;w.at=Date.now();save();return}if(t.closest('form[data-form=setup]')&&(t.name==='name'||t.name==='mini')){S.draft[t.name]=t.value;save();const ok=S.draft.name.trim()&&S.draft.design,btn=document.querySelector('form[data-form=setup] [type=submit]');if(btn)btn.disabled=!ok}});
