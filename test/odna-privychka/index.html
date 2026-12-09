@@ -19,20 +19,23 @@ S.key=function(i){const o=own(this);return i>=0&&i<o.length?o[i]:null};Object.de
 S.clear=function(){for(const k of own(this))r.call(this,P+k)};
 const kd=Object.getOwnPropertyDescriptor(StorageEvent.prototype,'key');Object.defineProperty(StorageEvent.prototype,'key',{configurable:true,get(){const k=kd.get.call(this);return k==null?k:k.startsWith(P)?k.slice(P.length):'real:'+k}});
 addEventListener('DOMContentLoaded',()=>{const K='privychka-stand-day',p2=n=>String(n).padStart(2,'0'),cur=new Date();
-const L={ru:{h:'Тестовый стенд · заглушки',a:'Панель тестового стенда',d:'+1 день',r:'Сначала',wd:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],mo:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],f:(w,d,M,y,t)=>`${w}, ${d} ${M} ${y} · ${t}`},
- en:{h:'Test stand · placeholders',a:'Test stand panel',d:'+1 day',r:'Start over',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mo:['January','February','March','April','May','June','July','August','September','October','November','December'],f:(w,d,M,y,t)=>`${w}, ${M} ${d}, ${y} · ${t}`}};
+const L={ru:{h:'Тестовый стенд · заглушки',a:'Панель тестового стенда',d:'+1 день',e:'К 25-му окну',r:'Сначала',wd:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],mo:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],f:(w,d,M,y,t)=>`${w}, ${d} ${M} ${y} · ${t}`},
+ en:{h:'Test stand · placeholders',a:'Test stand panel',d:'+1 day',e:'To window 25',r:'Start over',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mo:['January','February','March','April','May','June','July','August','September','October','November','December'],f:(w,d,M,y,t)=>`${w}, ${M} ${d}, ${y} · ${t}`}};
 const iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const go=d=>{try{localStorage.setItem(K,iso(d))}catch(e){}location.reload()};
 const el=document.createElement('div');el.id='pStand';el.setAttribute('role','region');
-el.innerHTML='<span class="ps-now"><b id="pHead"></b> · <span id="pNow"></span></span><button type="button" id="pDay"></button><button type="button" id="pReset"></button>';
-const st=document.createElement('style');st.textContent='#pStand{position:fixed;left:0;right:0;bottom:0;z-index:7;background:rgba(10,8,20,.96);border-top:2px solid #ffd84d;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font:13px/1.3 system-ui,sans-serif;color:#f3eefa}#pStand .ps-now{flex-basis:100%;text-align:center}#pStand b{color:#ffd84d;font-weight:600}#pStand button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;border-radius:10px;padding:5px 12px;font:inherit;min-height:36px}';
+el.innerHTML='<span class="ps-now"><b id="pHead"></b> · <span id="pNow"></span></span><button type="button" id="pDay"></button><button type="button" id="pEnd"></button><button type="button" id="pReset"></button>';
+const st=document.createElement('style');st.textContent='#pStand{position:fixed;left:0;right:0;bottom:0;z-index:7;background:rgba(10,8,20,.96);border-top:2px solid #ffd84d;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font:13px/1.3 system-ui,sans-serif;color:#f3eefa}#pStand .ps-now{flex-basis:100%;text-align:center}#pStand b{color:#ffd84d;font-weight:600}#pStand button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;border-radius:10px;padding:5px 12px;font:inherit;min-height:36px}#pStand [hidden]{display:none}';
 document.head.appendChild(st);document.body.appendChild(el);
 const pad=()=>{document.body.style.paddingBottom=(el.offsetHeight+12)+'px'};
 const draw=()=>{const T=L[document.documentElement.lang==='en'?'en':'ru'];el.setAttribute('aria-label',T.a);el.querySelector('#pHead').textContent=T.h;
  el.querySelector('#pNow').textContent=T.f(T.wd[cur.getDay()],cur.getDate(),T.mo[cur.getMonth()],cur.getFullYear(),`${p2(cur.getHours())}:${p2(cur.getMinutes())}`);
- el.querySelector('#pDay').textContent=T.d;el.querySelector('#pReset').textContent=T.r;pad()};
+ el.querySelector('#pDay').textContent=T.d;el.querySelector('#pReset').textContent=T.r;const e=el.querySelector('#pEnd');e.textContent=T.e;e.hidden=!habit();pad()};
+function habit(){try{const s=JSON.parse(localStorage.getItem('privychka'));return s&&s.h?s:null}catch(e){return null}}
 draw();new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});addEventListener('resize',pad);
 el.querySelector('#pDay').onclick=()=>go(new Date(cur.getTime()+864e5));
+el.querySelector('#pEnd').onclick=()=>{const s=habit();if(!s)return;const P='ddmdxdddmddddmdxddddmddd',day=n=>{const d=new Date(cur.getTime()-4*36e5-n*864e5);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
+ s.h.w=Array.from({length:25},(_,i)=>({d:day(24-i),m:i<24?P[i]:null}));try{localStorage.setItem('privychka',JSON.stringify(s))}catch(e){}location.reload()};
 el.querySelector('#pReset').onclick=()=>{try{localStorage.clear()}catch(e){}go(new Date(2027,0,1,12,0))};
 });
 })();
@@ -46,30 +49,22 @@ el.querySelector('#pReset').onclick=()=>{try{localStorage.clear()}catch(e){}go(n
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-@font-face{font-family:'Zen Antique Soft';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/zen-antique-soft-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Zen Antique Soft';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/zen-antique-soft-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Zen Kurenaido';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/zen-kurenaido-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Zen Kurenaido';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/zen-kurenaido-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Zen Kaku Gothic New';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/zen-kaku-gothic-new-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Zen Kaku Gothic New';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/zen-kaku-gothic-new-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Zen Kaku Gothic New';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/zen-kaku-gothic-new-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Zen Kaku Gothic New';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/zen-kaku-gothic-new-latin-700-normal.woff2) format('woff2')}
 @font-face{font-family:'Cormorant Garamond';font-weight:300;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-cyrillic-300-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Cormorant Garamond';font-weight:300;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Cormorant Garamond';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Cormorant Garamond';font-weight:400;font-style:italic;font-display:swap;src:url(fonts/cormorant-garamond-cyrillic-400-italic.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Cormorant Garamond';font-weight:400;font-style:italic;font-display:swap;src:url(fonts/cormorant-garamond-latin-400-italic.woff2) format('woff2')}
-@font-face{font-family:'Manrope';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/manrope-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Manrope';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Manrope';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/manrope-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Manrope';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:'Manrope';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/manrope-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Manrope';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Cormorant Garamond';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Pixelify Sans';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Pixelify Sans';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Pixelify Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Pixelify Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:'Manrope';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/manrope-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Manrope';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/manrope-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/nunito-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Nunito';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/nunito-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/nunito-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Nunito';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format('woff2')}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--fb);transition:background .4s}
@@ -78,10 +73,10 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .col{max-width:480px;margin:0 auto;padding-bottom:48px}
 /* themes: the start screen and the three designs, each with its own fonts and colours */
-body{--bg:#eef3f1;--ink:#20322f;--mut:#546864;--acc:#1b6e64;--acc2:#e9f6f3;--card:#ffffff;--line:#d6e3df;--fh:'Cormorant Garamond',Georgia,serif;--fhw:300;--fb:Manrope,system-ui,sans-serif;--note:'Cormorant Garamond',serif;--onacc:#fff}
-body[data-t=camellia]{--bg:#f1ede4;--ink:#2b2e26;--mut:#66645a;--acc:#456b39;--acc2:#efebe0;--card:#fbf9f3;--line:#e1dccd;--fh:'Zen Antique Soft',serif;--fhw:400;--fb:'Zen Kaku Gothic New',system-ui,sans-serif;--note:'Zen Kurenaido',sans-serif;--onacc:#f6f9ef}
-body[data-t=crystal]{--lt:#f2fffd;--lt2:#bff5ee;--k:#6fd9cd;--g1:#8ff0e4;--g2:#3cb8ad;--tint:150,255,240;--sh:#0b2226;--bg:#061215;--ink:#e8fbf8;--mut:#8fbab5;--acc:#5fd6cb;--acc2:rgba(255,255,255,.06);--card:rgba(var(--tint),.06);--line:rgba(var(--tint),.18);--fh:'Cormorant Garamond',serif;--fhw:300;--fb:Manrope,system-ui,sans-serif;--note:'Cormorant Garamond',serif;--onacc:#05302d}
-body[data-t=pet]{--bg:#f3ecff;--ink:#2d2442;--mut:#65587f;--acc:#6a47e0;--acc2:#f2edff;--card:#fff;--line:#e6ddfb;--fh:'Pixelify Sans',monospace;--fhw:600;--fb:'Pixelify Sans',system-ui,sans-serif;--note:'Pixelify Sans',monospace;--onacc:#fff}
+body{--bg:#eef3f1;--ink:#20322f;--mut:#546864;--acc:#1b6e64;--acc2:#e9f6f3;--card:#ffffff;--line:#d6e3df;--fh:'Cormorant Garamond',Georgia,serif;--fhw:300;--fb:'Cormorant Garamond',Georgia,serif;--note:'Cormorant Garamond',serif;--onacc:#fff}
+body[data-t=camellia]{--bg:#f1ede4;--ink:#2b2e26;--mut:#66645a;--acc:#456b39;--acc2:#efebe0;--card:#fbf9f3;--line:#e1dccd;--fh:'Cormorant Garamond',Georgia,serif;--fhw:300;--fb:'Cormorant Garamond',Georgia,serif;--note:'Cormorant Garamond',serif;--onacc:#f6f9ef}
+body[data-t=crystal]{--lt:#f2fffd;--lt2:#bff5ee;--k:#6fd9cd;--g1:#8ff0e4;--g2:#3cb8ad;--tint:150,255,240;--sh:#0b2226;--bg:#061215;--ink:#e8fbf8;--mut:#8fbab5;--acc:#5fd6cb;--acc2:rgba(255,255,255,.06);--card:rgba(var(--tint),.06);--line:rgba(var(--tint),.18);--fh:'Cormorant Garamond',serif;--fhw:300;--fb:'Cormorant Garamond',Georgia,serif;--note:'Cormorant Garamond',serif;--onacc:#05302d}
+body[data-t=pet]{--bg:#f3ecff;--ink:#2d2442;--mut:#65587f;--acc:#6a47e0;--acc2:#f2edff;--card:#fff;--line:#e6ddfb;--fh:'Pixelify Sans',monospace;--fhw:600;--fb:Nunito,system-ui,sans-serif;--note:'Pixelify Sans',monospace;--onacc:#fff}
 /* the picture at the top, with the title over it */
 .stage{position:relative;container-type:inline-size;aspect-ratio:390/600;overflow:hidden}
 .stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -97,14 +92,16 @@ body[data-t=pet]{--bg:#f3ecff;--ink:#2d2442;--mut:#65587f;--acc:#6a47e0;--acc2:#
 h1{margin:3.5cqw 0 0;font:var(--fhw) 9.6cqw/1.1 var(--fh);color:var(--ink)}
 body[data-t=pet] h1{font-size:9.4cqw;line-height:1.1;color:#3a2d63}
 body[data-t=crystal][data-c=violet]{--lt:#f8f2ff;--lt2:#dccbff;--k:#b99af7;--g1:#d2bcff;--g2:#8a62e0;--tint:200,170,255;--sh:#1a1030;--bg:#0c0714;--ink:#f3edff;--mut:#ad9dcb;--acc:#b48cf5;--onacc:#1f0b3d}
+body[data-t=crystal][data-c=silver]{--lt:#f8fafc;--lt2:#dde4ea;--k:#c5ced7;--g1:#e2e8ee;--g2:#8996a3;--tint:210,222,235;--sh:#14181c;--bg:#0a0c0f;--ink:#f1f4f7;--mut:#a9b3bd;--acc:#cbd5de;--onacc:#1a1f25}
 body[data-t=crystal][data-c=pink]{--lt:#fff2f7;--lt2:#ffcfe0;--k:#f59ac0;--g1:#ffc2da;--g2:#d9588e;--tint:255,170,205;--sh:#2a0f1b;--bg:#13060c;--ink:#ffeef5;--mut:#cf9fb5;--acc:#f58cb4;--onacc:#3d0b22}
 body[data-t=crystal] h1{font-size:10.8cqw;color:var(--lt)}
-.habit{margin-top:1.8cqw;font-size:max(14px,3.9cqw);color:var(--mut)}
+.habit{margin-top:1.8cqw;font-size:max(14px,3.9cqw);color:var(--mut)}.habit+.habit{margin-top:.6cqw}
+.ed{margin-top:2.6cqw;min-height:36px;padding:5px 14px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 75%,transparent);color:var(--acc);font-size:max(14px,3.7cqw);font-family:var(--fbb);font-weight:var(--fbw)}
 .habit b{color:var(--ink);font-weight:600}
 body[data-t=pet] .habit b{font-weight:600}
 .note{position:absolute;font:400 max(13px,4.6cqw)/1.2 var(--note);color:var(--acc);pointer-events:none}
 body[data-t=camellia] .note{color:#5d7a4c}
-body[data-t=crystal] .note{font-style:italic;color:var(--lt2);font-size:max(14px,4.9cqw)}
+body[data-t=crystal] .note,body[data-t=camellia] .note,body:not([data-t]) .note{font-style:italic;color:var(--lt2);font-size:max(14px,4.9cqw)}
 body[data-t=pet] .note{font-size:max(14px,4.1cqw);font-weight:600;color:#5b45c0;text-align:center}
 /* cards */
 .card{margin:14px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
@@ -117,7 +114,7 @@ body[data-t=pet] .k{font:600 13px/1.4 'Pixelify Sans';letter-spacing:1px;color:#
 body[data-t=crystal] .k{color:var(--k);font-weight:600}
 .miss{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--acc2);font-size:15px}
 .msg{font:var(--fhw) 22px/1.3 var(--fh);margin:10px 0 6px}
-body[data-t=pet] .msg{font:600 21px/1.3 'Pixelify Sans'}
+body[data-t=pet] .msg{font:700 20px/1.3 Nunito,sans-serif}
 body[data-t=crystal] .msg{font-size:25px}
 .task{color:var(--mut);margin:0 0 14px}
 .ev{font-size:14px;color:var(--mut);margin:14px 0 8px}
@@ -153,6 +150,7 @@ body[data-t=crystal] input{background:rgba(255,255,255,.05)}
 .btn.ghost{background:var(--acc2);color:var(--ink);border:1px solid var(--line)}
 .btn[disabled]{opacity:.45;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.picks .btn{white-space:normal;text-align:left;min-height:40px;padding:8px 14px}
 .p{color:var(--mut);font-size:14px;margin:6px 0 0}
 /* start: choose what will grow */
 .lead{margin:8px 0 0;font-size:16px}
@@ -196,10 +194,16 @@ body[data-t=crystal] .sheet>div{background:var(--sh)}
 .spec2{transform:translateX(calc(var(--tx,0px) * -.6));transition:transform .25s ease-out}
 @media (prefers-reduced-motion:reduce){.pet-bob,.pet-jump,.pet-mood,.spark{animation:none}.spec,.spec2{transition:none}}
 
-/* bold labels, card names, buttons and the morning line: Manrope 500, the font of the text, a little heavier (Dasha, 9.12, 20:59);
+/* bold labels, buttons and the morning line: the font of the text, a little heavier. One family on a page: Cormorant Garamond;
+   the tamagotchi: pixel headings, Nunito text (Dasha, 9.12, 21:25 and 21:30);
    the tamagotchi keeps its one pixel font */
 label.f,.dz,.btn,.marks button,.habit b,.mini b,.past b{font-family:var(--fbb);font-weight:var(--fbw)}.k{font-family:var(--fbb)}
-body{--fbb:Manrope,var(--fb);--fbw:500} body[data-t=pet]{--fbb:'Pixelify Sans',monospace;--fbw:600} body:not([data-t=pet]) .k{font-weight:600}
+body{--fbb:var(--fb);--fbw:600} body[data-t=pet]{--fbb:Nunito,sans-serif;--fbw:700}
+/* Cormorant has a small x-height: text set in it is scaled to read like the rest; headings keep their sizes (their font shorthand resets this) */
+body:not([data-t=pet]){font-size-adjust:.47}
+.marks button{padding:6px 2px}body:not([data-t=pet]) .marks button{font-size:13.5px}
+/* lining figures, so «окно 1 из 25» and the dates sit on the line */
+body,body h1,body h2,body .msg,body .stats b,body .camnote{font-variant-numeric:lining-nums} body:not([data-t=pet]) .k{font-weight:600}
 body[data-t=camellia][data-c=terra]{--bg:#f3e8db;--card:#fcf6ef;--acc2:#f3e6da}
 body[data-t=camellia][data-c=sage]{--bg:#e7eee4;--card:#f8fbf6;--acc2:#e6eee2}
 body[data-t=camellia][data-c=powder]{--bg:#f4e8e5;--card:#fdf7f5;--acc2:#f5e6e2}
@@ -224,6 +228,8 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go)
 <script>
 const NS='http://www.w3.org/2000/svg';
 function el(p,n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+// picture notes follow the page language
+const L2=(ru,en)=>typeof LANG!=='undefined'&&LANG==='en'?en:ru;
 // The three designs of «Одна привычка», drawn into an <svg viewBox="0 0 390 600"> from the day marks.
 // st: marks so far ('d' done, 'm' minimum, 'x' didn't happen), N: the number of the window shown (st.length+1, 26 when all are marked).
 
@@ -331,12 +337,13 @@ buds.forEach(b=>{if(b===bL)bloom(b,19,21,23,-14);else if(b===bR)bloom(b,22,20,41
 if(N>=25)camelliaFlower(defs,FL,topX,topY-10,31,7,-6);else if(N===24)camelliaFlower(defs,FL,topX,topY-6,17,7,-6);else bud(FL,topX,topY-3,4.5+N*.22,N>=12);
 // note
 const note={textContent:'',style:{}};
-if(N===1){note.textContent='на макушке — бутон ↙';note.style.left=(topX+18)+'px';note.style.top=(topY-40)+'px'}
-else if(N>=25){note.textContent='камелия зацвела ↙';note.style.left=(topX+30)+'px';note.style.top=(topY-62)+'px'}
-else if((N===18||N===19)&&bL){note.textContent=N===18?'раскрывается первый цветок':'распустился первый цветок';note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
-else if((N===21||N===22)&&bR){note.textContent=N===21?'раскрывается второй цветок':'распустился второй цветок';note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
-else if(N===24){note.textContent='раскрывается верхний бутон';note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
-else if(newest){note.textContent='бронзовые — новые листья';note.style.left='22px';note.style.top='496px';note.style.width='110px';note.style.lineHeight='1.2';note.style.fontSize='15px'}
+// the first day: what this plant is about, not a label for the bud (Dasha, 9.12, 21:25)
+if(N===1){note.textContent=L2('камелия будет расти вместе с привычкой','the camellia will grow along with your habit');note.style.left='206px';note.style.top=(topY-96)+'px';note.style.width='170px'}
+else if(N>=25){note.textContent=L2('камелия зацвела ↙','the camellia is in bloom ↙');note.style.left=(topX+30)+'px';note.style.top=(topY-62)+'px'}
+else if((N===18||N===19)&&bL){note.textContent=N===18?L2('раскрывается первый цветок','the first flower is opening'):L2('распустился первый цветок','the first flower is open');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
+else if((N===21||N===22)&&bR){note.textContent=N===21?L2('раскрывается второй цветок','the second flower is opening'):L2('распустился второй цветок','the second flower is open');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
+else if(N===24){note.textContent=L2('раскрывается верхний бутон','the top bud is opening');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
+else if(newest){note.textContent=L2('бронзовые — новые листья','the bronze ones are new leaves');note.style.left='22px';note.style.top='496px';note.style.width='110px';note.style.lineHeight='1.2';note.style.fontSize='15px'}
 
 return note}
 
@@ -435,9 +442,11 @@ for(let i=0;i<22;i++){const x=120+rnd()*150,y=SURF-40-rnd()*(mainLen+60);el(H,'c
 // note
 const note={textContent:'',style:{}};
 const fr=tips.find(t=>t.c.fresh);
-if(N===1){note.textContent='первый кристалл ↙';note.style.left=(mt.tx+14)+'px';note.style.top=(mt.ty-40)+'px'}
-else if(N>=25){note.textContent='друза готова';note.style.left='238px';note.style.top='170px'}
-else if(fr){note.textContent='вчерашний ↙';note.style.left=Math.min(285,fr.tx+10)+'px';note.style.top=(fr.ty-36)+'px'}
+if(N===1){note.textContent=L2('первый кристалл ↙','your first crystal ↙');note.style.left=(mt.tx+14)+'px';note.style.top=(mt.ty-40)+'px'}
+else if(N>=25){note.textContent=L2('друза готова','the cluster is complete');note.style.left='238px';note.style.top='170px'}
+// «вчерашний» never lies on the big crystal: to its left the note points right, otherwise it starts past the big crystal
+else if(fr){note.style.top=(fr.ty-36)+'px';if(fr.tx<190){const l=Math.max(4,fr.tx-114);note.textContent=L2('вчерашний ↘','yesterday’s ↘');note.style.left=l+'px';note.style.width='108px';note.style.textAlign='right';note.style.top=(fr.ty-36-Math.max(0,l+108-(fr.tx-6)))+'px'}
+ else{note.textContent=L2('вчерашний ↙','yesterday’s ↙');note.style.left=Math.min(285,Math.max(fr.tx+10,197+mainW/2+10))+'px'}}
 
 return note}
 
@@ -445,7 +454,7 @@ function drawPet(H,st,N,COL,mood){
 
 const PAL={aqua:{shell:['#f1fffc','#9be9e0','#43bdb3','#24958e'],side:['#3fb6ac','#167d77'],bez:['#2f7f79','#1b5652'],ring:'#1d7a74',ins:'#0d5a55',pl:'#bdeee7',bl:'#7fd4cc'},
  pink:{shell:['#fff6fa','#ffd2e6','#ff96c2','#e55f9c'],side:['#f383b6','#c64586'],bez:['#b54d82','#7b2c56'],ring:'#a23d70',ins:'#6b1f47',pl:'#ffe2ef',bl:'#ffb6d6'},
- lilac:{shell:['#fbf7ff','#dccbff','#a184f2','#7352d8'],side:['#9273ea','#5a3cc0'],bez:['#5f47aa','#3c2a7b'],ring:'#4b35a0',ins:'#2d1d6b',pl:'#e2d6ff',bl:'#b9a3ff'},
+ violet:{shell:['#fbf7ff','#dccbff','#a184f2','#7352d8'],side:['#9273ea','#5a3cc0'],bez:['#5f47aa','#3c2a7b'],ring:'#4b35a0',ins:'#2d1d6b',pl:'#e2d6ff',bl:'#b9a3ff'},
  peach:{shell:['#fff9f4','#ffd9c9','#ffa48e','#ea735f'],side:['#f28b75','#c65340'],bez:['#b65a4c','#7d3a31'],ring:'#a24b3e',ins:'#6e2a20',pl:'#ffe2d6',bl:'#ffb6a3'}}[COL||'aqua'];
 let seed=3;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 const defs=el(H,'defs',{});
@@ -596,18 +605,18 @@ let LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='
 const plural=(n,a,b,c)=>{const m10=n%10,m100=n%100;return m10===1&&m100!==11?a:m10>=2&&m10<=4&&(m100<12||m100>14)?b:c};
 const I18N={
 ru:{title:'Одна привычка',home:'Все календари',dz:{camellia:'Камелия',crystal:'Кристалл',pet:'Тамагочи'},cam:'Цветёт зимой, когда почти всё вокруг спит.',
- colors:{aqua:'аква',pink:'розовый',peach:'персик',violet:'фиолетовый',cream:'кремовый',terra:'терракота',sage:'шалфей',powder:'пудровый'},colorL:'Цвет:',
+ colors:{aqua:'аква',pink:'розовый',peach:'персик',violet:'фиолетовый',cream:'кремовый',terra:'терракота',sage:'шалфей',powder:'пудровый',silver:'серебристый'},colorL:'Цвет:',
  lead:'Месяц на одну привычку. Каждое утро окно с посланием и маленьким заданием, вечером одна отметка: «сделано», «по минимуму» или «не вышло». С каждым днём растёт то, что выберешь.',
  honest:'Честно о сроках: привычка становится автоматической примерно за два месяца, у кого-то быстрее, у кого-то дольше. Поэтому 25 окон — сильный старт, а не финиш.',
  soonH:'Откроется 1 января',soonP:n=>n<=1?'Уже завтра.':`Через ${n} ${plural(n,'день','дня','дней')}. Начать можно в любой день, когда будет удобно.`,
  q1:'Какая привычка?',q1p:'например, читать перед сном',q1h:'Одна. Своими словами.',q2:'Крошечная версия',opt:'необязательно',q2p:'например, одна страница или 5 отжиманий',q2h:'Так привычка выглядит в самый трудный день. Это тоже считается.',
  q3:'Что будет расти',q4:'Другие привычки — на потом',q4h:'Сейчас одна. Остальные подождут здесь.',start:'Начать',need:'Напиши привычку и выбери, что будет расти.',
- habitL:'Моя привычка:',ansP:'Твой ответ',ansL:'Ответ на задание',miniL:'Минимум:',edit:'изменить',save:'Сохранить',cancel:'Отмена',
+ habitL:'Моя привычка:',ansP:'Твой ответ',ansL:'Ответ на задание',miniL:'Крошечная версия:',edit:'Изменить привычку',save:'Сохранить',cancel:'Отмена',
  kick:n=>`Утро · окно ${n} из 25`,miss:'Вчера не вышло. Бывает. Сегодня просто попробуй снова.',ev:'Вечером отметь, как прошёл день:',
  marks:{d:'сделано',m:'по минимуму',x:'не вышло'},after:{d:'Отмечено: сделано.',m:'Отмечено: по минимуму. Это тоже считается.',x:'Отмечено: не вышло. Завтра новый день.'},
  change:'Поменять отметку можно до следующего окна. Оно откроется завтра утром.',stale:d=>`Это окно открылось ${d}. Отметь, как прошёл тот день, и сразу откроется окно на сегодня.`,
  empty:'Здесь будет послание этого утра.',days:'Дни',lg:{d:'сделано',m:'по минимуму',x:'не вышло'},
- later:'На потом',laterE:'Пока пусто.',add:'Добавить',addP:'привычка на потом',del:'Убрать',
+ later:'На потом',laterE:'Запиши сюда привычки на потом. Следующую можно будет взять отсюда.',add:'Добавить',addP:'привычка на потом',del:'Убрать',
  finH:'Двадцать пять окон позади',finP:'Это сильный старт. Привычке нужно ещё около месяца, чтобы стать автоматической: продолжай и без окон.',st:{d:'сделано',m:'по минимуму',x:'не вышло'},
  pic:'Сохранить картинку',next:'Начать следующую привычку',fromLater:'Взять из списка «на потом»:',coll:'Мои привычки',
  setH:'Копия и напоминание',bakP:'Ответы хранятся только в браузере на этом устройстве.',bak:'Сохранить копию',imp:'Загрузить копию',impOk:'Копия загружена.',impBad:'Не получилось прочитать файл.',bakOk:'Копия скачивается.',
@@ -617,18 +626,18 @@ ru:{title:'Одна привычка',home:'Все календари',dz:{camel
  pet:{grew:['','вылупился!','подрос: теперь ростик','уже подросток','вырос!'],egg:'вот-вот вылупится',d:'сыт и счастлив',m:'перекусил, доволен',x:'скучал, но ждёт тебя'},
  alt:{camellia:'Камелия в горшке',crystal:'Кристалл на камне',pet:'Питомец в тамагочи'}},
 en:{title:'One Habit',home:'All calendars',dz:{camellia:'Camellia',crystal:'Crystal',pet:'Tamagotchi'},cam:'It blooms in winter, when almost everything else is asleep.',
- colors:{aqua:'aqua',pink:'pink',peach:'peach',violet:'violet',cream:'cream',terra:'terracotta',sage:'sage',powder:'blush'},colorL:'Color:',
+ colors:{aqua:'aqua',pink:'pink',peach:'peach',violet:'violet',cream:'cream',terra:'terracotta',sage:'sage',powder:'blush',silver:'silver'},colorL:'Color:',
  lead:'A month for one habit. Every morning a window opens with a note and a small task; every evening, one check-in: “done,” “the minimum,” or “didn’t happen.” Day by day, what you choose grows.',
  honest:'An honest note on timing: it takes about two months for a habit to become automatic, faster for some people and slower for others. So 25 windows are a strong start, not the finish line.',
  soonH:'Opens on January 1',soonP:n=>n<=1?'Tomorrow.':`In ${n} days. You can start on any day that works for you.`,
  q1:'Which habit?',q1p:'e.g., read before bed',q1h:'Just one. In your own words.',q2:'Tiny version',opt:'optional',q2p:'e.g., one page or 5 push-ups',q2h:'This is the habit on your hardest day. It still counts.',
  q3:'What will grow',q4:'Other habits — for later',q4h:'One for now. The rest can wait here.',start:'Start',need:'Write down your habit and choose what will grow.',
- habitL:'My habit:',ansP:'Your answer',ansL:'Your answer to the task',miniL:'The minimum:',edit:'edit',save:'Save',cancel:'Cancel',
+ habitL:'My habit:',ansP:'Your answer',ansL:'Your answer to the task',miniL:'Tiny version:',edit:'Edit habit',save:'Save',cancel:'Cancel',
  kick:n=>`Morning · window ${n} of 25`,miss:'Yesterday didn’t happen. That’s okay. Just try again today.',ev:'In the evening, check in on how the day went:',
  marks:{d:'done',m:'the minimum',x:'didn’t happen'},after:{d:'Checked in: done.',m:'Checked in: the minimum. It still counts.',x:'Checked in: didn’t happen. Tomorrow is a new day.'},
  change:'You can change it until the next window opens tomorrow morning.',stale:d=>`This window opened on ${d}. Check in on how that day went, and today’s window will open right away.`,
  empty:'This morning’s note will be here.',days:'Days',lg:{d:'done',m:'the minimum',x:'didn’t happen'},
- later:'For later',laterE:'Nothing here yet.',add:'Add',addP:'a habit for later',del:'Remove',
+ later:'For later',laterE:'Jot down habits for later. You can pick your next one from here.',add:'Add',addP:'a habit for later',del:'Remove',
  finH:'Twenty-five windows done',finP:'That’s a strong start. Your habit needs about another month to become automatic, so keep going, even without the windows.',st:{d:'done',m:'the minimum',x:'didn’t happen'},
  pic:'Save the picture',next:'Start the next habit',fromLater:'Pick from your “for later” list:',coll:'My habits',
  setH:'Backup and reminder',bakP:'Your answers are stored only in this browser on this device.',bak:'Save a backup',imp:'Load a backup',impOk:'Backup loaded.',impBad:'Couldn’t read the file.',bakOk:'Downloading your backup.',
@@ -660,13 +669,13 @@ const finished=h=>h&&h.w.length===WIN&&!!h.w[WIN-1].m;
 let SEQ=0;
 function uniq(svg){const P='u'+(++SEQ)+'_';svg.querySelectorAll('[id]').forEach(e=>{e.id=P+e.id});
  svg.querySelectorAll('*').forEach(e=>{for(const a of [...e.attributes]){if(a.value.includes('url(#'))e.setAttribute(a.name,a.value.replace(/url\(#/g,'url(#'+P));if(a.name==='href'&&a.value[0]==='#')e.setAttribute('href','#'+P+a.value.slice(1))}})}
-const PALS={pet:[['aqua','#43bdb3'],['pink','#ff96c2'],['peach','#ffa48e']],crystal:[['aqua','#43bdb3'],['violet','#9b6cf5'],['pink','#f27aa8']],
+const PALS={pet:[['aqua','#43bdb3'],['pink','#ff96c2'],['peach','#ffa48e'],['violet','#a184f2']],crystal:[['aqua','#43bdb3'],['violet','#9b6cf5'],['pink','#f27aa8'],['silver','#c3cbd3']],
  camellia:[['cream','#e6dccb'],['terra','#cc7d57'],['sage','#a9bfa2'],['powder','#e3b7ad']]};
 const colorOf=(design,c)=>{const p=PALS[design]||[];return p.some(x=>x[0]===c)?c:p.length?p[0][0]:'aqua'};
 // camellia: the pot, its saucer and the wall behind it in the colour chosen at the start (Dasha, 9.12, 20:59: all four stay)
 const CAMP={terra:{pot:['#e3a582','#cc7d57','#9d553a'],sau:'#b8704e',wall:['#f7ede2','#ecdcc9']},sage:{pot:['#e0e9db','#c2d3bc','#93aa8c'],sau:'#b2c5ab',wall:['#eff4ec','#e0e9dc']},powder:{pot:['#f6ded8','#e9c5bc','#c79b91'],sau:'#dcb3a9',wall:['#fbf1ef','#f2e2de']}};
 function camPaint(svg,p){const set=(id,c)=>{const g=svg.querySelector('#'+id);if(g)[...g.querySelectorAll('stop')].forEach((s,i)=>s.setAttribute('stop-color',c[Math.min(i,c.length-1)]))};set('pot',p.pot);set('wall',p.wall);svg.querySelectorAll('ellipse[fill="#d8cdb9"]').forEach(e=>e.setAttribute('fill',p.sau))}
-const CRY={violet:[98,.95,1],pink:[158,.9,1.03]};
+const CRY={violet:[98,.95,1],pink:[158,.9,1.03],silver:[36,.13,1.04]};
 function hsl2hex(h,s,l){h=((h%360)+360)%360;s=Math.max(0,Math.min(1,s));l=Math.max(0,Math.min(1,l));const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
 function turn(c,dh,sm,lm){let r,g,b,m;
  if(m=c.match(/^#([0-9a-f]{6})$/i)){const v=parseInt(m[1],16);r=v>>16;g=v>>8&255;b=v&255}else if(m=c.match(/^#([0-9a-f]{3})$/i)){r=parseInt(m[1][0]+m[1][0],16);g=parseInt(m[1][1]+m[1][1],16);b=parseInt(m[1][2]+m[1][2],16)}
@@ -683,7 +692,7 @@ const PVB={camellia:'70 300 250 301',crystal:'70 280 250 301',pet:'30 140 330 39
 // ---- rendering ----
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let EDIT=false,MSG='';
+let MSG='';
 function topBar(){return `<div class="top"><a href="../${LANG==='en'?'?lang=en':''}">‹ ${T.home}</a><div class="lng" role="group" aria-label="Язык / Language"><button type="button" data-lang="ru" aria-pressed="${LANG==='ru'}">RU</button><button type="button" data-lang="en" aria-pressed="${LANG==='en'}">EN</button></div></div>`}
 function stripHTML(h){const w=h.w;let s='';for(let i=0;i<WIN;i++){const x=w[i];s+=`<i class="${x&&x.m?x.m:''}${x&&!x.m?' t':''}" title="${i+1}"></i>`}
  return `<div class="strip" role="img" aria-label="${T.days}: ${['d','m','x'].map(k=>T.lg[k]+' '+w.filter(x=>x.m===k).length).join(', ')}">${s}</div><div class="legend"><span style="--c:var(--acc)">${T.lg.d}</span><span style="--c:color-mix(in srgb,var(--acc) 45%,var(--card))">${T.lg.m}</span><span style="--c:color-mix(in srgb,#e0559a 22%,var(--card))">${T.lg.x}</span></div>`}
@@ -696,12 +705,13 @@ function setHTML(){return `<section class="card" aria-labelledby="sH"><h2 id="sH
 function foot(){return `<footer><p><button class="lnk" type="button" data-act="how">${T.how}</button></p><p>${T.privacy}</p></footer>`}
 // «Цветёт зимой…»: only while it is winter (December to February), on the day the first flower opens and at the end (Dasha, 9.12, 20:59)
 function camNote(h,n){const m=new Date().getMonth();return h.design==='camellia'&&(n===19||n===26)&&(m===11||m<2)?`<p class="camnote">${T.cam}</p>`:''}
+function habitHead(h,ed){return `<div class="habit">${T.habitL} <b>${esc(h.name)}</b></div>${h.mini?`<div class="habit">${T.miniL} <b>${esc(h.mini)}</b></div>`:''}${ed?`<button class="ed" type="button" data-act="edit">${T.edit}</button>`:''}`}
 function stageHTML(h,sub){return `<div class="stage" id="stage"><div class="hd">${topBar()}<h1>${T.title}</h1>${sub||''}</div><div class="note" id="note"></div></div>`}
 function mountPicture(design,st,N,color,mood){const box=document.getElementById('stage');if(!box)return;const {svg,note}=picture(design,st,N,color,mood);box.insertBefore(svg,box.firstChild);
  svg.removeAttribute('aria-hidden');svg.setAttribute('role','img');svg.setAttribute('aria-label',T.alt[design]+(design==='pet'?': '+petStatus(st):''));
  const n=document.getElementById('note');if(!n)return;if(design==='pet'){n.textContent=petStatus(st);}else n.textContent=note.textContent||'';
  const px=v=>v==null||v===''?null:parseFloat(v);const L=px(note.style.left),Tp=px(note.style.top),Wd=px(note.style.width);
- if(L!=null)n.style.left=(L/390*100)+'%';if(Tp!=null)n.style.top=(Tp/600*100)+'%';if(Wd!=null)n.style.width=(Wd/390*100)+'%';if(design==='pet'){n.style.left='0';n.style.width='100%';n.style.top='86%'}}
+ if(L!=null)n.style.left=(L/390*100)+'%';if(Tp!=null)n.style.top=(Tp/600*100)+'%';if(Wd!=null)n.style.width=(Wd/390*100)+'%';n.style.textAlign=note.style.textAlign||'';if(design==='pet'){n.style.left='0';n.style.width='100%';n.style.top='86%'}}
 function petStatus(st){const g=a=>a.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0),stage=v=>v<1?0:v<6?1:v<13?2:v<20?3:4,s=stage(g(st)),y=stage(g(st.slice(0,-1))),last=st[st.length-1];
  return s===0?T.pet.egg:s>y?T.pet.grew[s]:T.pet[last]||''}
 function render(){T=I18N[LANG];document.documentElement.lang=LANG;document.title=T.title;
@@ -720,6 +730,7 @@ function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start'
  const ok=D.name.trim()&&D.design;
  app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.honest}</p></div>
  <form class="card" data-form="setup"><label class="f" for="q1">${T.q1}</label><input type="text" id="q1" name="name" maxlength="80" value="${esc(D.name)}" placeholder="${T.q1p}"><div class="hint">${T.q1h}</div>
+ ${S.past.length&&S.later.length?`<p class="p" style="margin-top:12px" id="pickL">${T.fromLater}</p><div class="row picks" role="group" aria-labelledby="pickL">${S.later.map(x=>`<button class="btn ghost" type="button" data-pick="${x.id}">${esc(x.t)}</button>`).join('')}</div>`:''}
  <label class="f" for="q2">${T.q2} <span class="opt">(${T.opt})</span></label><input type="text" id="q2" name="mini" maxlength="80" value="${esc(D.mini)}" placeholder="${T.q2p}"><div class="hint">${T.q2h}</div>
  <div class="f" style="font-weight:600;margin:16px 0 0" id="q3">${T.q3}</div><div class="designs" role="group" aria-labelledby="q3">${['pet','crystal','camellia'].map(d=>`<button type="button" class="dz" data-prev="${d}" data-design="${d}" aria-pressed="${D.design===d}" aria-label="${T.dz[d]}">${T.dz[d]}</button>`).join('')}</div>
  ${PALS[D.design]?`<div class="colors" role="group" aria-label="${T.colorL}">${T.colorL} ${PALS[D.design].map(([c,v])=>`<button type="button" data-color="${c}" style="background:${v}" aria-pressed="${colorOf(D.design,D.color)===c}" aria-label="${T.colors[c]}"></button>`).join('')}</div>`:''}
@@ -729,12 +740,10 @@ function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start'
 function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=h.w.length-1,w=h.w[i],st=marks(h),N=Math.min(26,st.length+1);document.body.dataset.t=h.design;
  const prev=i>0?h.w[i-1]:null,c=content(i)||{m:T.empty,t:''},t=today();
  const mood=h.design!=='pet'?null:w.m?w.m:prev&&prev.m==='x'?'wait':null;
- const sub=`<div class="habit">${T.habitL} <b>${esc(h.name)}</b></div>`;
+ const sub=habitHead(h,true);
  app.innerHTML=`${stageHTML(h,sub)}
  <section class="card" aria-labelledby="wK"><div class="k" id="wK">${T.kick(i+1)}</div>${prev&&prev.m==='x'?`<p class="miss">${T.miss}</p>`:''}
  ${camNote(h,i+1)}<p class="msg">${esc(c.m)}</p>${c.t?`<p class="task">${esc(c.t)}</p>`:''}${c.q?`<textarea class="ans" id="ans" name="ans" rows="2" placeholder="${T.ansP}" aria-label="${T.ansL}">${esc(w.a||'')}</textarea>`:''}
- ${h.mini?`<p class="mini">${T.miniL} <b>${esc(h.mini)}</b></p>`:''}
- ${EDIT?`<form data-form="edit" style="margin-top:10px"><label class="f" for="e1">${T.q1}</label><input type="text" id="e1" name="name" maxlength="80" value="${esc(h.name)}"><label class="f" for="e2">${T.q2}</label><input type="text" id="e2" name="mini" maxlength="80" value="${esc(h.mini)}"><div class="row"><button class="btn" type="submit">${T.save}</button><button class="btn ghost" type="button" data-act="noedit">${T.cancel}</button></div></form>`:`<p style="margin:6px 0 0"><button class="lnk" type="button" data-act="edit">${T.edit}</button></p>`}
  ${w.d<t&&!w.m?`<p class="miss">${T.stale(fmtD(w.d))}</p>`:''}
  <p class="ev" id="evL">${T.ev}</p><div class="marks" role="group" aria-labelledby="evL">${['d','m','x'].map(k=>`<button type="button" data-mark="${k}" aria-pressed="${w.m===k}">${T.marks[k]}</button>`).join('')}</div>
  ${w.m?`<p class="after" role="status">${T.after[w.m]} ${i<WIN-1?T.change:''}</p>`:''}
@@ -742,7 +751,7 @@ function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=
  ${laterHTML()}${pastHTML()}${setHTML()}${foot()}`;
  mountPicture(h.design,st,N,h.color,mood);pastPictures();tilt(h.design==='crystal')}
 function renderFinal(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,st=marks(h),c={d:0,m:0,x:0};st.forEach(k=>c[k]++);document.body.dataset.t=h.design;
- app.innerHTML=`${stageHTML(h,`<div class="habit">${T.habitL} <b>${esc(h.name)}</b></div>`)}
+ app.innerHTML=`${stageHTML(h,habitHead(h,false))}
  <section class="card"><h2>${T.finH}</h2>${camNote(h,26)}<div class="stats">${['d','m','x'].map(k=>`<div><b>${c[k]}</b>${T.st[k]}</div>`).join('')}</div><p class="p">${T.finP}</p>
  <div class="row"><button class="btn ghost" type="button" data-act="pic">${T.pic}</button><button class="btn" type="button" data-act="next">${T.next}</button></div><div style="margin-top:16px">${stripHTML(h)}</div></section>
  ${laterHTML()}${pastHTML()}${setHTML()}${foot()}`;
@@ -773,6 +782,13 @@ function savePicture(){const s=document.querySelector('#stage>svg');if(!s)return
   g.fillStyle=st.getPropertyValue('--mut');g.font='400 38px '+st.getPropertyValue('--fb');g.fillText(`${T.st.d} ${cnt.d} · ${T.st.m} ${cnt.m} · ${T.st.x} ${cnt.x}`,64,H+150);
   c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='odna-privychka.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},'image/png')};
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)}
+function editSheet(){const h=S.h;if(!h)return;const d=document.createElement('div');d.className='sheet';
+ d.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="eH"><h2 id="eH">${T.edit}</h2><form data-form="edit"><label class="f" for="e1">${T.q1}</label><input type="text" id="e1" name="name" maxlength="80" value="${esc(h.name)}"><label class="f" for="e2">${T.q2} <span class="opt">(${T.opt})</span></label><input type="text" id="e2" name="mini" maxlength="80" value="${esc(h.mini)}" placeholder="${T.q2p}"><div class="hint">${T.q2h}</div><div class="row"><button class="btn" type="submit">${T.save}</button><button class="btn ghost" type="button" data-close>${T.cancel}</button></div></form></div>`;
+ document.body.appendChild(d);const f=d.querySelector('form'),e1=d.querySelector('#e1');e1.focus();
+ const back=()=>{d.remove();removeEventListener('keydown',k);const o=document.querySelector('[data-act=edit]');if(o)o.focus()};
+ const k=e=>{if(e.key==='Escape')back();if(e.key==='Tab'){const els=[...d.querySelectorAll('input,button')],i=els.indexOf(document.activeElement);e.preventDefault();els[(i+(e.shiftKey?-1:1)+els.length)%els.length].focus()}};
+ addEventListener('keydown',k);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))back()});
+ f.addEventListener('submit',e=>{e.preventDefault();const n=f.name.value.trim();if(!n){e1.focus();return}h.name=n;h.mini=f.mini.value.trim();save();d.remove();removeEventListener('keydown',k);render();const o=document.querySelector('[data-act=edit]');if(o)o.focus()})}
 function how(){const d=document.createElement('div');d.className='sheet';d.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="hH"><h2 id="hH">${T.how}</h2><ol>${T.howS.map(s=>`<li>${s}</li>`).join('')}</ol><button class="btn" type="button" data-close>${T.ok}</button></div>`;
  const opener=document.activeElement;document.body.appendChild(d);const b=d.querySelector('[data-close]');b.focus();const close=()=>{d.remove();removeEventListener('keydown',k);if(opener&&opener.focus)opener.focus()};
  const k=e=>{if(e.key==='Escape')close();if(e.key==='Tab'){e.preventDefault();b.focus()}};addEventListener('keydown',k);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))close()})}
@@ -784,8 +800,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!app.
  if(b.dataset.del){S.later=S.later.filter(x=>x.id!==b.dataset.del);save();render();return}
  if(b.dataset.pick){const it=S.later.find(x=>x.id===b.dataset.pick);if(it){S.draft.name=it.t;S.later=S.later.filter(x=>x!==it);save();render()}return}
  const a=b.dataset.act;
- if(a==='edit'){EDIT=true;render();const f=document.getElementById('e1');if(f)f.focus()}
- else if(a==='noedit'){EDIT=false;render()}
+ if(a==='edit')editSheet();
  else if(a==='bak'){download(`odna-privychka-${today()}.json`,JSON.stringify({app:APP,v:1,saved:new Date().toISOString(),data:S},null,1),'application/json');msg(T.bakOk)}
  else if(a==='imp'){const f=document.getElementById('impF');if(f)f.click()}
  else if(a==='rem')ics();
@@ -796,7 +811,7 @@ app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.datase
  if(k==='later'){const v=f.t.value.trim();if(!v)return;S.later.push({id:uid(),t:v});save();render();const i=document.querySelector('form[data-form=later] input');if(i)i.focus()}
  else if(k==='setup'){const D=S.draft;D.name=f.name.value.trim();D.mini=f.mini.value.trim();if(!D.name||!D.design){render();return}
   S.h={id:uid(),name:D.name,mini:D.mini,design:D.design,color:colorOf(D.design,D.color),w:[{d:today(),m:null}]};S.draft={name:'',mini:'',design:null,color:D.color||'aqua'};save();render();scrollTo(0,0)}
- else if(k==='edit'){const n=f.name.value.trim();if(n){S.h.name=n;S.h.mini=f.mini.value.trim();save()}EDIT=false;render()}});
+});
 // the start form keeps what is typed, so nothing is lost on a reload
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='ans'&&S.h){const w=S.h.w[S.h.w.length-1];w.a=t.value;w.at=Date.now();save();return}if(t.closest('form[data-form=setup]')&&(t.name==='name'||t.name==='mini')){S.draft[t.name]=t.value;save();const ok=S.draft.name.trim()&&S.draft.design,btn=document.querySelector('form[data-form=setup] [type=submit]');if(btn)btn.disabled=!ok}});
 app.addEventListener('change',e=>{if(e.target.id!=='impF')return;const file=e.target.files[0];if(!file)return;file.text().then(tx=>{const o=JSON.parse(tx);if(!o||o.app!==APP||!isObj(o.data))throw 0;importMerge(o.data);save();render();msg(T.impOk)}).catch(()=>msg(T.impBad))});
