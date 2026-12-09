@@ -68,6 +68,8 @@ el.querySelector('#pReset').onclick=()=>{try{localStorage.clear()}catch(e){}go(n
 @font-face{font-family:'Pixelify Sans';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Pixelify Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Pixelify Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Montserrat';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/montserrat-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Montserrat';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/montserrat-latin-600-normal.woff2) format('woff2')}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--fb);transition:background .4s}
@@ -193,6 +195,11 @@ body[data-t=crystal] .sheet>div{background:var(--sh)}
 .spec{transform:translateX(var(--tx,0px));transition:transform .25s ease-out}
 .spec2{transform:translateX(calc(var(--tx,0px) * -.6));transition:transform .25s ease-out}
 @media (prefers-reduced-motion:reduce){.pet-bob,.pet-jump,.pet-mood,.spark{animation:none}.spec,.spec2{transition:none}}
+
+/* bold labels, card names, buttons and the morning line: Montserrat 600, wider than the Cyrillic of the body fonts (Dasha, 9.12, 20:40);
+   the tamagotchi keeps its one pixel font */
+label.f,.dz,.btn,.marks button,.k,.habit b,.mini b,.past b{font-family:var(--fbb)}
+body{--fbb:Montserrat,var(--fb)} body[data-t=pet]{--fbb:'Pixelify Sans',monospace}
 </style>
 </head>
 <body data-t="start">
