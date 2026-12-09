@@ -694,7 +694,7 @@ const OFF_OPEN=()=>OPEN;
 function renderSoon(){document.body.dataset.t='start';const n=Math.max(1,Math.ceil((new Date(2027,0,1).getTime()-Date.now())/864e5));
  app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.honest}</p></div><section class="card"><h2>${T.soonH}</h2><p class="p">${T.soonP(n)}</p><div class="designs" id="dzs">${['pet','crystal','camellia'].map(d=>`<div class="dz" data-prev="${d}">${T.dz[d]}</div>`).join('')}</div></section>${foot()}`;
  previews(false)}
-function previews(interactive){document.querySelectorAll('[data-prev]').forEach(b=>{const d=b.dataset.prev;const {svg}=picture(d,[],1,colorOf(d,S.draft.color),null,PVB[d]);svg.setAttribute('preserveAspectRatio','xMidYMid slice');b.insertBefore(svg,b.firstChild)})}
+function previews(interactive){document.querySelectorAll('[data-prev]').forEach(b=>{const d=b.dataset.prev;const {svg}=picture(d,[],1,colorOf(d,S.draft.color),null,PVB[d]);svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.querySelectorAll('text').forEach(t=>t.remove());/* a card shows the beginning: no «Ур.0» / «Lv.0» on it, so the visible text of the button is its label (bug list Б-42) */b.insertBefore(svg,b.firstChild)})}
 function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start';document.body.dataset.c=colorOf(D.design,D.color);
  const ok=D.name.trim()&&D.design;
  app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.honest}</p></div>
