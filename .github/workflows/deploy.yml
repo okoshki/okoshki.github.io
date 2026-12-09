@@ -113,6 +113,50 @@ jobs:
         if: steps.mode.outputs.mode == 'workflow'
         with:
           path: .
-      - id: deployment
+      # Б-43: now and then deploy-pages does not find the artifact just uploaded («No artifacts named "github-pages"»),
+      # and the commit is not published although the gate let it through. So: a short pause before publishing;
+      # if it fails, the same artifact once more after a longer pause; if that fails too, the site is uploaded again
+      # under another name and published from it. Only a failure of the last try fails the run.
+      - name: Let the artifact settle
         if: steps.mode.outputs.mode == 'workflow'
+        run: sleep 10
+      - id: deploy1
+        name: Publish (try 1)
+        if: steps.mode.outputs.mode == 'workflow'
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+      - name: Wait before try 2
+        if: steps.mode.outputs.mode == 'workflow' && steps.deploy1.outcome == 'failure'
+        run: |
+          echo "::warning::Publishing failed on try 1 (Б-43); trying the same artifact again in 30 s."
+          sleep 30
+      - id: deploy2
+        name: Publish (try 2)
+        if: steps.mode.outputs.mode == 'workflow' && steps.deploy1.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: Upload the site again for try 3
+        if: steps.mode.outputs.mode == 'workflow' && steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+          name: github-pages-retry
+      - name: Wait before try 3
+        if: steps.mode.outputs.mode == 'workflow' && steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'
+        run: |
+          echo "::warning::Publishing failed on try 2 too (Б-43); uploading the site again and trying once more."
+          sleep 20
+      - id: deploy3
+        name: Publish (try 3)
+        if: steps.mode.outputs.mode == 'workflow' && steps.deploy1.outcome == 'failure' && steps.deploy2.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-retry
+      - id: deployment
+        name: Published
+        if: steps.mode.outputs.mode == 'workflow'
+        env:
+          URL: ${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url || steps.deploy3.outputs.page_url }}
+        run: |
+          echo "page_url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Published: $URL (${{ steps.deploy1.outcome == 'success' && 'try 1' || steps.deploy2.outcome == 'success' && 'try 2' || 'try 3' }})"
