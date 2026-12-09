@@ -64,12 +64,10 @@ el.querySelector('#pReset').onclick=()=>{try{localStorage.clear()}catch(e){}go(n
 @font-face{font-family:'Manrope';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:'Manrope';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/manrope-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Manrope';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:'Press Start 2P';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/press-start-2p-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Press Start 2P';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/press-start-2p-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Rubik';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/rubik-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Rubik';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/rubik-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Rubik';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/rubik-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Rubik';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/rubik-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Pixelify Sans';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Pixelify Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-600-normal.woff2) format('woff2')}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--fb);transition:background .4s}
@@ -80,8 +78,8 @@ button{cursor:pointer}
 /* themes: the start screen and the three designs, each with its own fonts and colours */
 body{--bg:#eef3f1;--ink:#20322f;--mut:#5f7471;--acc:#2a9d8f;--acc2:#e9f6f3;--card:#ffffff;--line:#d6e3df;--fh:'Cormorant Garamond',Georgia,serif;--fhw:300;--fb:Manrope,system-ui,sans-serif;--note:'Cormorant Garamond',serif;--onacc:#fff}
 body[data-t=camellia]{--bg:#f1ede4;--ink:#2b2e26;--mut:#7c7a6c;--acc:#4f7a42;--acc2:#efebe0;--card:#fbf9f3;--line:#e1dccd;--fh:'Zen Antique Soft',serif;--fhw:400;--fb:'Zen Kaku Gothic New',system-ui,sans-serif;--note:'Zen Kurenaido',sans-serif;--onacc:#f6f9ef}
-body[data-t=crystal]{--bg:#061215;--ink:#e8fbf8;--mut:#8fbab5;--acc:#5fd6cb;--acc2:rgba(255,255,255,.06);--card:rgba(150,255,240,.06);--line:rgba(150,240,228,.18);--fh:'Cormorant Garamond',serif;--fhw:300;--fb:Manrope,system-ui,sans-serif;--note:'Cormorant Garamond',serif;--onacc:#05302d}
-body[data-t=pet]{--bg:#f3ecff;--ink:#2d2442;--mut:#7c6f99;--acc:#7d5cf0;--acc2:#f2edff;--card:#fff;--line:#e6ddfb;--fh:'Press Start 2P',monospace;--fhw:400;--fb:Rubik,system-ui,sans-serif;--note:'Press Start 2P',monospace;--onacc:#fff}
+body[data-t=crystal]{--lt:#f2fffd;--lt2:#bff5ee;--k:#6fd9cd;--g1:#8ff0e4;--g2:#3cb8ad;--tint:150,255,240;--sh:#0b2226;--bg:#061215;--ink:#e8fbf8;--mut:#8fbab5;--acc:#5fd6cb;--acc2:rgba(255,255,255,.06);--card:rgba(var(--tint),.06);--line:rgba(var(--tint),.18);--fh:'Cormorant Garamond',serif;--fhw:300;--fb:Manrope,system-ui,sans-serif;--note:'Cormorant Garamond',serif;--onacc:#05302d}
+body[data-t=pet]{--bg:#f3ecff;--ink:#2d2442;--mut:#7c6f99;--acc:#7d5cf0;--acc2:#f2edff;--card:#fff;--line:#e6ddfb;--fh:'Pixelify Sans',monospace;--fhw:600;--fb:'Pixelify Sans',system-ui,sans-serif;--note:'Pixelify Sans',monospace;--onacc:#fff}
 /* the picture at the top, with the title over it */
 .stage{position:relative;container-type:inline-size;aspect-ratio:390/600;overflow:hidden}
 .stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -95,36 +93,38 @@ body[data-t=pet]{--bg:#f3ecff;--ink:#2d2442;--mut:#7c6f99;--acc:#7d5cf0;--acc2:#
 /* the start screens have no picture: the top line keeps a fixed size there (container units would follow the window) */
 .card .top{font-size:14px}.card .lng button{font-size:13px}.card h1{margin-top:14px}
 h1{margin:3.5cqw 0 0;font:var(--fhw) 9.6cqw/1.1 var(--fh);color:var(--ink)}
-body[data-t=pet] h1{font-size:5.2cqw;line-height:1.5;color:#3a2d63}
-body[data-t=crystal] h1{font-size:10.8cqw;color:#f2fffd}
+body[data-t=pet] h1{font-size:9.4cqw;line-height:1.1;color:#3a2d63}
+body[data-t=crystal][data-c=violet]{--lt:#f8f2ff;--lt2:#dccbff;--k:#b99af7;--g1:#d2bcff;--g2:#8a62e0;--tint:200,170,255;--sh:#1a1030;--bg:#0c0714;--ink:#f3edff;--mut:#ad9dcb;--acc:#b48cf5;--onacc:#1f0b3d}
+body[data-t=crystal][data-c=pink]{--lt:#fff2f7;--lt2:#ffcfe0;--k:#f59ac0;--g1:#ffc2da;--g2:#d9588e;--tint:255,170,205;--sh:#2a0f1b;--bg:#13060c;--ink:#ffeef5;--mut:#cf9fb5;--acc:#f58cb4;--onacc:#3d0b22}
+body[data-t=crystal] h1{font-size:10.8cqw;color:var(--lt)}
 .habit{margin-top:1.8cqw;font-size:max(14px,3.9cqw);color:var(--mut)}
 .habit b{color:var(--ink);font-weight:600}
-body[data-t=pet] .habit b{font-weight:500}
+body[data-t=pet] .habit b{font-weight:600}
 .note{position:absolute;font:400 max(13px,4.6cqw)/1.2 var(--note);color:var(--acc);pointer-events:none}
 body[data-t=camellia] .note{color:#5d7a4c}
-body[data-t=crystal] .note{font-style:italic;color:#bff5ee;font-size:max(14px,4.9cqw)}
-body[data-t=pet] .note{font-size:max(9px,2.4cqw);color:#5b45c0;text-align:center}
+body[data-t=crystal] .note{font-style:italic;color:var(--lt2);font-size:max(14px,4.9cqw)}
+body[data-t=pet] .note{font-size:max(14px,4.1cqw);font-weight:600;color:#5b45c0;text-align:center}
 /* cards */
 .card{margin:14px 16px 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}
 body[data-t=camellia] .card{border:0;box-shadow:0 10px 28px rgba(60,60,40,.12)}
 body[data-t=pet] .card{border:2px solid var(--line);box-shadow:0 10px 30px rgba(90,60,140,.12)}
-body[data-t=crystal] .card{background:linear-gradient(160deg,rgba(150,255,240,.09),rgba(255,255,255,.03));box-shadow:0 20px 40px rgba(0,0,0,.35)}
+body[data-t=crystal] .card{background:linear-gradient(160deg,rgba(var(--tint),.09),rgba(255,255,255,.03));box-shadow:0 20px 40px rgba(0,0,0,.35)}
 .stage+.card{margin-top:-6px;position:relative}
 .k{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--acc);font-weight:700}
-body[data-t=pet] .k{font:400 9px/1.6 'Press Start 2P';letter-spacing:0;color:#e0559a}
-body[data-t=crystal] .k{color:#6fd9cd;font-weight:600}
+body[data-t=pet] .k{font:600 13px/1.4 'Pixelify Sans';letter-spacing:1px;color:#e0559a}
+body[data-t=crystal] .k{color:var(--k);font-weight:600}
 .miss{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:var(--acc2);font-size:15px}
 .msg{font:var(--fhw) 22px/1.3 var(--fh);margin:10px 0 6px}
-body[data-t=pet] .msg{font:500 18px/1.35 Rubik}
+body[data-t=pet] .msg{font:600 21px/1.3 'Pixelify Sans'}
 body[data-t=crystal] .msg{font-size:25px}
 .task{color:var(--mut);margin:0 0 14px}
 .ev{font-size:14px;color:var(--mut);margin:14px 0 8px}
 .marks{display:flex;gap:8px}
 .marks button{flex:1;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--acc2);font-size:14px;font-weight:600;padding:6px 4px}
 .marks button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
-body[data-t=pet] .marks button{border:0;box-shadow:inset 0 -3px 0 #ddd3fa;font-weight:500}
+body[data-t=pet] .marks button{border:0;box-shadow:inset 0 -3px 0 #ddd3fa;font-weight:600;font-size:15px}
 body[data-t=pet] .marks button[aria-pressed=true]{box-shadow:inset 0 -3px 0 #5b3cd0}
-body[data-t=crystal] .marks button[aria-pressed=true]{background:linear-gradient(180deg,#8ff0e4,#3cb8ad)}
+body[data-t=crystal] .marks button[aria-pressed=true]{background:linear-gradient(180deg,var(--g1),var(--g2))}
 .after{margin:10px 0 0;font-size:14px;color:var(--mut)}
 .mini{font-size:14px;color:var(--mut);margin-top:12px}
 .mini b{color:var(--ink);font-weight:600}
@@ -139,7 +139,7 @@ body[data-t=crystal] .marks button[aria-pressed=true]{background:linear-gradient
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}
 .legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c);vertical-align:-1px}
 h2{font:var(--fhw) 22px/1.25 var(--fh);margin:0 0 10px}
-body[data-t=pet] h2{font-size:12px;line-height:1.6}
+body[data-t=pet] h2{font-size:22px;line-height:1.2}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
 .list li span{flex:1}
@@ -169,7 +169,7 @@ label.f{display:block;font-weight:600;margin:16px 0 6px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .stats div{background:var(--acc2);border-radius:14px;padding:10px;text-align:center;font-size:13px;color:var(--mut)}
 .stats b{display:block;font:var(--fhw) 26px/1.1 var(--fh);color:var(--ink)}
-body[data-t=pet] .stats b{font-size:16px;line-height:1.6}
+body[data-t=pet] .stats b{font-size:28px;line-height:1.1}
 .past{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .past div{font-size:12px;color:var(--mut);text-align:center}
 .past svg{display:block;width:100%;aspect-ratio:390/470;border-radius:12px;margin-bottom:4px}
@@ -178,7 +178,7 @@ footer{margin:22px 20px 0;font-size:13px;color:var(--mut)}
 #nosave{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;background:#7a1f36;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px}
 .sheet{position:fixed;inset:0;z-index:8;background:rgba(10,10,20,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:var(--card);color:var(--ink);max-width:480px;width:100%;border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow:auto}
-body[data-t=crystal] .sheet>div{background:#0b2226}
+body[data-t=crystal] .sheet>div{background:var(--sh)}
 .sheet ol{padding-left:20px;margin:8px 0 14px}
 .sheet li{margin:6px 0}
 /* motion: the pet hops and the crystal glitters; still for people who turn motion off */
@@ -502,7 +502,7 @@ const icons=[['..#..','.#.#.','..#..','..#..'],['.#.#.','#####','.###.','..#..']
 icons.forEach((ic,i)=>draw(ic,3+Math.round(i*(cols-17)/3),1));
 const hearts=Math.min(5,Math.ceil(g/4));const hr=rows-4;
 for(let i=0;i<5;i++){const c0=3+Math.round(i*(cols-9)/4);const hs=['#.#','###','.#.'];hs.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch==='#'){if(i<hearts)px(c0+c,hr+r);else if(r===0||c!==1)el(H,'rect',{x:ox+(c0+c)*P+.5,y:oy+(hr+r)*P+.5,width:P-1,height:P-1,fill:'#26301f',opacity:.18})}}))}
-const lv=el(H,'text',{x:lx+lw-7,y:ly+15,'text-anchor':'end','font-family':'Press Start 2P','font-size':6,fill:'#26301f'});lv.textContent=`${typeof LANG!=='undefined'&&LANG==='en'?'Lv.':'Ур.'}${stage}`;
+const lv=el(H,'text',{x:lx+lw-7,y:ly+15,'text-anchor':'end','font-family':'Pixelify Sans','font-size':9,'font-weight':600,fill:'#26301f'});lv.textContent=`${typeof LANG!=='undefined'&&LANG==='en'?'Lv.':'Ур.'}${stage}`;
 // screen glass reflection
 lg('glass',[['0','#fff',.32],['.45','#fff',.06],['1','#fff',0]],0,0,1,1);el(H,'rect',{x:lx,y:ly,width:lw,height:lh,rx:10,fill:'url(#glass)'});
 // shell gloss
@@ -581,7 +581,7 @@ let LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='
 const plural=(n,a,b,c)=>{const m10=n%10,m100=n%100;return m10===1&&m100!==11?a:m10>=2&&m10<=4&&(m100<12||m100>14)?b:c};
 const I18N={
 ru:{title:'Одна привычка',home:'Все календари',dz:{camellia:'Камелия',crystal:'Кристалл',pet:'Тамагочи'},cam:'Цветёт зимой, когда почти всё вокруг спит.',
- colors:{aqua:'аква',pink:'розовый',peach:'персик'},colorL:'Цвет:',
+ colors:{aqua:'аква',pink:'розовый',peach:'персик',violet:'фиолетовый'},colorL:'Цвет:',
  lead:'Месяц на одну привычку. Каждое утро окно с посланием и маленьким заданием, вечером одна отметка: «сделано», «по минимуму» или «не вышло». С каждым днём растёт то, что выберешь.',
  honest:'Честно о сроках: привычка становится автоматической примерно за два месяца, у кого-то быстрее, у кого-то дольше. Поэтому 25 окон — сильный старт, а не финиш.',
  soonH:'Откроется 1 января',soonP:n=>n<=1?'Уже завтра.':`Через ${n} ${plural(n,'день','дня','дней')}. Начать можно в любой день, когда будет удобно.`,
@@ -602,7 +602,7 @@ ru:{title:'Одна привычка',home:'Все календари',dz:{camel
  pet:{grew:['','вылупился!','подрос: теперь ростик','уже подросток','вырос!'],egg:'вот-вот вылупится',d:'сыт и счастлив',m:'перекусил, доволен',x:'скучал, но ждёт тебя'},
  alt:{camellia:'Камелия в горшке',crystal:'Кристалл на камне',pet:'Питомец в тамагочи'}},
 en:{title:'One Habit',home:'All calendars',dz:{camellia:'Camellia',crystal:'Crystal',pet:'Tamagotchi'},cam:'It blooms in winter, when almost everything else is asleep.',
- colors:{aqua:'aqua',pink:'pink',peach:'peach'},colorL:'Color:',
+ colors:{aqua:'aqua',pink:'pink',peach:'peach',violet:'violet'},colorL:'Color:',
  lead:'A month for one habit. Every morning a window opens with a note and a small task; every evening, one check-in: “done,” “the minimum,” or “didn’t happen.” Day by day, what you choose grows.',
  honest:'An honest note on timing: it takes about two months for a habit to become automatic, faster for some people and slower for others. So 25 windows are a strong start, not the finish line.',
  soonH:'Opens on January 1',soonP:n=>n<=1?'Tomorrow.':`In ${n} days. You can start on any day that works for you.`,
@@ -645,10 +645,22 @@ const finished=h=>h&&h.w.length===WIN&&!!h.w[WIN-1].m;
 let SEQ=0;
 function uniq(svg){const P='u'+(++SEQ)+'_';svg.querySelectorAll('[id]').forEach(e=>{e.id=P+e.id});
  svg.querySelectorAll('*').forEach(e=>{for(const a of [...e.attributes]){if(a.value.includes('url(#'))e.setAttribute(a.name,a.value.replace(/url\(#/g,'url(#'+P));if(a.name==='href'&&a.value[0]==='#')e.setAttribute('href','#'+P+a.value.slice(1))}})}
+const PALS={pet:[['aqua','#43bdb3'],['pink','#ff96c2'],['peach','#ffa48e']],crystal:[['aqua','#43bdb3'],['violet','#9b6cf5'],['pink','#f27aa8']]};
+const colorOf=(design,c)=>(PALS[design]||[]).some(p=>p[0]===c)?c:'aqua';
+const CRY={violet:[98,.95,1],pink:[158,.9,1.03]};
+function hsl2hex(h,s,l){h=((h%360)+360)%360;s=Math.max(0,Math.min(1,s));l=Math.max(0,Math.min(1,l));const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
+function turn(c,dh,sm,lm){let r,g,b,m;
+ if(m=c.match(/^#([0-9a-f]{6})$/i)){const v=parseInt(m[1],16);r=v>>16;g=v>>8&255;b=v&255}else if(m=c.match(/^#([0-9a-f]{3})$/i)){r=parseInt(m[1][0]+m[1][0],16);g=parseInt(m[1][1]+m[1][1],16);b=parseInt(m[1][2]+m[1][2],16)}
+ else if(m=c.match(/^hsl\(([\d.]+),\s*([\d.]+)%,\s*([\d.]+)%\)$/))return hsl2hex(+m[1]+dh,m[2]/100*sm,m[3]/100*lm);else return c;
+ r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
+ if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?60*(((g-b)/d)%6):mx===g?60*((b-r)/d+2):60*((r-g)/d+4)}
+ if(s<.08)return c;return hsl2hex(h+dh,s*sm,l*lm)}
+function recolor(svg,[dh,sm,lm]){svg.querySelectorAll('*').forEach(e=>{for(const a of ['fill','stroke','stop-color','flood-color']){const v=e.getAttribute(a);if(v&&v[0]!=='u'&&v!=='none')e.setAttribute(a,turn(v,dh,sm,lm))}})}
 function picture(design,st,N,color,mood,vb){const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',vb||'0 0 390 600');svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.setAttribute('aria-hidden','true');
  let note={textContent:'',style:{}};try{note=design==='camellia'?drawCamellia(svg,st,N):design==='crystal'?drawCrystal(svg,st,N):drawPet(svg,st,N,color||'aqua',mood)}catch(e){console.error(e)}
- uniq(svg);return {svg,note}}
+ if(design==='crystal'&&CRY[color])recolor(svg,CRY[color]);uniq(svg);return {svg,note}}
 const VB={camellia:'0 110 390 470',crystal:'0 120 390 470',pet:'0 120 390 470'};
+const PVB={camellia:'70 300 250 301',crystal:'70 280 250 301',pet:'30 140 330 398'}; // the start, close up
 // ---- rendering ----
 const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -680,21 +692,20 @@ function render(){T=I18N[LANG];document.documentElement.lang=LANG;document.title
  renderWindow()}
 const OFF_OPEN=()=>OPEN;
 function renderSoon(){document.body.dataset.t='start';const n=Math.max(1,Math.ceil((new Date(2027,0,1).getTime()-Date.now())/864e5));
- app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.honest}</p></div><section class="card"><h2>${T.soonH}</h2><p class="p">${T.soonP(n)}</p><div class="designs" id="dzs">${['camellia','crystal','pet'].map(d=>`<div class="dz" data-prev="${d}">${T.dz[d]}${d==='camellia'?`<small>${T.cam}</small>`:''}</div>`).join('')}</div></section>${foot()}`;
+ app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.honest}</p></div><section class="card"><h2>${T.soonH}</h2><p class="p">${T.soonP(n)}</p><div class="designs" id="dzs">${['pet','crystal','camellia'].map(d=>`<div class="dz" data-prev="${d}">${T.dz[d]}</div>`).join('')}</div></section>${foot()}`;
  previews(false)}
-function previews(interactive){document.querySelectorAll('[data-prev]').forEach(b=>{const d=b.dataset.prev,all=['d','d','m','d','d','d','d','d','d','m','d','d','d','d','d','d','d','d','d','m','d','d','d','d'];
- const {svg}=picture(d,all,25,S.draft.color,null,VB[d]);svg.setAttribute('preserveAspectRatio','xMidYMid slice');b.insertBefore(svg,b.firstChild)})}
-function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start';
+function previews(interactive){document.querySelectorAll('[data-prev]').forEach(b=>{const d=b.dataset.prev;const {svg}=picture(d,[],1,colorOf(d,S.draft.color),null,PVB[d]);svg.setAttribute('preserveAspectRatio','xMidYMid slice');b.insertBefore(svg,b.firstChild)})}
+function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start';document.body.dataset.c=colorOf(D.design,D.color);
  const ok=D.name.trim()&&D.design;
  app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.honest}</p></div>
  <form class="card" data-form="setup"><label class="f" for="q1">${T.q1}</label><input type="text" id="q1" name="name" maxlength="80" value="${esc(D.name)}" placeholder="${T.q1p}"><div class="hint">${T.q1h}</div>
  <label class="f" for="q2">${T.q2}</label><input type="text" id="q2" name="mini" maxlength="80" value="${esc(D.mini)}" placeholder="${T.q2p}"><div class="hint">${T.q2h}</div>
- <div class="f" style="font-weight:600;margin:16px 0 0" id="q3">${T.q3}</div><div class="designs" role="group" aria-labelledby="q3">${['camellia','crystal','pet'].map(d=>`<button type="button" class="dz" data-prev="${d}" data-design="${d}" aria-pressed="${D.design===d}">${T.dz[d]}${d==='camellia'?`<small>${T.cam}</small>`:''}</button>`).join('')}</div>
- ${D.design==='pet'?`<div class="colors" role="group" aria-label="${T.colorL}">${T.colorL} ${[['aqua','#43bdb3'],['pink','#ff96c2'],['peach','#ffa48e']].map(([c,v])=>`<button type="button" data-color="${c}" style="background:${v}" aria-pressed="${D.color===c}" aria-label="${T.colors[c]}"></button>`).join('')}</div>`:''}
+ <div class="f" style="font-weight:600;margin:16px 0 0" id="q3">${T.q3}</div><div class="designs" role="group" aria-labelledby="q3">${['pet','crystal','camellia'].map(d=>`<button type="button" class="dz" data-prev="${d}" data-design="${d}" aria-pressed="${D.design===d}">${T.dz[d]}</button>`).join('')}</div>
+ ${PALS[D.design]?`<div class="colors" role="group" aria-label="${T.colorL}">${T.colorL} ${PALS[D.design].map(([c,v])=>`<button type="button" data-color="${c}" style="background:${v}" aria-pressed="${colorOf(D.design,D.color)===c}" aria-label="${T.colors[c]}"></button>`).join('')}</div>`:''}
  <div class="row" style="margin-top:18px"><button class="btn" type="submit" ${ok?'':'disabled'}>${T.start}</button></div>${ok?'':`<p class="hint">${T.need}</p>`}</form>
  ${laterHTML()}${pastHTML()}${foot()}`;
  previews(true);pastPictures()}
-function renderWindow(){const h=S.h,i=h.w.length-1,w=h.w[i],st=marks(h),N=Math.min(26,st.length+1);document.body.dataset.t=h.design;
+function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=h.w.length-1,w=h.w[i],st=marks(h),N=Math.min(26,st.length+1);document.body.dataset.t=h.design;
  const prev=i>0?h.w[i-1]:null,c=content(i)||{m:T.empty,t:''},t=today();
  const mood=h.design!=='pet'?null:w.m?w.m:prev&&prev.m==='x'?'wait':null;
  const sub=`<div class="habit">${T.habitL} <b>${esc(h.name)}</b></div>`;
@@ -709,7 +720,7 @@ function renderWindow(){const h=S.h,i=h.w.length-1,w=h.w[i],st=marks(h),N=Math.m
  <div style="margin-top:16px">${stripHTML(h)}</div></section>
  ${laterHTML()}${pastHTML()}${setHTML()}${foot()}`;
  mountPicture(h.design,st,N,h.color,mood);pastPictures();tilt(h.design==='crystal')}
-function renderFinal(){const h=S.h,st=marks(h),c={d:0,m:0,x:0};st.forEach(k=>c[k]++);document.body.dataset.t=h.design;
+function renderFinal(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,st=marks(h),c={d:0,m:0,x:0};st.forEach(k=>c[k]++);document.body.dataset.t=h.design;
  app.innerHTML=`${stageHTML(h,`<div class="habit">${T.habitL} <b>${esc(h.name)}</b></div>`)}
  <section class="card"><h2>${T.finH}</h2><div class="stats">${['d','m','x'].map(k=>`<div><b>${c[k]}</b>${T.st[k]}</div>`).join('')}</div><p class="p">${T.finP}</p>
  <div class="row"><button class="btn ghost" type="button" data-act="pic">${T.pic}</button><button class="btn" type="button" data-act="next">${T.next}</button></div><div style="margin-top:16px">${stripHTML(h)}</div></section>
@@ -763,7 +774,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!app.
 app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.dataset.form;
  if(k==='later'){const v=f.t.value.trim();if(!v)return;S.later.push({id:uid(),t:v});save();render();const i=document.querySelector('form[data-form=later] input');if(i)i.focus()}
  else if(k==='setup'){const D=S.draft;D.name=f.name.value.trim();D.mini=f.mini.value.trim();if(!D.name||!D.design){render();return}
-  S.h={id:uid(),name:D.name,mini:D.mini,design:D.design,color:D.color||'aqua',w:[{d:today(),m:null}]};S.draft={name:'',mini:'',design:null,color:D.color||'aqua'};save();render();scrollTo(0,0)}
+  S.h={id:uid(),name:D.name,mini:D.mini,design:D.design,color:colorOf(D.design,D.color),w:[{d:today(),m:null}]};S.draft={name:'',mini:'',design:null,color:D.color||'aqua'};save();render();scrollTo(0,0)}
  else if(k==='edit'){const n=f.name.value.trim();if(n){S.h.name=n;S.h.mini=f.mini.value.trim();save()}EDIT=false;render()}});
 // the start form keeps what is typed, so nothing is lost on a reload
 app.addEventListener('input',e=>{const t=e.target;if(t.closest('form[data-form=setup]')&&(t.name==='name'||t.name==='mini')){S.draft[t.name]=t.value;save();const ok=S.draft.name.trim()&&S.draft.design,btn=document.querySelector('form[data-form=setup] [type=submit]');if(btn)btn.disabled=!ok}});
