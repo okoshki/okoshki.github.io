@@ -205,6 +205,9 @@ body[data-t=camellia][data-c=sage]{--bg:#e7eee4;--card:#f8fbf6;--acc2:#e6eee2}
 body[data-t=camellia][data-c=powder]{--bg:#f4e8e5;--card:#fdf7f5;--acc2:#f5e6e2}
 .ans{display:block;width:100%;box-sizing:border-box;margin:8px 0 2px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;line-height:1.4;background:var(--card);color:var(--ink);resize:vertical}
 .camnote{margin:8px 0 0;font:400 16px/1.35 var(--note);color:var(--acc)}
+
+.opt{font-weight:400;color:var(--mut);font-size:14px}
+@media (min-width:600px){.sheet{align-items:center;padding:24px}.sheet>div{border-radius:22px;max-height:calc(100vh - 48px)}}
 </style>
 </head>
 <body data-t="start">
@@ -597,19 +600,19 @@ ru:{title:'Одна привычка',home:'Все календари',dz:{camel
  lead:'Месяц на одну привычку. Каждое утро окно с посланием и маленьким заданием, вечером одна отметка: «сделано», «по минимуму» или «не вышло». С каждым днём растёт то, что выберешь.',
  honest:'Честно о сроках: привычка становится автоматической примерно за два месяца, у кого-то быстрее, у кого-то дольше. Поэтому 25 окон — сильный старт, а не финиш.',
  soonH:'Откроется 1 января',soonP:n=>n<=1?'Уже завтра.':`Через ${n} ${plural(n,'день','дня','дней')}. Начать можно в любой день, когда будет удобно.`,
- q1:'Какая привычка?',q1p:'например, читать перед сном',q1h:'Одна. Своими словами.',q2:'Её версия на две минуты',q2p:'например, прочитать одну страницу',q2h:'Так привычка выглядит в самый трудный день. Это тоже считается.',
+ q1:'Какая привычка?',q1p:'например, читать перед сном',q1h:'Одна. Своими словами.',q2:'Крошечная версия',opt:'необязательно',q2p:'например, одна страница или 5 отжиманий',q2h:'Так привычка выглядит в самый трудный день. Это тоже считается.',
  q3:'Что будет расти',q4:'Другие привычки — на потом',q4h:'Сейчас одна. Остальные подождут здесь.',start:'Начать',need:'Напиши привычку и выбери, что будет расти.',
  habitL:'Моя привычка:',ansP:'Твой ответ',ansL:'Ответ на задание',miniL:'Минимум:',edit:'изменить',save:'Сохранить',cancel:'Отмена',
- kick:n=>`Утро · окно ${n} из 25`,miss:'Вчера не вышло. Бывает. Главное — не пропустить второй раз.',ev:'Вечером отметь, как прошёл день:',
+ kick:n=>`Утро · окно ${n} из 25`,miss:'Вчера не вышло. Бывает. Сегодня просто попробуй снова.',ev:'Вечером отметь, как прошёл день:',
  marks:{d:'сделано',m:'по минимуму',x:'не вышло'},after:{d:'Отмечено: сделано.',m:'Отмечено: по минимуму. Это тоже считается.',x:'Отмечено: не вышло. Завтра новый день.'},
- change:'Поменять отметку можно до следующего окна. Оно откроется завтра утром.',stale:d=>`Это окно открылось ${d}. Отметь, как прошёл тот день, и на следующий день откроется новое окно.`,
+ change:'Поменять отметку можно до следующего окна. Оно откроется завтра утром.',stale:d=>`Это окно открылось ${d}. Отметь, как прошёл тот день, и сразу откроется окно на сегодня.`,
  empty:'Здесь будет послание этого утра.',days:'Дни',lg:{d:'сделано',m:'по минимуму',x:'не вышло'},
  later:'На потом',laterE:'Пока пусто.',add:'Добавить',addP:'привычка на потом',del:'Убрать',
  finH:'Двадцать пять окон позади',finP:'Это сильный старт. Привычке нужно ещё около месяца, чтобы стать автоматической: продолжай и без окон.',st:{d:'сделано',m:'по минимуму',x:'не вышло'},
  pic:'Сохранить картинку',next:'Начать следующую привычку',fromLater:'Взять из списка «на потом»:',coll:'Мои привычки',
  setH:'Копия и напоминание',bakP:'Ответы хранятся только в браузере на этом устройстве.',bak:'Сохранить копию',imp:'Загрузить копию',impOk:'Копия загружена.',impBad:'Не получилось прочитать файл.',bakOk:'Копия скачивается.',
  remP:'Напоминание в календарь телефона: каждое утро открыть окно.',remT:'Во сколько',rem:'Скачать напоминание',remSum:'Одна привычка: окно этого утра',
- how:'Как это работает',howS:['Выбери одну привычку и её версию на две минуты: так она выглядит в самый трудный день.','Каждое утро открывается окно: послание и маленькое задание, чтобы привычка случилась.','Вечером одна отметка: «сделано», «по минимуму» или «не вышло». От отметок растёт то, что ты выбрал(а) в начале.'.replace('ты выбрал(а) в начале','выбрано в начале'),'Следующее окно открывается на следующий день, когда это отмечено. Пропуск не страшен: главное — не пропустить второй раз.','Ответы хранятся только на этом устройстве.'],ok:'Понятно',
+ how:'Как это работает',howS:['Выбери одну привычку. Если хочешь, добавь её крошечную версию: так привычка выглядит в самый трудный день.','Каждое утро открывается окно: послание и маленькое задание, чтобы привычка случилась.','Вечером одна отметка: «сделано», «по минимуму» или «не вышло». От отметок растёт то, что ты выбрал(а) в начале.'.replace('ты выбрал(а) в начале','выбрано в начале'),'Следующее окно открывается на следующий день, когда это отмечено. Пропуск не страшен: просто попробуй снова.','Ответы хранятся только на этом устройстве.'],ok:'Понятно',
  privacy:'Сайт не собирает и не хранит личные данные. Ответы никуда не отправляются.',noSave:'Этот браузер не даёт сохранять. Отметки могут пропасть.',
  pet:{grew:['','вылупился!','подрос: теперь ростик','уже подросток','вырос!'],egg:'вот-вот вылупится',d:'сыт и счастлив',m:'перекусил, доволен',x:'скучал, но ждёт тебя'},
  alt:{camellia:'Камелия в горшке',crystal:'Кристалл на камне',pet:'Питомец в тамагочи'}},
@@ -618,19 +621,19 @@ en:{title:'One Habit',home:'All calendars',dz:{camellia:'Camellia',crystal:'Crys
  lead:'A month for one habit. Every morning a window opens with a note and a small task; every evening, one check-in: “done,” “the minimum,” or “didn’t happen.” Day by day, what you choose grows.',
  honest:'An honest note on timing: it takes about two months for a habit to become automatic, faster for some people and slower for others. So 25 windows are a strong start, not the finish line.',
  soonH:'Opens on January 1',soonP:n=>n<=1?'Tomorrow.':`In ${n} days. You can start on any day that works for you.`,
- q1:'Which habit?',q1p:'e.g., read before bed',q1h:'Just one. In your own words.',q2:'Its two-minute version',q2p:'e.g., read one page',q2h:'This is the habit on your hardest day. It still counts.',
+ q1:'Which habit?',q1p:'e.g., read before bed',q1h:'Just one. In your own words.',q2:'Tiny version',opt:'optional',q2p:'e.g., one page or 5 push-ups',q2h:'This is the habit on your hardest day. It still counts.',
  q3:'What will grow',q4:'Other habits — for later',q4h:'One for now. The rest can wait here.',start:'Start',need:'Write down your habit and choose what will grow.',
  habitL:'My habit:',ansP:'Your answer',ansL:'Your answer to the task',miniL:'The minimum:',edit:'edit',save:'Save',cancel:'Cancel',
- kick:n=>`Morning · window ${n} of 25`,miss:'Yesterday didn’t happen. That’s okay. The main thing is not to miss twice.',ev:'In the evening, check in on how the day went:',
+ kick:n=>`Morning · window ${n} of 25`,miss:'Yesterday didn’t happen. That’s okay. Just try again today.',ev:'In the evening, check in on how the day went:',
  marks:{d:'done',m:'the minimum',x:'didn’t happen'},after:{d:'Checked in: done.',m:'Checked in: the minimum. It still counts.',x:'Checked in: didn’t happen. Tomorrow is a new day.'},
- change:'You can change it until the next window opens tomorrow morning.',stale:d=>`This window opened on ${d}. Check in on how that day went, and a new window will open the next day.`,
+ change:'You can change it until the next window opens tomorrow morning.',stale:d=>`This window opened on ${d}. Check in on how that day went, and today’s window will open right away.`,
  empty:'This morning’s note will be here.',days:'Days',lg:{d:'done',m:'the minimum',x:'didn’t happen'},
  later:'For later',laterE:'Nothing here yet.',add:'Add',addP:'a habit for later',del:'Remove',
  finH:'Twenty-five windows done',finP:'That’s a strong start. Your habit needs about another month to become automatic, so keep going, even without the windows.',st:{d:'done',m:'the minimum',x:'didn’t happen'},
  pic:'Save the picture',next:'Start the next habit',fromLater:'Pick from your “for later” list:',coll:'My habits',
  setH:'Backup and reminder',bakP:'Your answers are stored only in this browser on this device.',bak:'Save a backup',imp:'Load a backup',impOk:'Backup loaded.',impBad:'Couldn’t read the file.',bakOk:'Downloading your backup.',
  remP:'A reminder for your phone’s calendar: open the window every morning.',remT:'Time',rem:'Download the reminder',remSum:'One Habit: this morning’s window',
- how:'How it works',howS:['Choose one habit and its two-minute version: that’s what it looks like on your hardest day.','Every morning a window opens with a note and a small task to help the habit happen.','In the evening, one check-in: “done,” “the minimum,” or “didn’t happen.” Your check-ins make what you chose at the start grow.','The next window opens the next day, once this one is checked in. Missing a day is okay; the main thing is not to miss twice.','Your answers stay on this device only.'],ok:'Got it',
+ how:'How it works',howS:['Choose one habit. If you like, add its tiny version too: that’s the habit on your hardest day.','Every morning a window opens with a note and a small task to help the habit happen.','In the evening, one check-in: “done,” “the minimum,” or “didn’t happen.” Your check-ins make what you chose at the start grow.','The next window opens the next day, once this one is checked in. Missing a day is okay: just try again.','Your answers stay on this device only.'],ok:'Got it',
  privacy:'This site doesn’t collect or store any personal data. Your answers never leave your device.',noSave:'This browser won’t let the page save. Your check-ins may be lost.',
  pet:{grew:['','hatched!','growing up: a little sprout now','a teenager already','all grown up!'],egg:'about to hatch',d:'full and happy',m:'had a snack, content',x:'missed you, still waiting'},
  alt:{camellia:'A camellia in a pot',crystal:'A crystal on a stone',pet:'A pet in a tamagotchi'}}};
@@ -650,7 +653,7 @@ addEventListener('storage',e=>{if(e.key!==KEY||e.newValue===RAW)return;const r=p
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 // ---- windows: open in order; the next one opens on a new day (from 4:00) once this one is checked in ----
 function sync(){const h=S.h;if(!h||!Array.isArray(h.w)||!h.w.length)return false;const last=h.w[h.w.length-1],t=today();
- if(last.m&&h.w.length<WIN&&t>(last.md||last.d)){h.w.push({d:t,m:null});return true}return false}
+ if(last.m&&h.w.length<WIN&&t>last.d){h.w.push({d:t,m:null});return true}return false}
 const marks=h=>h.w.filter(x=>x.m).map(x=>x.m);
 const finished=h=>h&&h.w.length===WIN&&!!h.w[WIN-1].m;
 // ---- drawing: each design renders into its own svg; ids get a prefix so several pictures can share a page ----
@@ -717,7 +720,7 @@ function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start'
  const ok=D.name.trim()&&D.design;
  app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.honest}</p></div>
  <form class="card" data-form="setup"><label class="f" for="q1">${T.q1}</label><input type="text" id="q1" name="name" maxlength="80" value="${esc(D.name)}" placeholder="${T.q1p}"><div class="hint">${T.q1h}</div>
- <label class="f" for="q2">${T.q2}</label><input type="text" id="q2" name="mini" maxlength="80" value="${esc(D.mini)}" placeholder="${T.q2p}"><div class="hint">${T.q2h}</div>
+ <label class="f" for="q2">${T.q2} <span class="opt">(${T.opt})</span></label><input type="text" id="q2" name="mini" maxlength="80" value="${esc(D.mini)}" placeholder="${T.q2p}"><div class="hint">${T.q2h}</div>
  <div class="f" style="font-weight:600;margin:16px 0 0" id="q3">${T.q3}</div><div class="designs" role="group" aria-labelledby="q3">${['pet','crystal','camellia'].map(d=>`<button type="button" class="dz" data-prev="${d}" data-design="${d}" aria-pressed="${D.design===d}" aria-label="${T.dz[d]}">${T.dz[d]}</button>`).join('')}</div>
  ${PALS[D.design]?`<div class="colors" role="group" aria-label="${T.colorL}">${T.colorL} ${PALS[D.design].map(([c,v])=>`<button type="button" data-color="${c}" style="background:${v}" aria-pressed="${colorOf(D.design,D.color)===c}" aria-label="${T.colors[c]}"></button>`).join('')}</div>`:''}
  <div class="row" style="margin-top:18px"><button class="btn" type="submit" ${ok?'':'disabled'}>${T.start}</button></div>${ok?'':`<p class="hint">${T.need}</p>`}</form>
