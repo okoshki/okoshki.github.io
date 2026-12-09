@@ -68,8 +68,8 @@ el.querySelector('#pReset').onclick=()=>{try{localStorage.clear()}catch(e){}go(n
 @font-face{font-family:'Pixelify Sans';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:'Pixelify Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Pixelify Sans';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/pixelify-sans-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:'Montserrat';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/montserrat-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
-@font-face{font-family:'Montserrat';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/montserrat-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Manrope';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/manrope-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Manrope';font-weight:500;font-style:normal;font-display:swap;src:url(fonts/manrope-latin-500-normal.woff2) format('woff2')}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--fb);transition:background .4s}
@@ -196,10 +196,15 @@ body[data-t=crystal] .sheet>div{background:var(--sh)}
 .spec2{transform:translateX(calc(var(--tx,0px) * -.6));transition:transform .25s ease-out}
 @media (prefers-reduced-motion:reduce){.pet-bob,.pet-jump,.pet-mood,.spark{animation:none}.spec,.spec2{transition:none}}
 
-/* bold labels, card names, buttons and the morning line: Montserrat 600, wider than the Cyrillic of the body fonts (Dasha, 9.12, 20:40);
+/* bold labels, card names, buttons and the morning line: Manrope 500, the font of the text, a little heavier (Dasha, 9.12, 20:59);
    the tamagotchi keeps its one pixel font */
-label.f,.dz,.btn,.marks button,.k,.habit b,.mini b,.past b{font-family:var(--fbb)}
-body{--fbb:Montserrat,var(--fb)} body[data-t=pet]{--fbb:'Pixelify Sans',monospace}
+label.f,.dz,.btn,.marks button,.habit b,.mini b,.past b{font-family:var(--fbb);font-weight:var(--fbw)}.k{font-family:var(--fbb)}
+body{--fbb:Manrope,var(--fb);--fbw:500} body[data-t=pet]{--fbb:'Pixelify Sans',monospace;--fbw:600} body:not([data-t=pet]) .k{font-weight:600}
+body[data-t=camellia][data-c=terra]{--bg:#f3e8db;--card:#fcf6ef;--acc2:#f3e6da}
+body[data-t=camellia][data-c=sage]{--bg:#e7eee4;--card:#f8fbf6;--acc2:#e6eee2}
+body[data-t=camellia][data-c=powder]{--bg:#f4e8e5;--card:#fdf7f5;--acc2:#f5e6e2}
+.ans{display:block;width:100%;box-sizing:border-box;margin:8px 0 2px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;line-height:1.4;background:var(--card);color:var(--ink);resize:vertical}
+.camnote{margin:8px 0 0;font:400 16px/1.35 var(--note);color:var(--acc)}
 </style>
 </head>
 <body data-t="start">
@@ -576,7 +581,7 @@ function camelliaFlower(defs,p,x,y,R,seed,rot){
 'use strict';
 const APP='privychka',KEY='privychka',WIN=25;
 const OPEN=new Date(2026,11,31,4,0).getTime(); // shown as «from 1 January»; the first window really opens a day early, at 4:00
-const C = [{"ru": {"m": "Послание 1", "t": "Задание 1"}, "en": {"m": "Message 1", "t": "Task 1"}}, {"ru": {"m": "Послание 2", "t": "Задание 2"}, "en": {"m": "Message 2", "t": "Task 2"}}, {"ru": {"m": "Послание 3", "t": "Задание 3"}, "en": {"m": "Message 3", "t": "Task 3"}}, {"ru": {"m": "Послание 4", "t": "Задание 4"}, "en": {"m": "Message 4", "t": "Task 4"}}, {"ru": {"m": "Послание 5", "t": "Задание 5"}, "en": {"m": "Message 5", "t": "Task 5"}}, {"ru": {"m": "Послание 6", "t": "Задание 6"}, "en": {"m": "Message 6", "t": "Task 6"}}, {"ru": {"m": "Послание 7", "t": "Задание 7"}, "en": {"m": "Message 7", "t": "Task 7"}}, {"ru": {"m": "Послание 8", "t": "Задание 8"}, "en": {"m": "Message 8", "t": "Task 8"}}, {"ru": {"m": "Послание 9", "t": "Задание 9"}, "en": {"m": "Message 9", "t": "Task 9"}}, {"ru": {"m": "Послание 10", "t": "Задание 10"}, "en": {"m": "Message 10", "t": "Task 10"}}, {"ru": {"m": "Послание 11", "t": "Задание 11"}, "en": {"m": "Message 11", "t": "Task 11"}}, {"ru": {"m": "Послание 12", "t": "Задание 12"}, "en": {"m": "Message 12", "t": "Task 12"}}, {"ru": {"m": "Послание 13", "t": "Задание 13"}, "en": {"m": "Message 13", "t": "Task 13"}}, {"ru": {"m": "Послание 14", "t": "Задание 14"}, "en": {"m": "Message 14", "t": "Task 14"}}, {"ru": {"m": "Послание 15", "t": "Задание 15"}, "en": {"m": "Message 15", "t": "Task 15"}}, {"ru": {"m": "Послание 16", "t": "Задание 16"}, "en": {"m": "Message 16", "t": "Task 16"}}, {"ru": {"m": "Послание 17", "t": "Задание 17"}, "en": {"m": "Message 17", "t": "Task 17"}}, {"ru": {"m": "Послание 18", "t": "Задание 18"}, "en": {"m": "Message 18", "t": "Task 18"}}, {"ru": {"m": "Послание 19", "t": "Задание 19"}, "en": {"m": "Message 19", "t": "Task 19"}}, {"ru": {"m": "Послание 20", "t": "Задание 20"}, "en": {"m": "Message 20", "t": "Task 20"}}, {"ru": {"m": "Послание 21", "t": "Задание 21"}, "en": {"m": "Message 21", "t": "Task 21"}}, {"ru": {"m": "Послание 22", "t": "Задание 22"}, "en": {"m": "Message 22", "t": "Task 22"}}, {"ru": {"m": "Послание 23", "t": "Задание 23"}, "en": {"m": "Message 23", "t": "Task 23"}}, {"ru": {"m": "Послание 24", "t": "Задание 24"}, "en": {"m": "Message 24", "t": "Task 24"}}, {"ru": {"m": "Послание 25", "t": "Задание 25"}, "en": {"m": "Message 25", "t": "Task 25"}}];
+const C = [{"ru": {"m": "Послание 1", "t": "Задание 1"}, "en": {"m": "Message 1", "t": "Task 1"}}, {"ru": {"m": "Послание 2", "t": "Задание 2"}, "en": {"m": "Message 2", "t": "Task 2"}}, {"ru": {"m": "Послание 3", "t": "Задание 3 с вопросом: где и во сколько?", "q": true}, "en": {"m": "Message 3", "t": "Task 3 with a question: where and when?", "q": true}}, {"ru": {"m": "Послание 4", "t": "Задание 4"}, "en": {"m": "Message 4", "t": "Task 4"}}, {"ru": {"m": "Послание 5", "t": "Задание 5"}, "en": {"m": "Message 5", "t": "Task 5"}}, {"ru": {"m": "Послание 6", "t": "Задание 6"}, "en": {"m": "Message 6", "t": "Task 6"}}, {"ru": {"m": "Послание 7", "t": "Задание 7"}, "en": {"m": "Message 7", "t": "Task 7"}}, {"ru": {"m": "Послание 8", "t": "Задание 8"}, "en": {"m": "Message 8", "t": "Task 8"}}, {"ru": {"m": "Послание 9", "t": "Задание 9"}, "en": {"m": "Message 9", "t": "Task 9"}}, {"ru": {"m": "Послание 10", "t": "Задание 10 с вопросом: где и во сколько?", "q": true}, "en": {"m": "Message 10", "t": "Task 10 with a question: where and when?", "q": true}}, {"ru": {"m": "Послание 11", "t": "Задание 11"}, "en": {"m": "Message 11", "t": "Task 11"}}, {"ru": {"m": "Послание 12", "t": "Задание 12"}, "en": {"m": "Message 12", "t": "Task 12"}}, {"ru": {"m": "Послание 13", "t": "Задание 13"}, "en": {"m": "Message 13", "t": "Task 13"}}, {"ru": {"m": "Послание 14", "t": "Задание 14"}, "en": {"m": "Message 14", "t": "Task 14"}}, {"ru": {"m": "Послание 15", "t": "Задание 15"}, "en": {"m": "Message 15", "t": "Task 15"}}, {"ru": {"m": "Послание 16", "t": "Задание 16"}, "en": {"m": "Message 16", "t": "Task 16"}}, {"ru": {"m": "Послание 17", "t": "Задание 17 с вопросом: где и во сколько?", "q": true}, "en": {"m": "Message 17", "t": "Task 17 with a question: where and when?", "q": true}}, {"ru": {"m": "Послание 18", "t": "Задание 18"}, "en": {"m": "Message 18", "t": "Task 18"}}, {"ru": {"m": "Послание 19", "t": "Задание 19"}, "en": {"m": "Message 19", "t": "Task 19"}}, {"ru": {"m": "Послание 20", "t": "Задание 20"}, "en": {"m": "Message 20", "t": "Task 20"}}, {"ru": {"m": "Послание 21", "t": "Задание 21"}, "en": {"m": "Message 21", "t": "Task 21"}}, {"ru": {"m": "Послание 22", "t": "Задание 22"}, "en": {"m": "Message 22", "t": "Task 22"}}, {"ru": {"m": "Послание 23", "t": "Задание 23"}, "en": {"m": "Message 23", "t": "Task 23"}}, {"ru": {"m": "Послание 24", "t": "Задание 24"}, "en": {"m": "Message 24", "t": "Task 24"}}, {"ru": {"m": "Послание 25", "t": "Задание 25"}, "en": {"m": "Message 25", "t": "Task 25"}}];
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const mb=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return(t^t>>>14)>>>0};
 function content(i){const c=C[i];if(c==null)return null;if(typeof c!=='string')return c[LANG];
@@ -588,13 +593,13 @@ let LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='
 const plural=(n,a,b,c)=>{const m10=n%10,m100=n%100;return m10===1&&m100!==11?a:m10>=2&&m10<=4&&(m100<12||m100>14)?b:c};
 const I18N={
 ru:{title:'Одна привычка',home:'Все календари',dz:{camellia:'Камелия',crystal:'Кристалл',pet:'Тамагочи'},cam:'Цветёт зимой, когда почти всё вокруг спит.',
- colors:{aqua:'аква',pink:'розовый',peach:'персик',violet:'фиолетовый'},colorL:'Цвет:',
+ colors:{aqua:'аква',pink:'розовый',peach:'персик',violet:'фиолетовый',cream:'кремовый',terra:'терракота',sage:'шалфей',powder:'пудровый'},colorL:'Цвет:',
  lead:'Месяц на одну привычку. Каждое утро окно с посланием и маленьким заданием, вечером одна отметка: «сделано», «по минимуму» или «не вышло». С каждым днём растёт то, что выберешь.',
  honest:'Честно о сроках: привычка становится автоматической примерно за два месяца, у кого-то быстрее, у кого-то дольше. Поэтому 25 окон — сильный старт, а не финиш.',
  soonH:'Откроется 1 января',soonP:n=>n<=1?'Уже завтра.':`Через ${n} ${plural(n,'день','дня','дней')}. Начать можно в любой день, когда будет удобно.`,
  q1:'Какая привычка?',q1p:'например, читать перед сном',q1h:'Одна. Своими словами.',q2:'Её версия на две минуты',q2p:'например, прочитать одну страницу',q2h:'Так привычка выглядит в самый трудный день. Это тоже считается.',
  q3:'Что будет расти',q4:'Другие привычки — на потом',q4h:'Сейчас одна. Остальные подождут здесь.',start:'Начать',need:'Напиши привычку и выбери, что будет расти.',
- habitL:'Моя привычка:',miniL:'Минимум:',edit:'изменить',save:'Сохранить',cancel:'Отмена',
+ habitL:'Моя привычка:',ansP:'Твой ответ',ansL:'Ответ на задание',miniL:'Минимум:',edit:'изменить',save:'Сохранить',cancel:'Отмена',
  kick:n=>`Утро · окно ${n} из 25`,miss:'Вчера не вышло. Бывает. Главное — не пропустить второй раз.',ev:'Вечером отметь, как прошёл день:',
  marks:{d:'сделано',m:'по минимуму',x:'не вышло'},after:{d:'Отмечено: сделано.',m:'Отмечено: по минимуму. Это тоже считается.',x:'Отмечено: не вышло. Завтра новый день.'},
  change:'Поменять отметку можно до следующего окна. Оно откроется завтра утром.',stale:d=>`Это окно открылось ${d}. Отметь, как прошёл тот день, и на следующий день откроется новое окно.`,
@@ -609,13 +614,13 @@ ru:{title:'Одна привычка',home:'Все календари',dz:{camel
  pet:{grew:['','вылупился!','подрос: теперь ростик','уже подросток','вырос!'],egg:'вот-вот вылупится',d:'сыт и счастлив',m:'перекусил, доволен',x:'скучал, но ждёт тебя'},
  alt:{camellia:'Камелия в горшке',crystal:'Кристалл на камне',pet:'Питомец в тамагочи'}},
 en:{title:'One Habit',home:'All calendars',dz:{camellia:'Camellia',crystal:'Crystal',pet:'Tamagotchi'},cam:'It blooms in winter, when almost everything else is asleep.',
- colors:{aqua:'aqua',pink:'pink',peach:'peach',violet:'violet'},colorL:'Color:',
+ colors:{aqua:'aqua',pink:'pink',peach:'peach',violet:'violet',cream:'cream',terra:'terracotta',sage:'sage',powder:'blush'},colorL:'Color:',
  lead:'A month for one habit. Every morning a window opens with a note and a small task; every evening, one check-in: “done,” “the minimum,” or “didn’t happen.” Day by day, what you choose grows.',
  honest:'An honest note on timing: it takes about two months for a habit to become automatic, faster for some people and slower for others. So 25 windows are a strong start, not the finish line.',
  soonH:'Opens on January 1',soonP:n=>n<=1?'Tomorrow.':`In ${n} days. You can start on any day that works for you.`,
  q1:'Which habit?',q1p:'e.g., read before bed',q1h:'Just one. In your own words.',q2:'Its two-minute version',q2p:'e.g., read one page',q2h:'This is the habit on your hardest day. It still counts.',
  q3:'What will grow',q4:'Other habits — for later',q4h:'One for now. The rest can wait here.',start:'Start',need:'Write down your habit and choose what will grow.',
- habitL:'My habit:',miniL:'The minimum:',edit:'edit',save:'Save',cancel:'Cancel',
+ habitL:'My habit:',ansP:'Your answer',ansL:'Your answer to the task',miniL:'The minimum:',edit:'edit',save:'Save',cancel:'Cancel',
  kick:n=>`Morning · window ${n} of 25`,miss:'Yesterday didn’t happen. That’s okay. The main thing is not to miss twice.',ev:'In the evening, check in on how the day went:',
  marks:{d:'done',m:'the minimum',x:'didn’t happen'},after:{d:'Checked in: done.',m:'Checked in: the minimum. It still counts.',x:'Checked in: didn’t happen. Tomorrow is a new day.'},
  change:'You can change it until the next window opens tomorrow morning.',stale:d=>`This window opened on ${d}. Check in on how that day went, and a new window will open the next day.`,
@@ -652,8 +657,12 @@ const finished=h=>h&&h.w.length===WIN&&!!h.w[WIN-1].m;
 let SEQ=0;
 function uniq(svg){const P='u'+(++SEQ)+'_';svg.querySelectorAll('[id]').forEach(e=>{e.id=P+e.id});
  svg.querySelectorAll('*').forEach(e=>{for(const a of [...e.attributes]){if(a.value.includes('url(#'))e.setAttribute(a.name,a.value.replace(/url\(#/g,'url(#'+P));if(a.name==='href'&&a.value[0]==='#')e.setAttribute('href','#'+P+a.value.slice(1))}})}
-const PALS={pet:[['aqua','#43bdb3'],['pink','#ff96c2'],['peach','#ffa48e']],crystal:[['aqua','#43bdb3'],['violet','#9b6cf5'],['pink','#f27aa8']]};
-const colorOf=(design,c)=>(PALS[design]||[]).some(p=>p[0]===c)?c:'aqua';
+const PALS={pet:[['aqua','#43bdb3'],['pink','#ff96c2'],['peach','#ffa48e']],crystal:[['aqua','#43bdb3'],['violet','#9b6cf5'],['pink','#f27aa8']],
+ camellia:[['cream','#e6dccb'],['terra','#cc7d57'],['sage','#a9bfa2'],['powder','#e3b7ad']]};
+const colorOf=(design,c)=>{const p=PALS[design]||[];return p.some(x=>x[0]===c)?c:p.length?p[0][0]:'aqua'};
+// camellia: the pot, its saucer and the wall behind it in the colour chosen at the start (Dasha, 9.12, 20:59: all four stay)
+const CAMP={terra:{pot:['#e3a582','#cc7d57','#9d553a'],sau:'#b8704e',wall:['#f7ede2','#ecdcc9']},sage:{pot:['#e0e9db','#c2d3bc','#93aa8c'],sau:'#b2c5ab',wall:['#eff4ec','#e0e9dc']},powder:{pot:['#f6ded8','#e9c5bc','#c79b91'],sau:'#dcb3a9',wall:['#fbf1ef','#f2e2de']}};
+function camPaint(svg,p){const set=(id,c)=>{const g=svg.querySelector('#'+id);if(g)[...g.querySelectorAll('stop')].forEach((s,i)=>s.setAttribute('stop-color',c[Math.min(i,c.length-1)]))};set('pot',p.pot);set('wall',p.wall);svg.querySelectorAll('ellipse[fill="#d8cdb9"]').forEach(e=>e.setAttribute('fill',p.sau))}
 const CRY={violet:[98,.95,1],pink:[158,.9,1.03]};
 function hsl2hex(h,s,l){h=((h%360)+360)%360;s=Math.max(0,Math.min(1,s));l=Math.max(0,Math.min(1,l));const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
 function turn(c,dh,sm,lm){let r,g,b,m;
@@ -665,7 +674,7 @@ function turn(c,dh,sm,lm){let r,g,b,m;
 function recolor(svg,[dh,sm,lm]){svg.querySelectorAll('*').forEach(e=>{for(const a of ['fill','stroke','stop-color','flood-color']){const v=e.getAttribute(a);if(v&&v[0]!=='u'&&v!=='none')e.setAttribute(a,turn(v,dh,sm,lm))}})}
 function picture(design,st,N,color,mood,vb){const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',vb||'0 0 390 600');svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.setAttribute('aria-hidden','true');
  let note={textContent:'',style:{}};try{note=design==='camellia'?drawCamellia(svg,st,N):design==='crystal'?drawCrystal(svg,st,N):drawPet(svg,st,N,color||'aqua',mood)}catch(e){console.error(e)}
- if(design==='crystal'&&CRY[color])recolor(svg,CRY[color]);uniq(svg);return {svg,note}}
+ if(design==='crystal'&&CRY[color])recolor(svg,CRY[color]);if(design==='camellia'&&CAMP[color])camPaint(svg,CAMP[color]);uniq(svg);return {svg,note}}
 const VB={camellia:'0 110 390 470',crystal:'0 120 390 470',pet:'0 120 390 470'};
 const PVB={camellia:'70 300 250 301',crystal:'70 280 250 301',pet:'30 140 330 398'}; // the start, close up
 // ---- rendering ----
@@ -682,6 +691,8 @@ function setHTML(){return `<section class="card" aria-labelledby="sH"><h2 id="sH
  <p class="p" style="margin-top:14px">${T.remP}</p><div class="row"><label style="flex:0 0 120px"><span class="p" style="display:block;margin:0 0 4px">${T.remT}</span><input type="time" id="remT" value="${esc(S.rem||'08:00')}"></label><button class="btn ghost" type="button" data-act="rem" style="align-self:flex-end">${T.rem}</button></div>
  <p class="p" id="setMsg" role="status">${esc(MSG)}</p></section>`}
 function foot(){return `<footer><p><button class="lnk" type="button" data-act="how">${T.how}</button></p><p>${T.privacy}</p></footer>`}
+// «Цветёт зимой…»: only while it is winter (December to February), on the day the first flower opens and at the end (Dasha, 9.12, 20:59)
+function camNote(h,n){const m=new Date().getMonth();return h.design==='camellia'&&(n===19||n===26)&&(m===11||m<2)?`<p class="camnote">${T.cam}</p>`:''}
 function stageHTML(h,sub){return `<div class="stage" id="stage"><div class="hd">${topBar()}<h1>${T.title}</h1>${sub||''}</div><div class="note" id="note"></div></div>`}
 function mountPicture(design,st,N,color,mood){const box=document.getElementById('stage');if(!box)return;const {svg,note}=picture(design,st,N,color,mood);box.insertBefore(svg,box.firstChild);
  svg.removeAttribute('aria-hidden');svg.setAttribute('role','img');svg.setAttribute('aria-label',T.alt[design]+(design==='pet'?': '+petStatus(st):''));
@@ -718,7 +729,7 @@ function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=
  const sub=`<div class="habit">${T.habitL} <b>${esc(h.name)}</b></div>`;
  app.innerHTML=`${stageHTML(h,sub)}
  <section class="card" aria-labelledby="wK"><div class="k" id="wK">${T.kick(i+1)}</div>${prev&&prev.m==='x'?`<p class="miss">${T.miss}</p>`:''}
- <p class="msg">${esc(c.m)}</p>${c.t?`<p class="task">${esc(c.t)}</p>`:''}
+ ${camNote(h,i+1)}<p class="msg">${esc(c.m)}</p>${c.t?`<p class="task">${esc(c.t)}</p>`:''}${c.q?`<textarea class="ans" id="ans" name="ans" rows="2" placeholder="${T.ansP}" aria-label="${T.ansL}">${esc(w.a||'')}</textarea>`:''}
  ${h.mini?`<p class="mini">${T.miniL} <b>${esc(h.mini)}</b></p>`:''}
  ${EDIT?`<form data-form="edit" style="margin-top:10px"><label class="f" for="e1">${T.q1}</label><input type="text" id="e1" name="name" maxlength="80" value="${esc(h.name)}"><label class="f" for="e2">${T.q2}</label><input type="text" id="e2" name="mini" maxlength="80" value="${esc(h.mini)}"><div class="row"><button class="btn" type="submit">${T.save}</button><button class="btn ghost" type="button" data-act="noedit">${T.cancel}</button></div></form>`:`<p style="margin:6px 0 0"><button class="lnk" type="button" data-act="edit">${T.edit}</button></p>`}
  ${w.d<t&&!w.m?`<p class="miss">${T.stale(fmtD(w.d))}</p>`:''}
@@ -729,7 +740,7 @@ function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=
  mountPicture(h.design,st,N,h.color,mood);pastPictures();tilt(h.design==='crystal')}
 function renderFinal(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,st=marks(h),c={d:0,m:0,x:0};st.forEach(k=>c[k]++);document.body.dataset.t=h.design;
  app.innerHTML=`${stageHTML(h,`<div class="habit">${T.habitL} <b>${esc(h.name)}</b></div>`)}
- <section class="card"><h2>${T.finH}</h2><div class="stats">${['d','m','x'].map(k=>`<div><b>${c[k]}</b>${T.st[k]}</div>`).join('')}</div><p class="p">${T.finP}</p>
+ <section class="card"><h2>${T.finH}</h2>${camNote(h,26)}<div class="stats">${['d','m','x'].map(k=>`<div><b>${c[k]}</b>${T.st[k]}</div>`).join('')}</div><p class="p">${T.finP}</p>
  <div class="row"><button class="btn ghost" type="button" data-act="pic">${T.pic}</button><button class="btn" type="button" data-act="next">${T.next}</button></div><div style="margin-top:16px">${stripHTML(h)}</div></section>
  ${laterHTML()}${pastHTML()}${setHTML()}${foot()}`;
  mountPicture(h.design,st,26,h.color,h.design==='pet'?'d':null);pastPictures();tilt(h.design==='crystal')}
@@ -784,7 +795,7 @@ app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.datase
   S.h={id:uid(),name:D.name,mini:D.mini,design:D.design,color:colorOf(D.design,D.color),w:[{d:today(),m:null}]};S.draft={name:'',mini:'',design:null,color:D.color||'aqua'};save();render();scrollTo(0,0)}
  else if(k==='edit'){const n=f.name.value.trim();if(n){S.h.name=n;S.h.mini=f.mini.value.trim();save()}EDIT=false;render()}});
 // the start form keeps what is typed, so nothing is lost on a reload
-app.addEventListener('input',e=>{const t=e.target;if(t.closest('form[data-form=setup]')&&(t.name==='name'||t.name==='mini')){S.draft[t.name]=t.value;save();const ok=S.draft.name.trim()&&S.draft.design,btn=document.querySelector('form[data-form=setup] [type=submit]');if(btn)btn.disabled=!ok}});
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='ans'&&S.h){const w=S.h.w[S.h.w.length-1];w.a=t.value;w.at=Date.now();save();return}if(t.closest('form[data-form=setup]')&&(t.name==='name'||t.name==='mini')){S.draft[t.name]=t.value;save();const ok=S.draft.name.trim()&&S.draft.design,btn=document.querySelector('form[data-form=setup] [type=submit]');if(btn)btn.disabled=!ok}});
 app.addEventListener('change',e=>{if(e.target.id!=='impF')return;const file=e.target.files[0];if(!file)return;file.text().then(tx=>{const o=JSON.parse(tx);if(!o||o.app!==APP||!isObj(o.data))throw 0;importMerge(o.data);save();render();msg(T.impOk)}).catch(()=>msg(T.impBad))});
 // a new window may open at 4:00; check then, and whenever the page comes back
 function nextTick(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate(),4,0,5);if(t<=n)t.setDate(t.getDate()+1);setTimeout(()=>{render();nextTick()},Math.min(t-n,2147483000))}
