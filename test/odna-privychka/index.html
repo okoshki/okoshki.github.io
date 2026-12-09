@@ -145,6 +145,8 @@ body[data-t=pet] h2{font-size:22px;line-height:1.2}
 .list li button{border:0;background:none;color:var(--mut);font-size:20px;line-height:1;min-width:32px;min-height:32px}
 .add{display:flex;gap:8px;margin-top:10px}
 input[type=text],input[type=time]{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px}
+/* iOS Safari gives a time field its own minimum width, and it ran under «Скачать напоминание» (Dasha, 9.12, 23:21): as in «Год с собой» */
+input[type=time]{display:block;max-width:100%;min-width:0;min-height:44px;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:left}input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
 body[data-t=crystal] input{background:rgba(255,255,255,.05)}
 .btn{border:0;border-radius:14px;background:var(--acc);color:var(--onacc);font-weight:600;padding:10px 16px;min-height:44px;white-space:nowrap}
 .btn.ghost{background:var(--acc2);color:var(--ink);border:1px solid var(--line)}
@@ -190,11 +192,14 @@ body[data-t=crystal] .sheet>div{background:var(--sh)}
 @keyframes jump{0%,100%{transform:translateY(0)}33%{transform:translateY(-12px)}66%{transform:translateY(-4px)}}
 .pet-mood{animation:blink 1.4s steps(1) infinite}
 @keyframes blink{50%{opacity:.35}}
-.spark{transform-box:fill-box;transform-origin:center;animation:tw 2.8s ease-in-out infinite}
-@keyframes tw{0%,100%{opacity:.25;transform:scale(.55)}50%{opacity:1;transform:scale(1.15)}}
-.spec{transform:translateX(var(--tx,0px));transition:transform .25s ease-out}
-.spec2{transform:translateX(calc(var(--tx,0px) * -.6));transition:transform .25s ease-out}
-@media (prefers-reduced-motion:reduce){.pet-bob,.pet-jump,.pet-mood,.spark{animation:none}.spec,.spec2{transition:none}}
+/* crystal shimmer: sparkles flare and turn a little, specks twinkle, the highlights on the faces drift on their own and follow the tilt */
+.spark{transform-box:fill-box;transform-origin:center;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.12;transform:scale(.35) rotate(0deg)}40%{opacity:1;transform:scale(1.3) rotate(25deg)}60%{opacity:.85;transform:scale(1) rotate(35deg)}}
+.mote{animation:mote 4s ease-in-out infinite}@keyframes mote{0%,100%{opacity:.12}50%{opacity:.9}}
+.spec{transform:translateX(var(--tx,0px));transition:transform .25s ease-out;animation:shine 5.5s ease-in-out infinite}
+.spec2{transform:translateX(calc(var(--tx,0px) * -.6));transition:transform .25s ease-out;animation:shine 7s ease-in-out infinite reverse}
+@keyframes shine{0%,100%{translate:-2.5px 0;opacity:.5}50%{translate:2.5px 0;opacity:1}}
+@media (prefers-reduced-motion:reduce){.pet-bob,.pet-jump,.pet-mood,.spark,.mote,.spec,.spec2{animation:none}.spec,.spec2{transition:none}}
 
 /* bold labels, buttons and the morning line: the font of the text, a little heavier. One family on a page: Cormorant Garamond;
    the tamagotchi: Pixelify Sans everywhere, with О, П and a short ы added to it (pixelify_fix.py; Dasha, 9.12, 21:25–21:57);
@@ -342,12 +347,12 @@ if(N>=25)camelliaFlower(defs,FL,topX,topY-10,31,7,-6);else if(N===24)camelliaFlo
 // note
 const note={textContent:'',style:{}};
 // the first day: what this plant is about, not a label for the bud (Dasha, 9.12, 21:25)
-if(N===1){note.textContent=L2('камелия будет расти вместе с привычкой','the camellia will grow along with your habit');note.style.left='206px';note.style.top=(topY-96)+'px';note.style.width='170px'}
-else if(N>=25){note.textContent=L2('камелия зацвела ↙','the camellia is in bloom ↙');note.style.left=(topX+30)+'px';note.style.top=(topY-62)+'px'}
-else if((N===18||N===19)&&bL){note.textContent=N===18?L2('раскрывается первый цветок','the first flower is opening'):L2('распустился первый цветок','the first flower is open');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
-else if((N===21||N===22)&&bR){note.textContent=N===21?L2('раскрывается второй цветок','the second flower is opening'):L2('распустился второй цветок','the second flower is open');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
-else if(N===24){note.textContent=L2('раскрывается верхний бутон','the top bud is opening');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
-else if(newest){note.textContent=L2('бронзовые — новые листья','the bronze ones are new leaves');note.style.left='22px';note.style.top='496px';note.style.width='110px';note.style.lineHeight='1.2';note.style.fontSize='15px'}
+if(N===1){note.textContent=L2('Камелия будет расти вместе с привычкой','The camellia will grow along with your habit');note.style.left='206px';note.style.top=(topY-96)+'px';note.style.width='170px'}
+else if(N>=25){note.textContent=L2('Камелия зацвела ↙','The camellia is in bloom ↙');note.style.left=(topX+30)+'px';note.style.top=(topY-62)+'px'}
+else if((N===18||N===19)&&bL){note.textContent=N===18?L2('Раскрывается первый цветок','The first flower is opening'):L2('Распустился первый цветок','The first flower is open');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
+else if((N===21||N===22)&&bR){note.textContent=N===21?L2('Раскрывается второй цветок','The second flower is opening'):L2('Распустился второй цветок','The second flower is open');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
+else if(N===24){note.textContent=L2('Раскрывается верхний бутон','The top bud is opening');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
+else if(newest){note.textContent=L2('Бронзовые — новые листья','The bronze ones are new leaves');note.style.left='22px';note.style.top='496px';note.style.width='110px';note.style.lineHeight='1.2';note.style.fontSize='15px'}
 
 return note}
 
@@ -430,7 +435,7 @@ for(let i=0;i<260;i++){const x=80+rnd()*230,y=rockTop(x)+1+rnd()*9,s=.6+rnd()*1.
  el(rockG,'path',{d:`M${x} ${y-s} L ${x+s*.6} ${y} L ${x} ${y+s*.5} L ${x-s*.6} ${y} Z`,fill:rnd()<.4?'#e8fffb':'#6fdccf',opacity:.35+rnd()*.6})}
 el(rockG,'path',{d:`M80 ${rockTop(80)+3} Q 195 ${SURF-56} 310 ${rockTop(310)+3}`,fill:'none',stroke:'#dffffa','stroke-width':1.4,opacity:.22,filter:'url(#b1)'});
 // sparkles on tips
-function star(x,y,r,op){const W=el(H,'g',{transform:`translate(${x} ${y})`}),S=el(W,'g',{class:'spark',opacity:op,style:`animation-delay:${(rnd()*2.6).toFixed(2)}s`});
+function star(x,y,r,op){const W=el(H,'g',{transform:`translate(${x} ${y})`}),S=el(W,'g',{class:'spark',opacity:op,style:`animation-delay:${(rnd()*2.6).toFixed(2)}s;animation-duration:${(2.4+rnd()*1.8).toFixed(2)}s`});
  el(S,'circle',{r:r*1.4,fill:'#bff9f2',opacity:.35,filter:'url(#b3)'});
  el(S,'path',{d:`M0 ${-r*2.2} L ${r*.18} ${-r*.18} L ${r*2.2} 0 L ${r*.18} ${r*.18} L 0 ${r*2.2} L ${-r*.18} ${r*.18} L ${-r*2.2} 0 L ${-r*.18} ${-r*.18} Z`,fill:'#fff'});
  el(S,'circle',{r:r*.35,fill:'#fff'})}
@@ -442,16 +447,17 @@ const refl=el(H,'g',{mask:'url(#fade)'});el(refl,'use',{href:'#scene',transform:
 el(H,'rect',{x:0,y:SURF,width:390,height:1,fill:'#9ff3e8',opacity:.15});
 star(mt.tx,mt.ty-2,N===1?4.5:3.6,.95);
 tips.sort((p,q)=>q.c.len-p.c.len).slice(0,5).forEach((t,i)=>star(t.tx,t.ty,1.6+(t.c.fresh?2.2:0)+(i<2?.8:0),.9));
-for(let i=0;i<22;i++){const x=120+rnd()*150,y=SURF-40-rnd()*(mainLen+60);el(H,'circle',{cx:x,cy:y,r:.6+rnd()*1.1,fill:'#e9fffc',opacity:.2+rnd()*.5})}
+// floating specks twinkle slowly, each at its own pace (Dasha, 9.12, 23:22: the shimmer was too faint)
+for(let i=0;i<30;i++){const x=110+rnd()*170,y=SURF-40-rnd()*(mainLen+80);el(H,'circle',{class:'mote',cx:x,cy:y,r:.6+rnd()*1.2,fill:'#e9fffc',opacity:.2+rnd()*.5,style:`animation-delay:${(rnd()*4).toFixed(2)}s;animation-duration:${(3+rnd()*3).toFixed(2)}s`})}
 // note
 const note={textContent:'',style:{}};
 const fr=tips.find(t=>t.c.fresh);
 // the first day says what the picture is about, as the camellia and the tamagotchi do (Dasha, 9.12, 23:16)
-if(N===1){note.textContent=L2('первый кристалл, а вместе с привычкой вырастут и другие','your first crystal; more will grow along with your habit');note.style.left=(mt.tx+16)+'px';note.style.top=(mt.ty-78)+'px';note.style.width=Math.min(170,370-mt.tx-16)+'px'}
-else if(N>=25){note.textContent=L2('друза готова','the cluster is complete');note.style.left='238px';note.style.top='170px'}
+if(N===1){note.textContent=L2('Первый кристалл, а вместе с привычкой вырастут и другие','Your first crystal; more will grow along with your habit');note.style.left=(mt.tx+16)+'px';note.style.top=(mt.ty-78)+'px';note.style.width=Math.min(170,370-mt.tx-16)+'px'}
+else if(N>=25){note.textContent=L2('Друза готова','The cluster is complete');note.style.left='238px';note.style.top='170px'}
 // «вчерашний» never lies on the big crystal: to its left the note points right, otherwise it starts past the big crystal
-else if(fr){note.style.top=(fr.ty-36)+'px';if(fr.tx<190){const l=Math.max(4,fr.tx-114);note.textContent=L2('вчерашний ↘','yesterday’s ↘');note.style.left=l+'px';note.style.width='108px';note.style.textAlign='right';note.style.top=(fr.ty-36-Math.max(0,l+108-(fr.tx-6)))+'px'}
- else{note.textContent=L2('вчерашний ↙','yesterday’s ↙');note.style.left=Math.min(285,Math.max(fr.tx+10,197+mainW/2+10))+'px'}}
+else if(fr){note.style.top=(fr.ty-36)+'px';if(fr.tx<190){const l=Math.max(4,fr.tx-114);note.textContent=L2('Вчерашний ↘','Yesterday’s ↘');note.style.left=l+'px';note.style.width='108px';note.style.textAlign='right';note.style.top=(fr.ty-36-Math.max(0,l+108-(fr.tx-6)))+'px'}
+ else{note.textContent=L2('Вчерашний ↙','Yesterday’s ↙');note.style.left=Math.min(285,Math.max(fr.tx+10,197+mainW/2+10))+'px'}}
 
 return note}
 
@@ -543,7 +549,7 @@ rg('bY',[['0','#fff7d6'],['.5','#ffd65c'],['1','#e7a92e']],'35%','30%','70%');rg
 const note={textContent:'',style:{}};
 const gY=st.slice(0,-1).reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0),stY=gY<1?0:gY<6?1:gY<13?2:gY<20?3:4,last=st[st.length-1];
 const grew=['','вылупился!','подрос: теперь ростик','уже подросток','вырос!'];
-note.textContent=stage===0?'вот-вот вылупится':stage>stY?grew[stage]:last==='d'?'сыт и счастлив':last==='m'?'перекусил, доволен':'скучал, но ждёт тебя';
+note.textContent=stage===0?'Вот-вот вылупится':stage>stY?grew[stage]:last==='d'?'Сыт и счастлив':last==='m'?'Перекусил, доволен':'Скучал, но ждёт тебя';
 Object.assign(note.style,{left:'0',width:'390px',textAlign:'center',top:'522px',fontSize:'9px',color:'#5b45c0'});
 
 note.stage=stage;return note}
@@ -614,42 +620,42 @@ ru:{title:'Одна привычка',home:'Все календари',dz:{camel
  lead:'Месяц на одну привычку. Каждое утро окно с посланием и маленьким заданием, вечером одна отметка: «сделано», «по минимуму» или «не вышло». С каждым днём растёт то, что выберешь.',
  honest:'Честно о сроках: привычка становится автоматической примерно за два месяца, у кого-то быстрее, у кого-то дольше. Поэтому 25 окон — сильный старт, а не финиш.',
  soonH:'Откроется 1 января',soonP:n=>n<=1?'Уже завтра.':`Через ${n} ${plural(n,'день','дня','дней')}. Начать можно в любой день, когда будет удобно.`,
- q1:'Какая привычка?',q1p:'например, читать перед сном',q1h:'Одна, своими словами. Можно что-то начать, например бегать, а можно бросить, например бездумно скроллить соцсети.',q2:'Крошечная версия',opt:'необязательно',q2p:'например, одна страница или без соцсетей до завтрака',q2h:'Так привычка выглядит в самый трудный день. Это тоже считается.',
+ q1:'Какая привычка?',q1p:'Например, читать перед сном',q1h:'Одна, своими словами. Можно что-то начать, например бегать, а можно бросить, например бездумно скроллить соцсети.',q2:'Крошечная версия',opt:'необязательно',q2p:'Например, одна страница или без соцсетей до завтрака',q2h:'Так привычка выглядит в самый трудный день. Это тоже считается.',
  q3:'Что будет расти',q4:'Другие привычки — на потом',q4h:'Сейчас одна. Остальные подождут здесь.',start:'Начать',need:'Напиши привычку и выбери, что будет расти.',
  habitL:'Моя привычка:',ansP:'Твой ответ',ansL:'Ответ на задание',miniL:'Крошечная версия:',edit:'Изменить привычку',save:'Сохранить',cancel:'Отмена',
  kick:n=>`Утро · окно ${n} из 25`,miss:'Вчера не вышло. Бывает. Сегодня просто попробуй снова.',ev:'Вечером отметь, как прошёл день:',
- marks:{d:'сделано',m:'по минимуму',x:'не вышло'},after:{d:'Отмечено: сделано.',m:'Отмечено: по минимуму. Это тоже считается.',x:'Отмечено: не вышло. Завтра новый день.'},
+ marks:{d:'Сделано',m:'По минимуму',x:'Не вышло'},after:{d:'Отмечено: сделано.',m:'Отмечено: по минимуму. Это тоже считается.',x:'Отмечено: не вышло. Завтра новый день.'},
  change:'Поменять отметку можно до следующего окна. Оно откроется завтра утром.',stale:d=>`Это окно открылось ${d}. Отметь, как прошёл тот день, и сразу откроется окно на сегодня.`,
- empty:'Здесь будет послание этого утра.',days:'Дни',lg:{d:'сделано',m:'по минимуму',x:'не вышло'},
- later:'На потом',laterE:'Другие привычки, за которые хочется взяться позже. После 25-го окна следующую можно будет выбрать из этого списка.',add:'Добавить',addP:'привычка на потом',del:'Убрать',
- finH:'Двадцать пять окон позади',finP:'Это сильный старт. Привычке нужно ещё около месяца, чтобы стать автоматической: продолжай и без окон.',st:{d:'сделано',m:'по минимуму',x:'не вышло'},
+ empty:'Здесь будет послание этого утра.',days:'Дни',lg:{d:'Сделано',m:'По минимуму',x:'Не вышло'},
+ later:'На потом',laterE:'Другие привычки, за которые хочется взяться позже. После 25-го окна следующую можно будет выбрать из этого списка.',add:'Добавить',addP:'Привычка на потом',del:'Убрать',
+ finH:'Двадцать пять окон позади',finP:'Это сильный старт. Привычке нужно ещё около месяца, чтобы стать автоматической: продолжай и без окон.',st:{d:'Сделано',m:'По минимуму',x:'Не вышло'},
  pic:'Сохранить картинку',next:'Начать следующую привычку',nxH:'Что дальше?',nxP:'Эта привычка останется в «Мои привычки» — с картинкой, датами и счётом.',again:'Ещё 25 окон с этой же привычкой',againH:'Привычке обычно нужно около двух месяцев, так что второй круг — хорошая идея.',other:'Другая привычка',fromLater:'Взять из списка «на потом»:',coll:'Мои привычки',
  setH:'Копия и напоминание',bakP:'Ответы хранятся только в браузере на этом устройстве.',bak:'Сохранить копию',imp:'Загрузить копию',impOk:'Копия загружена.',impBad:'Не получилось прочитать файл.',bakOk:'Копия скачивается.',
  remP:'Напоминание в календарь телефона: каждое утро открыть окно.',remT:'Во сколько',rem:'Скачать напоминание',remSum:'Одна привычка: окно этого утра',
- how:'Как это работает',howS:['Выбери одну привычку. Если хочешь, добавь её крошечную версию: так привычка выглядит в самый трудный день.','Каждое утро открывается окно: послание и маленькое задание, чтобы привычка случилась.','Вечером одна отметка: «сделано», «по минимуму» или «не вышло». От отметок растёт то, что ты выбрал(а) в начале.'.replace('ты выбрал(а) в начале','выбрано в начале'),'Следующее окно открывается на следующий день, когда это отмечено. Пропуск не страшен: просто попробуй снова.','Ответы хранятся только на этом устройстве.'],ok:'Понятно',
+ how:'Как это работает',howS:['Выбери одну привычку. Если хочешь, добавь её крошечную версию: так привычка выглядит в самый трудный день.','Каждое утро открывается окно: послание и маленькое задание, чтобы привычка случилась.','Вечером одна отметка: «сделано», «по минимуму» или «не вышло». От отметок растёт то, что ты выбрал(а) в начале.'.replace('ты выбрал(а) в начале','выбрано в начале'),'Новое окно открывается на следующий день, когда предыдущее отмечено. Пропуск не страшен: просто попробуй снова.','Ответы хранятся только на этом устройстве.'],ok:'Понятно',
  privacy:'Сайт не собирает и не хранит личные данные. Ответы никуда не отправляются.',noSave:'Этот браузер не даёт сохранять. Отметки могут пропасть.',
- pet:{grew:['','вылупился!','подрос: теперь ростик','уже подросток','вырос!'],egg:'вот-вот вылупится и будет расти вместе с привычкой',d:'сыт и счастлив',m:'перекусил, доволен',x:'скучал, но ждёт тебя'},
+ pet:{grew:['','Вылупился!','Подрос: теперь ростик','Уже подросток','Вырос!'],egg:'Вот-вот вылупится и будет расти вместе с привычкой',d:'Сыт и счастлив',m:'Перекусил, доволен',x:'Скучал, но ждёт тебя'},
  alt:{camellia:'Камелия в горшке',crystal:'Кристалл на камне',pet:'Питомец в тамагочи'}},
 en:{title:'One Habit',home:'All calendars',dz:{camellia:'Camellia',crystal:'Crystal',pet:'Tamagotchi'},cam:'It blooms in winter, when almost everything else is asleep.',
  colors:{aqua:'aqua',pink:'pink',peach:'peach',violet:'violet',cream:'cream',terra:'terracotta',sage:'sage',powder:'blush',silver:'silver'},colorL:'Color:',
  lead:'A month for one habit. Every morning a window opens with a note and a small task; every evening, one check-in: “done,” “the minimum,” or “didn’t happen.” Day by day, what you choose grows.',
  honest:'An honest note on timing: it takes about two months for a habit to become automatic, faster for some people and slower for others. So 25 windows are a strong start, not the finish line.',
  soonH:'Opens on January 1',soonP:n=>n<=1?'Tomorrow.':`In ${n} days. You can start on any day that works for you.`,
- q1:'Which habit?',q1p:'e.g., read before bed',q1h:'Just one, in your own words. You can start something, like running, or quit something, like mindless scrolling.',q2:'Tiny version',opt:'optional',q2p:'e.g., one page, or no social media before breakfast',q2h:'This is the habit on your hardest day. It still counts.',
+ q1:'Which habit?',q1p:'E.g., read before bed',q1h:'Just one, in your own words. You can start something, like running, or quit something, like mindless scrolling.',q2:'Tiny version',opt:'optional',q2p:'E.g., one page, or no social media before breakfast',q2h:'This is the habit on your hardest day. It still counts.',
  q3:'What will grow',q4:'Other habits — for later',q4h:'One for now. The rest can wait here.',start:'Start',need:'Write down your habit and choose what will grow.',
  habitL:'My habit:',ansP:'Your answer',ansL:'Your answer to the task',miniL:'Tiny version:',edit:'Edit habit',save:'Save',cancel:'Cancel',
  kick:n=>`Morning · window ${n} of 25`,miss:'Yesterday didn’t happen. That’s okay. Just try again today.',ev:'In the evening, check in on how the day went:',
- marks:{d:'done',m:'the minimum',x:'didn’t happen'},after:{d:'Checked in: done.',m:'Checked in: the minimum. It still counts.',x:'Checked in: didn’t happen. Tomorrow is a new day.'},
+ marks:{d:'Done',m:'The minimum',x:'Didn’t happen'},after:{d:'Checked in: done.',m:'Checked in: the minimum. It still counts.',x:'Checked in: didn’t happen. Tomorrow is a new day.'},
  change:'You can change it until the next window opens tomorrow morning.',stale:d=>`This window opened on ${d}. Check in on how that day went, and today’s window will open right away.`,
- empty:'This morning’s note will be here.',days:'Days',lg:{d:'done',m:'the minimum',x:'didn’t happen'},
- later:'For later',laterE:'Other habits you’d like to take on later. After window 25, you can pick your next one from this list.',add:'Add',addP:'a habit for later',del:'Remove',
- finH:'Twenty-five windows done',finP:'That’s a strong start. Your habit needs about another month to become automatic, so keep going, even without the windows.',st:{d:'done',m:'the minimum',x:'didn’t happen'},
+ empty:'This morning’s note will be here.',days:'Days',lg:{d:'Done',m:'The minimum',x:'Didn’t happen'},
+ later:'For later',laterE:'Other habits you’d like to take on later. After window 25, you can pick your next one from this list.',add:'Add',addP:'A habit for later',del:'Remove',
+ finH:'Twenty-five windows done',finP:'That’s a strong start. Your habit needs about another month to become automatic, so keep going, even without the windows.',st:{d:'Done',m:'The minimum',x:'Didn’t happen'},
  pic:'Save the picture',next:'Start the next habit',nxH:'What’s next?',nxP:'This habit stays in “My habits,” with its picture, dates and tally.',again:'Another 25 windows with the same habit',againH:'A habit usually takes about two months, so a second round makes sense.',other:'A different habit',fromLater:'Pick from your “for later” list:',coll:'My habits',
  setH:'Backup and reminder',bakP:'Your answers are stored only in this browser on this device.',bak:'Save a backup',imp:'Load a backup',impOk:'Backup loaded.',impBad:'Couldn’t read the file.',bakOk:'Downloading your backup.',
  remP:'A reminder for your phone’s calendar: open the window every morning.',remT:'Time',rem:'Download the reminder',remSum:'One Habit: this morning’s window',
- how:'How it works',howS:['Choose one habit. If you like, add its tiny version too: that’s the habit on your hardest day.','Every morning a window opens with a note and a small task to help the habit happen.','In the evening, one check-in: “done,” “the minimum,” or “didn’t happen.” Your check-ins make what you chose at the start grow.','The next window opens the next day, once this one is checked in. Missing a day is okay: just try again.','Your answers stay on this device only.'],ok:'Got it',
+ how:'How it works',howS:['Choose one habit. If you like, add its tiny version too: that’s the habit on your hardest day.','Every morning a window opens with a note and a small task to help the habit happen.','In the evening, one check-in: “done,” “the minimum,” or “didn’t happen.” Your check-ins make what you chose at the start grow.','A new window opens the next day, once the previous one is checked in. Missing a day is okay: just try again.','Your answers stay on this device only.'],ok:'Got it',
  privacy:'This site doesn’t collect or store any personal data. Your answers never leave your device.',noSave:'This browser won’t let the page save. Your check-ins may be lost.',
- pet:{grew:['','hatched!','growing up: a little sprout now','a teenager already','all grown up!'],egg:'about to hatch, and it’ll grow along with your habit',d:'full and happy',m:'had a snack, content',x:'missed you, still waiting'},
+ pet:{grew:['','Hatched!','Growing up: a little sprout now','A teenager already','All grown up!'],egg:'About to hatch, and it’ll grow along with your habit',d:'Full and happy',m:'Had a snack, content',x:'Missed you, still waiting'},
  alt:{camellia:'A camellia in a pot',crystal:'A crystal on a stone',pet:'A pet in a tamagotchi'}}};
 let T=I18N[LANG];
 const MO={ru:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
@@ -707,7 +713,7 @@ function laterHTML(){return `<section class="card" aria-labelledby="lH"><h2 id="
  <form class="add" data-form="later"><input type="text" name="t" maxlength="120" placeholder="${T.addP}" aria-label="${T.addP}"><button class="btn ghost" type="submit">${T.add}</button></form></section>`}
 function pastHTML(){if(!S.past.length)return '';return `<section class="card" aria-labelledby="pH"><h2 id="pH">${T.coll}</h2><div class="past" id="past">${S.past.map((h,i)=>{const c={d:0,m:0,x:0};h.w.forEach(x=>{if(x.m)c[x.m]++});return `<div data-pi="${i}"><b>${esc(h.name)}</b>${fmtD(h.w[0].d)} — ${fmtD(h.w[h.w.length-1].d)}<br>${c.d} · ${c.m} · ${c.x}</div>`}).join('')}</div></section>`}
 function setHTML(){return `<section class="card" aria-labelledby="sH"><h2 id="sH">${T.setH}</h2><p class="p">${T.bakP}</p><div class="row"><button class="btn ghost" type="button" data-act="bak">${T.bak}</button><button class="btn ghost" type="button" data-act="imp">${T.imp}</button><input type="file" id="impF" accept=".json,application/json" hidden></div>
- <p class="p" style="margin-top:14px">${T.remP}</p><div class="row"><label style="flex:0 0 120px"><span class="p" style="display:block;margin:0 0 4px">${T.remT}</span><input type="time" id="remT" value="${esc(S.rem||'08:00')}"></label><button class="btn ghost" type="button" data-act="rem" style="align-self:flex-end">${T.rem}</button></div>
+ <p class="p" style="margin-top:14px">${T.remP}</p><div class="row"><label style="flex:0 0 132px;min-width:0"><span class="p" style="display:block;margin:0 0 4px">${T.remT}</span><input type="time" id="remT" value="${esc(S.rem||'08:00')}"></label><button class="btn ghost" type="button" data-act="rem" style="align-self:flex-end">${T.rem}</button></div>
  <p class="p" id="setMsg" role="status">${esc(MSG)}</p></section>`}
 function foot(){return `<footer><p class="fl"><button class="lnk" type="button" data-act="how">${T.how}</button>${S.h&&!finished(S.h)?`<button class="lnk" type="button" data-act="edit">${T.edit}</button>`:''}</p><p>${T.privacy}</p></footer>`}
 // «Цветёт зимой…»: only while it is winter (December to February), on the day the first flower opens and at the end (Dasha, 9.12, 20:59)
@@ -775,9 +781,9 @@ function renderFinal(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,st=
 function pastPictures(){document.querySelectorAll('[data-pi]').forEach(b=>{const h=S.past[+b.dataset.pi];if(!h)return;const {svg}=picture(h.design,marks(h),26,h.color,null,VB[h.design]);b.insertBefore(svg,b.firstChild)})}
 // crystal: highlights glide across the faces as the phone tilts (or the pointer moves on a computer)
 let TILT=false;
-function tilt(on){const st=document.getElementById('stage');if(!on||!st)return;const set=v=>st.style.setProperty('--tx',(Math.max(-1,Math.min(1,v))*7).toFixed(2)+'px');
- if(TILT)return;TILT=true;addEventListener('deviceorientation',e=>{if(e.gamma!=null){const s=document.getElementById('stage');if(s)s.style.setProperty('--tx',(Math.max(-1,Math.min(1,e.gamma/35))*7).toFixed(2)+'px')}});
- addEventListener('pointermove',e=>{const s=document.getElementById('stage');if(!s||e.pointerType==='touch')return;const r=s.getBoundingClientRect();s.style.setProperty('--tx',(((e.clientX-r.left)/r.width-.5)*14).toFixed(2)+'px')});
+function tilt(on){const st=document.getElementById('stage');if(!on||!st)return;const set=v=>st.style.setProperty('--tx',(Math.max(-1,Math.min(1,v))*10).toFixed(2)+'px');
+ if(TILT)return;TILT=true;addEventListener('deviceorientation',e=>{if(e.gamma!=null){const s=document.getElementById('stage');if(s)s.style.setProperty('--tx',(Math.max(-1,Math.min(1,e.gamma/30))*10).toFixed(2)+'px')}});
+ addEventListener('pointermove',e=>{const s=document.getElementById('stage');if(!s||e.pointerType==='touch')return;const r=s.getBoundingClientRect();s.style.setProperty('--tx',(((e.clientX-r.left)/r.width-.5)*20).toFixed(2)+'px')});
  // iOS asks before giving the tilt: on the first tap
  if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')addEventListener('click',()=>{DeviceOrientationEvent.requestPermission().catch(()=>{})},{once:true})}
 // ---- actions ----
