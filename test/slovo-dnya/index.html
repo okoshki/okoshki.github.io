@@ -691,6 +691,8 @@ function fitKey(el){if(window.NB)NB(el);const k=el.querySelector('.key');if(!k)r
     d.style.fontSize='';d.style.letterSpacing='';d.style.flexWrap='';d.style.rowGap='';if(n)n.style.fontSize='';if(sep)sep.style.display='';
     const room=el.clientWidth-24,gap=()=>parseFloat(getComputedStyle(d).columnGap)||0,wd=x=>x.getBoundingClientRect().width;
     const one=()=>kids.reduce((a,x)=>a+wd(x),0)+(sep?wd(sep)+gap()*3:gap()*2),two=()=>Math.max(wd(kids[0])+gap()+wd(kids[1]),wd(kids[2]));
+    {const f=parseFloat(getComputedStyle(d).fontSize);if(f<10){const nf=n?parseFloat(getComputedStyle(n).fontSize):0;d.style.fontSize='10px';if(n)n.style.fontSize=nf*10/f+'px'}}
+    /* the date is never smaller than 10 px in any style, even when it fits without fitting (Стекло on short phones, bug list Б-36) */
     if(kids.length===3&&one()>room){const f0=parseFloat(getComputedStyle(d).fontSize),n0=n?parseFloat(getComputedStyle(n).fontSize):0,set=k=>{d.style.fontSize=f0*k+'px';if(n)n.style.fontSize=n0*k+'px'};
       d.style.letterSpacing='0';let k=1;const floor=()=>{if(f0*k<10){k=10/f0;set(k)}};/* never smaller than 10 px once the date is being fitted: the last 2 % step may pass it, and in Неон
       on the narrowest phones the date starts below it (bug list Б-33) */
