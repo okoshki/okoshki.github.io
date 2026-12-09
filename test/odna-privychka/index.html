@@ -92,6 +92,8 @@ body[data-t=pet]{--bg:#f3ecff;--ink:#2d2442;--mut:#7c6f99;--acc:#7d5cf0;--acc2:#
 .lng{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
 .lng button{border:0;background:none;padding:2px 10px;font-size:max(12px,3.3cqw);color:var(--mut);min-height:28px}
 .lng button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+/* the start screens have no picture: the top line keeps a fixed size there (container units would follow the window) */
+.card .top{font-size:14px}.card .lng button{font-size:13px}.card h1{margin-top:14px}
 h1{margin:3.5cqw 0 0;font:var(--fhw) 9.6cqw/1.1 var(--fh);color:var(--ink)}
 body[data-t=pet] h1{font-size:5.2cqw;line-height:1.5;color:#3a2d63}
 body[data-t=crystal] h1{font-size:10.8cqw;color:#f2fffd}
