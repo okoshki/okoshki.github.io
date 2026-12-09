@@ -68,7 +68,7 @@ html[lang=en] .pic.slovo{background-image:url(slovo-card-en.jpg?v=1)}
 .cal h2{font-size:clamp(30px,3.6vw,38px)}
 .cal p{margin:0;color:var(--mut)}
 .mine{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--ink);text-wrap:balance}
-.mine:empty{display:none}.mine:empty+.go{margin-top:auto}
+.mine:empty{display:none}.mine.hint{color:var(--mut)}.mine:empty+.go{margin-top:auto}
 .mine .mh{display:block}.mine .ml{list-style:none;margin:4px 0 0;padding:0}.mine .ml li{position:relative;padding-left:1.1em}.mine .ml li::before{content:'•';position:absolute;left:.2em;color:var(--acc)}
 .go{font-weight:600;color:var(--acc)}
 .soon{margin-top:clamp(44px,6vw,72px)}
@@ -146,7 +146,7 @@ footer b{color:var(--ink);font-weight:600}
 <div class="body">
 <div class="meta"><span class="chip" id="sGod">Старт 1 января 2027</span><span data-t="gM">365 окон, весь год</span></div>
 <h2 data-t="gH">Год с собой</h2>
-<p data-t="gP">Вопросы к себе на целый год. В будни короткие окна на пару минут, по воскресеньям побольше, у каждого месяца своя тема.</p>
+<p data-t="gP">Вопросы к себе на целый год. Окна по будням короткие, на пару минут, а воскресные побольше. У каждого месяца своя тема.</p>
 <div class="mine" id="mGod"></div>
 <span class="go" data-t="open">Открыть календарь →</span>
 </div>
@@ -299,18 +299,21 @@ const RU={};document.querySelectorAll('[data-t]').forEach(el=>{RU[el.dataset.t]=
 const qs=new URLSearchParams(location.search).get('lang');
 let LANG=qs==='ru'||qs==='en'?qs:(()=>{try{const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return (navigator.languages||[navigator.language||'']).some(l=>/^ru/i.test(l))?'ru':'en'})();
 /* Progress under a card: a heading line and a short list (Б-25, Dasha 8.12): what is opened, and what is waiting for an answer. */
-function prog(id,head,rows){const el=document.getElementById(id);el.textContent='';if(!head)return;const h=document.createElement('span');h.className='mh';h.textContent=nb(head);
+function prog(id,head,rows,hint){const el=document.getElementById(id);el.textContent='';el.classList.toggle('hint',!head&&!!hint);if(!head){if(hint)el.textContent=nb(hint);return}const h=document.createElement('span');h.className='mh';h.textContent=nb(head);
  const ul=document.createElement('ul');ul.className='ml';rows.forEach(r=>{const li=document.createElement('li');li.textContent=nb(r);ul.appendChild(li)});el.append(h,ul)}
 function statusText(){const en=LANG==='en';
  /* «ждут ответа»: windows whose day has already come (opened or not) minus those with an answer (Dasha, 8.12). */
+ /* When nothing is opened yet, the card shows a hint instead of an empty space (Dasha, 9.12): today's window, the days to the start. */
+ const td=now.getDate(),dl=Math.round((Date.UTC(2027,0,1)-Date.UTC(Y,M,td))/864e5),gd=Y<2027?0:Math.min(365,Math.floor((Date.UTC(Y,M,td)-Date.UTC(Y,0,1))/864e5)+1);
+ const days=n=>en?`${n} ${n===1?'day':'days'}`:`${n} ${plural(n,'день','дня','дней')}`;
  const iw=Math.max(0,(M===11?Math.min(now.getDate(),31):M===0?31:0)-it.a);
  const gy=Math.max(Y,2027),gw=Math.max(0,(Y<gy?0:Math.min(365,Math.floor((Date.UTC(Y,M,now.getDate())-Date.UTC(gy,0,1))/864e5)+1))-gs.a);
  document.getElementById('sItogi').textContent=M===11?(en?'Running now':'Идёт сейчас'):M===0?(en?'You can still finish it':'Можно дописать'):(en?'Every December':'Каждый декабрь');
- prog('mItogi',it.o&&(en?`Your ${iy} review:`:`Твои итоги ${iy}:`),en?[`${it.o} of 31 windows opened`,iw?`${iw} waiting for an answer`:'all answered so far']:[`открыто ${it.o} ${plural(it.o,'окно','окна','окон')} из 31`,iw?`${iw%10===1&&iw%100!==11?'ждёт':'ждут'} ответа: ${iw}`:'на все есть ответы']);
+ prog('mItogi',it.o&&(en?`Your ${iy} review:`:`Твои итоги ${iy}:`),en?[`${it.o} of 31 windows opened`,iw?`${iw} waiting for an answer`:'all answered so far']:[`открыто ${it.o} ${plural(it.o,'окно','окна','окон')} из 31`,iw?`${iw%10===1&&iw%100!==11?'ждёт':'ждут'} ответа: ${iw}`:'на все есть ответы'],M===11?(en?`Window ${Math.min(td,31)} opened today`:`Сегодня открылось окно ${Math.min(td,31)}`):M===0?(en?'All 31 windows are open, you can still start':'Все 31 окно открыты, можно начать'):'');
  document.getElementById('sGod').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):(en?'Running all year':'Идёт весь год');
  document.getElementById('sSlovo').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):Y===2027?(en?'Running all year':'Идёт весь год'):(en?'2027':'2027');
- {const n=(()=>{try{return (JSON.parse(localStorage.getItem('slovo-2027-fav'))||[]).length}catch(e){return 0}})();document.getElementById('mSlovo').textContent=nb(n?(en?`${n} ${n===1?'sheet':'sheets'} in your favorites.`:`В избранном ${n} ${plural(n,'листок','листка','листков')}.`):'')}
- prog('mGod',gs.o&&(en?`Your ${gy}:`:`Твой ${gy}:`),en?[`${gs.o} ${gs.o===1?'window':'windows'} opened`,gw?`${gw} waiting for an answer`:'all answered so far']:[`открыто ${gs.o} ${plural(gs.o,'окно','окна','окон')}`,gw?`${gw%10===1&&gw%100!==11?'ждёт':'ждут'} ответа: ${gw}`:'на все есть ответы']);
+ {const n=(()=>{try{return (JSON.parse(localStorage.getItem('slovo-2027-fav'))||[]).length}catch(e){return 0}})();const ms=document.getElementById('mSlovo');ms.classList.toggle('hint',!n);ms.textContent=nb(n?(en?`${n} ${n===1?'sheet':'sheets'} in your favorites.`:`В избранном ${n} ${plural(n,'листок','листка','листков')}.`):Y<2027?(dl===1?(en?'The first page tomorrow':'Первый листок завтра'):(en?`${days(dl)} to the first page`:`До первого листка ${days(dl)}`)):(en?'Tap the heart on a page to keep it in your favorites':'Сердечко на листке сохраняет его в избранное'))}
+ prog('mGod',gs.o&&(en?`Your ${gy}:`:`Твой ${gy}:`),en?[`${gs.o} ${gs.o===1?'window':'windows'} opened`,gw?`${gw} waiting for an answer`:'all answered so far']:[`открыто ${gs.o} ${plural(gs.o,'окно','окна','окон')}`,gw?`${gw%10===1&&gw%100!==11?'ждёт':'ждут'} ответа: ${gw}`:'на все есть ответы'],Y<2027?(dl===1?(en?'Starts tomorrow':'Старт завтра'):(en?`${days(dl)} to go`:`До старта ${days(dl)}`)):(en?`Window ${gd} opened today`:`Сегодня открылось окно ${gd}`));
 }
 function applyLang(){const D=LANG==='en'?EN:RU;
  document.documentElement.lang=LANG;document.title=D.title;
