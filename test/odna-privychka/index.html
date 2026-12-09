@@ -622,6 +622,7 @@ const I18N={
 ru:{title:'Одна привычка',home:'Все календари',dz:{camellia:'Камелия',crystal:'Кристалл',pet:'Тамагочи'},cam:'Цветёт зимой, когда почти всё вокруг спит.',
  colors:{aqua:'аква',pink:'розовый',peach:'персик',violet:'фиолетовый',cream:'кремовый',terra:'терракота',sage:'шалфей',powder:'пудровый',silver:'серебристый'},colorL:'Цвет:',
  lead:'Месяц на одну привычку. Каждое утро окно с посланием и маленьким заданием, вечером одна отметка: «сделано», «по минимуму» или «не вышло». С каждым днём растёт то, что выберешь.',
+ basis:'В основе идеи книги Джеймса Клира «Атомные привычки». Пересказ наш, задания тоже, плюс пара сюрпризов по пути.',
  honest:'Честно о сроках: привычка становится автоматической примерно за два месяца, у кого-то быстрее, у кого-то дольше. Поэтому 25 окон — сильный старт, а не финиш.',
  soonH:'Откроется 1 января',soonP:n=>n<=1?'Уже завтра.':`Через ${n} ${plural(n,'день','дня','дней')}. Начать можно в любой день, когда будет удобно.`,
  q1:'Какая привычка?',q1p:'Например, читать перед сном',q1h:'Одна, своими словами. Можно что-то начать, например бегать, а можно бросить, например бездумно скроллить соцсети.',q2:'Крошечная версия',opt:'необязательно',q2p:'Например, одна страница или без соцсетей до завтрака',q2h:'Так привычка выглядит в самый трудный день. Это тоже считается.',
@@ -643,6 +644,7 @@ ru:{title:'Одна привычка',home:'Все календари',dz:{camel
 en:{title:'One Habit',home:'All calendars',dz:{camellia:'Camellia',crystal:'Crystal',pet:'Tamagotchi'},cam:'It blooms in winter, when almost everything else is asleep.',
  colors:{aqua:'aqua',pink:'pink',peach:'peach',violet:'violet',cream:'cream',terra:'terracotta',sage:'sage',powder:'blush',silver:'silver'},colorL:'Color:',
  lead:'A month for one habit. Every morning a window opens with a note and a small task; every evening, one check-in: “done,” “the minimum,” or “didn’t happen.” Day by day, what you choose grows.',
+ basis:'Built on the ideas in James Clear’s <i>Atomic Habits</i>. Retold our way, with our own tasks, plus a few surprises along the way.',
  honest:'An honest note on timing: it takes about two months for a habit to become automatic, faster for some people and slower for others. So 25 windows are a strong start, not the finish line.',
  soonH:'Opens on January 1',soonP:n=>n<=1?'Tomorrow.':`In ${n} days. You can start on any day that works for you.`,
  q1:'Which habit?',q1p:'E.g., read before bed',q1h:'Just one, in your own words. You can start something, like running, or quit something, like mindless scrolling.',q2:'Tiny version',opt:'optional',q2p:'E.g., one page, or no social media before breakfast',q2h:'This is the habit on your hardest day. It still counts.',
@@ -748,12 +750,12 @@ function render(){T=I18N[LANG];document.documentElement.lang=LANG;document.title
  renderWindow()}
 const OFF_OPEN=()=>OPEN;
 function renderSoon(){document.body.dataset.t='start';const n=Math.max(1,Math.ceil((new Date(2027,0,1).getTime()-Date.now())/864e5));
- app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.honest}</p></div><section class="card"><h2>${T.soonH}</h2><p class="p">${T.soonP(n)}</p><div class="designs" id="dzs">${['pet','crystal','camellia'].map(d=>`<div class="dz" data-prev="${d}">${T.dz[d]}</div>`).join('')}</div></section>${foot()}`;
+ app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.basis}</p><p class="honest">${T.honest}</p></div><section class="card"><h2>${T.soonH}</h2><p class="p">${T.soonP(n)}</p><div class="designs" id="dzs">${['pet','crystal','camellia'].map(d=>`<div class="dz" data-prev="${d}">${T.dz[d]}</div>`).join('')}</div></section>${foot()}`;
  previews(false)}
 function previews(interactive){document.querySelectorAll('[data-prev]').forEach(b=>{const d=b.dataset.prev;const {svg}=picture(d,[],1,dcol(d),null,PVB[d]);svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.querySelectorAll('text').forEach(t=>t.remove());/* a card shows the beginning: no «Ур.0» / «Lv.0» on it, so the visible text of the button is its label (bug list Б-42) */b.insertBefore(svg,b.firstChild)})}
 function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start';document.body.dataset.c=dcol(D.design);
  const ok=D.name.trim()&&D.design;
- app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.honest}</p>${S.back&&S.past.length?`<p style="margin:14px 0 0"><button class="chip" type="button" data-act="back">‹ ${T.back}</button></p>`:''}</div>
+ app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.basis}</p><p class="honest">${T.honest}</p>${S.back&&S.past.length?`<p style="margin:14px 0 0"><button class="chip" type="button" data-act="back">‹ ${T.back}</button></p>`:''}</div>
  <form class="card" data-form="setup"><label class="f" for="q1">${T.q1}</label><input type="text" id="q1" name="name" maxlength="80" value="${esc(D.name)}" placeholder="${T.q1p}"><div class="hint">${T.q1h}</div>
  ${S.past.length&&S.later.length?`<p class="p" style="margin-top:12px" id="pickL">${T.fromLater}</p><div class="row picks" role="group" aria-labelledby="pickL">${S.later.map(x=>`<button class="btn ghost" type="button" data-pick="${x.id}">${esc(x.t)}</button>`).join('')}</div>`:''}
  <label class="f" for="q2">${T.q2} <span class="opt">(${T.opt})</span></label><input type="text" id="q2" name="mini" maxlength="80" value="${esc(D.mini)}" placeholder="${T.q2p}"><div class="hint">${T.q2h}</div>
