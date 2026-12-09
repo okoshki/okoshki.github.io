@@ -256,11 +256,14 @@ lg('pot',[['0','#f3ece0'],['.55','#e6dccb'],['1','#cbbfa9']],'1','0');lg('soil',
 lg('leaf',[['0','#9cc977'],['.5','#5f9a48'],['1','#3c6e32']],'0','0','1','1');
 const bl=el(defs,'filter',{id:'bl',x:'-50%',y:'-50%',width:'200%',height:'200%'});el(bl,'feGaussianBlur',{stdDeviation:'7'});
 const bl1=el(defs,'filter',{id:'bl1',x:'-50%',y:'-50%',width:'200%',height:'200%'});el(bl1,'feGaussianBlur',{stdDeviation:'1.2'});
+const bl3=el(defs,'filter',{id:'bl3',x:'-50%',y:'-50%',width:'200%',height:'200%'});el(bl3,'feGaussianBlur',{stdDeviation:'3'});
 el(H,'rect',{width:390,height:844,fill:'url(#wall)'});
 const lt=el(H,'g',{opacity:.55,filter:'url(#bl)'});[[200,130],[300,130]].forEach(([x,y])=>{el(lt,'path',{d:`M${x} ${y} l 80 0 l 60 260 l -80 0 Z`,fill:'#fffbe6'})});
 el(H,'rect',{x:0,y:570,width:390,height:36,fill:'url(#sill)'});el(H,'rect',{x:0,y:568,width:390,height:3,fill:'#fff',opacity:.8});
 // pot (speckled ceramic) and saucer
-el(H,'ellipse',{cx:200,cy:574,rx:96,ry:9,fill:'#5a5240',opacity:.22,filter:'url(#bl)'});
+// contact shadow: thin and close under the saucer (Dasha, 10.12: the wide blurred one looked like a spill)
+el(H,'ellipse',{cx:196,cy:573,rx:86,ry:4,fill:'#5a5240',opacity:.1,filter:'url(#bl3)'});
+el(H,'ellipse',{cx:195,cy:574,rx:74,ry:2.4,fill:'#5a5240',opacity:.28,filter:'url(#bl1)'});
 el(H,'ellipse',{cx:195,cy:566,rx:84,ry:9,fill:'#d8cdb9'});
 const potD='M128 470 L 262 470 L 248 562 Q 246 570 236 570 L 154 570 Q 144 570 142 562 Z';
 el(H,'path',{d:potD,fill:'url(#pot)'});
