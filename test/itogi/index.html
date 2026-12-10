@@ -181,6 +181,8 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 .bookbtn{display:inline-flex;width:auto;padding:10px 22px;margin-top:6px}
 .bookbtn:disabled{opacity:.55;cursor:default;filter:none}
 .bnote{color:var(--mut);font-size:14px;margin:10px 0 0}
+/* January 1–10: the calendar stays open until January 10 (Dasha, 10.12) */
+.jan{margin:-10px 0 22px;color:var(--rose);font-weight:600}
 .bnote:empty{display:none}
 .bsheet{background:#24132f;color:var(--ink);width:min(820px,100%);box-shadow:0 40px 80px -20px #000,inset 0 0 0 1px var(--line)}
 .bk-top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
@@ -225,6 +227,7 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <div>
 <h2 data-i="bookH">Книга года</h2>
 <p class="lead" data-i="bookP">Все ответы по порядку собираются в книгу. Открыть её можно в любой момент, а к концу декабря получится текст о прожитом годе, который можно скопировать или скачать.</p>
+<p class="jan" id="jan" data-i="janP" hidden>Календарь открыт до 10 января: успей скачать книгу года.</p>
 <button class="btn bookbtn" id="bOpen" type="button">Открыть книгу</button>
 <p class="bnote" id="bNote"></p>
 </div>
@@ -233,7 +236,7 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <div class="card" id="lCard">
 <svg class="szstar" aria-hidden="true" viewBox="0 0 64 64"><defs><radialGradient id='szg' cx='.42' cy='.36' r='.72'><stop offset='0' stop-color='#fff4c2'/><stop offset='.28' stop-color='#ffd447'/><stop offset='.66' stop-color='#ff9f1c'/><stop offset='1' stop-color='#de5f0e'/></radialGradient><filter id='szglow' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='4.8'/></filter><filter id='szsoft' x='-50%' y='-50%' width='200%' height='200%'><feGaussianBlur stdDeviation='1.5'/></filter><filter id='szs' x='-100%' y='-100%' width='300%' height='300%'><feGaussianBlur stdDeviation='1' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs><polygon class='sp' points='7.7,8.3 8.6,11.8 12.2,12.8 8.6,13.8 7.7,17.3 6.7,13.8 3.2,12.8 6.7,11.8' fill='#fff1b0' filter='url(#szs)'/><polygon class='sp' points='57.6,6.4 58.4,9.4 61.4,10.2 58.4,11.1 57.6,14.1 56.8,11.1 53.8,10.2 56.8,9.4' fill='#fff1b0' filter='url(#szs)'/><polygon class='sp' points='58.9,50.6 59.8,54.1 63.4,55.0 59.8,56.0 58.9,59.5 57.9,56.0 54.4,55.0 57.9,54.1' fill='#fff1b0' filter='url(#szs)'/><polygon points='32.0,12.2 38.7,24.8 52.7,27.2 42.8,37.4 44.8,51.5 32.0,45.2 19.2,51.5 21.2,37.4 11.3,27.2 25.3,24.8' fill='#ffc94a' stroke='#ffc94a' stroke-width='8.4' stroke-linejoin='round' opacity='.9' filter='url(#szglow)'/><polygon points='32.0,12.2 38.7,24.8 52.7,27.2 42.8,37.4 44.8,51.5 32.0,45.2 19.2,51.5 21.2,37.4 11.3,27.2 25.3,24.8' fill='#a9460f' stroke='#a9460f' stroke-width='8.2' stroke-linejoin='round'/><polygon points='32.0,12.2 38.7,24.8 52.7,27.2 42.8,37.4 44.8,51.5 32.0,45.2 19.2,51.5 21.2,37.4 11.3,27.2 25.3,24.8' fill='url(#szg)' stroke='url(#szg)' stroke-width='5.2' stroke-linejoin='round'/><polygon points='29.4,21.7 32.1,26.7 37.7,27.7 33.7,31.9 34.5,37.5 29.4,35.0 24.3,37.5 25.0,31.9 21.1,27.7 26.7,26.7' fill='#fff' opacity='.45' stroke='#fff' stroke-width='2.2' stroke-linejoin='round' filter='url(#szsoft)'/><ellipse cx='27.6' cy='27.0' rx='2.4' ry='1.5' fill='#fff' opacity='.85' filter='url(#szsoft)'/></svg>
 <h3 id="lH">Сюрприз</h3>
-<p id="lTxt">31 декабря здесь появится ещё одна вещь.</p>
+<p id="lTxt">31 декабря здесь появится что-то ещё.</p>
 <div id="lBox" hidden>
 <p data-i="letP">ИИ-помощник может прочитать все твои ответы и написать письмо о том, каким был этот год. Это займёт минуту:</p>
 <ol class="steps">
@@ -265,7 +268,7 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 </div>
 <div class="card">
 <h3 data-i="tgH">Поделиться</h3>
-<p data-i="tgP">Ссылка на календарь для друзей или картинка для сторис. Твои ответы при этом никуда не отправляются.</p>
+<p data-i="tgP">Отправь друзьям ссылку на календарь или выложи картинку в сторис. Твои ответы при этом никуда не отправляются.</p>
 <div class="shr" id="shr"><a class="btn alt" data-sh="tg" href="https://t.me/share/url?url=https%3A%2F%2Fokoshki.space%2Fitogi%2F" target="_blank" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 2.5 10.6 13.4"/><path d="M21.5 2.5 14.6 21.3l-4-7.9-7.9-3.9z"/></svg><span>Телеграм</span></a><button type="button" class="btn alt" data-sh="ig"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M8.5 17.5h7"/></svg><span>Инстаграм</span></button><button type="button" class="btn alt" data-sh="more"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M8 11.5H6.5a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5.5a2 2 0 0 0-2-2H16"/></svg><span>Ещё</span></button></div>
 </div>
 </aside>
@@ -278,6 +281,8 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 {
 /* The past December stays open until January 10 to finish what's left; from the 11th the page is next December's calendar (Dasha, 10.12; it was all of January) */
 const NOW=new Date(),Y=NOW.getMonth()===0&&NOW.getDate()<=10?NOW.getFullYear()-1:NOW.getFullYear(),N=Y+1;
+// January 1–10 the calendar still shows last year's windows: say until when (Dasha, 10.12)
+document.getElementById('jan').hidden=Y===NOW.getFullYear();
 let G='f';try{G=localStorage.getItem('itogi-g')==='m'?'m':'f'}catch(e){}
 /* Language: ?lang= or the choice made anywhere on okoshki.space (god-lang), Russian by default. Answers don't depend on it:
    they are stored by day and field number, the same in both languages. */
@@ -406,7 +411,7 @@ const X={ru:{title:'Итоги',written:'записано',hasAns:', есть о
  bookN:n=>`Открыть книгу · ${n} ${plu(n,'ответ','ответа','ответов')}`,bookE:'Книга пока пустая',bookNote:'Ответы появятся здесь, когда откроешь первое окно наверху.',empty:'Пока пусто. Открой первое окно наверху, ответ появится здесь.',
  mdH:'Итоги',mdDay:(d,t)=>`${d} декабря. ${t}`,mdL:'Письмо о годе',pdfT:'Книга года',pdfN:n=>`Окон с ответами: ${n} из 31`,pdfFile:y=>`itogi-${y}-book.pdf`,pdfWait:'Собираю книгу…',pdfDone:'Книга готова.',pdfSave:'Сохранить книгу',pdfFail:'Не получилось собрать книгу. Попробуй ещё раз.',pdfEmpty:'В книге пока нет ответов.',copied:'Скопировано.',noCopy:'Не получилось скопировать. Можно выделить текст слева вручную.',dl:'Файл скачивается.',
  bakName:y=>`itogi-${y}-kopiya.json`,bakMsg:'Копия скачивается. Её можно загрузить на другом устройстве.',other:(r,y)=>`Это копия за ${r||'другой'} год, а календарь сейчас за ${y}.`,loaded:'Копия загружена.',bad:'Не получилось прочитать файл. Нужна копия, сохранённая этой страницей.',
- surH:'Сюрприз',surP:'31 декабря здесь появится ещё одна вещь.',letH:'Письмо о годе',need3:'Нужно хотя бы три окна с ответами.',copiedP:'Скопировано. Теперь открой ИИ-чат и вставь текст в поле сообщения.',noCopyP:'Не получилось скопировать. Попробуй ещё раз.',
+ surH:'Сюрприз',surP:'31 декабря здесь появится что-то ещё.',letH:'Письмо о годе',need3:'Нужно хотя бы три окна с ответами.',copiedP:'Скопировано. Теперь открой ИИ-чат и вставь текст в поле сообщения.',noCopyP:'Не получилось скопировать. Попробуй ещё раз.',
  ph:'Вставь сюда письмо из чата',closeBook:'Закрыть книгу',langL:'Язык',whoL:'Обращаться ко мне',locale:'ru-RU'},
 en:{title:'Year in Review',written:'written',hasAns:', answered',openW:d=>`Open window ${d}`,lockW:d=>`Window ${d}, opens on December ${d}`,saved:'Saved',noSave:'This browser won’t let the page save. Copy your answer so you don’t lose it',
  close:'Close',write:'Write as much as you like, everything saves by itself',win:'Window',done:'Done',of10:' out of 10',
@@ -414,14 +419,14 @@ en:{title:'Year in Review',written:'written',hasAns:', answered',openW:d=>`Open 
  bookN:n=>`Open the book · ${n} ${n===1?'answer':'answers'}`,bookE:'The book is empty for now',bookNote:'Your answers will appear here once you open the first window above.',empty:'Nothing here yet. Open the first window above, and your answer will appear here.',
  mdH:'Year in Review',mdDay:(d,t)=>`December ${d}. ${t}`,mdL:'Letter about the year',pdfT:'Book of the Year',pdfN:n=>`Windows with answers: ${n} of 31`,pdfFile:y=>`itogi-${y}-book.pdf`,pdfWait:'Making the book…',pdfDone:'The book is ready.',pdfSave:'Save the book',pdfFail:'Couldn’t make the book. Please try again.',pdfEmpty:'There are no answers in the book yet.',copied:'Copied.',noCopy:'Couldn’t copy. You can select the text in the book by hand.',dl:'Downloading the file.',
  bakName:y=>`itogi-${y}-backup.json`,bakMsg:'Downloading the backup. You can load it on another device.',other:(r,y)=>`This backup is from ${r||'another year'}, but the calendar is for ${y}.`,loaded:'Backup loaded.',bad:'Couldn’t read the file. It needs to be a backup saved by this page.',
- surH:'Surprise',surP:'On December 31, one more thing will appear here.',letH:'Letter about the year',need3:'You need at least three windows with answers.',copiedP:'Copied. Now open an AI chat and paste the text into the message box.',noCopyP:'Couldn’t copy. Please try again.',
+ surH:'Surprise',surP:'On December 31, something else will appear here.',letH:'Letter about the year',need3:'You need at least three windows with answers.',copiedP:'Copied. Now open an AI chat and paste the text into the message box.',noCopyP:'Couldn’t copy. Please try again.',
  ph:'Paste the letter from the chat here',closeBook:'Close the book',langL:'Language',whoL:'Address me as',locale:'en-US'}};
 const tx=k=>X[LANG][k];
 const STATIC_EN={home:'All calendars',lead:'One window a day until December 31. Each window holds a question about the year and room for your answer. Windows of past days open any time; future ones stay locked for now.',
  pOpen:'Windows opened: <b id="cOpen">0</b> of 31',pDone:'With answers: <b id="cDone">0</b>',lgT:'Today’s window',lgA:'Ready to open',lgL:'Still locked',lgN:'Answers are stored only on this device and never sent anywhere.',
- bookH:'Book of the Year',bookP:'All your answers come together, in order, in a book. You can open it any time, and by the end of December it becomes a text about the year that you can copy or download.',
+ bookH:'Book of the Year',bookP:'All your answers come together, in order, in a book. You can open it any time, and by the end of December it becomes a text about the year that you can copy or download.',janP:'The calendar is open until January 10, so download your Book of the Year before then.',
  takeH:'Take it with you',takeP:'All your answers as a printable book or as one text, with a heading for each day.',bPdf:'Download as a book (PDF)',bCopy:'Copy the text',bDl:'Download a .md file',
- tgH:'Share',tgP:'A link to the calendar for friends, or a picture for your story. Your answers stay where they are.',
+ tgH:'Share',tgP:'Send friends a link to the calendar, or post a picture to your story. Your answers stay where they are.',
  bakH:'Backup of your answers',bakP:'Your answers live only in this browser. Save a backup to move them to another device or to keep them if the browser is cleared.',bBak:'Save a backup',bImp:'Load a backup',
  letP:'An AI assistant can read all your answers and write you a letter about what this year was like. It takes a minute:',
  st1:'Tap the button below. It copies a request to write the letter, together with all your answers.',
