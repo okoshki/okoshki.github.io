@@ -856,7 +856,9 @@ app.addEventListener('click', ev => {
   else if (b.dataset.act === 'restart') { if (askR) { const e = ent(i); e.t1 = null; e.t2 = null; e.done = false; S.step = -1; window.scrollTo(0, 0); } else S.ui.rst = true; }
   else if (b.dataset.act === 'land') ent(i).t2 = Math.max(ent(i).t1 ?? 0, minutesOf(d, i));
   else if (b.dataset.act === 'et') S.ui.et = true;
-  else if (b.dataset.act === 'rows') S.ui.allRows = !S.ui.allRows;
+  // «Все 52 рейса» opens the board on the current flight, «Свернуть» brings the board back into view (Dasha, 10.12)
+  else if (b.dataset.act === 'rows') { S.ui.allRows = !S.ui.allRows; const open = S.ui.allRows, sm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    setTimeout(() => { const bd = document.querySelector('.board'), c = bd && bd.querySelector('.br.cur'); if (open && c) c.scrollIntoView({ block: 'center', behavior: sm }); else if (!open && bd && bd.getBoundingClientRect().top < 0) bd.scrollIntoView({ block: 'start', behavior: sm }); }, 30); }
   else if (b.dataset.act === 'deck') S.ui.deck = !S.ui.deck;
   else if (b.dataset.act === 'bak') { const k = S.step; S.step = -1; download(`subboty-2027-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({app: APP, v: 1, saved: new Date().toISOString(), data: S}, null, 1), 'application/json'); S.step = k; msg(T.bakOk); return; }
   else if (b.dataset.act === 'ics') { ics(); return; }
