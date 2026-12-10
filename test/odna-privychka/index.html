@@ -127,6 +127,7 @@ body[data-t=crystal] .msg{font-size:25px}
 .marks button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 body[data-t=pet] .marks button{border:0;box-shadow:inset 0 -3px 0 #ddd3fa;font-weight:500;font-size:16px}
 body[data-t=pet] .marks button[aria-pressed=true]{box-shadow:inset 0 -3px 0 #5b3cd0}
+@media (max-width:340px){.marks{gap:6px}body[data-t=pet] .marks button{font-size:14px;padding:6px 5px}}
 body[data-t=crystal] .marks button[aria-pressed=true]{background:linear-gradient(180deg,var(--g1),var(--g2))}
 .after{margin:10px 0 0;font-size:14px;color:var(--mut)}
 .mini{font-size:14px;color:var(--mut);margin-top:12px}
@@ -216,7 +217,7 @@ body{--fbb:var(--fb);--fbw:600} body[data-t=pet]{--fbb:'Pixelify Sans',monospace
 body[data-t=pet]{font-size:17px;line-height:1.55;letter-spacing:.025em}body[data-t=pet] .task{font-size:17px;line-height:1.55}body[data-t=pet] .p,body[data-t=pet] .legend{font-size:15px}body[data-t=pet] .task,body[data-t=pet] .ev{color:#4a3f63}
 /* Cormorant has a small x-height: text set in it is scaled to read like the rest; headings keep their sizes (their font shorthand resets this) */
 body:not([data-t=pet]){font-size-adjust:.47}
-.marks button{padding:6px 2px}body:not([data-t=pet]) .marks button{font-size:13.5px}
+.marks button{flex:1 1 auto;padding:6px 8px;line-height:1.15;text-wrap:balance} /* each button as wide as its label plus air; on a narrow phone a long label wraps inside its button (Dasha, 10.12, 14:01: «По минимуму» touched the edges) */body:not([data-t=pet]) .marks button{font-size:13.5px}
 /* lining figures, so «окно 1 из 25» and the dates sit on the line */
 body,body h1,body h2,body .msg,body .stats b,body .camnote{font-variant-numeric:lining-nums} body:not([data-t=pet]) .k{font-weight:600}
 body[data-t=camellia][data-c=terra]{--bg:#f3e8db;--card:#fcf6ef;--acc2:#f3e6da}
@@ -652,7 +653,7 @@ ru:{title:'Одна привычка',home:'Все календари',dz:{camel
  basis:'В основе — идеи книги Джеймса Клира «Атомные привычки». Пересказ наш, задания тоже, плюс пара сюрпризов по пути.',
  honest:'Честно о сроках: чтобы привычка стала автоматической, нужно в среднем около двух месяцев, кому-то меньше, кому-то больше. Поэтому 25 окон — сильный старт, а не финиш.',
  soonH:'Откроется 1 января',soonP:n=>n<=1?'Уже завтра.':`Через ${n} ${plural(n,'день','дня','дней')}. Начать можно в любой удобный день.`,
- q1:'Какая привычка?',q1p:'Например, читать каждый день',q1h:'Одна, своими словами. Можно начать новое, например бегать, а можно бросить старое — скажем, бездумно скроллить соцсети.',q2:'Крошечная версия',opt:'необязательно',q2p:'Например, 2 страницы',q2h:'Так привычка выглядит в самый трудный день. Это тоже считается.',
+ q1:'Какая привычка?',q1p:'Читать полчаса в день',q1h:'Одна, своими словами. Можно начать новое, например бегать, а можно бросить старое — скажем, бездумно скроллить соцсети.',q2:'Крошечная версия',opt:'необязательно',q2p:'2 страницы',q2h:'Так привычка выглядит в самый трудный день. Это тоже считается.',
  q3:'Что будет расти',q4:'Другие привычки — на потом',q4h:'Сейчас одна. Остальные подождут здесь.',start:'Начать',need:'Напиши привычку и выбери, что будет расти.',
  habitL:'Моя привычка:',ansP:'Твой ответ',ansL:'Ответ на задание',miniL:'Крошечная версия:',edit:'Изменить привычку',save:'Сохранить',cancel:'Отмена',
  kick:n=>`Утро · окно ${n} из 25`,miss:'Вчера не вышло. Бывает. Сегодня просто попробуй снова.',ev:'Вечером отметь, как прошёл день:',
@@ -674,7 +675,7 @@ en:{title:'One Habit',home:'All calendars',dz:{camellia:'Camellia',crystal:'Crys
  basis:'Built on the ideas in James Clear’s <i>Atomic Habits</i>. Retold in our words, with tasks of our own and a few surprises along the way.',
  honest:'An honest note on timing: it takes about two months on average for a habit to become automatic, less for some people and more for others. So 25 windows are a strong start, not the finish line.',
  soonH:'Opens on January 1',soonP:n=>n<=1?'Tomorrow.':`In ${n} days. You can start on any day that works for you.`,
- q1:'Which habit?',q1p:'E.g., read every day',q1h:'Just one, in your own words. You can start something new, like running, or quit something old, like mindless scrolling.',q2:'Tiny version',opt:'optional',q2p:'E.g., 2 pages',q2h:'This is the habit on your hardest day. It still counts.',
+ q1:'Which habit?',q1p:'Read 30 minutes a day',q1h:'Just one, in your own words. You can start something new, like running, or quit something old, like mindless scrolling.',q2:'Tiny version',opt:'optional',q2p:'2 pages',q2h:'This is the habit on your hardest day. It still counts.',
  q3:'What will grow',q4:'Other habits — for later',q4h:'One for now. The rest can wait here.',start:'Start',need:'Write down your habit and choose what will grow.',
  habitL:'My habit:',ansP:'Your answer',ansL:'Your answer to the task',miniL:'Tiny version:',edit:'Edit habit',save:'Save',cancel:'Cancel',
  kick:n=>`Morning · window ${n} of 25`,miss:'Yesterday didn’t happen. That’s okay. Just try again today.',ev:'In the evening, check in on how the day went:',
@@ -808,7 +809,7 @@ function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=
  <section class="card" aria-labelledby="wK">${habitHead(h)}<div class="k" id="wK">${T.kick(i+1)}</div>${prev&&prev.m==='x'?`<p class="miss">${T.miss}</p>`:''}
  ${camNote(h,i+1)}<p class="msg">${esc(c.m)}</p>${c.t?`<p class="task">${esc(c.t)}</p>`:''}${c.q?`<textarea class="ans" id="ans" name="ans" rows="2" placeholder="${T.ansP}" aria-label="${T.ansL}">${esc(w.a||'')}</textarea>`:''}
  ${w.d<t&&!w.m?`<p class="miss">${T.stale(fmtD(w.d))}</p>`:''}
- <p class="ev" id="evL">${T.ev}</p><div class="marks" role="group" aria-labelledby="evL">${['d','m','x'].map(k=>`<button type="button" data-mark="${k}" aria-pressed="${w.m===k}">${T.marks[k]}</button>`).join('')}</div>
+ <p class="ev" id="evL">${T.ev}</p><div class="marks" role="group" aria-labelledby="evL">${['d','m','x'].map(k=>`<button type="button" data-mark="${k}" data-nonb aria-pressed="${w.m===k}">${T.marks[k]}</button>`).join('')}</div>
  ${w.m?`<p class="after" role="status">${T.after[w.m]} ${i<WIN-1?T.change:''}</p>`:''}${i===WIN-1&&!w.m?`<p class="last">${T.lastH}</p>`:''}
  <div style="margin-top:16px">${stripHTML(h)}</div>
 </section>
