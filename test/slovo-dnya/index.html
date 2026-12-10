@@ -206,7 +206,7 @@ button{font:inherit;color:inherit}
 .btn.icon{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
 .btn.favs{position:relative}
 /* under the round buttons, three labelled ones (Dasha, 10.12, 19:58): Telegram (a t.me/share link), Instagram (a story picture of the page on top, sent to the phone's share sheet or saved), and More (the phone's share sheet; on a computer without one, Link copies the address) */
-.bar{flex-wrap:wrap;row-gap:10px}.bar .brk{flex-basis:100%;height:0}
+.bar{flex-wrap:wrap;row-gap:6px}.bar .brk{flex-basis:100%;height:0}
 .btn.pill{display:flex;align-items:center;gap:6px;min-height:36px;padding:8px 13px;font-size:13px;text-decoration:none;color:var(--ink)}.btn.pill svg{flex:none}.btn.pill:disabled{opacity:.6}
 .bar{flex-shrink:0}@media (max-width:380px){.bar{column-gap:8px}.btn.pill{padding:8px 10px;gap:5px;font-size:12.5px}}@media (max-width:345px){.btn.pill svg{display:none}.btn.pill{padding:8px 11px}}
 .btn.favs svg{color:#c9627c}
@@ -223,7 +223,7 @@ button{font:inherit;color:inherit}
   font:600 11px/1 'Golos Text',sans-serif;letter-spacing:.4px;color:var(--muted);opacity:.6;text-decoration:none;transition:opacity .2s}
 .home:hover{opacity:.9}
 .home svg{width:12px;height:12px}
-.catch{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);display:none;align-items:center;gap:6px;white-space:nowrap;
+.catch{position:absolute;left:50%;top:calc(100% + 12px);transform:translateX(-50%);display:none;align-items:center;gap:6px;white-space:nowrap;
   min-height:32px;padding:7px 14px 7px 16px;border:0;border-radius:999px;cursor:pointer;background:#5b3f7c;color:#fff;
   font:600 13.5px/1 'Golos Text',sans-serif;box-shadow:0 3px 8px -3px rgba(60,30,80,.5)}
 .catch.on{display:flex}.catch:active{transform:translateX(-50%) translateY(1px)}.catch svg{flex:none}
@@ -345,7 +345,6 @@ body.th-neon .stub>div:first-child{background:rgba(255,155,210,.55)!important}
 body.th-neon .btn{background:rgba(26,8,48,.78);color:#ffe6f4;box-shadow:0 0 0 1.5px rgba(255,62,165,.65),0 0 14px rgba(255,62,165,.35)}
 body.th-neon .btn.favs svg{color:#ff3ea5}
 body.th-neon .hint{font:400 18px/1.15 'Lobster',cursive;color:#ffd2ea;top:calc(100% + 16px)}
-body.th-neon .catch{top:calc(100% + 12px)}
 body.th-neon .catch{background:#2de2ff;color:#12052a;box-shadow:0 0 14px rgba(45,226,255,.45)}
 body.th-neon .lang button.on{color:#ff3ea5}
 body.th-neon .lang,body.th-neon .home{background:rgba(18,5,36,.8);border-radius:99px;padding-left:4px;padding-right:4px;box-shadow:0 0 0 1px rgba(255,62,165,.35)}
@@ -438,8 +437,8 @@ body.th-glass .cov .cy{font:700 calc(var(--W)*.25)/1 'Golos Text',sans-serif;let
 body.th-glass .cov .cs{font:500 calc(var(--W)*.052)/1.3 'Golos Text',sans-serif}
 body.th-glass .cov .cst{font:700 calc(var(--W)*.034)/1 'Golos Text',sans-serif;border-color:rgba(91,63,208,.3);color:#5b3fd0;background:rgba(255,255,255,.4)}
 /* ---- fit to the screen: the calendar never runs under the top buttons or off the bottom (small iPhones, Android, short windows) ---- */
-/* --padB keeps room under the buttons for the hint and the «Сразу к сегодняшнему листку» button (32px, 10px below): 56px, Neon 58px (10.12) */
-:root{--padT:calc(max(10px,env(safe-area-inset-top)) + 44px);--padB:max(56px,env(safe-area-inset-bottom));--R:246px}
+/* --padB keeps room under the buttons for the hint and the «Сразу к сегодняшнему листку» button (32px, 12px below): 58px (10.12) */
+:root{--padT:calc(max(10px,env(safe-area-inset-top)) + 44px);--padB:max(58px,env(safe-area-inset-bottom));--R:246px}
 body{padding-top:var(--padT);padding-bottom:var(--padB);--fitH:calc(100vh - var(--padT) - var(--padB) - var(--R));--W:min(74vw,330px,max(150px,calc(var(--fitH)/1.5)));--H:calc(var(--W)*1.5)}
 @supports (height:100dvh){body{--fitH:calc(100dvh - var(--padT) - var(--padB) - var(--R))}}
 @media (max-height:640px){body{gap:14px;--R:234px}}
