@@ -362,9 +362,11 @@ buds.forEach(b=>{if(b===bL)bloom(b,13,25,21,23,-14);else if(b===bR)bloom(b,15,25
 const note={textContent:'',style:{}};
 // the first day: what this plant is about, not a label for the bud (Dasha, 9.12, 21:25)
 if(N===1){note.textContent=L2('Камелия будет расти вместе с привычкой','The camellia will grow along with your habit');note.style.left='206px';note.style.top=(topY-96)+'px';note.style.width='170px'}
-else if(N>=25){note.textContent=L2('Камелия зацвела ↙','The camellia is in bloom ↙');note.style.left=(topX+30)+'px';note.style.top=(topY-62)+'px'}
+// the last window echoes the first one: the plant grew along with the habit (Dasha, 10.12, 13:12)
+else if(N>=25){note.textContent=L2('Камелия выросла вместе с привычкой и зацвела ↙','The camellia grew along with your habit, and now it’s in bloom ↙');note.style.left=(topX+36)+'px';note.style.top=(topY-90)+'px';note.style.width='148px'}
 else if(N===13&&bL){note.textContent=L2('Раскрывается первый цветок','The first flower is opening');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
 else if(N===15&&bR){note.textContent=L2('Раскрывается второй цветок','The second flower is opening');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
+else if(N===20){note.textContent=L2('До полного цветения осталось совсем чуть-чуть','Full bloom is just around the corner');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
 else if(N===17){note.textContent=L2('Раскрывается верхний бутон','The top bud is opening');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
 else if(newest){note.textContent=L2('Бронзовые — новые листья','The bronze ones are new leaves');note.style.left='22px';note.style.top='496px';note.style.width='110px';note.style.lineHeight='1.2';note.style.fontSize='15px'}
 
