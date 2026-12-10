@@ -770,7 +770,14 @@ function mountPicture(design,st,N,color,mood){const box=document.getElementById(
 function petStatus(st,N){const g=a=>a.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0),stage=v=>v<1?0:v<6?1:v<13?2:v<20?3:4,s=stage(g(st)),y=stage(g(st.slice(0,-1))),last=st[st.length-1];
  if(N>=26)return s===4?T.pet.fin:s===0?T.pet.egg:T.pet.finG;
  return s===0?T.pet.egg:s>y?T.pet.grew[s]:N===20&&s===3?T.pet.almost:T.pet[last]||''}
-function render(){T=I18N[LANG];document.documentElement.lang=LANG;document.title=T.title;
+// the tab icon, the home-screen icon and the install manifest follow the chosen design and colour (Dasha, 10.12, 13:26):
+// the crystal and the tamagotchi have an icon per colour, the camellia one (its flower is always red); before any choice, the camellia
+function setAppIcon(){const h=S.h,d=h?h.design:S.draft&&S.draft.design;let sfx='';
+ if(d==='crystal'||d==='pet'){const c=h?h.color:((S.draft.cols||{})[d]);sfx='-'+d+'-'+(PALS[d].some(x=>x[0]===c)?c:PALS[d][0][0])}
+ const mf=document.querySelector('link[rel=manifest]');if(mf)mf.href='manifest'+sfx+(LANG==='en'?'-en':'')+'.webmanifest';
+ const ic=document.querySelector('link[rel=icon]');if(ic)ic.href='icon'+sfx+'-192.png';
+ const at=document.querySelector('link[rel=apple-touch-icon]');if(at)at.href='apple-touch-icon'+sfx+'.png'}
+function render(){T=I18N[LANG];document.documentElement.lang=LANG;document.title=T.title;setAppIcon();
  const now=Date.now();
  if(now<OFF_OPEN()){return renderSoon()}
  if(sync())save();

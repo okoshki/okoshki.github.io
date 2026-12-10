@@ -1,0 +1,25 @@
+{
+  "name": "Одна привычка · тест",
+  "short_name": "Привычка · тест",
+  "description": "25 окон на одну привычку.",
+  "lang": "ru",
+  "start_url": "./?lang=ru",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0c0f",
+  "theme_color": "#0a0c0f",
+  "icons": [
+    {
+      "src": "icon-crystal-silver-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-crystal-silver-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

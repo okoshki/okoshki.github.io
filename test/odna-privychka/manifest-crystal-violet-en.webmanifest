@@ -1,0 +1,25 @@
+{
+  "name": "One Habit · тест",
+  "short_name": "One Habit · test",
+  "description": "25 windows for one habit.",
+  "lang": "en",
+  "start_url": "./?lang=en",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c0714",
+  "theme_color": "#0c0714",
+  "icons": [
+    {
+      "src": "icon-crystal-violet-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-crystal-violet-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
