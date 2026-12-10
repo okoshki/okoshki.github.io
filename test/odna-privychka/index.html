@@ -66,7 +66,7 @@ el.querySelector('#pReset').onclick=()=>{try{localStorage.clear()}catch(e){}go(n
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--fb);transition:background .4s}
-button,input{font:inherit;color:inherit}
+button,input,textarea.one{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .col{max-width:480px;margin:0 auto;padding-bottom:48px}
@@ -148,10 +148,12 @@ body[data-t=pet] h2{font-size:22px;line-height:1.2}
 .list li span{flex:1}
 .list li button{border:0;background:none;color:var(--mut);font-size:20px;line-height:1;min-width:32px;min-height:32px}
 .add{display:flex;gap:8px;margin-top:10px}
-input[type=text],input[type=time]{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px}
+input[type=text],input[type=time],textarea.one{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px}
 /* iOS Safari gives a time field its own minimum width, and it ran under «Скачать напоминание» (Dasha, 9.12, 23:21): as in «Год с собой» */
 input[type=time]{display:block;max-width:100%;min-width:0;min-height:44px;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:left}input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
-body[data-t=crystal] input{background:rgba(255,255,255,.05)}
+body[data-t=crystal] input,body[data-t=crystal] textarea.one{background:rgba(255,255,255,.05)}
+/* the habit fields wrap like one line that can grow, so a long example still fits on a narrow phone (Dasha, 10.12, 13:30) */
+textarea.one{display:block;box-sizing:border-box;resize:none;overflow:hidden;line-height:1.3;margin:0}
 .btn{border:0;border-radius:14px;background:var(--acc);color:var(--onacc);font-weight:600;padding:10px 16px;min-height:44px;white-space:nowrap}
 .btn.ghost{background:var(--acc2);color:var(--ink);border:1px solid var(--line)}
 .btn[disabled]{opacity:.45;cursor:default}
@@ -650,7 +652,7 @@ ru:{title:'Одна привычка',home:'Все календари',dz:{camel
  basis:'В основе — идеи книги Джеймса Клира «Атомные привычки». Пересказ наш, задания тоже, плюс пара сюрпризов по пути.',
  honest:'Честно о сроках: чтобы привычка стала автоматической, нужно в среднем около двух месяцев, кому-то меньше, кому-то больше. Поэтому 25 окон — сильный старт, а не финиш.',
  soonH:'Откроется 1 января',soonP:n=>n<=1?'Уже завтра.':`Через ${n} ${plural(n,'день','дня','дней')}. Начать можно в любой удобный день.`,
- q1:'Какая привычка?',q1p:'Например, читать перед сном',q1h:'Одна, своими словами. Можно начать новое, например бегать, а можно бросить старое — скажем, бездумно скроллить соцсети.',q2:'Крошечная версия',opt:'необязательно',q2p:'Например, одна страница или без соцсетей до завтрака',q2h:'Так привычка выглядит в самый трудный день. Это тоже считается.',
+ q1:'Какая привычка?',q1p:'Например, медитировать перед сном 15 минут',q1h:'Одна, своими словами. Можно начать новое, например бегать, а можно бросить старое — скажем, бездумно скроллить соцсети.',q2:'Крошечная версия',opt:'необязательно',q2p:'Например, медитировать 2 минуты',q2h:'Так привычка выглядит в самый трудный день. Это тоже считается.',
  q3:'Что будет расти',q4:'Другие привычки — на потом',q4h:'Сейчас одна. Остальные подождут здесь.',start:'Начать',need:'Напиши привычку и выбери, что будет расти.',
  habitL:'Моя привычка:',ansP:'Твой ответ',ansL:'Ответ на задание',miniL:'Крошечная версия:',edit:'Изменить привычку',save:'Сохранить',cancel:'Отмена',
  kick:n=>`Утро · окно ${n} из 25`,miss:'Вчера не вышло. Бывает. Сегодня просто попробуй снова.',ev:'Вечером отметь, как прошёл день:',
@@ -672,7 +674,7 @@ en:{title:'One Habit',home:'All calendars',dz:{camellia:'Camellia',crystal:'Crys
  basis:'Built on the ideas in James Clear’s <i>Atomic Habits</i>. Retold in our words, with tasks of our own and a few surprises along the way.',
  honest:'An honest note on timing: it takes about two months on average for a habit to become automatic, less for some people and more for others. So 25 windows are a strong start, not the finish line.',
  soonH:'Opens on January 1',soonP:n=>n<=1?'Tomorrow.':`In ${n} days. You can start on any day that works for you.`,
- q1:'Which habit?',q1p:'E.g., read before bed',q1h:'Just one, in your own words. You can start something new, like running, or quit something old, like mindless scrolling.',q2:'Tiny version',opt:'optional',q2p:'E.g., one page, or no social media before breakfast',q2h:'This is the habit on your hardest day. It still counts.',
+ q1:'Which habit?',q1p:'E.g., meditate for 15 minutes before bed',q1h:'Just one, in your own words. You can start something new, like running, or quit something old, like mindless scrolling.',q2:'Tiny version',opt:'optional',q2p:'E.g., meditate for 2 minutes',q2h:'This is the habit on your hardest day. It still counts.',
  q3:'What will grow',q4:'Other habits — for later',q4h:'One for now. The rest can wait here.',start:'Start',need:'Write down your habit and choose what will grow.',
  habitL:'My habit:',ansP:'Your answer',ansL:'Your answer to the task',miniL:'Tiny version:',edit:'Edit habit',save:'Save',cancel:'Cancel',
  kick:n=>`Morning · window ${n} of 25`,miss:'Yesterday didn’t happen. That’s okay. Just try again today.',ev:'In the evening, check in on how the day went:',
@@ -783,9 +785,9 @@ function previews(interactive){document.querySelectorAll('[data-prev]').forEach(
 function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start';document.body.dataset.c=dcol(D.design);
  const ok=D.name.trim()&&D.design;
  app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.basis}</p><p class="honest">${T.honest}</p>${S.back&&S.past.length?`<p style="margin:14px 0 0"><button class="chip" type="button" data-act="back">‹ ${T.back}</button></p>`:''}</div>
- <form class="card" data-form="setup"><label class="f" for="q1">${T.q1}</label><input type="text" id="q1" name="name" maxlength="80" value="${esc(D.name)}" placeholder="${T.q1p}"><div class="hint">${T.q1h}</div>
+ <form class="card" data-form="setup"><label class="f" for="q1">${T.q1}</label><textarea class="one" rows="1" id="q1" name="name" maxlength="80" placeholder="${T.q1p}">${esc(D.name)}</textarea><div class="hint">${T.q1h}</div>
  ${S.past.length&&S.later.length?`<p class="p" style="margin-top:12px" id="pickL">${T.fromLater}</p><div class="row picks" role="group" aria-labelledby="pickL">${S.later.map(x=>`<button class="btn ghost" type="button" data-pick="${x.id}">${esc(x.t)}</button>`).join('')}</div>`:''}
- <label class="f" for="q2">${T.q2} <span class="opt">(${T.opt})</span></label><input type="text" id="q2" name="mini" maxlength="80" value="${esc(D.mini)}" placeholder="${T.q2p}"><div class="hint">${T.q2h}</div>
+ <label class="f" for="q2">${T.q2} <span class="opt">(${T.opt})</span></label><textarea class="one" rows="1" id="q2" name="mini" maxlength="80" placeholder="${T.q2p}">${esc(D.mini)}</textarea><div class="hint">${T.q2h}</div>
  <div class="f" style="font-weight:600;margin:16px 0 0" id="q3">${T.q3}</div><div class="designs" role="group" aria-labelledby="q3">${['pet','crystal','camellia'].map(d=>`<button type="button" class="dz" data-prev="${d}" data-design="${d}" aria-pressed="${D.design===d}" aria-label="${T.dz[d]}">${T.dz[d]}</button>`).join('')}</div>
  ${PALS[D.design]?`<div class="colors" role="group" aria-label="${T.colorL}">${T.colorL} ${PALS[D.design].map(([c,v])=>`<button type="button" data-color="${c}" style="background:${v}" aria-pressed="${dcol(D.design)===c}" aria-label="${T.colors[c]}"></button>`).join('')}</div>`:''}
  <div class="row" style="margin-top:18px"><button class="btn" type="submit" ${ok?'':'disabled'}>${T.start}</button></div>${ok?'':`<p class="hint">${T.need}</p>`}</form>
@@ -848,7 +850,7 @@ function restartHabit(){const h=S.h;if(!h)return;S.past.push(h);S.h={id:uid(),na
 // a choice made by mistake can be undone from the start screen: «‹ Назад к итогам» (Dasha, 9.12, 23:57)
 function nextHabit(name,mini,design,later){const h=S.h,cols=Object.assign({},S.draft.cols||{});if(h){S.past.push(h);if(h.design)cols[h.design]=h.color}S.back=h?{later:later||null}:null;S.h=null;S.draft={name,mini,design,cols};save();render();scrollTo(0,0);const f=document.getElementById('q1');if(f&&!name)f.focus()}
 function editSheet(){const h=S.h;if(!h)return;const d=document.createElement('div');d.className='sheet';
- d.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="eH"><h2 id="eH">${T.edit}</h2><form data-form="edit"><label class="f" for="e1">${T.q1}</label><input type="text" id="e1" name="name" maxlength="80" value="${esc(h.name)}"><label class="f" for="e2">${T.q2} <span class="opt">(${T.opt})</span></label><input type="text" id="e2" name="mini" maxlength="80" value="${esc(h.mini)}" placeholder="${T.q2p}"><div class="hint">${T.q2h}</div><div class="row"><button class="btn" type="submit">${T.save}</button><button class="btn ghost" type="button" data-close>${T.cancel}</button></div></form><div class="rs"><button class="lnk" type="button" data-rs>${T.restart}</button></div></div>`;
+ d.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="eH"><h2 id="eH">${T.edit}</h2><form data-form="edit"><label class="f" for="e1">${T.q1}</label><textarea class="one" rows="1" id="e1" name="name" maxlength="80">${esc(h.name)}</textarea><label class="f" for="e2">${T.q2} <span class="opt">(${T.opt})</span></label><textarea class="one" rows="1" id="e2" name="mini" maxlength="80" placeholder="${T.q2p}">${esc(h.mini)}</textarea><div class="hint">${T.q2h}</div><div class="row"><button class="btn" type="submit">${T.save}</button><button class="btn ghost" type="button" data-close>${T.cancel}</button></div></form><div class="rs"><button class="lnk" type="button" data-rs>${T.restart}</button></div></div>`;
  document.body.appendChild(d);const f=d.querySelector('form'),e1=d.querySelector('#e1');e1.focus();
  const back=()=>{d.remove();removeEventListener('keydown',k);const o=document.querySelector('[data-act=edit]');if(o)o.focus()};
  const k=e=>{if(e.key==='Escape')back();if(e.key==='Tab'){const els=[...d.querySelectorAll('input,button')],i=els.indexOf(document.activeElement);e.preventDefault();els[(i+(e.shiftKey?-1:1)+els.length)%els.length].focus()}};
@@ -892,7 +894,13 @@ app.addEventListener('input',e=>{const t=e.target;if(t.id==='ans'&&S.h){const w=
 app.addEventListener('change',e=>{if(e.target.id!=='impF')return;const file=e.target.files[0];if(!file)return;file.text().then(tx=>{const o=JSON.parse(tx);if(!o||o.app!==APP||!isObj(o.data))throw 0;importMerge(o.data);save();render();msg(T.impOk)}).catch(()=>msg(T.impBad))});
 // a new window may open at 4:00; check then, and whenever the page comes back
 function nextTick(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate(),4,0,5);if(t<=n)t.setDate(t.getDate()+1);setTimeout(()=>{render();nextTick()},Math.min(t-n,2147483000))}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.activeElement.matches('input'))render()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.activeElement.matches('input,textarea'))render()});
+// the habit fields (textarea.one): one line of text that wraps and grows, no line breaks; Enter submits the form like a text field
+function fitOne(t){const v=t.value;if(!v)t.value=t.placeholder;t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px';if(!v)t.value=v}
+const fitAll=()=>document.querySelectorAll('textarea.one').forEach(fitOne);
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('textarea.one'))return;if(/[\r\n]/.test(t.value)){const p=t.selectionStart;t.value=t.value.replace(/\s*[\r\n]+\s*/g,' ');t.setSelectionRange(p,p)}fitOne(t)},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||e.isComposing||!t.matches||!t.matches('textarea.one'))return;e.preventDefault();const f=t.form,b=f&&f.querySelector('[type=submit]');if(b&&!b.disabled){if(f.requestSubmit)f.requestSubmit(b);else b.click()}});
+new MutationObserver(fitAll).observe(document.body,{childList:true,subtree:true});addEventListener('resize',fitAll);if(document.fonts)document.fonts.ready.then(fitAll);
 render();nextTick();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
