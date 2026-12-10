@@ -204,7 +204,7 @@ button{font:inherit;color:inherit}
 .btn:active{transform:translateY(1px)}
 .btn:disabled{opacity:.35;cursor:default}
 .btn.icon{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
-.btn.favs{position:relative}#favn{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#c9627c;color:#fff;font:700 10.5px/18px 'Golos Text',sans-serif;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}#favn:empty{display:none}body.th-neon #favn{background:#ff3ea5}body.th-glass #favn{background:#ff4f8b}
+.btn.favs{position:relative}
 /* under the round buttons, three labelled ones (Dasha, 10.12, 19:58): Telegram (a t.me/share link), Instagram (a story picture of the page on top, sent to the phone's share sheet or saved), and More (the phone's share sheet; on a computer without one, Link copies the address) */
 .bar{flex-wrap:wrap;row-gap:10px}.bar .brk{flex-basis:100%;height:0}
 .btn.pill{display:flex;align-items:center;gap:6px;min-height:36px;padding:8px 13px;font-size:13px;text-decoration:none;color:var(--ink)}.btn.pill svg{flex:none}.btn.pill:disabled{opacity:.6}
@@ -223,9 +223,10 @@ button{font:inherit;color:inherit}
   font:600 11px/1 'Golos Text',sans-serif;letter-spacing:.4px;color:var(--muted);opacity:.6;text-decoration:none;transition:opacity .2s}
 .home:hover{opacity:.9}
 .home svg{width:12px;height:12px}
-.catch{position:absolute;left:-40px;right:-40px;top:calc(100% + 10px);display:none;border:0;background:none;cursor:pointer;
-  font:500 20px/1.1 'Caveat',cursive;color:#5b3f7c;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
-.catch.on{display:block}
+.catch{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);display:none;align-items:center;gap:6px;white-space:nowrap;
+  min-height:32px;padding:7px 14px 7px 16px;border:0;border-radius:999px;cursor:pointer;background:#5b3f7c;color:#fff;
+  font:600 13.5px/1 'Golos Text',sans-serif;box-shadow:0 3px 8px -3px rgba(60,30,80,.5)}
+.catch.on{display:flex}.catch:active{transform:translateX(-50%) translateY(1px)}.catch svg{flex:none}
 .page.cover{padding:30px 20px 20px;color:#fff3d6}
 .cov{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .cov .ck{font:600 calc(var(--W)*.04)/1 'Oswald',sans-serif;letter-spacing:3px;text-transform:uppercase;opacity:.7}
@@ -344,8 +345,8 @@ body.th-neon .stub>div:first-child{background:rgba(255,155,210,.55)!important}
 body.th-neon .btn{background:rgba(26,8,48,.78);color:#ffe6f4;box-shadow:0 0 0 1.5px rgba(255,62,165,.65),0 0 14px rgba(255,62,165,.35)}
 body.th-neon .btn.favs svg{color:#ff3ea5}
 body.th-neon .hint{font:400 18px/1.15 'Lobster',cursive;color:#ffd2ea;top:calc(100% + 16px)}
-body.th-neon .catch{top:calc(100% + 16px)}
-body.th-neon .catch{font:400 18px/1.15 'Lobster',cursive;color:#2de2ff}
+body.th-neon .catch{top:calc(100% + 12px)}
+body.th-neon .catch{background:#2de2ff;color:#12052a;box-shadow:0 0 14px rgba(45,226,255,.45)}
 body.th-neon .lang button.on{color:#ff3ea5}
 body.th-neon .lang,body.th-neon .home{background:rgba(18,5,36,.8);border-radius:99px;padding-left:4px;padding-right:4px;box-shadow:0 0 0 1px rgba(255,62,165,.35)}
 body.th-neon .lang{padding-left:6px;padding-right:6px}
@@ -415,7 +416,7 @@ body.th-glass .btn{background:rgba(255,255,255,.45);backdrop-filter:blur(14px);-
   box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(255,255,255,.65),0 6px 16px -8px rgba(50,50,120,.45)}
 body.th-glass .btn.favs svg{color:#ff4f8b}
 body.th-glass .hint{font:500 14px/1.25 'Golos Text',sans-serif;color:#6b6a86}
-body.th-glass .catch{font:700 14px/1.25 'Golos Text',sans-serif;color:#5b3fd0}
+body.th-glass .catch{background:#5b3fd0;color:#fff}
 body.th-glass .lang button.on,body.th-glass .home{color:#2a2550}
 body.th-glass .done h2{font:700 28px/1.1 'Golos Text',sans-serif;color:#2a2550}
 body.th-glass .done p{font:500 15px/1.3 'Golos Text',sans-serif}
@@ -437,11 +438,12 @@ body.th-glass .cov .cy{font:700 calc(var(--W)*.25)/1 'Golos Text',sans-serif;let
 body.th-glass .cov .cs{font:500 calc(var(--W)*.052)/1.3 'Golos Text',sans-serif}
 body.th-glass .cov .cst{font:700 calc(var(--W)*.034)/1 'Golos Text',sans-serif;border-color:rgba(91,63,208,.3);color:#5b3fd0;background:rgba(255,255,255,.4)}
 /* ---- fit to the screen: the calendar never runs under the top buttons or off the bottom (small iPhones, Android, short windows) ---- */
-:root{--padT:calc(max(10px,env(safe-area-inset-top)) + 44px);--padB:max(42px,env(safe-area-inset-bottom));--R:246px}
+/* --padB keeps room under the buttons for the hint and the «Сразу к сегодняшнему листку» button (32px, 10px below): 56px, Neon 58px (10.12) */
+:root{--padT:calc(max(10px,env(safe-area-inset-top)) + 44px);--padB:max(56px,env(safe-area-inset-bottom));--R:246px}
 body{padding-top:var(--padT);padding-bottom:var(--padB);--fitH:calc(100vh - var(--padT) - var(--padB) - var(--R));--W:min(74vw,330px,max(150px,calc(var(--fitH)/1.5)));--H:calc(var(--W)*1.5)}
 @supports (height:100dvh){body{--fitH:calc(100dvh - var(--padT) - var(--padB) - var(--R))}}
 @media (max-height:640px){body{gap:14px;--R:234px}}
-body.th-neon{--padB:max(48px,env(safe-area-inset-bottom))}
+body.th-neon{--padB:max(58px,env(safe-area-inset-bottom))}
 /* rivets slide outwards and the title shrinks a little when the calendar is narrow, so the title always sits between them */
 body{--ro:max(8px,min(14%,calc(14% - (275px - var(--W))*.45)))}
 .rivet.l{left:calc(var(--ro) + var(--T)*.3)}.rivet.r{right:var(--ro)}
@@ -496,7 +498,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go)
 <div class="bar">
   <button class="btn icon" id="back" aria-label="Вернуть листок" title="Вернуть листок">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-  <button class="btn icon favs" id="favs" aria-label="Избранное" title="Избранное"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.8 8.2 3 4.5 6.6 4.5c2.2 0 3.6 1.2 4.4 2.5.8-1.3 2.2-2.5 4.4-2.5 3.6 0 5.8 3.7 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg><b id="favn"></b></button>
+  <button class="btn icon favs" id="favs" aria-label="Избранное" title="Избранное"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.8 8.2 3 4.5 6.6 4.5c2.2 0 3.6 1.2 4.4 2.5.8-1.3 2.2-2.5 4.4-2.5 3.6 0 5.8 3.7 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg></button>
   <button class="btn icon" id="snd" aria-label="Звук" title="Звук"></button>
   <button class="btn icon" id="thm" aria-label="Стиль" title="Стиль"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.4-9-7.4z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg></button>
   <span class="brk" aria-hidden="true"></span>
@@ -608,7 +610,7 @@ const T={
   favAria:'В избранное',tgAria:'Отправить листок в Телеграм',igL:'Инстаграм',moreL:'Ещё',linkL:'Ссылка',linkOk:'Скопировано',igSaved:'Картинка сохранена',igFail:'Не получилось',tgL:'Телеграм',tgS:'Поделиться в Телеграме',tgCal:'«Слово дня» — отрывной календарь на 2027 год: каждый день новый листок с вдохновляющей фразой и милой иллюстрацией.',tgTail:'«Слово дня» — отрывной календарь на 2027 год',cpAria:'Скопировать фразу',cpOk:'Фраза скопирована',cpFail:'Не получилось скопировать',undo:'Вернуть листок',sound:'Звук',
   hint:'потяни листок вниз, чтобы оторвать',hintCover:'потяни обложку вниз, чтобы начать год',
   hintWait:'календарь откроется 1 января',hintTomorrow:'следующий листок будет завтра',
-  catchup:n=>`ещё ${n} ${plural(n,'листок','листка','листков')} до сегодня · перейти сразу`,hintLast:'это последний листок года',
+  catchup:'Сразу к сегодняшнему листку',hintLast:'это последний листок года',
   ck:'отрывной календарь',cs:'365 листков, по одному на каждый день',cWait:'откроется 1 января',cGo:'потяни вниз, чтобы начать',
   doneH:'Вот и весь 2027',doneP:'Все листки оторваны. До встречи в новом году!',
   sub:'листки, которые хочется перечитать',empty:h=>`Нажми ${h} на листке,<br>и он сохранится здесь`,unfav:'Убрать из избранного',refav:'Вернуть в избранное',noSave:'Этот браузер не даёт сохранять: избранное и оторванные листки пропадут после перезагрузки'},
@@ -618,7 +620,7 @@ const T={
   favAria:'Add to favorites',tgAria:'Send this page on Telegram',igL:'Instagram',moreL:'More',linkL:'Link',linkOk:'Copied',igSaved:'Picture saved',igFail:'Didn’t work',tgL:'Telegram',tgS:'Share on Telegram',tgCal:'Word of the Day: a tear-off calendar for 2027. A new page every day, with an inspiring phrase and a cute illustration.',tgTail:'Word of the Day, a tear-off calendar for 2027',cpAria:'Copy the phrase',cpOk:'Phrase copied',cpFail:'Couldn’t copy',undo:'Put the sheet back',sound:'Sound',
   hint:'pull the sheet down to tear it off',hintCover:'pull the cover down to start the year',
   hintWait:'the calendar opens on January 1',hintTomorrow:'the next sheet comes tomorrow',
-  catchup:n=>`${n} more ${n===1?'sheet':'sheets'} until today · skip ahead`,hintLast:'this is the last sheet of the year',
+  catchup:'Skip to today’s sheet',hintLast:'this is the last sheet of the year',
   ck:'tear-off calendar',cs:'365 sheets, one for every day',cWait:'opens on January 1',cGo:'pull down to begin',
   doneH:'That was 2027',doneP:'Every sheet is torn off. See you next year!',
   sub:'sheets you want to read again',empty:h=>`Tap ${h} on a sheet<br>to keep it here`,unfav:'Remove from favorites',refav:'Add back to favorites',noSave:'This browser won’t let the page save: favorites and torn-off sheets will be lost after a reload'}};
@@ -656,6 +658,10 @@ const maxIdx=()=>TODAY<0?-1:Math.min(TODAY,PAGES.length);
 const SEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 10.6 13.4"/><path d="M21.5 2.5 14.6 21.3l-4-7.9-7.9-3.9z"/></svg>';
 const SITE=()=>'https://okoshki.space/slovo-dnya/'+(LANG==='en'?'?lang=en':'');
 const tgURL=text=>'https://t.me/share/url?url='+encodeURIComponent(SITE())+'&text='+encodeURIComponent(text);
+// the whole message goes in url, so Telegram shows it as written: the phrase on top, an empty line, then the link (Dasha, 10.12, 20:06)
+const shareMsg=()=>(page&&page.querySelector('.phrase')?phraseOf(page):t('tgCal'))+'\n\n'+SITE();
+const tgMsgURL=()=>'https://t.me/share/url?url='+encodeURIComponent(shareMsg());
+function updShare(){const a=$('shTg');if(a)a.href=tgMsgURL()}
 const COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><rect x="8.6" y="8.6" width="11.4" height="11.4" rx="2.4"/><path d="M15.4 8.6V6.4A2.4 2.4 0 0 0 13 4H6.4A2.4 2.4 0 0 0 4 6.4V13a2.4 2.4 0 0 0 2.4 2.4h2.2"/></svg>';
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.6 4.6L19 7.6"/></svg>';
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5s-7.2-4.4-9.2-8.8C1.3 8.2 3.4 4.6 6.9 4.6c2.1 0 3.4 1.1 4.2 2.4h1.8c.8-1.3 2.1-2.4 4.2-2.4 3.5 0 5.6 3.6 4.1 7.1-2 4.4-9.2 8.8-9.2 8.8z"/></svg>';
@@ -774,7 +780,7 @@ function renderBlock(){
 }
 function updHint(){
   const n=maxIdx()-idx;const c=$('catch');
-  if(n>=3&&idx<PAGES.length){c.textContent=t('catchup')(n);c.classList.add('on');hint.style.opacity=0;return}
+  if(n>=3&&idx<PAGES.length){c.innerHTML='<span>'+t('catchup')+'</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/></svg>';c.classList.add('on');hint.style.opacity=0;return}
   c.classList.remove('on');
   if(idx<0&&TODAY<0){hint.textContent='';hint.style.opacity=0;return}  // before the start the cover already says when it opens (Dasha, 10.12)
   if(idx<0){hint.textContent='';hint.style.opacity=0;return} // the cover says it itself (Dasha, 10.12, 19:49)
@@ -789,7 +795,7 @@ function render(){
   stack.querySelectorAll('.page').forEach(el=>{if(!el.classList.contains('fly'))el.remove()});page=null;
   $('done').classList.toggle('on',idx>=PAGES.length);
   if(idx<PAGES.length){page=makePage(cur());stack.appendChild(page);fitKey(page)}
-  renderBlock();renderStubs();updHint();if(typeof prepSoon==='function')prepSoon();
+  renderBlock();renderStubs();updHint();updShare();if(typeof prepSoon==='function')prepSoon();
   $('back').disabled=idx<=0;store.set(APP+'-idx',idx);
 }
 /* ===== styles: paper, neon sunset, liquid glass ===== */
@@ -931,15 +937,15 @@ function drawSnd(){$('snd').innerHTML=muted
   :'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>'}
 $('snd').onclick=()=>{muted=!muted;store.set('slovo-muted',muted);drawSnd()};drawSnd();
 
-function updFavCount(){$('favn').textContent=fav.size?fav.size:''}
+
 /* Two tabs share one list: the tap is applied to the list as stored now, not to this tab's copy, so one tab never wipes
    the other's hearts; a change made in another tab shows up here too (bug report 2, no. 6). */
 function toggleFav(i,btn){
-  const on=!fav.has(i);fav=new Set(store.get(APP+'-fav',[...fav]));on?fav.add(i):fav.delete(i);store.set(APP+'-fav',[...fav]);updFavCount();favSoundStyled(fav.has(i));
+  const on=!fav.has(i);fav=new Set(store.get(APP+'-fav',[...fav]));on?fav.add(i):fav.delete(i);store.set(APP+'-fav',[...fav]);favSoundStyled(fav.has(i));
   if(btn){btn.classList.toggle('on',fav.has(i));btn.setAttribute('aria-pressed',fav.has(i));btn.classList.remove('pop');void btn.offsetWidth;btn.classList.add('pop')}
   try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
 }
-addEventListener('storage',e=>{if(e.key!==APP+'-fav')return;try{fav=new Set(JSON.parse(e.newValue||'[]'))}catch(x){return}updFavCount();
+addEventListener('storage',e=>{if(e.key!==APP+'-fav')return;try{fav=new Set(JSON.parse(e.newValue||'[]'))}catch(x){return}
   const fb=page&&page.querySelector('.fav'),c=cur();if(fb&&c&&!c.cover){const on=fav.has(c.i);fb.classList.toggle('on',on);fb.setAttribute('aria-pressed',on)}
   if($('sheet').classList.contains('on'))openFavs()});
 function openFavs(){
@@ -961,9 +967,9 @@ $('favs').onclick=openFavs;
 const flash=(b,msg)=>{const sp=b.querySelector('span'),k=sp.dataset.t;sp.textContent=msg;clearTimeout(b._t);b._t=setTimeout(()=>{sp.textContent=t(k)},1800)};
 if(!navigator.share)$('shMore').querySelector('span').dataset.t='linkL';
 $('shMore').onclick=async e=>{e.stopPropagation();
-  if(navigator.share){try{await navigator.share({title:t('tgTail'),text:t('tgCal'),url:SITE()})}catch(err){}return}
+  if(navigator.share){try{await navigator.share({text:shareMsg()})}catch(err){}return}
   flash($('shMore'),(await copyText(SITE()))?t('linkOk'):t('cpFail'))};
-$('shTg').addEventListener('pointerdown',e=>e.stopPropagation());
+$('shTg').addEventListener('pointerdown',e=>{e.stopPropagation();updShare()});$('shTg').addEventListener('click',updShare);
 /* Instagram has no share link: the button makes a story picture (1080×1920) of the page on top and hands it to the phone's share sheet,
    where Instagram is; where files can't be shared (a computer) the picture is saved. It is drawn ahead, so the share sheet opens at once */
 let story=null;
@@ -988,15 +994,21 @@ async function storyPNG(){const el=page;if(!el)return null;await document.fonts.
       const a=mt.fontBoundingBoxAscent||mt.actualBoundingBoxAscent,d=mt.fontBoundingBoxDescent||mt.actualBoundingBoxDescent,top=cy+(r.top-R.top)*k,h=r.height*k,sx=Math.min(1.25,Math.max(.8,r.width*k/mt.width));
       g.save();g.translate(cx+(r.left-R.left)*k,top+(h-(a+d))/2+a);g.scale(sx,1);g.fillText(tx,0,0);g.restore()}}
   for(const sp of el.querySelectorAll('.date .sep')){const r=sp.getBoundingClientRect();if(!r.width)continue;g.beginPath();g.arc(cx+(r.left-R.left+r.width/2)*k,cy+(r.top-R.top+r.height/2)*k,r.width*k/2,0,7);g.fillStyle=getComputedStyle(sp).backgroundColor;g.fill()}
-  g.font="500 34px 'Golos Text',sans-serif";g.textAlign='center';g.fillStyle=getComputedStyle(hint).color||'#8a7d6e';g.fillText('okoshki.space/slovo-dnya',W/2,Math.min(H-90,cy+ch+110));
   return new Promise(res=>cv.toBlob(res,'image/png'))}
-function prepStory(){const key=[idx,THEME,LANG].join('|');if(story&&story.key===key)return story.p;story={key,p:storyPNG().catch(()=>null)};return story.p}
+function prepStory(){const key=[idx,THEME,LANG].join('|');if(story&&story.key===key)return story.p;const st={key,p:storyPNG().catch(()=>null)};st.p.then(b=>{st.blob=b});story=st;return st.p}
+const DESK=!matchMedia('(any-pointer:coarse)').matches;
+function saveBlob(blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='slovo-dnya.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 const prepSoon=()=>{clearTimeout(prepSoon.t);prepSoon.t=setTimeout(prepStory,900)};
 $('shIg').addEventListener('pointerdown',e=>{e.stopPropagation();prepStory()});
-$('shIg').onclick=async e=>{e.stopPropagation();const b=$('shIg');b.disabled=true;
+$('shIg').onclick=async e=>{e.stopPropagation();const b=$('shIg');
+  if(DESK){prepStory();const st=story;if(st.blob){saveBlob(st.blob);flash(b,t('igSaved'))}
+    window.open('https://www.instagram.com/','_blank','noopener');
+    if(!st.blob){b.disabled=true;try{const blob=await st.p;if(!blob)throw 0;saveBlob(blob);flash(b,t('igSaved'))}catch(err){flash(b,t('igFail'))}finally{b.disabled=false}}
+    return}
+  b.disabled=true;
   try{const blob=await prepStory();if(!blob)throw 0;const f=new File([blob],'slovo-dnya.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(err){}}
-    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='slovo-dnya.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);flash(b,t('igSaved'))}}
+    else{saveBlob(blob);flash(b,t('igSaved'))}}
   catch(err){flash(b,t('igFail'))}finally{b.disabled=false}};
 /* While «Избранное», a sheet opened from it or the style picker is open, the rest of the page is inert: Tab stays inside it and
    nothing behind the dimmed backdrop can be pressed. When the last one closes, the focus goes back to the button that opened it
@@ -1020,7 +1032,6 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)
   if(b){e.preventDefault();b.click()}});
 $('unfav').onclick=()=>{toggleFav(viewing);$('unfav').textContent=fav.has(viewing)?t('unfav'):t('refav');
   const fb=page&&idx===viewing&&page.querySelector('.fav');if(fb)fb.classList.toggle('on',fav.has(viewing))};
-updFavCount();
 
 function tear(dx=0){
   if(!page||page._torn||idx>=PAGES.length)return;
@@ -1078,7 +1089,7 @@ setInterval(newDay,60000);document.addEventListener('visibilitychange',()=>{if(!
 function applyLang(){
   document.documentElement.lang=LANG;document.title=t('title');document.body.classList.toggle('lang-en',LANG==='en');
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
-  $('thm').setAttribute('aria-label',t('style'));$('thm').title=t('style');$('favs').setAttribute('aria-label',t('favs'));$('favs').title=t('favs');$('shTg').href=tgURL(t('tgCal'));$('back').setAttribute('aria-label',t('undo'));$('back').title=t('undo');$('snd').setAttribute('aria-label',t('sound'));$('snd').title=t('sound');
+  $('thm').setAttribute('aria-label',t('style'));$('thm').title=t('style');$('favs').setAttribute('aria-label',t('favs'));$('favs').title=t('favs');updShare();$('back').setAttribute('aria-label',t('undo'));$('back').title=t('undo');$('snd').setAttribute('aria-label',t('sound'));$('snd').title=t('sound');
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
   if(TEST)$('home').style.display='none';else $('home').href='../?lang='+LANG;
   setAppIcon();
@@ -1088,7 +1099,7 @@ $('lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   if($('sheet').classList.contains('on'))openFavs()});
 $('thm').onclick=()=>{$('tsheet').classList.add('on')};
 $('tsheet').addEventListener('click',e=>{const o=e.target.closest('.topt');
-  if(o&&o.dataset.th!==THEME){THEME=o.dataset.th;store.set('slovo-theme',THEME);applyTheme();render();updFavCount();return}
+  if(o&&o.dataset.th!==THEME){THEME=o.dataset.th;store.set('slovo-theme',THEME);applyTheme();render();return}
   if(e.target.closest('[data-tclose]'))$('tsheet').classList.remove('on')});
 applyTheme();
 applyLang();
@@ -1103,7 +1114,7 @@ if(TEST){const st=document.createElement('style');st.textContent=`body,body.th-n
     $('tbn').textContent=LANG==='en'?'Next day →':'Следующий день →';$('tbr').textContent=LANG==='en'?'Start over':'Сначала'};
   $('tbn').onclick=()=>{SHIFT++;store.set(APP+'-shift',SHIFT);TODAY=dayIndex();render();upd()};
   $('tbr').onclick=()=>{SHIFT=0;store.set(APP+'-shift',0);TODAY=dayIndex();idx=TODAY<=0?-1:Math.min(TODAY,PAGES.length);fav.clear();store.set(APP+'-fav',[]);
-    hinted=false;store.set(APP+'-hinted',false);updFavCount();render();upd()};
+    hinted=false;store.set(APP+'-hinted',false);render();upd()};
   $('lang').addEventListener('click',()=>setTimeout(upd));upd()}
 if(!TEST&&'serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
