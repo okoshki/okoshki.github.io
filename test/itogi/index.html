@@ -122,7 +122,7 @@ aside{position:sticky;top:20px;display:grid;gap:14px}
 .btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
 .btn:hover{filter:brightness(1.06)}.btn:disabled{opacity:.5;cursor:default}
 .btn:focus-visible,.nav:focus-visible,.done:focus-visible,.x:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-label.btn{cursor:pointer}
+label.btn{cursor:pointer}a.btn{text-decoration:none}
 label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 .card textarea{width:100%;margin-top:12px;min-height:140px;font:16px/1.55 "Golos Text",sans-serif;color:var(--ink);background:#1b0e24;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
@@ -262,6 +262,11 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <label class="btn alt"><span data-i="bImp">Загрузить копию</span><input class="vh" type="file" id="fImp" accept=".json,application/json"></label>
 <div class="msg" id="kMsg" role="status"></div>
 </div>
+<div class="card">
+<h3 data-i="tgH">Поделиться</h3>
+<p data-i="tgP">Ссылка на календарь для друзей в Телеграме. Твои ответы при этом никуда не отправляются.</p>
+<a class="btn alt" id="bTg" href="https://t.me/share/url?url=https%3A%2F%2Fokoshki.space%2Fitogi%2F&text=%C2%AB%D0%98%D1%82%D0%BE%D0%B3%D0%B8%20%D0%B3%D0%BE%D0%B4%D0%B0%C2%BB%20%E2%80%94%2031%20%D0%BE%D0%BA%D0%BD%D0%BE%20%D0%B4%D0%BE%20%D0%9D%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%20%D0%B3%D0%BE%D0%B4%D0%B0%3A%20%D0%BF%D0%BE%20%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81%D1%83%20%D0%B2%20%D0%B4%D0%B5%D0%BD%D1%8C%2C%20%D1%87%D1%82%D0%BE%D0%B1%D1%8B%20%D1%81%D0%BF%D0%BE%D0%BA%D0%BE%D0%B9%D0%BD%D0%BE%20%D0%BE%D0%B3%D0%BB%D1%8F%D0%BD%D1%83%D1%82%D1%8C%D1%81%D1%8F%20%D0%BD%D0%B0%20%D0%BF%D1%80%D0%BE%D0%B6%D0%B8%D1%82%D1%8B%D0%B9%20%D0%B3%D0%BE%D0%B4." target="_blank" rel="noopener" data-i="bTg">Поделиться в Телеграме</a>
+</div>
 </aside>
 </section>
 </div>
@@ -371,6 +376,7 @@ const STATIC_EN={home:'All calendars',lead:'One window a day until December 31. 
  pOpen:'Windows opened: <b id="cOpen">0</b> of 31',pDone:'With answers: <b id="cDone">0</b>',lgT:'Today’s window',lgA:'Ready to open',lgL:'Still locked',lgN:'Answers are stored only on this device and never sent anywhere.',
  bookH:'Book of the Year',bookP:'All your answers come together, in order, in a book. You can open it any time, and by the end of December it becomes a text about the year that you can copy or download.',
  takeH:'Take it with you',takeP:'All your answers as a printable book or as one text, with a heading for each day.',bPdf:'Download as a book (PDF)',bCopy:'Copy the text',bDl:'Download a .md file',
+ tgH:'Share',tgP:'A link to the calendar for friends on Telegram. Your answers stay where they are.',bTg:'Share on Telegram',
  bakH:'Backup of your answers',bakP:'Your answers live only in this browser. Save a backup to move them to another device or to keep them if the browser is cleared.',bBak:'Save a backup',bImp:'Load a backup',
  letP:'An AI assistant can read all your answers and write you a letter about what this year was like. It takes a minute:',
  st1:'Tap the button below. It copies a request to write the letter, together with all your answers.',
@@ -381,6 +387,8 @@ const STATIC_RU={};document.querySelectorAll('[data-i]').forEach(el=>{STATIC_RU[
 function applyLang(){
  document.documentElement.lang=LANG;
  document.querySelectorAll('[data-i]').forEach(el=>{const k=el.dataset.i,v=EN()?STATIC_EN[k]:STATIC_RU[k];if(v!=null&&el.innerHTML!==v)el.innerHTML=v});
+ // Telegram share (stage 1, Dasha 10.12): a plain t.me/share link with the calendar's address and one line about it, nothing from this device
+ document.getElementById('bTg').href='https://t.me/share/url?url='+encodeURIComponent('https://okoshki.space/itogi/'+(EN()?'?lang=en':''))+'&text='+encodeURIComponent(EN()?'Year in Review: 31 windows until New Year\u2019s, one question a day to look back on your year at your own pace.':'«Итоги года» — 31 окно до Нового года: по вопросу в день, чтобы спокойно оглянуться на прожитый год.');
  $('h1').textContent=tx('title')+' '+Y;document.title=tx('title')+' '+Y;
  $('lang').setAttribute('aria-label',tx('langL'));$('who').setAttribute('aria-label',tx('whoL'));$('who').hidden=EN();
  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
