@@ -63,14 +63,14 @@ html[lang=en] .pic.slovo{background-image:url(slovo-card-en.jpg?v=1)}
 .pic .doors i{border:1.5px dashed rgba(255,246,250,.45);border-radius:4px}
 .pic .doors i.on{border:0;background:var(--pic,none) var(--px,0) var(--py,0)/var(--pw,100%) var(--ph,100%) no-repeat,radial-gradient(120% 95% at 50% 30%,#fff5dc 0%,#ffdca6 48%,#ea9580 100%);box-shadow:inset 2px 3px 8px rgba(70,18,60,.35)}
 .body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
-/* the status chip and the window count always sit on two lines, so the titles of all cards line up (Dasha, 10.12, 20:36) */
-.meta{display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:14px;color:var(--mut)}
+/* the status chip and the count on one line in every card (Dasha, 10.12, 21:05); the count is short («365 окон»), the chip says when */
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;color:var(--mut);white-space:nowrap}
 .chip{font-size:13px;font-weight:600;color:#1a0f22;background:var(--acc);border-radius:99px;padding:2px 10px}
 .cal h2{font-size:clamp(30px,3.6vw,38px)}
 .cal p{margin:0;color:var(--mut)}
-.mine{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--ink);text-wrap:balance}
+.mine{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mut);text-wrap:balance}
 .mine:empty{display:none}.mine.hint{color:var(--mut);font-style:italic}.mine:empty+.go{margin-top:auto}
-.mine .mh{display:block}.mine .ml{list-style:none;margin:4px 0 0;padding:0}.mine .ml li{position:relative;padding-left:1.1em}.mine .ml li::before{content:'•';position:absolute;left:.2em;color:var(--acc)}
+.mine .mh{display:block;font-family:"Yeseva One",Georgia,serif;font-size:17px;line-height:1.2;color:var(--ink)}.mine .ml{list-style:none;margin:4px 0 0;padding:0}.mine .ml li{position:relative;padding-left:1.1em;font-size:14px;color:var(--mut)}.mine .ml li::before{content:'•';position:absolute;left:.2em;color:var(--acc)}
 .go{font-weight:600;color:var(--acc)}
 /* Cards side by side share their rows: picture, status and count, title, description, progress, link line up across
    the cards, sized by the fullest one; a shorter description leaves its space above the divider (test bug list, main page 1) */
@@ -105,6 +105,8 @@ footer b{color:var(--ink);font-weight:600}
 .about p{margin:0 0 12px;color:var(--mut)}
 .about a{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);text-decoration:none;padding:7px 14px;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(255,240,250,.3)}
 .about a:hover,.about a:focus-visible{background:rgba(255,240,250,.08)}
+.project{grid-column:1/-1;padding:20px 22px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.project h3{font-size:22px;color:var(--ink);margin:2px 0 8px}.project p{margin:0 0 10px;color:var(--mut);max-width:62em}.project p:last-child{margin-bottom:0}
 .contacts{grid-column:1/-1;padding:20px 22px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 .contacts h3{font-size:22px;color:var(--ink);margin:2px 0 14px}
 .ct-links{display:flex;flex-wrap:wrap;gap:10px}
@@ -143,7 +145,7 @@ footer b{color:var(--ink);font-weight:600}
 <a class="cal" id="cItogi" href="itogi/" style="--acc:#ff6a4c">
 <div class="pic" id="pItogi"></div>
 <div class="body">
-<div class="meta"><span class="chip" id="sItogi">Каждый декабрь</span><span data-t="itM">31 окно, с 1 по 31 декабря</span></div>
+<div class="meta"><span class="chip" id="sItogi">Каждый декабрь</span><span data-t="itM">31 окно</span></div>
 <h2 data-t="itH">Итоги года</h2>
 <p data-t="itP">Спокойно оглянуться на прожитый год: по вопросу в день до самого Нового года. А 31 декабря будет сюрприз.</p>
 <div class="mine" id="mItogi"></div>
@@ -153,7 +155,7 @@ footer b{color:var(--ink);font-weight:600}
 <a class="cal" id="aGod" href="god-s-soboy/" style="--acc:#8fb0ff">
 <div class="pic" id="pGod"></div>
 <div class="body">
-<div class="meta"><span class="chip" id="sGod">Старт 1 января 2027</span><span data-t="gM">365 окон, весь год</span></div>
+<div class="meta"><span class="chip" id="sGod">Старт 1 января 2027</span><span data-t="gM">365 окон</span></div>
 <h2 data-t="gH">Год с собой</h2>
 <p data-t="gP">Вопросы к себе на целый год. Окна по будням короткие, на пару минут, а воскресные побольше. У каждого месяца своя тема.</p>
 <div class="mine" id="mGod"></div>
@@ -163,7 +165,7 @@ footer b{color:var(--ink);font-weight:600}
 <a class="cal" id="aSlovo" href="slovo-dnya/" style="--acc:#f0b27a">
 <div class="pic slovo" role="img" aria-label="Отрывной календарь «Слово дня» 2027 висит у окна" data-ta="sAlt"></div>
 <div class="body">
-<div class="meta"><span class="chip" id="sSlovo">Старт 1 января 2027</span><span data-t="sM">365 листков, весь год</span></div>
+<div class="meta"><span class="chip" id="sSlovo">Старт 1 января 2027</span><span data-t="sM">365 листков</span></div>
 <h2 data-t="sH">Слово дня</h2>
 <p data-t="sP">Отрывной календарь: каждый день новый листок с короткой фразой и маленькой картинкой. Оторвать, прочитать, а самые тёплые сохранить в избранное.</p>
 <div class="mine" id="mSlovo"></div>
@@ -183,6 +185,12 @@ footer b{color:var(--ink);font-weight:600}
 </section>
 
 <footer>
+<section class="project" aria-labelledby="projH">
+<h3 id="projH" data-t="prH">О проекте</h3>
+<p data-t="prP1">Okoshki — бесплатные веб-календари для разговоров с собой. Каждый день открывается одно окошко, а за ним вопрос или маленькое дело: несколько минут, чтобы заметить, как ты, что для тебя важно и чего хочется дальше.</p>
+<p data-t="prP2">Календари помогают посмотреть на себя со стороны, завести новую привычку и наладить отношения с собой и с миром вокруг. У каждого своя тема, от рефлексии до повседневной жизни, и новые появляются регулярно.</p>
+<p data-t="prP3">Без регистрации, рекламы и сбора личных данных. Сайт не хранит твои ответы: они остаются на твоём устройстве. Календари устанавливаются на телефон как приложение и работают без интернета.</p>
+</section>
 <div>
 <p data-t="priv"><b>Личные данные.</b> Сайт не собирает и не хранит личные данные: здесь нет регистрации, аккаунтов и рекламы, а посещения считаются только анонимно. Ответы хранятся только в браузере на твоём устройстве. Если нужно сохранить копию ответов, то кнопка для этого есть внутри каждого календаря.</p>
 </div>
@@ -290,10 +298,10 @@ const nb=(s,end=true)=>{for(let i=0;i<2;i++)s=s.replace(/(^|[\s\u00a0(«])([а-�
 /* Language: shared with the calendars through the same storage key. */
 const EN={h1:'Calendars for\u00a0reflection',
  lead:'Okoshki (Russian for “little windows”) is advent-style calendars for conversations with yourself. Each day one window opens, with a question and space for your answer. Your answers stay only on your device.',
- cals:'Calendars',itM:'31 windows, December 1 to 31',itH:'Year in Review',
+ cals:'Calendars',itM:'31 windows',itH:'Year in Review',
  itP:'A calm look back at the year: one question a day until New Year, with a surprise on December 31.',
- open:'Open calendar →',gM:'365 windows, all year',gH:'A Year With Yourself',
- sM:'365 sheets, all year',sH:'Word of the Day',sP:'A tear-off calendar: every day a new sheet with a short phrase and a little picture. Tear it off, read it, and save the warmest ones to your favorites.',sAlt:'The Word of the Day tear-off calendar for 2027 hanging by a window',
+ open:'Open calendar →',gM:'365 windows',gH:'A Year With Yourself',
+ sM:'365 sheets',sH:'Word of the Day',sP:'A tear-off calendar: every day a new sheet with a short phrase and a little picture. Tear it off, read it, and save the warmest ones to your favorites.',sAlt:'The Word of the Day tear-off calendar for 2027 hanging by a window',
  gP:'Questions to yourself for a whole year. Short windows on weekdays that take a couple of minutes, bigger ones on Sundays, and each month has its own theme.',
  soonH:'Coming soon',soonP:'January is a time for new beginnings: one habit and something new. And February is a month of transition, the right time to look at familiar things from a new angle. Plus a bonus for the whole year: Offline Saturdays start on January 2.',n25:'25 windows',mJan:'In January',mFeb:'In February',mSat:'From January 2',n52:'52 windows',stH:'Offline Saturdays',stP:'Every Saturday of 2027, switch off the internet on your phone and computer, and in the evening answer a few questions about how the day went. Anything you want to look up online goes on a list for Sunday.',
  crH:'Creativity',crP:'Creativity in the broad sense: doing familiar things in new ways and stepping outside your usual patterns. Backed by research, and all of it can be done on your own.',
@@ -301,6 +309,9 @@ const EN={h1:'Calendars for\u00a0reflection',
  hbH:'One Habit',hbP:'Build one new habit. Every morning a short message and a task that helps you do it today. Built on the ideas in James Clear’s <i>Atomic Habits</i>. Retold in our words, with tasks of our own and a few surprises along the way.',
  priv:'<b>Personal data.</b> The site doesn’t collect or store personal data: no sign-up, no accounts, no ads, and visits are counted only anonymously. Your answers are kept only in the browser on your device. If you want to save a copy of your answers, every calendar has a button for that.',
  inst:'<p><b>Install on your phone.</b> The calendars can be installed as an app, and then they work offline. Open a calendar, then:</p><ul><li><b>iPhone, Safari:</b> “Share” → “Add to Home Screen”</li><li><b>Android, Chrome:</b> menu ⋮ → “Add to home screen” → “Install” or “Create shortcut” → “Add”</li></ul>',
+ prH:'About the project',prP1:'Okoshki (Russian for “little windows”) is a collection of free web calendars for conversations with yourself. Each day one window opens with a question or a small task: a few minutes to notice how you are, what matters and what you want next.',
+ prP2:'The calendars help with self-reflection, building new habits and a better relationship with yourself and the world around you. Every calendar has its own theme, from reflection to everyday life, and new ones arrive regularly.',
+ prP3:'No sign-up, no ads, no personal data collected: your answers stay on your device. The calendars install on a phone like an app and work offline.',
  abH:'About the author',
  abP:'Hi, I’m Dasha. I’ve kept advent calendars and challenges for myself for years. One day I realised that lots of people love them as much as I do, and I wanted to make calendars like these for everyone. That’s how Okoshki began. By day I’m an AI Quality Engineer, and Okoshki is my way of being creative.',
  abL:'Find me on LinkedIn',ctH:'Project contacts',copy:'© 2026 Okoshki',dnH:'Support the project',dnP:'Okoshki is free and ad-free. But you can buy me a coffee ☕',dnB:'Or by transfer:',dnGe:'TBC Bank · Georgia',dnWi:'Wise · Europe',dnC2:'Copy',dnC3:'Copy',dnCr:'USDT · TRON network (TRC-20)',dnR2:'Beneficiary',dnR:'Beneficiary',dnK:'Bank',dnC:'Copy',dnBo:'Boosty',title:'Okoshki · Calendars for reflection'};

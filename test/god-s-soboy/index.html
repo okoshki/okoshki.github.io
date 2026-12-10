@@ -860,8 +860,10 @@ $('bPrompt').addEventListener('click',async()=>{const msg=$('lMsg'),yr=LSEL==='y
 $('lTa').addEventListener('input',e=>{if(!LSEL)return;st.letters[LSEL]=e.target.value;st.lt[LSEL]=Date.now();changed()});
 
 /* Daily reminder as a calendar file */
+/* Б-50: calendar files keep to RFC 5545 — a line longer than 75 bytes is folded (CRLF and a space, never inside a letter), and the file ends with CRLF */
+const icsText=lines=>{const E=new TextEncoder();return lines.map(l=>{const out=[];let cur='',n=0,lim=75;for(const ch of l){const b=E.encode(ch).length;if(n+b>lim){out.push(cur);cur='';n=0;lim=74}cur+=ch;n+=b}out.push(cur);return out.join('\r\n ')}).join('\r\n')+'\r\n'};
 $('bIcs').addEventListener('click',()=>{const t=($('rTime').value||'21:00').split(':'),hh=pad(Math.min(23,+t[0]||0)),mi=pad(Math.min(59,+t[1]||0)),base=PRE?new Date(LAUNCH,0,1):new Date(),ds=`${base.getFullYear()}${pad(base.getMonth()+1)}${pad(base.getDate())}T${hh}${mi}00`,u=location.href.split('#')[0].split('?')[0]+(LANG==='en'?'?lang=en':''),z=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
- const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//God s soboy//RU','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:god-s-soboy-${Date.now()}@okoshki.space`,`DTSTAMP:${z}`,`DTSTART:${ds}`,'DURATION:PT10M','RRULE:FREQ=DAILY',`SUMMARY:${S.icsSum}`,`DESCRIPTION:${S.icsDesc(u)}`,`URL:${u}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${S.title}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n';
+ const ics=icsText(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//God s soboy//RU','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:god-s-soboy-${Date.now()}@okoshki.space`,`DTSTAMP:${z}`,`DTSTART:${ds}`,'DURATION:PT10M','RRULE:FREQ=DAILY',`SUMMARY:${S.icsSum}`,`DESCRIPTION:${S.icsDesc(u)}`,`URL:${u}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${S.title}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR']);
  download('god-s-soboy-napominanie.ics',ics,'text/calendar;charset=utf-8');$('rMsg').textContent=S.icsMsg});
 
 /* Years */

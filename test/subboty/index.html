@@ -171,13 +171,15 @@ textarea{min-height:120px;resize:vertical}
 .rate button{border:1.5px solid #d6ccba;background:#fff;border-radius:12px;min-height:60px;font-family:Yeseva,Georgia,serif;font-size:26px;color:var(--ink)}
 .rate button[aria-pressed=true]{background:var(--flap);border-color:#b99a1b}
 .rate-l{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);margin-top:6px}
-.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}.nav .btn{flex-shrink:0} /* Б-46: a button never squeezes below its label; when two don't fit (320 px), the second goes to the next line */
 .pocket{background:linear-gradient(180deg,#3a335a,#2c2648);color:var(--on);border-radius:18px;padding:20px;border-top:6px solid #4c4475}
 .pocket .tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--flap);color:#3d3100;margin-bottom:8px}
 .pocket .q{color:var(--on)}
 .ans{display:grid;gap:12px;margin-top:12px}
 .ans div{border-top:1px solid #e3d9c7;padding-top:10px}
 .ans b{display:block;font-size:13px;color:var(--red2);font-weight:600}
+/* Б-45: a long word without spaces wraps inside its block (logbook answers, the bonus letter, a baggage tag) instead of widening the page */
+.ans div,.jbonus p,.letter p,.ltag span{overflow-wrap:anywhere}.ltag span{min-width:0}
 /* baggage */
 .add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .tags{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
@@ -807,12 +809,14 @@ function howSheet(k = 0) {
 }
 function msg(t) { const m = document.getElementById('msg'); if (m) m.textContent = t; }
 function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+/* Б-50: calendar files keep to RFC 5545 — a line longer than 75 bytes is folded (CRLF and a space, never inside a letter), and the file ends with CRLF */
+const icsText=lines=>{const E=new TextEncoder();return lines.map(l=>{const out=[];let cur='',n=0,lim=75;for(const ch of l){const b=E.encode(ch).length;if(n+b>lim){out.push(cur);cur='';n=0;lim=74}cur+=ch;n+=b}out.push(cur);return out.join('\r\n ')}).join('\r\n')+'\r\n'};
 function ics() {
   const u = location.href.split('#')[0].split('?')[0], el = document.getElementById('remT');
   const tv = el && /^\d\d:\d\d/.test(el.value) ? el.value.slice(0, 5) : S.remT || '20:00'; S.remT = tv; save();
   const [hh, mm] = tv.split(':');
   const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Okoshki//Subboty//RU','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:subboty-${Date.now()}@okoshki.space`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}`,`DTSTART:20270102T${hh}${mm}00`,'DURATION:PT15M','RRULE:FREQ=WEEKLY;BYDAY=SA;UNTIL=20271226T000000',`SUMMARY:${T.remSum}`,`DESCRIPTION:${u}`,`URL:${u}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${T.title}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'];
-  download('subboty.ics', lines.join('\r\n'), 'text/calendar');
+  download('subboty.ics', icsText(lines), 'text/calendar');
 }
 const app = document.getElementById('app');
 // A half-written logbook answer is kept while typing (saved after a short pause) and when the page is hidden or closed.
@@ -847,8 +851,9 @@ app.addEventListener('click', ev => {
   else if (b.dataset.pull) { const e = ent(i), k = b.dataset.pull; e.pull = e.pull.includes(k) ? e.pull.filter(x => x !== k) : [...e.pull, k]; keepText(); }
   else if (b.dataset.rate) ent(i).rate = +b.dataset.rate;
   else if (b.dataset.act === 'edit') S.step = 0;
-  else if (b.dataset.act === 'next') { keepText(); if (S.step === steps(i).length - 1) { ent(i).done = true; S.step = -1; } else S.step++; }
-  else if (b.dataset.act === 'back') { keepText(); S.step--; }
+  // Б-49: the logbook remembers its question (entry .st), so opened again it goes on where it stopped
+  else if (b.dataset.act === 'next') { keepText(); if (S.step === steps(i).length - 1) { ent(i).done = true; S.step = -1; delete ent(i).st; } else { S.step++; ent(i).st = S.step; } }
+  else if (b.dataset.act === 'back') { keepText(); S.step--; ent(i).st = Math.max(0, S.step); }
   else if (b.dataset.act === 'start') { S.started = true; S.first = i >= 0 ? i : nextIdx(d); }
   else if (b.dataset.act === 'takeoff') ent(i).t1 = minutesOf(d, i);
   else if (b.dataset.act === 'untakeoff') { ent(i).t1 = null; ent(i).t2 = null; }
@@ -869,7 +874,7 @@ app.addEventListener('click', ev => {
   }
   else if (b.dataset.act === 'open') {
     document.getElementById('port').classList.add('up');
-    setTimeout(() => { S.step = 0; save(); render(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1400); return;
+    setTimeout(() => { const e = ent(i); S.step = e.done ? 0 : Math.min(Math.max(0, e.st | 0), steps(i).length - 1); save(); render(); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1400); return;
   }
   else return;
   save(); render(!moves);
