@@ -106,7 +106,16 @@ footer b{color:var(--ink);font-weight:600}
 .about a{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);text-decoration:none;padding:7px 14px;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(255,240,250,.3)}
 .about a:hover,.about a:focus-visible{background:rgba(255,240,250,.08)}
 .project{grid-column:1/-1;padding:20px 22px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
-.project h3{font-size:22px;color:var(--ink);margin:2px 0 8px}.project p{margin:0 0 10px;color:var(--mut);max-width:62em}.project p:last-child{margin-bottom:0}
+.project h3{font-size:22px;color:var(--ink);margin:2px 0 8px}
+/* «Личные данные» and «Установка на телефон» live inside «О проекте» as two tiles (Dasha, 11.12: no repeats, one look) */
+.pfacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.pfact{padding:16px 18px;border-radius:16px;background:rgba(255,240,250,.035);box-shadow:inset 0 0 0 1px var(--line)}
+.pfh{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.pfact .pic{flex:none;width:34px;height:34px;padding:7px;border-radius:50%;color:#ffd9a6;background:rgba(255,220,166,.1);box-shadow:inset 0 0 0 1px rgba(255,220,166,.22)}
+.pfact h4{font-size:16px;color:var(--ink);margin:0;font-weight:600}
+.pfact p{margin:0 0 8px;color:var(--mut);font-size:14.5px}.pfact p:last-child{margin-bottom:0}
+.pfact .inst li{font-size:14.5px}.pfact .inst li:last-child{margin-bottom:0}
+@media(max-width:700px){.pfacts{grid-template-columns:minmax(0,1fr)}.pfact{padding:14px 16px}}.project p{margin:0 0 10px;color:var(--mut);max-width:62em}.project p:last-child{margin-bottom:0}
 .contacts{grid-column:1/-1;padding:20px 22px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 .contacts h3{font-size:22px;color:var(--ink);margin:2px 0 14px}
 .ct-links{display:flex;flex-wrap:wrap;gap:10px}
@@ -189,12 +198,11 @@ footer b{color:var(--ink);font-weight:600}
 <h3 id="projH" data-t="prH">О проекте</h3>
 <p data-t="prP1">Okoshki — бесплатные веб-календари для разговоров с собой. Каждый день открывается одно окошко, а за ним вопрос или маленькое дело: несколько минут, чтобы заметить, как ты, что для тебя важно и чего хочется дальше.</p>
 <p data-t="prP2">Календари помогают посмотреть на себя со стороны, завести новую привычку и наладить отношения с собой и с миром вокруг. У каждого своя тема, от рефлексии до повседневной жизни, и новые появляются регулярно.</p>
-<p data-t="prP3">Без регистрации, рекламы и сбора личных данных. Сайт не хранит твои ответы: они остаются на твоём устройстве. Календари устанавливаются на телефон как приложение и работают без интернета.</p>
-</section>
-<div>
-<p data-t="priv"><b>Личные данные.</b> Сайт не собирает и не хранит личные данные: здесь нет регистрации, аккаунтов и рекламы, а посещения считаются только анонимно. Ответы хранятся только в браузере на твоём устройстве. Если нужно сохранить копию ответов, то кнопка для этого есть внутри каждого календаря.</p>
+<div class="pfacts">
+<div class="pfact"><div class="pfh"><svg class="pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg><h4 data-t="pvH">Личные данные</h4></div><p data-t="pvP">Сайт не собирает и не хранит личные данные: здесь нет регистрации, аккаунтов и рекламы, а посещения считаются только анонимно. Ответы хранятся только в браузере на твоём устройстве. Если нужно сохранить копию ответов, то кнопка для этого есть внутри каждого календаря.</p></div>
+<div class="pfact"><div class="pfh"><svg class="pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M10.5 18.5h3"/><path d="M12 6.5v6m-2.6-2.6L12 12.5l2.6-2.6"/></svg><h4 data-t="inH">Установка на телефон</h4></div><div class="inst" data-t="inst"><p>Календари можно установить как приложение, и тогда они работают без интернета. Открой календарь и:</p><ul><li><b>iPhone, Safari:</b> «Поделиться» → «На экран „Домой“»</li><li><b>Android, Chrome:</b> меню ⋮ → «Добавить на главный экран» → «Установить» или «Создать ярлык» → «Добавить»</li></ul></div></div>
 </div>
-<div class="inst" data-t="inst"><p><b>Установка на телефон.</b> Календари можно установить как приложение, и тогда они работают без интернета. Открой календарь и:</p><ul><li><b>iPhone, Safari:</b> «Поделиться» → «На экран „Домой“»</li><li><b>Android, Chrome:</b> меню ⋮ → «Добавить на главный экран» → «Установить» или «Создать ярлык» → «Добавить»</li></ul></div>
+</section>
 <section class="about" aria-labelledby="aboutH">
 <img class="ava" src="about.jpg?v=1" alt="" width="64" height="64" loading="lazy" decoding="async">
 <div>
@@ -307,11 +315,11 @@ const EN={h1:'Calendars for\u00a0reflection',
  crH:'Creativity',crP:'Creativity in the broad sense: doing familiar things in new ways and stepping outside your usual patterns. Backed by research, and all of it can be done on your own.',
  nwH:'Something New',nwP:'A small new experience every day, with no spending and no extra socialising: good for introverts and for anyone who feels anxious around people.',
  hbH:'One Habit',hbP:'Build one new habit. Every morning a short message and a task that helps you do it today. Built on the ideas in James Clear’s <i>Atomic Habits</i>. Retold in our words, with tasks of our own and a few surprises along the way.',
- priv:'<b>Personal data.</b> The site doesn’t collect or store personal data: no sign-up, no accounts, no ads, and visits are counted only anonymously. Your answers are kept only in the browser on your device. If you want to save a copy of your answers, every calendar has a button for that.',
- inst:'<p><b>Install on your phone.</b> The calendars can be installed as an app, and then they work offline. Open a calendar, then:</p><ul><li><b>iPhone, Safari:</b> “Share” → “Add to Home Screen”</li><li><b>Android, Chrome:</b> menu ⋮ → “Add to home screen” → “Install” or “Create shortcut” → “Add”</li></ul>',
+ pvH:'Personal data',pvP:'The site doesn’t collect or store personal data: no sign-up, no accounts, no ads, and visits are counted only anonymously. Your answers are kept only in the browser on your device. If you want to save a copy of your answers, every calendar has a button for that.',inH:'Install on your phone',
+ inst:'<p>The calendars can be installed as an app, and then they work offline. Open a calendar, then:</p><ul><li><b>iPhone, Safari:</b> “Share” → “Add to Home Screen”</li><li><b>Android, Chrome:</b> menu ⋮ → “Add to home screen” → “Install” or “Create shortcut” → “Add”</li></ul>',
  prH:'About the project',prP1:'Okoshki (Russian for “little windows”) is a collection of free web calendars for conversations with yourself. Each day one window opens with a question or a small task: a few minutes to notice how you are, what matters and what you want next.',
  prP2:'The calendars help with self-reflection, building new habits and a better relationship with yourself and the world around you. Every calendar has its own theme, from reflection to everyday life, and new ones arrive regularly.',
- prP3:'No sign-up, no ads, no personal data collected: your answers stay on your device. The calendars install on a phone like an app and work offline.',
+ 
  abH:'About the author',
  abP:'Hi, I’m Dasha. I’ve kept advent calendars and challenges for myself for years. One day I realised that lots of people love them as much as I do, and I wanted to make calendars like these for everyone. That’s how Okoshki began. By day I’m an AI Quality Engineer, and Okoshki is my way of being creative.',
  abL:'Find me on LinkedIn',ctH:'Project contacts',copy:'© 2026 Okoshki',dnH:'Support the project',dnP:'Okoshki is free and ad-free. But you can buy me a coffee ☕',dnB:'Or by transfer:',dnGe:'TBC Bank · Georgia',dnWi:'Wise · Europe',dnC2:'Copy',dnC3:'Copy',dnCr:'USDT · TRON network (TRC-20)',dnR2:'Beneficiary',dnR:'Beneficiary',dnK:'Bank',dnC:'Copy',dnBo:'Boosty',title:'Okoshki · Calendars for reflection'};
