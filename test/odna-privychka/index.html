@@ -654,7 +654,7 @@ const today=()=>dk(Date.now());
 let LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='ru'||q==='en'){try{localStorage.setItem(APP+'-lang',q)}catch(e){}return q}try{const v=localStorage.getItem(APP+'-lang');if(v==='ru'||v==='en')return v}catch(e){}return 'ru'})();
 const plural=(n,a,b,c)=>{const m10=n%10,m100=n%100;return m10===1&&m100!==11?a:m10>=2&&m10<=4&&(m100<12||m100>14)?b:c};
 const I18N={
-ru:{title:'Одна привычка',tgS:'Поделиться в Телеграме',tgT:'«Одна привычка» — 25 окон на одну привычку: утром послание и маленькое задание, вечером отметка.',home:'Все календари',dz:{camellia:'Камелия',crystal:'Кристалл',pet:'Тамагочи'},cam:'Цветёт зимой, когда почти всё вокруг спит.',
+ru:{title:'Одна привычка',tgS:'Поделиться в Телеграме',tgT:'«Одна привычка» — 25 дней на одну привычку: каждое утро послание и маленькое задание, чтобы привычка точно случилась.',home:'Все календари',dz:{camellia:'Камелия',crystal:'Кристалл',pet:'Тамагочи'},cam:'Цветёт зимой, когда почти всё вокруг спит.',
  colors:{aqua:'аква',pink:'розовый',peach:'персик',violet:'фиолетовый',cream:'кремовый',terra:'терракота',sage:'шалфей',powder:'пудровый',silver:'серебристый'},colorL:'Цвет:',
  lead:'Месяц на одну привычку. Каждое утро окно с посланием и маленьким заданием, вечером одна отметка: «сделано», «по минимуму» или «не вышло». С каждым днём растёт то, что выберешь.',
  basis:'В основе — идеи книги Джеймса Клира «Атомные привычки». Пересказ наш, задания тоже, плюс пара сюрпризов по пути.',
@@ -676,7 +676,7 @@ ru:{title:'Одна привычка',tgS:'Поделиться в Телегр�
  privacy:'Сайт не собирает и не хранит личные данные. Ответы никуда не отправляются.',noSave:'Этот браузер не даёт сохранять. Отметки могут пропасть.',
  pet:{grew:['','Вылупился!','Подрос: уже не малыш','Уже подросток','Вырос!'],egg:'Вот-вот вылупится и будет расти вместе с привычкой',almost:'Ещё чуть-чуть — и будет совсем взрослый',fin:'Вырос вместе с привычкой!',finG:'Растёт вместе с привычкой',d:'Сыт и счастлив',m:'Перекусил, доволен',x:'Скучал, но ждёт тебя'},
  alt:{camellia:'Камелия в горшке',crystal:'Кристалл на камне',pet:'Питомец в тамагочи'}},
-en:{title:'One Habit',tgS:'Share on Telegram',tgT:'One Habit: 25 windows for one habit, with a message and a small task in the morning and a check-in in the evening.',home:'All calendars',dz:{camellia:'Camellia',crystal:'Crystal',pet:'Tamagotchi'},cam:'It blooms in winter, when almost everything else is asleep.',
+en:{title:'One Habit',tgS:'Share on Telegram',tgT:'One Habit: 25 days, one habit. Every morning, a message and a small task so the habit actually happens.',home:'All calendars',dz:{camellia:'Camellia',crystal:'Crystal',pet:'Tamagotchi'},cam:'It blooms in winter, when almost everything else is asleep.',
  colors:{aqua:'aqua',pink:'pink',peach:'peach',violet:'violet',cream:'cream',terra:'terracotta',sage:'sage',powder:'blush',silver:'silver'},colorL:'Color:',
  lead:'A month for one habit. Every morning a window opens with a note and a small task; every evening, one check-in: “done,” “the minimum,” or “didn’t happen.” Day by day, whatever you pick grows.',
  basis:'Built on the ideas in James Clear’s <i>Atomic Habits</i>. Retold in our words, with tasks of our own and a few surprises along the way.',

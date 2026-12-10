@@ -208,7 +208,7 @@ footer b{color:var(--ink);font-weight:600}
 <div class="donate">
 <h4 data-t="dnH">Поддержать проект</h4>
 <p data-t="dnP">Okoshki бесплатные и без рекламы. Но можно угостить меня кофе ☕</p>
-<div class="ct-links"><a href="https://paypal.me/okoshki" target="_blank" rel="noopener">PayPal ↗</a><a href="https://boosty.to/okoshki/donate" target="_blank" rel="noopener"><span data-t="dnBo">Boosty — для карт из России</span> ↗</a></div>
+<div class="ct-links"><a href="https://paypal.me/okoshki" target="_blank" rel="noopener">PayPal ↗</a><a href="https://boosty.to/okoshki/donate" target="_blank" rel="noopener"><span data-t="dnBo">Boosty</span> ↗</a></div>
 <p class="pay-sub" data-t="dnB">Или переводом:</p>
 <div class="pay-grid">
 <div class="pay"><h5 data-t="dnGe">TBC Bank · Грузия</h5><div class="chips"><span class="chip">GEL</span><span class="chip">EUR</span><span class="chip">USD</span></div><div class="num">GE02 TB74 7874 5061 2000 05</div><div class="pmeta"><span class="lbl" data-t="dnR">Получатель</span>P/E DARYA YUSHKOVA</div><button type="button" class="cp" data-c="GE02TB7478745061200005" data-t="dnC">Скопировать</button></div>
@@ -310,7 +310,7 @@ const EN={h1:'Calendars for\u00a0reflection',
  inst:'<p><b>Install on your phone.</b> The calendars can be installed as an app, and then they work offline. Open a calendar, then:</p><ul><li><b>iPhone, Safari:</b> “Share” → “Add to Home Screen”</li><li><b>Android, Chrome:</b> menu ⋮ → “Add to home screen” → “Install” or “Create shortcut” → “Add”</li></ul>',
  abH:'About the author',
  abP:'Hi, I’m Dasha. I’ve kept advent calendars and challenges for myself for years. One day I realised that lots of people love them as much as I do, and I wanted to make calendars like these for everyone. That’s how Okoshki began. By day I’m an AI Quality Engineer, and Okoshki is my way of being creative.',
- abL:'Find me on LinkedIn',ctH:'Project contacts',copy:'© 2026 Okoshki',dnH:'Support the project',dnP:'Okoshki is free and ad-free. But you can buy me a coffee ☕',dnB:'Or by transfer:',dnGe:'TBC Bank · Georgia',dnWi:'Wise · Europe',dnC2:'Copy',dnC3:'Copy',dnCr:'USDT · TRON network (TRC-20)',dnR2:'Beneficiary',dnR:'Beneficiary',dnK:'Bank',dnC:'Copy',dnBo:'Boosty — for cards from Russia',title:'Okoshki · Calendars for reflection'};
+ abL:'Find me on LinkedIn',ctH:'Project contacts',copy:'© 2026 Okoshki',dnH:'Support the project',dnP:'Okoshki is free and ad-free. But you can buy me a coffee ☕',dnB:'Or by transfer:',dnGe:'TBC Bank · Georgia',dnWi:'Wise · Europe',dnC2:'Copy',dnC3:'Copy',dnCr:'USDT · TRON network (TRC-20)',dnR2:'Beneficiary',dnR:'Beneficiary',dnK:'Bank',dnC:'Copy',dnBo:'Boosty',title:'Okoshki · Calendars for reflection'};
 const RU={};document.querySelectorAll('[data-t]').forEach(el=>{RU[el.dataset.t]=el.innerHTML});RU.cals='Календари';RU.title=document.title;
 const qs=new URLSearchParams(location.search).get('lang');
 let LANG=qs==='ru'||qs==='en'?qs:(()=>{try{const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return (navigator.languages||[navigator.language||'']).some(l=>/^ru/i.test(l))?'ru':'en'})();
@@ -339,7 +339,7 @@ function applyLang(){const D=LANG==='en'?EN:RU;
   const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())t.data=nb(t.data,!t.nextSibling&&t.parentNode===el)});
  document.querySelector('[data-ta="cals"]').setAttribute('aria-label',D.cals);
  {const TG={cItogi:['itogi/','«Итоги года» — 31 окно до Нового года: по вопросу в день, чтобы спокойно оглянуться на прожитый год.','Year in Review: 31 windows until New Year’s, one question a day to look back on your year at your own pace.','Итоги года','Year in Review'],
-  aGod:['god-s-soboy/','«Год с собой» — 365 окон, по одному в день: вопросы к себе на целый год, каждый день с новой стороны.','A Year With Yourself: 365 windows, one a day. A year of questions for yourself, each day from a new angle.','Год с собой','A Year With Yourself'],
+  aGod:['god-s-soboy/','«Год с собой» — 365 окон, ежедневно: вопросы к себе на целый год, каждый день с новой стороны.','A Year With Yourself: 365 windows, one a day. A year of questions for yourself, each day from a new angle.','Год с собой','A Year With Yourself'],
   aSlovo:['slovo-dnya/','«Слово дня» — отрывной календарь на 2027 год: каждый день новый листок с короткой фразой и маленькой картинкой.','Word of the Day: a tear-off calendar for 2027, with a new page every day, a short phrase and a little picture.','Слово дня','Word of the Day']};
   document.querySelectorAll('.tgc').forEach(a=>{const v=TG[a.dataset.tg],en=LANG==='en';a.href='https://t.me/share/url?url='+encodeURIComponent('https://okoshki.space/'+v[0]+(en?'?lang=en':''))+'&text='+encodeURIComponent(en?v[2]:v[1]);a.setAttribute('aria-label',en?'Share '+v[4]+' on Telegram':'Поделиться «'+v[3]+'» в Телеграме')})}
  document.getElementById('aGod').setAttribute('href',LANG==='en'?'god-s-soboy/?lang=en':'god-s-soboy/?lang=ru');

@@ -371,7 +371,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go)
 <div class="card">
 <h3 data-i="tgH">Поделиться</h3>
 <p data-i="tgP">Ссылка на календарь для друзей в Телеграме. Твои ответы при этом никуда не отправляются.</p>
-<a class="btn alt" id="bTg" href="https://t.me/share/url?url=https%3A%2F%2Fokoshki.space%2Fgod-s-soboy%2F&text=%C2%AB%D0%93%D0%BE%D0%B4%20%D1%81%20%D1%81%D0%BE%D0%B1%D0%BE%D0%B9%C2%BB%20%E2%80%94%20365%20%D0%BE%D0%BA%D0%BE%D0%BD%2C%20%D0%BF%D0%BE%20%D0%BE%D0%B4%D0%BD%D0%BE%D0%BC%D1%83%20%D0%B2%20%D0%B4%D0%B5%D0%BD%D1%8C%3A%20%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81%D1%8B%20%D0%BA%20%D1%81%D0%B5%D0%B1%D0%B5%20%D0%BD%D0%B0%20%D1%86%D0%B5%D0%BB%D1%8B%D0%B9%20%D0%B3%D0%BE%D0%B4%2C%20%D0%BA%D0%B0%D0%B6%D0%B4%D1%8B%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%20%D1%81%20%D0%BD%D0%BE%D0%B2%D0%BE%D0%B9%20%D1%81%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B." target="_blank" rel="noopener" data-i="bTg">Поделиться в Телеграме</a>
+<a class="btn alt" id="bTg" href="https://t.me/share/url?url=https%3A%2F%2Fokoshki.space%2Fgod-s-soboy%2F&text=%C2%AB%D0%93%D0%BE%D0%B4%20%D1%81%20%D1%81%D0%BE%D0%B1%D0%BE%D0%B9%C2%BB%20%E2%80%94%20365%20%D0%BE%D0%BA%D0%BE%D0%BD%2C%20%D0%B5%D0%B6%D0%B5%D0%B4%D0%BD%D0%B5%D0%B2%D0%BD%D0%BE%3A%20%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81%D1%8B%20%D0%BA%20%D1%81%D0%B5%D0%B1%D0%B5%20%D0%BD%D0%B0%20%D1%86%D0%B5%D0%BB%D1%8B%D0%B9%20%D0%B3%D0%BE%D0%B4%2C%20%D0%BA%D0%B0%D0%B6%D0%B4%D1%8B%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%20%D1%81%20%D0%BD%D0%BE%D0%B2%D0%BE%D0%B9%20%D1%81%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B." target="_blank" rel="noopener" data-i="bTg">Поделиться в Телеграме</a>
 </div>
 </aside>
 </section>
@@ -721,7 +721,7 @@ function applyLang(){
  $('aTitle').setAttribute('content',S.title);$('mf').setAttribute('href',LANG==='en'?'manifest-en.webmanifest':'manifest.webmanifest');
  document.querySelectorAll('[data-i]').forEach(el=>{const v=T[el.dataset.i];if(v==null)return;if(el.classList.contains('lead'))el.dataset.t=v;else el.innerHTML=v});
  // Telegram share (stage 1, Dasha 10.12): a plain t.me/share link with the calendar's address and one line about it, nothing from this device
- $('bTg').href='https://t.me/share/url?url='+encodeURIComponent('https://okoshki.space/god-s-soboy/'+(LANG==='en'?'?lang=en':''))+'&text='+encodeURIComponent(LANG==='en'?'A Year With Yourself: 365 windows, one a day. A year of questions for yourself, each day from a new angle.':'«Год с собой» — 365 окон, по одному в день: вопросы к себе на целый год, каждый день с новой стороны.');
+ $('bTg').href='https://t.me/share/url?url='+encodeURIComponent('https://okoshki.space/god-s-soboy/'+(LANG==='en'?'?lang=en':''))+'&text='+encodeURIComponent(LANG==='en'?'A Year With Yourself: 365 windows, one a day. A year of questions for yourself, each day from a new angle.':'«Год с собой» — 365 окон, ежедневно: вопросы к себе на целый год, каждый день с новой стороны.');
  document.querySelectorAll('[data-ia]').forEach(el=>el.dataset.ia.split(';').forEach(x=>{const [a,k]=x.split(':');if(T[k]!=null)el.setAttribute(a,T[k])}));
  $('whoRow').hidden=LANG==='en';
  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
