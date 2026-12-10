@@ -173,7 +173,7 @@ aside{position:sticky;top:20px;display:grid;gap:14px}
 .card h3{font-size:22px;margin-bottom:8px}
 .card p{margin:0 0 14px;color:var(--mut);font-size:15px}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:12px;border:0;padding:10px 16px;font-weight:600;background:var(--rose);color:#2a1030;margin-top:8px;text-align:center}
-.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}a.btn{text-decoration:none}
 .btn:hover{filter:brightness(1.06)}
 .btn:focus-visible,.nav:focus-visible,.done:focus-visible,.x:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 label.btn{cursor:pointer}
@@ -368,6 +368,11 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go)
 <button class="btn alt" id="bIcs" type="button" data-i="bIcs">Скачать напоминание</button>
 <div class="msg" id="rMsg" role="status"></div>
 </div>
+<div class="card">
+<h3 data-i="tgH">Поделиться</h3>
+<p data-i="tgP">Ссылка на календарь для друзей в Телеграме. Твои ответы при этом никуда не отправляются.</p>
+<a class="btn alt" id="bTg" href="https://t.me/share/url?url=https%3A%2F%2Fokoshki.space%2Fgod-s-soboy%2F&text=%C2%AB%D0%93%D0%BE%D0%B4%20%D1%81%20%D1%81%D0%BE%D0%B1%D0%BE%D0%B9%C2%BB%20%E2%80%94%20365%20%D0%BE%D0%BA%D0%BE%D0%BD%2C%20%D0%BF%D0%BE%20%D0%BE%D0%B4%D0%BD%D0%BE%D0%BC%D1%83%20%D0%B2%20%D0%B4%D0%B5%D0%BD%D1%8C%3A%20%D0%B2%D0%BE%D0%BF%D1%80%D0%BE%D1%81%D1%8B%20%D0%BA%20%D1%81%D0%B5%D0%B1%D0%B5%20%D0%BD%D0%B0%20%D1%86%D0%B5%D0%BB%D1%8B%D0%B9%20%D0%B3%D0%BE%D0%B4%2C%20%D0%BA%D0%B0%D0%B6%D0%B4%D1%8B%D0%B9%20%D0%B4%D0%B5%D0%BD%D1%8C%20%D1%81%20%D0%BD%D0%BE%D0%B2%D0%BE%D0%B9%20%D1%81%D1%82%D0%BE%D1%80%D0%BE%D0%BD%D1%8B." target="_blank" rel="noopener" data-i="bTg">Поделиться в Телеграме</a>
+</div>
 </aside>
 </section>
 <section class="about">
@@ -433,7 +438,7 @@ const EN_STATIC={
  lead2:'All the year’s answers are gathered into a book, month by month. You can open it any time, and by the end of the year it becomes a book about how you lived this year, day by day.',
  c1h:'Take it with you',c1p:'All the year’s answers as one text, by month and day.',bCopy:'Copy the text',bDl:'Download .md file',
  c2h:'Backup of answers',c2p:'Answers are stored only in the browser, so it’s best to save a backup every now and then and keep it in the cloud. Otherwise they can’t be recovered after clearing the browser or changing phones. A backup can be loaded in another browser or on another device.',bBak:'Save a backup',bImp:'Load a backup',
- c3h:'Reminder',c3p:'A file for the calendar on your phone or computer: a daily reminder with a link to today’s window.',rTimeL:'Remind me at',bIcs:'Download the reminder',
+ tgH:'Share',tgP:'A link to the calendar for friends on Telegram. Your answers stay where they are.',bTg:'Share on Telegram',c3h:'Reminder',c3p:'A file for the calendar on your phone or computer: a daily reminder with a link to today’s window.',rTimeL:'Remind me at',bIcs:'Download the reminder',
  c4h:'A letter',lTxt:'On the last day of each month, one more thing will appear here.',
  c4p:'An AI assistant can read your answers and write you a letter about the month that has passed. On the last day of the year, a letter about the whole year will appear here too.',
  lSelL:'Letter about',
@@ -715,6 +720,8 @@ function applyLang(){
  document.documentElement.lang=LANG;document.title=S.title;
  $('aTitle').setAttribute('content',S.title);$('mf').setAttribute('href',LANG==='en'?'manifest-en.webmanifest':'manifest.webmanifest');
  document.querySelectorAll('[data-i]').forEach(el=>{const v=T[el.dataset.i];if(v==null)return;if(el.classList.contains('lead'))el.dataset.t=v;else el.innerHTML=v});
+ // Telegram share (stage 1, Dasha 10.12): a plain t.me/share link with the calendar's address and one line about it, nothing from this device
+ $('bTg').href='https://t.me/share/url?url='+encodeURIComponent('https://okoshki.space/god-s-soboy/'+(LANG==='en'?'?lang=en':''))+'&text='+encodeURIComponent(LANG==='en'?'A Year With Yourself: 365 windows, one a day. A year of questions for yourself, each day from a new angle.':'«Год с собой» — 365 окон, по одному в день: вопросы к себе на целый год, каждый день с новой стороны.');
  document.querySelectorAll('[data-ia]').forEach(el=>el.dataset.ia.split(';').forEach(x=>{const [a,k]=x.split(':');if(T[k]!=null)el.setAttribute(a,T[k])}));
  $('whoRow').hidden=LANG==='en';
  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));

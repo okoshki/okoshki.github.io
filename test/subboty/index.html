@@ -266,6 +266,7 @@ textarea{min-height:120px;resize:vertical}
 .sbx .now b{color:var(--flap);font-weight:600}
 .sbx button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:var(--on);border-radius:10px;padding:6px 10px;font-size:13px;min-height:38px;white-space:nowrap}
 
+a.btn.tg{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}a.linkbtn.tg{display:inline-block}
 </style>
 </head>
 <body>
@@ -328,6 +329,7 @@ const I18N = {
   bakP: 'Ответы хранятся только в браузере на этом устройстве. Время от времени сохраняй копию и держи её в облаке, иначе после очистки браузера или смены телефона ответы не вернуть.', bak: 'Сохранить копию', imp: 'Загрузить копию', impOk: 'Копия загружена.', impBad: 'Не получилось прочитать файл.', bakOk: 'Копия скачивается.',
   remP: 'Напоминание в календарь телефона: каждую субботу вечером заполнить бортовой журнал.', rem: 'Скачать напоминание', noSave: 'Этот браузер не даёт сохранять. Скопируй ответ, чтобы не потерять', remT: 'Во сколько напоминать', remSum: 'Бортовой журнал: как прошла офлайн-суббота?',
   privacy: 'Сайт не собирает и не хранит личные данные. Ответы никуда не отправляются.',
+  tgS: 'Поделиться в Телеграме', tgT: '«Офлайн-субботы» — 52 рейса без сети: каждую субботу 2027 года выключаешь интернет, а вечером оглядываешься на день.',
   howH: 'Как это работает', howOf: (a, b) => `${a} из ${b}`, howGo: 'Понятно', howX: 'Закрыть подсказку',
   howS: [['Взлёт', 'В субботу объявляют посадку. Выключи интернет на телефоне и компьютере и нажми «Взлёт». Кино можно: на борту его тоже показывают.'],
     ['Багаж', 'Захотелось что-то найти, написать или купить? Сдай это в багаж, а в воскресенье получишь всё на вкладке «Багаж».'],
@@ -365,6 +367,7 @@ const I18N = {
   bakP: 'Answers are stored only in this browser on this device. Save a backup every now and then and keep it in the cloud, otherwise they can’t be recovered after clearing the browser or changing phones.', bak: 'Save a backup', imp: 'Load a backup', impOk: 'Backup loaded.', impBad: 'Couldn’t read the file.', bakOk: 'The backup is downloading.',
   remP: 'A reminder for your phone’s calendar: every Saturday evening, fill in the logbook.', rem: 'Download the reminder', noSave: 'This browser won’t let the page save. Copy your answer so you don’t lose it', remT: 'Remind me at', remSum: 'Logbook: how was your offline Saturday?',
   privacy: 'The site doesn’t collect or store personal data. Answers are never sent anywhere.',
+  tgS: 'Share on Telegram', tgT: 'Offline Saturdays: 52 flights without the internet. Every Saturday of 2027, switch the internet off, then look back on the day in the evening.',
   howH: 'How it works', howOf: (a, b) => `${a} of ${b}`, howGo: 'Got it', howX: 'Close the guide',
   howS: [['Take-off', 'On Saturday, your flight is boarding. Switch off the internet on your phone and computer and tap Take-off. Films are allowed: they show them on board too.'],
     ['Baggage', 'Want to look something up, write or buy? Don’t go online: check it into baggage. On Sunday it will all be waiting for you on the Baggage tab.'],
@@ -629,20 +632,22 @@ function boardTab(d) {
 }
 const langSeg = () => `<div class="seg dk" role="group" aria-label="${T.langL}"><button data-lang="ru" aria-pressed="${LANG === 'ru'}" lang="ru">RU</button><button data-lang="en" aria-pressed="${LANG === 'en'}" lang="en">EN</button></div>`;
 const genderSeg = () => `<div class="seg dk" role="group" aria-label="${T.gL}"><button data-g="f" aria-pressed="${G === 'f'}">${T.gF}</button><button data-g="m" aria-pressed="${G === 'm'}">${T.gM}</button></div>`;
+// Telegram share (stage 1, Dasha 10.12): a plain t.me/share link with the calendar's address and one line about it, nothing from this device
+const tgHref = () => 'https://t.me/share/url?url=' + encodeURIComponent('https://okoshki.space/subboty/' + (LANG === 'en' ? '?lang=en' : '')) + '&text=' + encodeURIComponent(T.tgT);
 function settings() {
   return `<section class="card set"><h2 style="font-size:22px">${T.setH}</h2>
     <p class="muted" style="margin:0">${T.bakP}</p>
     <div class="row"><button class="btn ghost" data-act="bak">${T.bak}</button><label class="btn ghost" style="display:inline-flex;align-items:center"><span>${T.imp}</span><input class="vh" type="file" id="fImp" accept=".json,application/json"></label></div>
     <div class="msg" id="msg" role="status"></div>
     <p class="muted" style="margin:0">${T.remP}</p><label class="remt"><span>${T.remT}</span><input type="time" id="remT" value="${S.remT || '20:00'}"></label><div><button class="btn ghost" data-act="ics">${T.rem}</button></div>
-    <div><button class="btn ghost" data-act="how">${T.howH}</button></div><p class="muted" style="margin:0;font-size:13px">${T.privacy}</p></section>`;
+    <div class="row"><button class="btn ghost" data-act="how">${T.howH}</button><a class="btn ghost tg" href="${tgHref()}" target="_blank" rel="noopener">${T.tgS}</a></div><p class="muted" style="margin:0;font-size:13px">${T.privacy}</p></section>`;
 }
 // Она / Он first (Russian only), the language switch always last, on the right (Dasha, 7.12).
 const header = () => `<div class="top"><div class="bar"><a class="home" href="../${LANG === 'en' ? '?lang=en' : ''}">${T.home}</a><div class="prefs">${langSeg()}${LANG === 'ru' ? genderSeg() : ''}</div></div><h1>${T.title}</h1></div>`;
 function cover() {
   const d = now(), f = T.firstFlight(T.date(SATS[0]));
   return `${header()}${porthole('half', '', skyOf(d))}
-  <section class="card"><h2>${T.coverH}</h2>${T.coverP.map(p => `<p>${p}</p>`).join('')}<p class="muted">${T.coverNote}</p>${d.getTime() < opensAt(0) ? `<p style="font-weight:600">${f}</p>` : ''}<button class="btn wide" data-act="start">${T.start}</button><div class="row" style="justify-content:center"><button class="linkbtn" data-act="how">${T.howH}</button></div></section>`;
+  <section class="card"><h2>${T.coverH}</h2>${T.coverP.map(p => `<p>${p}</p>`).join('')}<p class="muted">${T.coverNote}</p>${d.getTime() < opensAt(0) ? `<p style="font-weight:600">${f}</p>` : ''}<button class="btn wide" data-act="start">${T.start}</button><div class="row" style="justify-content:center"><button class="linkbtn" data-act="how">${T.howH}</button><a class="linkbtn tg" href="${tgHref()}" target="_blank" rel="noopener">${T.tgS}</a></div></section>`;
 }
 function render(keep) {
   const y = window.scrollY, d = now(); T = I18N[LANG]; document.documentElement.lang = LANG; document.title = T.title;

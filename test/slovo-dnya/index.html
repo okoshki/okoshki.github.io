@@ -163,7 +163,7 @@ button{font:inherit;color:inherit}
 /* «Скопировать фразу», left of the heart, the same look (bug list Б-12, Dasha's decision 8.12: text selection stays off) */
 .acts{display:flex;align-items:flex-start}
 .cp{width:42px;height:42px;margin:-10px 0 0 0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--key);opacity:.55}
-.cp:last-child{margin-right:-12px}.cp svg{width:24px;height:24px}.cp.ok{opacity:1}
+.cp:last-child{margin-right:-12px}a.cp,a.btn{text-decoration:none}a.btn.icon{color:inherit}.cp svg{width:24px;height:24px}.cp.ok{opacity:1}
 .cpmsg{position:absolute;left:50%;bottom:14px;z-index:3;transform:translate(-50%,6px);opacity:0;pointer-events:none;padding:7px 13px;border-radius:99px;background:rgba(28,20,16,.84);color:#fff;font:600 13px/1.2 system-ui,-apple-system,sans-serif;white-space:nowrap;transition:opacity .2s,transform .2s}
 .cpmsg.on{opacity:1;transform:translate(-50%,0)}
 .fav.on svg{fill:currentColor}
@@ -191,6 +191,9 @@ button{font:inherit;color:inherit}
 
 /* ===== controls ===== */
 .bar{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px}
+/* with the Telegram button the bar has five buttons: tighter on narrow phones so they still fit in one row (Dasha, 10.12) */
+@media (max-width:400px){.bar{gap:8px}}
+@media (max-width:350px){.bar{gap:5px}.bar .btn.icon{width:40px;height:40px}.bar .btn.favs{padding:12px 11px;gap:5px}}
 .btn{border:0;background:linear-gradient(180deg,#fffdf9,#efe8de);font:500 14px/1 'Golos Text',sans-serif;
   padding:12px 16px;border-radius:999px;cursor:pointer;color:var(--ink);
   box-shadow:inset 0 1px 0 #fff,0 1px 0 #d3c7b6,0 3px 6px -2px rgba(70,50,30,.28)}
@@ -487,6 +490,7 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go)
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
   <button class="btn favs" id="favs"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.8 8.2 3 4.5 6.6 4.5c2.2 0 3.6 1.2 4.4 2.5.8-1.3 2.2-2.5 4.4-2.5 3.6 0 5.8 3.7 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg><span data-t="favs">Избранное</span><b id="favn"></b></button>
   <button class="btn icon" id="snd" aria-label="Звук" title="Звук"></button>
+  <a class="btn icon" id="tgS" href="https://t.me/share/url?url=https%3A%2F%2Fokoshki.space%2Fslovo-dnya%2F" target="_blank" rel="noopener" aria-label="Поделиться в Телеграме" title="Поделиться в Телеграме"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 10.6 13.4"/><path d="M21.5 2.5 14.6 21.3l-4-7.9-7.9-3.9z"/></svg></a>
   <button class="btn icon" id="thm" aria-label="Стиль" title="Стиль"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.4-9-7.4z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg></button>
   <div class="hint" id="hint"></div><button class="catch" id="catch"></button>
 </div>
@@ -590,7 +594,7 @@ const T={
  ru:{name:'Слово дня',title:'Слово дня · 2027',favs:'Избранное',close:'Закрыть',backBtn:'Назад',home:'Все календари',
   months:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],
   wd:['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'],
-  favAria:'В избранное',cpAria:'Скопировать фразу',cpOk:'Фраза скопирована',cpFail:'Не получилось скопировать',undo:'Вернуть листок',sound:'Звук',
+  favAria:'В избранное',tgAria:'Отправить листок в Телеграм',tgS:'Поделиться в Телеграме',tgCal:'«Слово дня» — отрывной календарь на 2027 год: каждый день новый листок с короткой фразой и маленькой картинкой.',tgTail:'«Слово дня» — отрывной календарь на 2027 год',cpAria:'Скопировать фразу',cpOk:'Фраза скопирована',cpFail:'Не получилось скопировать',undo:'Вернуть листок',sound:'Звук',
   hint:'потяни листок вниз, чтобы оторвать',hintCover:'потяни обложку вниз, чтобы начать год',
   hintWait:'календарь откроется 1 января',hintTomorrow:'следующий листок будет завтра',
   catchup:n=>`ещё ${n} ${plural(n,'листок','листка','листков')} до сегодня · перейти сразу`,hintLast:'это последний листок года',
@@ -600,7 +604,7 @@ const T={
  en:{name:'Word of the Day',title:'Word of the Day · 2027',favs:'Favorites',close:'Close',backBtn:'Back',home:'All calendars',
   months:['January','February','March','April','May','June','July','August','September','October','November','December'],
   wd:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
-  favAria:'Add to favorites',cpAria:'Copy the phrase',cpOk:'Phrase copied',cpFail:'Couldn’t copy',undo:'Put the sheet back',sound:'Sound',
+  favAria:'Add to favorites',tgAria:'Send this page on Telegram',tgS:'Share on Telegram',tgCal:'Word of the Day: a tear-off calendar for 2027, with a new page every day, a short phrase and a little picture.',tgTail:'Word of the Day, a tear-off calendar for 2027',cpAria:'Copy the phrase',cpOk:'Phrase copied',cpFail:'Couldn’t copy',undo:'Put the sheet back',sound:'Sound',
   hint:'pull the sheet down to tear it off',hintCover:'pull the cover down to start the year',
   hintWait:'the calendar opens on January 1',hintTomorrow:'the next sheet comes tomorrow',
   catchup:n=>`${n} more ${n===1?'sheet':'sheets'} until today · skip ahead`,hintLast:'this is the last sheet of the year',
@@ -637,6 +641,10 @@ function dayIndex(){const n=new Date();return Math.round((Date.UTC(n.getFullYear
 let TODAY=dayIndex();
 /* the furthest the pad can be torn: today's sheet stays on top until tomorrow */
 const maxIdx=()=>TODAY<0?-1:Math.min(TODAY,PAGES.length);
+// Telegram share (stage 1, Dasha 10.12): plain t.me/share links; a page sends only its own phrase and the calendar's address, nothing else from this device
+const SEND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 10.6 13.4"/><path d="M21.5 2.5 14.6 21.3l-4-7.9-7.9-3.9z"/></svg>';
+const SITE=()=>'https://okoshki.space/slovo-dnya/'+(LANG==='en'?'?lang=en':'');
+const tgURL=text=>'https://t.me/share/url?url='+encodeURIComponent(SITE())+'&text='+encodeURIComponent(text);
 const COPY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><rect x="8.6" y="8.6" width="11.4" height="11.4" rx="2.4"/><path d="M15.4 8.6V6.4A2.4 2.4 0 0 0 13 4H6.4A2.4 2.4 0 0 0 4 6.4V13a2.4 2.4 0 0 0 2.4 2.4h2.2"/></svg>';
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.6 4.6L19 7.6"/></svg>';
 const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5s-7.2-4.4-9.2-8.8C1.3 8.2 3.4 4.6 6.9 4.6c2.1 0 3.4 1.1 4.2 2.4h1.8c.8-1.3 2.1-2.4 4.2-2.4 3.5 0 5.6 3.6 4.1 7.1-2 4.4-9.2 8.8-9.2 8.8z"/></svg>';
@@ -665,7 +673,7 @@ function coverHTML(){
 function pageHTML(p,withFav=true){
   if(p.cover)return coverHTML();
   return `<div class="grain"></div><div class="perf"></div>
-  <div class="top"><span class="yr">${YEAR}</span><span class="acts"><button class="cp" type="button" aria-label="${t('cpAria')}">${COPY}</button>${withFav?`<button class="fav${fav.has(p.i)?' on':''}" aria-label="${t('favAria')}" aria-pressed="${fav.has(p.i)}">${HEART}</button>`:''}</span></div>
+  <div class="top"><span class="yr">${YEAR}</span><span class="acts"><a class="cp tg" href="${tgURL(t('tgCal'))}" target="_blank" rel="noopener" aria-label="${t('tgAria')}">${SEND}</a><button class="cp" type="button" aria-label="${t('cpAria')}">${COPY}</button>${withFav?`<button class="fav${fav.has(p.i)?' on':''}" aria-label="${t('favAria')}" aria-pressed="${fav.has(p.i)}">${HEART}</button>`:''}</span></div>
   <div class="pic">${svgOf(p)}</div>
   <div class="phrase"><div class="pre">${tx(p).pre}</div><div class="key"><span>${tx(p).key}</span></div>${tx(p).post?`<div class="post">${tx(p).post}</div>`:''}</div>
   <div class="date"><span class="n">${p.d}</span><span>${monOf(p)}</span><span class="sep"></span><span>${wdOf(p)}</span></div>
@@ -702,7 +710,8 @@ function fitKey(el){if(window.NB)NB(el);const k=el.querySelector('.key');if(!k)r
 const phraseOf=el=>{const g=q=>{const x=el.querySelector(q);return x?x.textContent:''};return [g('.pre'),g('.key').toLocaleUpperCase(LANG==='en'?'en':'ru'),g('.post')].join(' ').replace(/\s+/g,' ').trim()};
 async function copyText(s){try{await navigator.clipboard.writeText(s);return true}catch(e){
   try{const ta=document.createElement('textarea');ta.value=s;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;-webkit-user-select:text;user-select:text';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,s.length);const ok=document.execCommand('copy');ta.remove();return ok}catch(x){return false}}}
-function bindCopy(el){const b=el.querySelector('.cp'),m=el.querySelector('.cpmsg');if(!b)return;let tm=0;
+function bindCopy(el){const g=el.querySelector('.tg');if(g){g.addEventListener('pointerdown',e=>e.stopPropagation());g.addEventListener('click',e=>{e.stopPropagation();g.href=tgURL(phraseOf(el)+'\n\n'+t('tgTail'))})}
+  const b=el.querySelector('button.cp'),m=el.querySelector('.cpmsg');if(!b)return;let tm=0;
   b.addEventListener('pointerdown',e=>e.stopPropagation());
   b.addEventListener('click',async e=>{e.stopPropagation();const ok=await copyText(phraseOf(el));clearTimeout(tm);
     b.innerHTML=ok?CHECK:COPY;b.classList.toggle('ok',ok);m.textContent=t(ok?'cpOk':'cpFail');m.classList.add('on');
@@ -1017,7 +1026,7 @@ setInterval(newDay,60000);document.addEventListener('visibilitychange',()=>{if(!
 function applyLang(){
   document.documentElement.lang=LANG;document.title=t('title');document.body.classList.toggle('lang-en',LANG==='en');
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
-  $('thm').setAttribute('aria-label',t('style'));$('thm').title=t('style');$('back').setAttribute('aria-label',t('undo'));$('back').title=t('undo');$('snd').setAttribute('aria-label',t('sound'));$('snd').title=t('sound');
+  $('thm').setAttribute('aria-label',t('style'));$('thm').title=t('style');$('back').setAttribute('aria-label',t('undo'));$('back').title=t('undo');$('snd').setAttribute('aria-label',t('sound'));$('snd').title=t('sound');$('tgS').setAttribute('aria-label',t('tgS'));$('tgS').title=t('tgS');$('tgS').href=tgURL(t('tgCal'));
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
   if(TEST)$('home').style.display='none';else $('home').href='../?lang='+LANG;
   setAppIcon();
