@@ -233,6 +233,8 @@ textarea{min-height:120px;resize:vertical}
 /* settings */
 .set{display:grid;gap:14px}
 .set h3{margin:0;font-size:16px}
+/* the technical card (copy, reminder, guide, share) is quieter than the calendar itself: a small red label like the other cards, smaller text (Dasha, 10.12, 20:42) */
+.set p.muted{font-size:14px;line-height:1.45}.set .btn{font-size:15px}
 .remt{display:grid;gap:6px;justify-items:start;font-size:14px;font-weight:600}
 .remt input{-webkit-appearance:none;appearance:none;min-width:150px;min-height:48px;font:600 17px Golos,system-ui,sans-serif;color:var(--ink);background:#fff;border:1.5px solid #d6ccba;border-radius:12px;padding:10px 14px;text-align:left}
 .remt input::-webkit-date-and-time-value{text-align:left;margin:0}
@@ -242,6 +244,8 @@ textarea{min-height:120px;resize:vertical}
 .msg{font-size:14px;color:var(--red2);min-height:1em}
 .sheet{position:fixed;inset:0;z-index:9;background:rgba(10,8,20,.65);display:flex;align-items:flex-end;justify-content:center;padding:16px}
 .sheet .card{width:min(100%,460px);max-height:80svh;overflow:auto}
+/* on a computer the guide and the other sheets open in the middle of the screen; on phones they stay at the bottom (Dasha, 10.12, 20:40) */
+@media (min-width:700px) and (min-height:560px){.sheet{align-items:center}}
 /* «Как это работает»: 4 steps shown on the first visit, again from the cover and the Board */
 .how .card{max-height:92svh;padding:16px 18px 18px}
 .how .card:focus{outline:none}
@@ -635,15 +639,15 @@ const genderSeg = () => `<div class="seg dk" role="group" aria-label="${T.gL}"><
 // Telegram share (stage 1, Dasha 10.12): a plain t.me/share link with the calendar's address and one line about it, nothing from this device
 const tgHref = () => 'https://t.me/share/url?url=' + encodeURIComponent('https://okoshki.space/subboty/' + (LANG === 'en' ? '?lang=en' : '')) + '&text=' + encodeURIComponent(T.tgT);
 function settings() {
-  return `<section class="card set"><h2 style="font-size:22px">${T.setH}</h2>
+  return `<section class="card set"><div class="lbl">${T.setH}</div>
     <p class="muted" style="margin:0">${T.bakP}</p>
     <div class="row"><button class="btn ghost" data-act="bak">${T.bak}</button><label class="btn ghost" style="display:inline-flex;align-items:center"><span>${T.imp}</span><input class="vh" type="file" id="fImp" accept=".json,application/json"></label></div>
     <div class="msg" id="msg" role="status"></div>
     <p class="muted" style="margin:0">${T.remP}</p><label class="remt"><span>${T.remT}</span><input type="time" id="remT" value="${S.remT || '20:00'}"></label><div><button class="btn ghost" data-act="ics">${T.rem}</button></div>
     <div class="row"><button class="btn ghost" data-act="how">${T.howH}</button><a class="btn ghost tg" href="${tgHref()}" target="_blank" rel="noopener">${T.tgS}</a></div><p class="muted" style="margin:0;font-size:13px">${T.privacy}</p></section>`;
 }
-// Она / Он first (Russian only), the language switch always last, on the right (Dasha, 7.12).
-const header = () => `<div class="top"><div class="bar"><a class="home" href="../${LANG === 'en' ? '?lang=en' : ''}">${T.home}</a><div class="prefs">${langSeg()}${LANG === 'ru' ? genderSeg() : ''}</div></div><h1>${T.title}</h1></div>`;
+// Она / Он first (Russian only), the language switch always last, on the right (Dasha, 7.12; swapped back into this order 10.12, Субботы only).
+const header = () => `<div class="top"><div class="bar"><a class="home" href="../${LANG === 'en' ? '?lang=en' : ''}">${T.home}</a><div class="prefs">${LANG === 'ru' ? genderSeg() : ''}${langSeg()}</div></div><h1>${T.title}</h1></div>`;
 function cover() {
   const d = now(), f = T.firstFlight(T.date(SATS[0]));
   return `${header()}${porthole('half', '', skyOf(d))}
