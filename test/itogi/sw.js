@@ -1,7 +1,7 @@
 // Offline support: the app's own files are cached on install,
 // pages are served network-first (so updates arrive), fonts cache-first.
 // All calendars share okoshki.space's cache storage, so only old itogi- caches are removed.
-const CACHE = 'test-itogi-v7';
+const CACHE = 'test-itogi-v8';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 // What «Скачать книгой (PDF)» needs, cached at install too (best effort), so the book can be made offline.
 const BOOK = ['./vendor/jspdf.umd.min.js', './fonts/GolosText-Regular.ttf', './fonts/GolosText-SemiBold.ttf', './fonts/YesevaOne-Regular.ttf'];
