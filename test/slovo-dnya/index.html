@@ -756,7 +756,7 @@ function updHint(){
   const n=maxIdx()-idx;const c=$('catch');
   if(n>=3&&idx<PAGES.length){c.textContent=t('catchup')(n);c.classList.add('on');hint.style.opacity=0;return}
   c.classList.remove('on');
-  if(idx<0&&TODAY<0){hint.textContent=t('hintWait');hint.style.opacity=1;return}
+  if(idx<0&&TODAY<0){hint.textContent='';hint.style.opacity=0;return}  // before the start the cover already says when it opens (Dasha, 10.12)
   if(!hinted&&idx<PAGES.length){hint.textContent=idx<0?t('hintCover'):t('hint');hint.style.opacity=1;return}
   hint.style.opacity=0;
 }
