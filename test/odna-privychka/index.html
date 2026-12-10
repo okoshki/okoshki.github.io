@@ -348,22 +348,24 @@ const topX=stemX('A',hA),topY=by-hA;
 const tipKind=st.length&&st[st.length-1]!=='x'?'lfy':'lf';
 leaf(FRONT,topX,topY+7,-58,19,7.5,tipKind);leaf(FRONT,topX,topY+7,-122,18,7,tipKind);leaf(BACK,topX,topY+12,-150,17,7,'lfb');leaf(BACK,topX,topY+12,-30,17,7,'lfb');
 {const tbX=stemX('B',hB),tbY=by-hB;leaf(FRONT,tbX,tbY+4,-62,15,6,tipKind);leaf(FRONT,tbX,tbY+4,-112,14,5.6,tipKind);leaf(BACK,tbX,tbY+8,-20,15,6,'lfb')}
-// flowers open slowly, one after another, over several windows (Dasha, 10.12: start from window 8):
-// the lower left one on windows 8–12, the lower right on 14–18, the top one on 20–25. Two windows before, the bud swells and shows pink.
+// flowers open slowly and stay small for a while (Dasha, 10.12, 13:08: the first one starts on window 13, buds turn pink from 11; full bloom only at the very end):
+// the lower left one opens over windows 13–25, the lower right over 15–25, the top one over 17–25. Opening is eased (slow at first) and stops at 80%
+// before the last window, so the flowers still look half open on 23–24 and all three burst into full bloom together on window 25.
+// Two windows before, the bud swells and shows pink.
 // The two lower ones are the oldest buds on each side, so they stay in place day to day.
-const opening=(s,e)=>N<s?0:N>=e?1:(N-s+1)/(e-s+1);
+const opening=(s,e)=>N<s?0:N>=e?1:.8*Math.pow((N-s+1)/(e-s+1),1.7);
 const bL=buds.find(b=>b.x<topX-10),bR=buds.find(b=>b.x>topX+10&&b.y>topY+80);
-const bloom=(b,s,e,R,seed,rot)=>{const o=opening(s,e),up=N>=s-1?Math.min(18,(N-s+2)*6):0;if(up)el(FL,'path',{d:`M${b.x} ${b.y+6} q ${rot>0?-3:3} -${(up/2).toFixed(1)} 0 ${-up}`,fill:'none',stroke:'#5f4a33','stroke-width':1.6});if(o>0)camelliaFlower(defs,FL,b.x,b.y-up,R*(.42+.58*o),seed,rot,o);else if(N>=s-2)bud(FL,b.x,b.y-up,8.5,true);else bud(FL,b.x,b.y,Math.min(8,3.5+b.age*.25),b.age>10)};
-buds.forEach(b=>{if(b===bL)bloom(b,8,12,21,23,-14);else if(b===bR)bloom(b,14,18,20,41,12);else bud(FL,b.x,b.y,Math.min(8,3.5+b.age*.25),b.age>10)});
-{const ot=opening(20,25);if(ot>0)camelliaFlower(defs,FL,topX,topY-3-7*ot,31*(.42+.58*ot),7,-6,ot);else bud(FL,topX,topY-3,4.5+N*.22,N>=12)}
+const bloom=(b,s,e,R,seed,rot)=>{const o=opening(s,e),up=N>=s-1?Math.min(18,(N-s+2)*6):0;if(up)el(FL,'path',{d:`M${b.x} ${b.y+6} q ${rot>0?-3:3} -${(up/2).toFixed(1)} 0 ${-up}`,fill:'none',stroke:'#5f4a33','stroke-width':1.6});if(o>0)camelliaFlower(defs,FL,b.x,b.y-up,R*(.3+.7*o),seed,rot,o);else if(N>=s-2)bud(FL,b.x,b.y-up,8.5,true);else bud(FL,b.x,b.y,Math.min(8,3.5+b.age*.25),b.age>10)};
+buds.forEach(b=>{if(b===bL)bloom(b,13,25,21,23,-14);else if(b===bR)bloom(b,15,25,20,41,12);else bud(FL,b.x,b.y,Math.min(8,3.5+b.age*.25),b.age>10)});
+{const ot=opening(17,25);if(ot>0)camelliaFlower(defs,FL,topX,topY-3-7*ot,31*(.3+.7*ot),7,-6,ot);else bud(FL,topX,topY-3,4.5+N*.22,N>=12)}
 // note
 const note={textContent:'',style:{}};
 // the first day: what this plant is about, not a label for the bud (Dasha, 9.12, 21:25)
 if(N===1){note.textContent=L2('Камелия будет расти вместе с привычкой','The camellia will grow along with your habit');note.style.left='206px';note.style.top=(topY-96)+'px';note.style.width='170px'}
 else if(N>=25){note.textContent=L2('Камелия зацвела ↙','The camellia is in bloom ↙');note.style.left=(topX+30)+'px';note.style.top=(topY-62)+'px'}
-else if((N===8||N===12)&&bL){note.textContent=N===8?L2('Раскрывается первый цветок','The first flower is opening'):L2('Распустился первый цветок','The first flower is open');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
-else if((N===14||N===18)&&bR){note.textContent=N===14?L2('Раскрывается второй цветок','The second flower is opening'):L2('Распустился второй цветок','The second flower is open');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
-else if(N===20){note.textContent=L2('Раскрывается верхний бутон','The top bud is opening');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
+else if(N===13&&bL){note.textContent=L2('Раскрывается первый цветок','The first flower is opening');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
+else if(N===15&&bR){note.textContent=L2('Раскрывается второй цветок','The second flower is opening');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
+else if(N===17){note.textContent=L2('Раскрывается верхний бутон','The top bud is opening');note.style.left='214px';note.style.top=(topY-74)+'px';note.style.width='160px'}
 else if(newest){note.textContent=L2('Бронзовые — новые листья','The bronze ones are new leaves');note.style.left='22px';note.style.top='496px';note.style.width='110px';note.style.lineHeight='1.2';note.style.fontSize='15px'}
 
 return note}
@@ -742,7 +744,7 @@ function setHTML(){return `<section class="card" aria-labelledby="sH"><h2 id="sH
 const ICO={how:'<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.6"/><path d="M7.9 7.7a2.2 2.2 0 1 1 3.2 2c-.7.4-1.1.9-1.1 1.6v.4"/><path d="M10 14.3v.1"/></svg>',wipe:'<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 6h12M8 6V4.6c0-.4.3-.6.6-.6h2.8c.3 0 .6.2.6.6V6M5.6 6l.8 9.4c.1.9.8 1.6 1.7 1.6h3.8c.9 0 1.6-.7 1.7-1.6L14.4 6M8.6 9v5M11.4 9v5"/></svg>',edit:'<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.2 15.8l.7-3.2 7.9-7.9a1.5 1.5 0 0 1 2.1 0l.4.4a1.5 1.5 0 0 1 0 2.1l-7.9 7.9-3.2.7z"/><path d="M11.5 6l2.5 2.5"/></svg>'};
 function foot(){return `<footer><p class="fl"><button class="chip" type="button" data-act="how">${ICO.how}${T.how}</button>${S.h&&!finished(S.h)?`<button class="chip" type="button" data-act="edit">${ICO.edit}${T.edit}</button>`:''}${S.h||S.past.length||S.later.length?`<button class="chip mut" type="button" data-act="wipe" aria-expanded="${WIPE}">${ICO.wipe}${T.wipe}</button>`:''}</p>${WIPE?`<div class="wp"><p class="p" id="wpQ">${T.wipeQ}</p><div class="row" role="group" aria-labelledby="wpQ"><button class="btn dng" type="button" data-act="wipeyes">${T.wipeYes}</button><button class="btn ghost" type="button" data-act="wipeno">${T.cancel}</button></div></div>`:''}<p>${T.privacy}</p></footer>`}
 // «Цветёт зимой…»: only while it is winter (December to February), on the day the first flower opens and at the end (Dasha, 9.12, 20:59)
-function camNote(h,n){const m=new Date().getMonth();return h.design==='camellia'&&(n===12||n===26)&&(m===11||m<2)?`<p class="camnote">${T.cam}</p>`:''}
+function camNote(h,n){const m=new Date().getMonth();return h.design==='camellia'&&(n===13||n===26)&&(m===11||m<2)?`<p class="camnote">${T.cam}</p>`:''}
 // the habit, its tiny version and «Изменить привычку» open the card, under the picture: over the picture a long habit ran into it (Dasha, 9.12, 22:48)
 // «Изменить привычку» is rarely needed mid-way, so it is a quiet link at the bottom of the window card (Dasha, 9.12, 22:58)
 function habitHead(h){return `<div class="hb"><div class="habit">${T.habitL} <b>${esc(h.name)}</b></div>${h.mini?`<div class="habit">${T.miniL} <b>${esc(h.mini)}</b></div>`:''}</div>`}
