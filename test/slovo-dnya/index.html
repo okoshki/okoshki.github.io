@@ -163,7 +163,14 @@ button{font:inherit;color:inherit}
 /* «Скопировать фразу», left of the heart, the same look (bug list Б-12, Dasha's decision 8.12: text selection stays off) */
 .acts{display:flex;align-items:flex-start}
 .cp{width:42px;height:42px;margin:-10px 0 0 0;border:0;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--key);opacity:.55}
-.cp:last-child{margin-right:-12px}a.cp,a.btn{text-decoration:none}a.btn.icon{color:inherit}.cp svg{width:24px;height:24px}.cp.ok{opacity:1}
+.cp:last-child{margin-right:-12px}a.cp{text-decoration:none}
+/* the Telegram button says «Телеграм» next to its plane, on every open page and on the cover (Dasha, 10.12, 19:34: couldn't find it) */
+.cp.lbl{width:auto;padding:0 10px 0 8px;gap:5px;font:600 12px/1 'Golos Text',sans-serif;letter-spacing:.2px;opacity:.72}.cp.lbl svg{width:17px;height:17px;flex:none}
+.cov .cp.cvtg{position:relative;z-index:3;align-self:center;margin:8px auto 0;height:36px;color:inherit;opacity:.85}.acts{margin-left:auto}
+/* a small cover has no room under «потяни вниз»: there the plane sits in the top right corner without the word */
+.page.cover{container-type:inline-size}@container (max-width:220px){.cov .cp.cvtg{order:-1;align-self:flex-end;margin:-26px -14px -8px auto;height:34px;width:34px;padding:0}.cov .cvtg span{display:none}}
+/* on a small page (a short screen makes the whole calendar small) the word hides and the plane stays, so the row still fits */
+.top{container-type:inline-size}@container (max-width:215px){.cp.lbl span{display:none}.cp.lbl{padding:0}.acts .cp,.acts .fav{width:34px}.cp:last-child,.fav{margin-right:-8px}}@container (max-width:150px){.yr{display:none}}.cp svg{width:24px;height:24px}.cp.ok{opacity:1}
 .cpmsg{position:absolute;left:50%;bottom:14px;z-index:3;transform:translate(-50%,6px);opacity:0;pointer-events:none;padding:7px 13px;border-radius:99px;background:rgba(28,20,16,.84);color:#fff;font:600 13px/1.2 system-ui,-apple-system,sans-serif;white-space:nowrap;transition:opacity .2s,transform .2s}
 .cpmsg.on{opacity:1;transform:translate(-50%,0)}
 .fav.on svg{fill:currentColor}
@@ -191,9 +198,6 @@ button{font:inherit;color:inherit}
 
 /* ===== controls ===== */
 .bar{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px}
-/* with the Telegram button the bar has five buttons: tighter on narrow phones so they still fit in one row (Dasha, 10.12) */
-@media (max-width:400px){.bar{gap:8px}}
-@media (max-width:350px){.bar{gap:5px}.bar .btn.icon{width:40px;height:40px}.bar .btn.favs{padding:12px 11px;gap:5px}}
 .btn{border:0;background:linear-gradient(180deg,#fffdf9,#efe8de);font:500 14px/1 'Golos Text',sans-serif;
   padding:12px 16px;border-radius:999px;cursor:pointer;color:var(--ink);
   box-shadow:inset 0 1px 0 #fff,0 1px 0 #d3c7b6,0 3px 6px -2px rgba(70,50,30,.28)}
@@ -203,7 +207,7 @@ button{font:inherit;color:inherit}
 .btn.favs{display:flex;align-items:center;gap:7px}
 .btn.favs svg{color:#c9627c}
 /* the hint may reach a little past the pad, but never past the screen (a 320 px phone scrolled sideways, 7.12) */
-.hint{position:absolute;left:max(-40px,calc((100% - 100vw) / 2 + 12px));right:max(-40px,calc((100% - 100vw) / 2 + 12px));top:calc(100% + 4px);font:500 20px/1.1 'Caveat',cursive;color:var(--muted);text-align:center;transition:opacity .4s}
+.hint{position:absolute;left:max(-40px,calc((100% - 100vw) / 2 + 12px));right:max(-40px,calc((100% - 100vw) / 2 + 12px));top:calc(100% + 12px);font:500 20px/1.1 'Caveat',cursive;color:var(--muted);text-align:center;transition:opacity .4s}
 .lang{position:fixed;z-index:95;top:max(10px,env(safe-area-inset-top));right:10px;display:flex;align-items:center}
 .lang span{font:500 11px/1 'Golos Text',sans-serif;color:var(--muted);opacity:.35}
 .lang button{border:0;background:none;font:600 11px/1 'Golos Text',sans-serif;letter-spacing:.8px;color:var(--muted);opacity:.5;padding:10px 6px;cursor:pointer;transition:opacity .2s}
@@ -215,7 +219,7 @@ button{font:inherit;color:inherit}
   font:600 11px/1 'Golos Text',sans-serif;letter-spacing:.4px;color:var(--muted);opacity:.6;text-decoration:none;transition:opacity .2s}
 .home:hover{opacity:.9}
 .home svg{width:12px;height:12px}
-.catch{position:absolute;left:-40px;right:-40px;top:calc(100% + 2px);display:none;border:0;background:none;cursor:pointer;
+.catch{position:absolute;left:-40px;right:-40px;top:calc(100% + 10px);display:none;border:0;background:none;cursor:pointer;
   font:500 20px/1.1 'Caveat',cursive;color:#5b3f7c;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .catch.on{display:block}
 .page.cover{padding:30px 20px 20px;color:#fff3d6}
@@ -429,7 +433,7 @@ body.th-glass .cov .cy{font:700 calc(var(--W)*.25)/1 'Golos Text',sans-serif;let
 body.th-glass .cov .cs{font:500 calc(var(--W)*.052)/1.3 'Golos Text',sans-serif}
 body.th-glass .cov .cst{font:700 calc(var(--W)*.034)/1 'Golos Text',sans-serif;border-color:rgba(91,63,208,.3);color:#5b3fd0;background:rgba(255,255,255,.4)}
 /* ---- fit to the screen: the calendar never runs under the top buttons or off the bottom (small iPhones, Android, short windows) ---- */
-:root{--padT:calc(max(10px,env(safe-area-inset-top)) + 44px);--padB:max(34px,env(safe-area-inset-bottom));--R:200px}
+:root{--padT:calc(max(10px,env(safe-area-inset-top)) + 44px);--padB:max(42px,env(safe-area-inset-bottom));--R:200px}
 body{padding-top:var(--padT);padding-bottom:var(--padB);--fitH:calc(100vh - var(--padT) - var(--padB) - var(--R));--W:min(74vw,330px,max(150px,calc(var(--fitH)/1.5)));--H:calc(var(--W)*1.5)}
 @supports (height:100dvh){body{--fitH:calc(100dvh - var(--padT) - var(--padB) - var(--R))}}
 @media (max-height:640px){body{gap:14px;--R:188px}}
@@ -490,7 +494,6 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go)
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
   <button class="btn favs" id="favs"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-9.6-9.2C.8 8.2 3 4.5 6.6 4.5c2.2 0 3.6 1.2 4.4 2.5.8-1.3 2.2-2.5 4.4-2.5 3.6 0 5.8 3.7 4.2 7.3C19.5 16.4 12 21 12 21z"/></svg><span data-t="favs">Избранное</span><b id="favn"></b></button>
   <button class="btn icon" id="snd" aria-label="Звук" title="Звук"></button>
-  <a class="btn icon" id="tgS" href="https://t.me/share/url?url=https%3A%2F%2Fokoshki.space%2Fslovo-dnya%2F" target="_blank" rel="noopener" aria-label="Поделиться в Телеграме" title="Поделиться в Телеграме"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2.5 10.6 13.4"/><path d="M21.5 2.5 14.6 21.3l-4-7.9-7.9-3.9z"/></svg></a>
   <button class="btn icon" id="thm" aria-label="Стиль" title="Стиль"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.4-9-7.4z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg></button>
   <div class="hint" id="hint"></div><button class="catch" id="catch"></button>
 </div>
@@ -594,7 +597,7 @@ const T={
  ru:{name:'Слово дня',title:'Слово дня · 2027',favs:'Избранное',close:'Закрыть',backBtn:'Назад',home:'Все календари',
   months:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],
   wd:['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'],
-  favAria:'В избранное',tgAria:'Отправить листок в Телеграм',tgS:'Поделиться в Телеграме',tgCal:'«Слово дня» — отрывной календарь на 2027 год: каждый день новый листок с короткой фразой и маленькой картинкой.',tgTail:'«Слово дня» — отрывной календарь на 2027 год',cpAria:'Скопировать фразу',cpOk:'Фраза скопирована',cpFail:'Не получилось скопировать',undo:'Вернуть листок',sound:'Звук',
+  favAria:'В избранное',tgAria:'Отправить листок в Телеграм',tgL:'Телеграм',tgS:'Поделиться в Телеграме',tgCal:'«Слово дня» — отрывной календарь на 2027 год: каждый день новый листок с короткой фразой и маленькой картинкой.',tgTail:'«Слово дня» — отрывной календарь на 2027 год',cpAria:'Скопировать фразу',cpOk:'Фраза скопирована',cpFail:'Не получилось скопировать',undo:'Вернуть листок',sound:'Звук',
   hint:'потяни листок вниз, чтобы оторвать',hintCover:'потяни обложку вниз, чтобы начать год',
   hintWait:'календарь откроется 1 января',hintTomorrow:'следующий листок будет завтра',
   catchup:n=>`ещё ${n} ${plural(n,'листок','листка','листков')} до сегодня · перейти сразу`,hintLast:'это последний листок года',
@@ -604,7 +607,7 @@ const T={
  en:{name:'Word of the Day',title:'Word of the Day · 2027',favs:'Favorites',close:'Close',backBtn:'Back',home:'All calendars',
   months:['January','February','March','April','May','June','July','August','September','October','November','December'],
   wd:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
-  favAria:'Add to favorites',tgAria:'Send this page on Telegram',tgS:'Share on Telegram',tgCal:'Word of the Day: a tear-off calendar for 2027, with a new page every day, a short phrase and a little picture.',tgTail:'Word of the Day, a tear-off calendar for 2027',cpAria:'Copy the phrase',cpOk:'Phrase copied',cpFail:'Couldn’t copy',undo:'Put the sheet back',sound:'Sound',
+  favAria:'Add to favorites',tgAria:'Send this page on Telegram',tgL:'Telegram',tgS:'Share on Telegram',tgCal:'Word of the Day: a tear-off calendar for 2027, with a new page every day, a short phrase and a little picture.',tgTail:'Word of the Day, a tear-off calendar for 2027',cpAria:'Copy the phrase',cpOk:'Phrase copied',cpFail:'Couldn’t copy',undo:'Put the sheet back',sound:'Sound',
   hint:'pull the sheet down to tear it off',hintCover:'pull the cover down to start the year',
   hintWait:'the calendar opens on January 1',hintTomorrow:'the next sheet comes tomorrow',
   catchup:n=>`${n} more ${n===1?'sheet':'sheets'} until today · skip ahead`,hintLast:'this is the last sheet of the year',
@@ -667,13 +670,13 @@ function coverHTML(){
   return `<div class="grain"></div><div class="perf"></div>
   <div class="cov"><div class="ck">${t('ck')}</div><div class="cy">${YEAR}</div>
   ${THEME==='neon'?neonSunset():`<svg viewBox="0 0 120 120"><g filter="url(#${FILT[THEME]})">${THEME==='glass'?PIC.moon('#8b5cf6','#e3d8ff'):PIC.moon('#ffd98a','#6b5290')}<path d="M18 30v8M14 34h8M104 70v8M100 74h8M24 86v6M21 89h6" stroke="#ffd98a" stroke-width="2.5" stroke-linecap="round"/></g></svg>`}
-  <div class="cs">${t('cs')}</div><div class="cst">${TODAY<0?t('cWait'):t('cGo')}</div></div>
+  <div class="cs">${t('cs')}</div><div class="cst">${TODAY<0?t('cWait'):t('cGo')}</div><a class="cp tg lbl cvtg" href="${tgURL(t('tgCal'))}" target="_blank" rel="noopener" aria-label="${t('tgS')}">${SEND}<span>${t('tgL')}</span></a></div>
   <div class="light"></div><div class="shade"></div>`;
 }
 function pageHTML(p,withFav=true){
   if(p.cover)return coverHTML();
   return `<div class="grain"></div><div class="perf"></div>
-  <div class="top"><span class="yr">${YEAR}</span><span class="acts"><a class="cp tg" href="${tgURL(t('tgCal'))}" target="_blank" rel="noopener" aria-label="${t('tgAria')}">${SEND}</a><button class="cp" type="button" aria-label="${t('cpAria')}">${COPY}</button>${withFav?`<button class="fav${fav.has(p.i)?' on':''}" aria-label="${t('favAria')}" aria-pressed="${fav.has(p.i)}">${HEART}</button>`:''}</span></div>
+  <div class="top"><span class="yr">${YEAR}</span><span class="acts"><a class="cp tg lbl" href="${tgURL(t('tgCal'))}" target="_blank" rel="noopener" aria-label="${t('tgAria')}">${SEND}<span>${t('tgL')}</span></a><button class="cp" type="button" aria-label="${t('cpAria')}">${COPY}</button>${withFav?`<button class="fav${fav.has(p.i)?' on':''}" aria-label="${t('favAria')}" aria-pressed="${fav.has(p.i)}">${HEART}</button>`:''}</span></div>
   <div class="pic">${svgOf(p)}</div>
   <div class="phrase"><div class="pre">${tx(p).pre}</div><div class="key"><span>${tx(p).key}</span></div>${tx(p).post?`<div class="post">${tx(p).post}</div>`:''}</div>
   <div class="date"><span class="n">${p.d}</span><span>${monOf(p)}</span><span class="sep"></span><span>${wdOf(p)}</span></div>
@@ -710,7 +713,7 @@ function fitKey(el){if(window.NB)NB(el);const k=el.querySelector('.key');if(!k)r
 const phraseOf=el=>{const g=q=>{const x=el.querySelector(q);return x?x.textContent:''};return [g('.pre'),g('.key').toLocaleUpperCase(LANG==='en'?'en':'ru'),g('.post')].join(' ').replace(/\s+/g,' ').trim()};
 async function copyText(s){try{await navigator.clipboard.writeText(s);return true}catch(e){
   try{const ta=document.createElement('textarea');ta.value=s;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;-webkit-user-select:text;user-select:text';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,s.length);const ok=document.execCommand('copy');ta.remove();return ok}catch(x){return false}}}
-function bindCopy(el){const g=el.querySelector('.tg');if(g){g.addEventListener('pointerdown',e=>e.stopPropagation());g.addEventListener('click',e=>{e.stopPropagation();g.href=tgURL(phraseOf(el)+'\n\n'+t('tgTail'))})}
+function bindCopy(el){const g=el.querySelector('.tg');if(g){g.addEventListener('pointerdown',e=>e.stopPropagation());g.addEventListener('click',e=>{e.stopPropagation();if(el.querySelector('.phrase'))g.href=tgURL(phraseOf(el)+'\n\n'+t('tgTail'))})}
   const b=el.querySelector('button.cp'),m=el.querySelector('.cpmsg');if(!b)return;let tm=0;
   b.addEventListener('pointerdown',e=>e.stopPropagation());
   b.addEventListener('click',async e=>{e.stopPropagation();const ok=await copyText(phraseOf(el));clearTimeout(tm);
@@ -1026,7 +1029,7 @@ setInterval(newDay,60000);document.addEventListener('visibilitychange',()=>{if(!
 function applyLang(){
   document.documentElement.lang=LANG;document.title=t('title');document.body.classList.toggle('lang-en',LANG==='en');
   document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=t(el.dataset.t)});
-  $('thm').setAttribute('aria-label',t('style'));$('thm').title=t('style');$('back').setAttribute('aria-label',t('undo'));$('back').title=t('undo');$('snd').setAttribute('aria-label',t('sound'));$('snd').title=t('sound');$('tgS').setAttribute('aria-label',t('tgS'));$('tgS').title=t('tgS');$('tgS').href=tgURL(t('tgCal'));
+  $('thm').setAttribute('aria-label',t('style'));$('thm').title=t('style');$('back').setAttribute('aria-label',t('undo'));$('back').title=t('undo');$('snd').setAttribute('aria-label',t('sound'));$('snd').title=t('sound');
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG));
   if(TEST)$('home').style.display='none';else $('home').href='../?lang='+LANG;
   setAppIcon();
