@@ -435,14 +435,17 @@ function crystal(p,x,y,ang,len,w,o={}){
  const r=ang*Math.PI/180;return {tx:x+Math.sin(r)*len,ty:y-Math.cos(r)*len}}
 // layout: the main crystal grows every good day; each good day also adds a crystal around it
 const tips=[];const items=[];let k=0;
+// sizes vary as in a real quartz cluster: a few tall points close to the main one and more upright, some medium, the rest small
+// (Dasha, 10.12, 14:21: the main crystal taller, the others too small next to it); a point never reaches 70% of the main one
+const mainLen=88+g*9.4,mainW=30+g*1.35;
 st.forEach((s,i)=>{if(s==='x')return;const side=k%2?1:-1,age=N-1-i,j=k++;
- const ang=side*(12+((j*23)%52)),off=side*(12+((j*17)%84));
+ const tier=j%5===2?1.9:j%5===4?1.45:1,tall=tier>1.5;
+ const ang=side*(tall?(6+((j*23)%16)):(12+((j*23)%52))),off=side*(tall?(16+((j*17)%34)):(12+((j*17)%84)));
  const base=s==='d'?(62+((j*29)%72)):(34+((j*11)%20));
- const len=base*(1-Math.abs(ang)/150)*Math.min(1,.55+age*.16);
- items.push({x:195+off,ang,len,w:Math.max(12,len*.29),back:j%3===0,fresh:age===1,age,hue:j%3})});
+ const len=Math.min(mainLen*.7,base*1.22*tier*(1-Math.abs(ang)/150))*Math.min(1,.55+age*.16);
+ items.push({x:195+off,ang,len,w:Math.max(12,len*(tall?.24:.29)),back:j%3===0,fresh:age===1,age,hue:j%3})});
 const rockTop=x=>SURF-50+Math.pow((x-195)/125,2)*34;
 items.filter(c=>c.back).forEach(c=>{const t=crystal(backG,c.x,rockTop(c.x)+6,c.ang,c.len,c.w,{back:1,fresh:c.fresh,hue:c.hue});tips.push({...t,c})});
-const mainLen=88+g*6.4,mainW=30+g*1.1;
 const mt=crystal(backG,197,rockTop(197)+8,-3,mainLen,mainW,{fresh:N===1});
 items.filter(c=>!c.back).forEach(c=>{const t=crystal(frontG,c.x,rockTop(c.x)+10,c.ang,c.len*.85,c.w,{fresh:c.fresh,hue:c.hue});tips.push({...t,c})});
 // the stone: rough, dark, with a sparkling druse on top
@@ -478,11 +481,15 @@ const fr=tips.find(t=>t.c.fresh);
 // the first day says what the picture is about, as the camellia and the tamagotchi do (Dasha, 9.12, 23:16)
 if(N===1){note.textContent=L2('Первый кристалл, а вместе с привычкой вырастут и другие','Your first crystal; more will grow along with your habit');note.style.left=(mt.tx+16)+'px';note.style.top=(mt.ty-78)+'px';note.style.width=Math.min(170,370-mt.tx-16)+'px'}
 // near the end and at the end the note ties the cluster to the habit, as the camellia does (Dasha, 10.12, 13:28)
-else if(N>=25){note.textContent=L2('Друза выросла вместе с привычкой и сияет','The cluster grew along with your habit, and now it sparkles');note.style.left='228px';note.style.top='150px';note.style.width='150px'}
-else if(N===20){note.textContent=L2('Ещё немного, и друза полностью вырастет','Just a little more, and the cluster will be fully grown');note.style.left='228px';note.style.top='150px';note.style.width='150px'}
-// «вчерашний» never lies on the big crystal: to its left the note points right, otherwise it starts past the big crystal
-else if(fr){note.style.top=(fr.ty-36)+'px';if(fr.tx<190){const l=Math.max(4,fr.tx-114);note.textContent=L2('Вчерашний ↘','Yesterday’s ↘');note.style.left=l+'px';note.style.width='108px';note.style.textAlign='right';note.style.top=(fr.ty-36-Math.max(0,l+108-(fr.tx-6)))+'px'}
- else{note.textContent=L2('Вчерашний ↙','Yesterday’s ↙');note.style.left=Math.min(285,Math.max(fr.tx+10,197+mainW/2+10))+'px'}}
+else if(N>=25){note.textContent=L2('Друза выросла вместе с привычкой и сияет','The cluster grew along with your habit, and now it sparkles');note.style.left='234px';note.style.top='128px';note.style.width='146px'}
+else if(N===20){note.textContent=L2('Ещё немного, и друза полностью вырастет','Just a little more, and the cluster will be fully grown');note.style.left='234px';note.style.top='128px';note.style.width='146px'}
+// «вчерашний» never lies on the big crystal: to its left the note points right, otherwise it starts past the big crystal;
+// and it never lies on any other crystal either: it rises above the highest crystal under its width (Dasha, 10.12: taller neighbours)
+else if(fr){const segs=tips.map(t=>({x0:t.c.x,y0:rockTop(t.c.x)+8,x1:t.tx,y1:t.ty,hw:t.c.w/2})).concat([{x0:197,y0:rockTop(197)+8,x1:mt.tx,y1:mt.ty,hw:mainW/2}]);
+ const highest=(a,b)=>segs.reduce((m,q)=>{const lo=Math.min(q.x0,q.x1)-q.hw,hi=Math.max(q.x0,q.x1)+q.hw;if(hi<a||lo>b)return m;
+  const y=x=>q.x1===q.x0?q.y1:q.y0+(q.y1-q.y0)*Math.max(0,Math.min(1,(x-q.x0)/(q.x1-q.x0)));return Math.min(m,y(Math.max(a,lo)),y(Math.min(b,hi)),Math.max(a,lo)<=q.x1&&q.x1<=Math.min(b,hi)?q.y1:999)},999);
+ if(fr.tx<190){const l=Math.max(4,fr.tx-114);note.textContent=L2('Вчерашний ↘','Yesterday’s ↘');note.style.left=l+'px';note.style.width='108px';note.style.textAlign='right';note.style.top=Math.min(fr.ty-36-Math.max(0,l+108-(fr.tx-6)),highest(l,l+108)-32)+'px'}
+ else{const l=Math.min(285,Math.max(fr.tx+10,197+mainW/2+10));note.textContent=L2('Вчерашний ↙','Yesterday’s ↙');note.style.left=l+'px';note.style.top=Math.min(fr.ty-36,highest(l,l+100)-32)+'px'}}
 
 return note}
 
