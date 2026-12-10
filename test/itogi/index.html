@@ -276,7 +276,8 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
-const NOW=new Date(),Y=NOW.getMonth()===0?NOW.getFullYear()-1:NOW.getFullYear(),N=Y+1;
+/* The past December stays open until January 10 to finish what's left; from the 11th the page is next December's calendar (Dasha, 10.12; it was all of January) */
+const NOW=new Date(),Y=NOW.getMonth()===0&&NOW.getDate()<=10?NOW.getFullYear()-1:NOW.getFullYear(),N=Y+1;
 let G='f';try{G=localStorage.getItem('itogi-g')==='m'?'m':'f'}catch(e){}
 /* Language: ?lang= or the choice made anywhere on okoshki.space (god-lang), Russian by default. Answers don't depend on it:
    they are stored by day and field number, the same in both languages. */

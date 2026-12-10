@@ -284,7 +284,7 @@ function star(W,H){const cx=W/2,cy=H*.53,R=Math.min(H*.44,W*.21),pt=(R,r,cx,cy,n
   +`<polygon points='${body}' fill='url(#g)' stroke='url(#g)' stroke-width='${fat}' stroke-linejoin='round'/>`
   +`<polygon points='${hi}' fill='#fff' opacity='.45' stroke='#fff' stroke-width='${(R*.1).toFixed(1)}' stroke-linejoin='round' filter='url(#soft)'/>`
   +`<ellipse cx='${(cx-R*.2).toFixed(1)}' cy='${(cy-R*.32).toFixed(1)}' rx='${(R*.11).toFixed(1)}' ry='${(R*.07).toFixed(1)}' fill='#fff' opacity='.85' filter='url(#soft)'/></svg>`}
-const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
+const now=new Date(),Y=now.getFullYear(),M=now.getMonth(),IJ=M===0&&now.getDate()<=10; /* IJ: Итоги still open, January 1–10 (Dasha, 10.12: closes after the 10th, not at the end of January) */
 /* Keep short words and numbers with their neighbours, so a line never ends on «с» or starts with a lone «2.» (Dasha, 8.12). */
 const nb=(s,end=true)=>{for(let i=0;i<2;i++)s=s.replace(/(^|[\s\u00a0(«])([а-яёa-z]{1,2}|\d+) /giu,'$1$2\u00a0');return end?s.replace(/ (\S{1,3})$/,'\u00a0$1'):s};
 /* Language: shared with the calendars through the same storage key. */
@@ -316,10 +316,10 @@ function statusText(){const en=LANG==='en';
     Год с собой from 2027); before the start or out of season a short italic hint takes its place. */
  const td=now.getDate(),dl=Math.round((Date.UTC(2027,0,1)-Date.UTC(Y,M,td))/864e5);
  const days=n=>en?`${n} ${n===1?'day':'days'}`:`${n} ${plural(n,'день','дня','дней')}`;
- const iw=Math.max(0,(M===11?Math.min(now.getDate(),31):M===0?31:0)-it.a);
+ const iw=Math.max(0,(M===11?Math.min(now.getDate(),31):IJ?31:0)-it.a);
  const gy=Math.max(Y,2027),gw=Math.max(0,(Y<gy?0:Math.min(new Date(gy,1,29).getMonth()===1?366:365,/* leap years have 366 windows (bug list Б-34) */Math.floor((Date.UTC(Y,M,now.getDate())-Date.UTC(gy,0,1))/864e5)+1))-gs.a);
- document.getElementById('sItogi').textContent=M===11?(en?'Running now':'Идёт сейчас'):M===0?(en?'Until January 31':'До 31 января'):(en?'Every December':'Каждый декабрь');
- prog('mItogi',(M===11||M===0||it.o)&&(en?`Your ${iy} review:`:`Твои итоги ${iy}:`),en?[`${it.o} of 31 windows opened`,iw?`${iw} waiting for an answer`:'all answered so far']:[`открыто ${it.o} ${plural(it.o,'окно','окна','окон')} из 31`,iw?`${iw===1?'ждёт':'ждут'} ответа: ${iw}`:'на все есть ответы'],en?'The next review opens on December 1':'Следующие итоги откроются 1 декабря');
+ document.getElementById('sItogi').textContent=M===11?(en?'Running now':'Идёт сейчас'):IJ?(en?'Until January 10':'До 10 января'):(en?'Every December':'Каждый декабрь');
+ prog('mItogi',(M===11||IJ||it.o)&&(en?`Your ${iy} review:`:`Твои итоги ${iy}:`),en?[`${it.o} of 31 windows opened`,iw?`${iw} waiting for an answer`:'all answered so far']:[`открыто ${it.o} ${plural(it.o,'окно','окна','окон')} из 31`,iw?`${iw===1?'ждёт':'ждут'} ответа: ${iw}`:'на все есть ответы'],en?'The next review opens on December 1':'Следующие итоги откроются 1 декабря');
  document.getElementById('sGod').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):(en?`All of ${Y}`:`Весь ${Y}-й год`);
  document.getElementById('sSlovo').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):Y===2027?(en?'All of 2027':'Весь 2027-й год'):(en?'2027':'2027');
  {const n=(()=>{try{return (JSON.parse(localStorage.getItem('slovo-2027-fav'))||[]).length}catch(e){return 0}})();const ms=document.getElementById('mSlovo');const tx=n?(en?`${n} ${n===1?'sheet':'sheets'} in your favorites.`:`В избранном ${n} ${plural(n,'листок','листка','листков')}.`):Y<2027?(dl===1?(en?'The first page tomorrow':'Первый листок завтра'):(en?`${days(dl)} to the first page`:`До первого листка ${days(dl)}`)):Y===2027?(en?'Tap the heart on a page to keep it in your favorites':'Сердечко на листке сохраняет его в избранное'):'';/* after 2027 there are no pages left to save, so no hint (bug list Б-35) */ms.classList.toggle('hint',!n&&!!tx);ms.textContent=tx?nb(tx):''}
@@ -343,8 +343,8 @@ document.getElementById('lang').addEventListener('click',e=>{const b=e.target.cl
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const count=s=>({o:s&&s.opened?Object.values(s.opened).filter(Boolean).length:0,a:s&&s.ans?Object.values(s.ans).filter(v=>v&&Object.values(v).some(x=>String(x).trim())).length:0});
 const plural=(n,a,b,c)=>{const t=n%10,h=n%100;return t===1&&h!==11?a:t>=2&&t<=4&&(h<12||h>14)?b:c};
-/* Итоги: the December calendar of this year, or of last year during January. */
-const iy=M===0?Y-1:Y,it=count(read('itogi-'+iy));
+/* Итоги: the December calendar of this year, or of last year until January 10. */
+const iy=IJ?Y-1:Y,it=count(read('itogi-'+iy));
 /* Год с собой */
 const gs=count(read('god-'+Math.max(Y,2027)));
 applyLang();
