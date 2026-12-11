@@ -59,6 +59,7 @@ h1{font-size:clamp(40px,7vw,68px)}
 .pic{position:relative;flex:none;width:calc(100% - 20px);aspect-ratio:16/8.4;margin:10px 10px 0;border-radius:14px;overflow:hidden;background:#2a1f3d}
 .pic.slovo{background:#241a36 url(slovo-card-ru.jpg?v=1) center/cover}
 .pic.sub{background:#18122c url(subboty-card.jpg?v=4) center/cover}
+.pic.hab{background:#1a1330 url(privychka-card.jpg?v=1) center/cover}
 /* «Итоги года» are Russian-only: hidden on the English version of the page */
 html[lang=en] .pic.slovo{background-image:url(slovo-card-en.jpg?v=1)}
 .pic .doors{position:absolute;inset:0;display:grid;gap:5px;padding:5px}
@@ -184,12 +185,22 @@ footer b{color:var(--ink);font-weight:600}
 <span class="go" data-t="open">Открыть календарь →</span>
 </div>
 <a class="cal" id="aSub" href="subboty/" style="--acc:#6fd6c2">
-<div class="pic sub" role="img" aria-label="Три иллюминатора самолёта: облака, горы на закате и ночное море" data-ta="stAlt"></div>
+<div class="pic sub" role="img" aria-label="Три иллюминатора самолёта: море с корабликом, облака на закате и горы ночью" data-ta="stAlt"></div>
 <div class="body">
 <div class="meta"><span class="chip" id="sSub">Старт 2 января 2027</span><span data-t="n52">52 окна</span></div>
 <h2 data-t="stH">Офлайн-субботы</h2>
 <p data-t="stP">Каждую субботу 2027 года выключить интернет на телефоне и компьютере, а вечером ответить на несколько вопросов о том, как прошёл день. Всё, что захочется найти в интернете, можно записать в список на воскресенье.</p>
 <div class="mine" id="mSub"></div>
+<span class="go" data-t="open">Открыть календарь →</span>
+</div>
+</a>
+<a class="cal" id="aHab" href="odna-privychka/" style="--acc:#f59bc4">
+<div class="pic hab" role="img" aria-label="Три дизайна в начале: тамагочи с яйцом, кристалл на камне и молодая камелия в горшке" data-ta="hbAlt"></div>
+<div class="body">
+<div class="meta"><span class="chip" id="sHab">Старт 1 января 2027</span><span data-t="n25">25 окон</span></div>
+<h2 data-t="hbH">Одна привычка</h2>
+<p data-t="hbP">Привить одну новую привычку. Каждое утро короткое послание и задание, которое помогает сделать её сегодня. В основе — идеи книги Джеймса Клира «Атомные привычки». Пересказ наш, задания тоже, плюс пара сюрпризов по пути.</p>
+<div class="mine" id="mHab"></div>
 <span class="go" data-t="open">Открыть календарь →</span>
 </div>
 </a>
@@ -199,7 +210,7 @@ footer b{color:var(--ink);font-weight:600}
 <h2 data-t="soonH">Скоро</h2>
 <p data-t="soonP">Январь — время новых начинаний: одна привычка и что-то новое. А февраль — переходный месяц: самое время посмотреть на знакомое под новым углом и разобраться, как ИИ может помогать в обычной жизни.</p>
 <div class="next">
-<div class="idea"><div class="n"><span data-t="mJan">В январе</span> · <span data-t="n25">25 окон</span></div><h3 data-t="hbH">Одна привычка</h3><p data-t="hbP">Привить одну новую привычку. Каждое утро короткое послание и задание, которое помогает сделать её сегодня. В основе — идеи книги Джеймса Клира «Атомные привычки». Пересказ наш, задания тоже, плюс пара сюрпризов по пути.</p></div>
+
 <div class="idea"><div class="n"><span data-t="mJan">В январе</span> · <span data-t="n25">25 окон</span></div><h3 data-t="nwH">Что-то новое</h3><p data-t="nwP">Каждый день маленький новый опыт без денежных затрат и без лишнего общения: подойдёт интровертам и тем, кому тревожно среди людей.</p></div>
 <div class="idea"><div class="n"><span data-t="mFeb">В феврале</span> · <span data-t="n25">25 окон</span></div><h3 data-t="crH">Креативность</h3><p data-t="crP">Творчество в широком смысле: делать привычные вещи по-новому и выходить за рамки своих шаблонов. Задания опираются на исследования, и все их можно выполнить в одиночку.</p></div><div class="idea"><div class="n"><span data-t="mFeb">В феврале</span> · <span data-t="n25">25 окон</span></div><h3 data-t="aiH">ИИ в повседневной жизни</h3><p data-t="aiP">Каждый день новый способ, как ИИ может помочь в обычной жизни: в делах, покупках, учёбе и отдыхе. Без программирования и технических знаний.</p></div></div>
 </section>
@@ -320,7 +331,7 @@ const EN={h1:'Calendars for\u00a0reflection',
  cals:'Calendars',itM:'31 windows',itH:'Year in Review',
  itP:'A calm look back at the year: one question a day until New Year, with a surprise on December 31.',
  open:'Open calendar →',gM:'365 windows',gH:'A Year With Yourself',
- sM:'365 sheets',sH:'Word of the Day',sP:'A tear-off calendar: every day a new sheet with a short phrase and a little picture. Tear it off, read it, and save the warmest ones to your favorites.',stAlt:'Three airplane windows: clouds, mountains at sunset and the sea at night',sAlt:'The Word of the Day tear-off calendar for 2027 hanging by a window',
+ sM:'365 sheets',sH:'Word of the Day',sP:'A tear-off calendar: every day a new sheet with a short phrase and a little picture. Tear it off, read it, and save the warmest ones to your favorites.',stAlt:'Three airplane windows: the sea with a little boat, clouds at sunset and mountains at night',hbAlt:'Three designs at the start: a tamagotchi with an egg, a crystal on a stone and a young camellia in a pot',sAlt:'The Word of the Day tear-off calendar for 2027 hanging by a window',
  gP:'Questions to yourself for a whole year. Short windows on weekdays that take a couple of minutes, bigger ones on Sundays, and each month has its own theme.',
  soonH:'Coming soon',soonP:'January is a time for new beginnings: one habit and something new. And February is a month of transition, the right time to look at familiar things from a new angle and figure out how AI can help in everyday life.',n25:'25 windows',mJan:'In January',mFeb:'In February',mSat:'From January 2',n52:'52 windows',stH:'Offline Saturdays',stP:'Every Saturday of 2027, switch off the internet on your phone and computer, and in the evening answer a few questions about how the day went. Anything you want to look up online goes on a list for Sunday.',
  crH:'Creativity',crP:'Creativity in the broad sense: doing familiar things in new ways and stepping outside your usual patterns. Backed by research, and all of it can be done on your own.',aiH:'AI in Everyday Life',aiP:'Each day, a new way to use AI for the little things: errands, shopping, learning and downtime. No coding or tech skills needed.',
@@ -362,6 +373,10 @@ function statusText(){const en=LANG==='en';
   const next=Y!==2027||sat.getFullYear()!==2027?'':dw===6?(en?'Your flight is today':'Рейс сегодня'):(en?`Next flight: Saturday, ${ME[sat.getMonth()]} ${sat.getDate()}`:`Ближайший рейс — в субботу, ${sat.getDate()} ${MR[sat.getMonth()]}`);
   document.getElementById('sSub').textContent=ds>0?(en?'Starts January 2, 2027':'Старт 2 января 2027'):Y===2027?(en?'All of 2027':'Весь 2027-й год'):'2027';
   prog('mSub',(ds<=0&&joined&&(Y===2027||n))&&(en?'Your Saturdays in 2027:':'Твои субботы 2027:'),en?[`${n} offline ${n===1?'flight':'flights'}`]:[`рейсов без сети: ${n}`],ds>0?(ds===1?(en?'The first flight is tomorrow':'Первый рейс завтра'):(en?`${days(ds)} to the first flight`:`До первого рейса ${days(ds)}`)):next);}
+ /* Одна привычка (Dasha, 11.12: a full card, on the stand first): opens on January 1, 2027, then can be started any day; the current habit from its own key (privychka) */
+ if(document.getElementById('aHab')){const H=(()=>{try{return JSON.parse(localStorage.getItem('privychka'))||{}}catch(err){return {}}})(),h=H.h&&Array.isArray(H.h.w)&&H.h.w.length?H.h:null,wn=h?Math.min(25,h.w.length):0,fin=!!(h&&wn===25&&h.w[24]&&h.w[24].m);
+  document.getElementById('sHab').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):(en?'Start any day':'В любой день');
+  prog('mHab',!!h&&(en?'Your habit:':'Твоя привычка:'),fin?[en?'all 25 windows done':'все 25 окон позади']:[en?`window ${wn} of 25`:`окно ${wn} из 25`],Y<2027?(dl===1?(en?'Starts tomorrow':'Старт завтра'):(en?`${days(dl)} to go`:`До старта ${days(dl)}`)):(en?'You can start on any day':'Начать можно в любой день'));}
  prog('mGod',(Y>=2027||gs.o)&&(en?`Your ${gy}:`:`Твой ${gy}:`),en?[`${gs.o} ${gs.o===1?'window':'windows'} opened`,gw?`${gw} waiting for an answer`:'all answered so far']:[`открыто ${gs.o} ${plural(gs.o,'окно','окна','окон')}`,gw?`${gw===1?'ждёт':'ждут'} ответа: ${gw}`:'на все есть ответы'],dl===1?(en?'Starts tomorrow':'Старт завтра'):(en?`${days(dl)} to go`:`До старта ${days(dl)}`));
 }
 function applyLang(){const D=LANG==='en'?EN:RU;
@@ -373,7 +388,9 @@ function applyLang(){const D=LANG==='en'?EN:RU;
  document.getElementById('aGod').setAttribute('href',LANG==='en'?'god-s-soboy/?lang=en':'god-s-soboy/?lang=ru');
  document.getElementById('aSlovo').setAttribute('href','slovo-dnya/?lang='+LANG);
  document.getElementById('aSub').setAttribute('href','subboty/?lang='+LANG);
- document.querySelectorAll('[data-ta=stAlt]').forEach(el=>el.setAttribute('aria-label',LANG==='en'?EN.stAlt:'Три иллюминатора самолёта: облака, горы на закате и ночное море'));
+ {const a=document.getElementById('aHab');if(a)a.setAttribute('href','odna-privychka/?lang='+LANG)}
+ document.querySelectorAll('[data-ta=stAlt]').forEach(el=>el.setAttribute('aria-label',LANG==='en'?EN.stAlt:'Три иллюминатора самолёта: море с корабликом, облака на закате и горы ночью'));
+ document.querySelectorAll('[data-ta=hbAlt]').forEach(el=>el.setAttribute('aria-label',LANG==='en'?EN.hbAlt:'Три дизайна в начале: тамагочи с яйцом, кристалл на камне и молодая камелия в горшке'));
  document.getElementById('cItogi').setAttribute('href',LANG==='en'?'itogi/?lang=en':'itogi/');
  document.querySelectorAll('[data-ta=sAlt]').forEach(el=>el.setAttribute('aria-label',LANG==='en'?EN.sAlt:'Отрывной календарь «Слово дня» 2027 висит у окна'));
  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));

@@ -368,6 +368,8 @@ buds.forEach(b=>{if(b===bL)bloom(b,13,25,21,23,-14);else if(b===bR)bloom(b,15,25
 const ot=opening(17,25);if(ot>0)camelliaFlower(defs,FL,topX,topY-3-7*ot,31*(.3+.7*ot),7,-6,ot);else bud(FL,topX,topY-3,4.5+N*.22,N>=12);
 // note
 const note={textContent:'',style:{}};
+// how much grew (done 1, the minimum 0.5, as for the tamagotchi): the notes of window 20 and of the end follow it (Dasha, 11.12, П-5: «надпись должна соответствовать росту»)
+const gC=st.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0);
 // captions about the plant all sit in one place, upper right, with the same air between their last line and the highest point of the plant
 // (the top bud or flower), whatever the language and the number of lines (Dasha, 10.12, 13:27: the text was too close to the plant)
 const pTop=ot>0?topY-3-7*ot-31*(.3+.7*ot)*.85:topY-14;
@@ -375,10 +377,10 @@ const above=(ru,en)=>{note.textContent=L2(ru,en);note.style.left='206px';note.st
 // the first day: what this plant is about, not a label for the bud (Dasha, 9.12, 21:25)
 if(N===1)above('Камелия будет расти вместе с привычкой','The camellia will grow along with your habit');
 // the last window echoes the first one: the plant grew along with the habit (Dasha, 10.12, 13:12)
-else if(N>=25){note.textContent=L2('Камелия выросла вместе с привычкой и зацвела ↙','The camellia grew along with your habit, and now it’s in bloom ↙');note.style.left=(topX+42)+'px';note.style.width='146px';note.style.bottom=(600-topY+14)+'px'}
+else if(N>=25){note.textContent=gC>=20?L2('Камелия выросла вместе с привычкой и зацвела ↙','The camellia grew along with your habit, and now it’s in bloom ↙'):gC>=5?L2('Камелия растёт вместе с привычкой и уже зацвела ↙','The camellia is growing along with your habit, and it’s already in bloom ↙'):L2('Камелия ещё маленькая, но уже зацвела ↙','The camellia is still small, but it’s already in bloom ↙');note.style.left=(topX+42)+'px';note.style.width='146px';note.style.bottom=(600-topY+14)+'px'}
 else if(N===13&&bL)above('Раскрывается первый цветок','The first flower is opening');
 else if(N===15&&bR)above('Раскрывается второй цветок','The second flower is opening');
-else if(N===20)above('До полного цветения осталось совсем чуть-\u2060чуть','Full bloom is just around the corner');
+else if(N===20&&gC>=15)above('До полного цветения осталось совсем чуть-\u2060чуть','Full bloom is just around the corner');
 else if(N===17)above('Раскрывается верхний бутон','The top bud is opening');
 else if(newest){note.textContent=L2('Бронзовые — новые листья','The bronze ones are new leaves');note.style.left='22px';note.style.top='496px';note.style.width='110px';note.style.lineHeight='1.2';note.style.fontSize='15px'}
 
@@ -485,9 +487,10 @@ const note={textContent:'',style:{}};
 const fr=tips.find(t=>t.c.fresh);
 // the first day says what the picture is about, as the camellia and the tamagotchi do (Dasha, 9.12, 23:16)
 if(N===1){note.textContent=L2('Первый кристалл, а вместе с привычкой вырастут и другие','Your first crystal; more will grow along with your habit');note.style.left=(mt.tx+16)+'px';note.style.top=(mt.ty-78)+'px';note.style.width=Math.min(170,370-mt.tx-16)+'px'}
-// near the end and at the end the note ties the cluster to the habit, as the camellia does (Dasha, 10.12, 13:28)
-else if(N>=25){note.textContent=L2('Друза выросла вместе с привычкой и сияет','The cluster grew along with your habit, and now it sparkles');note.style.left='234px';note.style.top='128px';note.style.width='146px'}
-else if(N===20){note.textContent=L2('Ещё немного, и друза полностью вырастет','Just a little more, and the cluster will be fully grown');note.style.left='234px';note.style.top='128px';note.style.width='146px'}
+// near the end and at the end the note ties the cluster to the habit, as the camellia does (Dasha, 10.12, 13:28), and follows how much grew
+// (Dasha, 11.12, П-5): 20+ grown, 5+ growing, less — only just started; window 20 says «almost» only when 15+ have grown by then
+else if(N>=25){const gX=st.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0);note.textContent=gX>=20?L2('Друза выросла вместе с привычкой и сияет','The cluster grew along with your habit, and now it sparkles'):gX>=5?L2('Друза растёт вместе с привычкой и уже сияет','The cluster is growing along with your habit, and it already sparkles'):L2('Друза только начала расти. Ещё 25 окон, и она подрастёт','The cluster has only just started to grow. Another 25 windows, and it’ll get bigger');note.style.left='234px';note.style.top='128px';note.style.width='146px'}
+else if(N===20&&st.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0)>=15){note.textContent=L2('Ещё немного, и друза полностью вырастет','Just a little more, and the cluster will be fully grown');note.style.left='234px';note.style.top='128px';note.style.width='146px'}
 // «вчерашний» never lies on the big crystal: to its left the note points right, otherwise it starts past the big crystal;
 // and it never lies on any other crystal either: it rises above the highest crystal under its width (Dasha, 10.12: taller neighbours)
 else if(fr){const segs=tips.map(t=>({x0:t.c.x,y0:rockTop(t.c.x)+8,x1:t.tx,y1:t.ty,hw:t.c.w/2})).concat([{x0:197,y0:rockTop(197)+8,x1:mt.tx,y1:mt.ty,hw:mainW/2}]);
@@ -679,7 +682,7 @@ ru:{title:'Одна привычка',tgS:'Поделиться в Телегр�
  remP:'Напоминание в календарь телефона, чтобы каждое утро не забывать открыть окно.',remT:'Во сколько',rem:'Скачать напоминание',remSum:'Одна привычка: утреннее окошко',
  how:'Как это работает',howS:['Выбери одну привычку. Если хочешь, добавь её крошечную версию: так привычка выглядит в самый трудный день.','Каждое утро открывается окно: послание и маленькое задание, чтобы привычка случилась.','Вечером одна отметка: «сделано», «по минимуму» или «не вышло». С каждой отметкой растёт то, что выбрано в начале.','Новое окно открывается на следующий день, когда предыдущее отмечено. Пропуск не страшен: просто попробуй снова.','Ответы хранятся только на этом устройстве.'],ok:'Понятно',
  privacy:'Сайт не собирает и не хранит личные данные. Ответы никуда не отправляются.',noSave:'Этот браузер не даёт сохранять. Отметки могут пропасть.',
- pet:{grew:['','Вылупился!','Подрос: уже не малыш','Уже подросток','Вырос!'],egg:'Вот-вот вылупится и будет расти вместе с привычкой',almost:'Ещё чуть-чуть — и будет совсем взрослый',fin:'Вырос вместе с привычкой!',finG:'Растёт вместе с привычкой',d:'Сыт и счастлив',m:'Перекусил, доволен',x:'Скучал, но ждёт тебя'},
+ pet:{grew:['','Вылупился!','Подрос: уже не малыш','Уже подросток','Вырос!'],egg:'Вот-вот вылупится и будет расти вместе с привычкой',eggF:'Ещё не вылупился, но уже готов ко второму кругу',almost:'Ещё чуть-чуть — и будет совсем взрослый',fin:'Вырос вместе с привычкой!',finG:'Растёт вместе с привычкой',d:'Сыт и счастлив',m:'Перекусил, доволен',x:'Скучал, но ждёт тебя'},
  alt:{camellia:'Камелия в горшке',crystal:'Кристалл на камне',pet:'Питомец в тамагочи'}},
 en:{title:'One Habit',tgS:'Share on Telegram',tgT:'One Habit: 25 days, one habit. Every morning, a message and a small task so the habit actually happens.',home:'All calendars',dz:{camellia:'Camellia',crystal:'Crystal',pet:'Tamagotchi'},cam:'It blooms in winter, when almost everything else is asleep.',
  colors:{aqua:'aqua',pink:'pink',peach:'peach',violet:'violet',cream:'cream',terra:'terracotta',sage:'sage',powder:'blush',silver:'silver'},colorL:'Color:',
@@ -701,7 +704,7 @@ en:{title:'One Habit',tgS:'Share on Telegram',tgT:'One Habit: 25 days, one habit
  remP:'A reminder in your phone’s calendar, so you don’t forget to open the window each morning.',remT:'Time',rem:'Download the reminder',remSum:'One Habit: your morning window',
  how:'How it works',howS:['Choose one habit. If you like, add its tiny version too: that’s the habit on your hardest day.','Every morning a window opens with a note and a small task to help the habit happen.','In the evening, one check-in: “done,” “the minimum,” or “didn’t happen.” With every check-in, what you picked at the start grows.','A new window opens the next day, once the previous one is checked in. Missing a day is okay: just try again.','Your answers stay on this device only.'],ok:'Got it',
  privacy:'This site doesn’t collect or store any personal data. Your answers never leave your device.',noSave:'This browser won’t let the page save. Your check-ins may be lost.',
- pet:{grew:['','Hatched!','Growing up: not a baby anymore','A teenager already','All grown up!'],egg:'About to hatch, and it’ll grow along with your habit',almost:'Just a bit more, and it’ll be all grown up',fin:'All grown up, right along with your habit!',finG:'Still growing, right along with your habit',d:'Full and happy',m:'Had a snack, happy enough',x:'Missed you, still waiting'},
+ pet:{grew:['','Hatched!','Growing up: not a baby anymore','A teenager already','All grown up!'],egg:'About to hatch, and it’ll grow along with your habit',eggF:'Hasn’t hatched yet, but it’s ready for round two',almost:'Just a bit more, and it’ll be all grown up',fin:'All grown up, right along with your habit!',finG:'Still growing, right along with your habit',d:'Full and happy',m:'Had a snack, happy enough',x:'Missed you, still waiting'},
  alt:{camellia:'A camellia in a pot',crystal:'A crystal on a stone',pet:'A pet in a tamagotchi'}}};
 let T=I18N[LANG];
 const MO={ru:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
@@ -833,8 +836,8 @@ function mountPicture(design,st,N,color,mood){const box=document.getElementById(
  if(L!=null)n.style.left=(L/390*100)+'%';if(Tp!=null)n.style.top=(Tp/600*100)+'%';if(Bt!=null){n.style.top='auto';n.style.bottom=(Bt/600*100)+'%'}if(Wd!=null)n.style.width=(Wd/390*100)+'%';n.style.textAlign=note.style.textAlign||'';if(design==='pet'){n.style.left='0';n.style.width='100%';n.style.top='86%'}}
 // window 20 and the final screen tie the pet to the habit (Dasha, 10.12, 13:28); a growth step that day still comes first on window 20
 function petStatus(st,N){const g=a=>a.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0),stage=v=>v<1?0:v<6?1:v<13?2:v<20?3:4,s=stage(g(st)),y=stage(g(st.slice(0,-1))),last=st[st.length-1];
- if(N>=26)return s===4?T.pet.fin:s===0?T.pet.egg:T.pet.finG;
- return s===0?T.pet.egg:s>y?T.pet.grew[s]:N===20&&s===3?T.pet.almost:T.pet[last]||''}
+ if(N>=26)return s===4?T.pet.fin:s===0?T.pet.eggF:T.pet.finG; // an egg at the end: its own line (Dasha, 11.12, П-5)
+ return s===0?T.pet.egg:s>y?T.pet.grew[s]:N===20&&s===3&&g(st)>=15?T.pet.almost:T.pet[last]||''}
 // the tab icon, the home-screen icon and the install manifest follow the chosen design and colour (Dasha, 10.12, 13:26):
 // the crystal and the tamagotchi have an icon per colour, the camellia one (its flower is always red); before any choice, the aqua tamagotchi (Dasha, 10.12, 13:57)
 function setAppIcon(){const h=S.h,d=(h?h.design:S.draft&&S.draft.design)||'pet';let sfx='';
