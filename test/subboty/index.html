@@ -679,7 +679,9 @@ async function passStory() {
   if (pk.real) { const c2 = L + 230, c3 = L + 460, du = e.t1 != null && e.t2 != null ? Math.max(0, e.t2 - e.t1) : null;
     txt(T.fUp, '500 25px Golos, sans-serif', '#625c6e', c2, y + 300); txt(hm(e.t1), '600 46px Golos, sans-serif', '#1c1730', c2, y + 356);
     txt(T.fDown, '500 25px Golos, sans-serif', '#625c6e', c3, y + 300); txt(hm(e.t2), '600 46px Golos, sans-serif', '#1c1730', c3, y + 356);
-    txt(T.fOff, '500 25px Golos, sans-serif', '#625c6e', L, y + 412); txt(du == null ? '—' : T.hm(Math.floor(du / 60), du % 60), '600 46px Golos, sans-serif', '#1c1730', L, y + 468); }
+    txt(T.fOff, '500 25px Golos, sans-serif', '#625c6e', L, y + 412); txt(du == null ? '—' : T.hm(Math.floor(du / 60), du % 60), '600 46px Golos, sans-serif', '#1c1730', L, y + 468);
+    txt(T.fFun, '500 25px Golos, sans-serif', '#625c6e', c2, y + 412); txt(T.fun, '600 46px Golos, sans-serif', '#1c1730', c2, y + 468);
+    txt(T.fBag, '500 25px Golos, sans-serif', '#625c6e', c3, y + 412); txt(T.places((S.list || []).filter(x => x.sat === i).length), '600 46px Golos, sans-serif', '#1c1730', c3, y + 468); }
   const sx = x + w - sw / 2; txt(T.seatL, '500 24px Golos, sans-serif', '#625c6e', sx, y + 72, 'center'); txt(T.seat, '400 34px Yeseva, Georgia, serif', '#1c1730', sx, y + 118, 'center');
   g.fillStyle = '#1c1730'; let bx = sx - 60; const bars = [4, 4, 6, 4, 2, 6, 4, 2, 4, 6, 2, 4]; let on = true; for (const bw of bars.concat(bars)) { if (bx > sx + 60) break; if (on) g.fillRect(bx, y + 170, bw * 1.1, pk.real ? 270 : 190); bx += bw * 1.1 + (on ? 0 : 0); on = !on; }
   if (pk.real) { g.save(); g.translate(sx, y + 300); g.rotate(-0.26); g.font = '700 38px Golos, sans-serif'; const tw = g.measureText(T.ST.done).width + 44;
@@ -688,7 +690,7 @@ async function passStory() {
   shAddress(g, 'okoshki.space/subboty', 'rgba(241,236,246,.55)');
   return shBlob(c, 'image/png');
 }
-const SH = { line: () => T.tgT, site: () => 'https://okoshki.space/subboty/' + (LANG === 'en' ? '?lang=en' : ''), key: () => { const pk = shPick(), e = S.e[pk.i] || {}; return LANG + '|' + pk.i + '|' + (pk.real ? e.t1 + '-' + e.t2 : ''); },
+const SH = { line: () => T.tgT, site: () => 'https://okoshki.space/subboty/' + (LANG === 'en' ? '?lang=en' : ''), key: () => { const pk = shPick(), e = S.e[pk.i] || {}; return LANG + '|' + pk.i + '|' + (pk.real ? e.t1 + '-' + e.t2 + '-' + (S.list || []).filter(x => x.sat === pk.i).length : ''); },
   file: () => 'okoshki-subboty-' + String(shPick().i + 1).padStart(2, '0') + '.png', story: passStory,
   L: () => LANG === 'en' ? { tg: 'Telegram', ig: 'Instagram', more: 'More', link: 'Link', saved: 'Picture saved', copied: 'Copied', fail: 'Didn’t work' } : { tg: 'Телеграм', ig: 'Инстаграм', more: 'Ещё', link: 'Ссылка', saved: 'Картинка сохранена', copied: 'Скопировано', fail: 'Не получилось' } };
 /* «Поделиться» (Dasha, 10.12): three buttons in every calendar.
