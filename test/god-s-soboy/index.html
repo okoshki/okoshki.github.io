@@ -185,6 +185,8 @@ label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .card select,.card input[type=time]{display:block;width:100%;max-width:100%;min-width:0;min-height:44px;background:#170f24;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:4px}
 .card input[type=time]{-webkit-appearance:none;appearance:none;text-align:left}
 .card input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+/* Safari puts the value at the top of a min-height field: a fixed height and a line as tall as the field keep the time centred (Dasha, 11.12) */
+.card input[type=time]{height:44px;padding-top:0;padding-bottom:0;line-height:41px}
 .card .fl2{display:block;font-size:14px;color:var(--mut);margin-top:6px}
 .steps{margin:0 0 6px;padding-left:1.3em;color:var(--ink);font-size:15px}
 .steps li{margin-bottom:8px}
