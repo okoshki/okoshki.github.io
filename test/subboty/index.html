@@ -274,6 +274,9 @@ textarea{min-height:120px;resize:vertical}
 
 /* «Поделиться»: Телеграм, Инстаграм, Ещё with small icons */
 [data-sh]{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}[data-sh] svg{flex:none}.linkbtn[data-sh]{text-decoration:none}.linkbtn[data-sh] span{text-decoration:underline}.shr{row-gap:6px}
+
+/* Instagram only on phones and tablets (Dasha, 11.12): a computer has no Instagram to share a picture to */
+@media not all and (any-pointer:coarse){[data-sh=ig]{display:none!important}}
 </style>
 </head>
 <body>
