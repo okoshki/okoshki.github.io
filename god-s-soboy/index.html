@@ -145,7 +145,8 @@ aside{position:sticky;top:20px;display:grid;gap:14px}
 .card h3{font-size:22px;margin-bottom:8px}
 .card p{margin:0 0 14px;color:var(--mut);font-size:15px}
 .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:12px;border:0;padding:10px 16px;font-weight:600;background:var(--rose);color:#2a1030;margin-top:8px;text-align:center}
-.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}a.btn{text-decoration:none}
+.shr .btn svg{margin-right:8px;flex:none}
 .btn:hover{filter:brightness(1.06)}
 .btn:focus-visible,.nav:focus-visible,.done:focus-visible,.x:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 label.btn{cursor:pointer}
@@ -156,6 +157,8 @@ label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .card select,.card input[type=time]{display:block;width:100%;max-width:100%;min-width:0;min-height:44px;background:#170f24;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:4px}
 .card input[type=time]{-webkit-appearance:none;appearance:none;text-align:left}
 .card input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
+/* Safari puts the value at the top of a min-height field: a fixed height and a line as tall as the field keep the time centred (Dasha, 11.12) */
+.card input[type=time]{height:44px;padding-top:0;padding-bottom:0;line-height:41px}
 .card .fl2{display:block;font-size:14px;color:var(--mut);margin-top:6px}
 .steps{margin:0 0 6px;padding-left:1.3em;color:var(--ink);font-size:15px}
 .steps li{margin-bottom:8px}
@@ -207,7 +210,7 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 .nav,.done{min-height:44px;border-radius:12px;border:0;padding:8px 16px;font-weight:600}
 .nav{background:#f0e6f2;color:var(--pink)}
 .done{background:var(--pink);color:#fff}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:#2a1d3b;color:var(--ink);border:1px solid rgba(240,163,160,.5);padding:12px 18px;border-radius:14px;font-size:15px;max-width:calc(100vw - 32px);opacity:0;transition:opacity .25s;pointer-events:none}
+.toast{position:fixed;left:16px;right:16px;bottom:24px;margin:0 auto;width:-webkit-fit-content;width:fit-content;max-width:440px;z-index:30;background:#2a1d3b;color:var(--ink);border:1px solid rgba(240,163,160,.5);padding:12px 18px;border-radius:14px;font-size:15px;text-align:center;text-wrap:balance;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
 .about{border-top:1px solid var(--line);padding:clamp(28px,4vw,48px) 0 72px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px}
 .about h2{font-size:clamp(28px,4vw,36px);margin-bottom:14px}
@@ -249,6 +252,9 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 @keyframes lvp{0%,100%{transform:translateY(2px)}50%{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){#lCard.sur .lenv,#lCard.sur .lenv .sp,#lCard.ready .lenv .pap{animation:none}}
 @media(prefers-reduced-motion:reduce){.leaf{transition:none}.door.today .tag,.door.shake,.mtabs button.shake,.bars button.shake,.veil.on{animation:none}}
+
+/* Instagram only on phones and tablets (Dasha, 11.12): a computer has no Instagram to share a picture to */
+@media not all and (any-pointer:coarse){[data-sh=ig],.shm{display:none!important}}
 </style>
 </head>
 <body>
@@ -340,6 +346,11 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go)
 <button class="btn alt" id="bIcs" type="button" data-i="bIcs">Скачать напоминание</button>
 <div class="msg" id="rMsg" role="status"></div>
 </div>
+<div class="card">
+<h3 data-i="tgH">Поделиться</h3>
+<p data-i="tgP">Отправь друзьям ссылку на календарь<span class="shm"> или выложи картинку в сторис</span>. Твои ответы при этом никуда не отправляются.</p>
+<div class="shr" id="shr"><a class="btn alt" data-sh="tg" href="https://t.me/share/url?url=https%3A%2F%2Fokoshki.space%2Fgod-s-soboy%2F" target="_blank" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 2.5 10.6 13.4"/><path d="M21.5 2.5 14.6 21.3l-4-7.9-7.9-3.9z"/></svg><span>Телеграм</span></a><button type="button" class="btn alt" data-sh="ig"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M8.5 17.5h7"/></svg><span>Инстаграм</span></button><button type="button" class="btn alt" data-sh="more"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M8 11.5H6.5a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5.5a2 2 0 0 0-2-2H16"/></svg><span>Ещё</span></button></div>
+</div>
 </aside>
 </section>
 <section class="about">
@@ -378,6 +389,49 @@ const APP='god-s-soboy',LAUNCH=2027;
    Not guessed from the browser: many Russian speakers keep their devices in English. */
 /* ?lang wins even when the browser won't let the page store anything: it is read before, and apart from, saving it (bug report 2, no. 7). */
 let LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='ru'||q==='en'){try{localStorage.setItem('god-lang',q)}catch(e){}return q}try{const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return 'ru'})();
+const SH={line:()=>LANG==='en'?'A Year With Yourself: 365 windows, one a day. A year of questions for yourself, each day from a new angle.':'«Год с собой» — 365 окон, ежедневно: вопросы к себе на целый год, каждый день с новой стороны.',
+ site:()=>'https://okoshki.space/god-s-soboy/'+(LANG==='en'?'?lang=en':''),key:()=>LANG,file:()=>'okoshki-god-s-soboy.jpg',
+ // the story picture is the calendar's cover, made ahead (stands/stories/make_covers.py): story-ru.jpg / story-en.jpg; no questions, no answers
+ story:()=>fetch('story-'+(LANG==='en'?'en':'ru')+'.jpg').then(r=>{if(!r.ok)throw 0;return r.blob()}),
+ L:()=>LANG==='en'?{tg:'Telegram',ig:'Instagram',more:'More',link:'Link',saved:'Picture saved',copied:'Copied',fail:'Didn’t work'}:{tg:'Телеграм',ig:'Инстаграм',more:'Ещё',link:'Ссылка',saved:'Картинка сохранена',copied:'Скопировано',fail:'Не получилось'}};
+/* «Поделиться» (Dasha, 10.12): three buttons in every calendar.
+   Телеграм — the line about the calendar, an empty line, then the link; the whole message goes in t.me/share's url, so
+   Telegram keeps this order. Инстаграм — a 1080×1920 story picture (SH.story() makes it: the calendar's own picture,
+   no answers); on a phone it goes to the share sheet, where Instagram is; on a computer, whose share menu has no
+   Instagram, the picture is saved and instagram.com opens in a new tab. Ещё — the phone's share sheet with the same
+   message; where there is none, «Ссылка» copies the address. The picture is made ahead (shPrep), so the share sheet
+   opens straight from the tap. Each calendar fills SH: line(), site(), story(), file, L (labels), and calls shWire(). */
+const shDesk=()=>!matchMedia('(any-pointer:coarse)').matches;
+const shMsg=()=>SH.line()+'\n\n'+SH.site();
+const shTgHref=()=>'https://t.me/share/url?url='+encodeURIComponent(shMsg());
+function shSave(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function shFlash(b,t){const s=b.querySelector('span')||b;if(!b.dataset.lbl)b.dataset.lbl=s.textContent;s.textContent=t;clearTimeout(b._shT);b._shT=setTimeout(()=>{s.textContent=b.dataset.lbl;delete b.dataset.lbl},1800)}
+async function shCopy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();const ok=document.execCommand('copy');x.remove();return ok}catch(e2){return false}}}
+function shPrep(){const k=SH.key?SH.key():'';if(SH._st&&SH._st.k===k)return SH._st;const st={k};st.p=Promise.resolve().then(SH.story).then(b=>{st.blob=b||null;return st.blob}).catch(()=>null);return SH._st=st}
+async function shIg(b){const st=shPrep(),name=SH.file();
+ if(shDesk()){if(st.blob){shSave(st.blob,name);shFlash(b,SH.L().saved)}window.open('https://www.instagram.com/','_blank','noopener');
+  if(!st.blob){const blob=await st.p;if(blob){shSave(blob,name);shFlash(b,SH.L().saved)}else shFlash(b,SH.L().fail)}return}
+ try{const blob=await st.p;if(!blob)throw 0;const f=new File([blob],name,{type:blob.type||'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}else{shSave(blob,name);shFlash(b,SH.L().saved)}}
+ catch(e){shFlash(b,SH.L().fail)}}
+async function shMore(b){if(navigator.share){try{await navigator.share({text:shMsg()})}catch(e){}return}shFlash(b,(await shCopy(SH.site()))?SH.L().copied:SH.L().fail)}
+/* draws the calendar's caption under a story picture: small, centred, below the area Instagram keeps clear (260–1560) */
+function shAddress(g,text,color){g.save();g.font="500 34px 'Golos Text',Golos,system-ui,sans-serif";g.textAlign='center';g.fillStyle=color||'rgba(255,255,255,.6)';g.fillText(text,540,1700);g.restore()}
+const shCanvas=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;return c};
+const shBlob=(c,type)=>new Promise(r=>c.toBlob(r,type||'image/png',.92));
+/* the buttons' labels follow the page language; «Ещё» becomes «Ссылка» where there is no share sheet */
+function shLabels(root){const L=SH.L();(root||document).querySelectorAll('[data-sh]').forEach(el=>{const k=el.dataset.sh;const s=el.querySelector('span');if(!s)return;
+ const v=k==='tg'?L.tg:k==='ig'?L.ig:navigator.share?L.more:L.link;if(!el.dataset.lbl)s.textContent=v;else el.dataset.lbl=v;if(k==='tg')el.href=shTgHref()})}
+const SH_ICO={tg:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 2.5 10.6 13.4"/><path d="M21.5 2.5 14.6 21.3l-4-7.9-7.9-3.9z"/></svg>',
+ ig:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M8.5 17.5h7"/></svg>',
+ more:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M8 11.5H6.5a2 2 0 0 0-2 2V19a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5.5a2 2 0 0 0-2-2H16"/></svg>'};
+/* the three buttons as markup, for calendars that draw their pages from templates; cls = the calendar's button class */
+const shButtons=cls=>{const L=SH.L();return `<a class="${cls}" data-sh="tg" href="${shTgHref()}" target="_blank" rel="noopener">${SH_ICO.tg}<span>${L.tg}</span></a><button type="button" class="${cls}" data-sh="ig">${SH_ICO.ig}<span>${L.ig}</span></button><button type="button" class="${cls}" data-sh="more">${SH_ICO.more}<span>${navigator.share?L.more:L.link}</span></button>`};
+/* one listener for all share buttons, wherever they are drawn */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;const k=b.dataset.sh;if(k==='tg'){b.href=shTgHref();return}e.preventDefault();e.stopPropagation();k==='ig'?shIg(b):shMore(b)},true);
+document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-sh="ig"]'))shPrep()},true);
+// the cover is fetched once the share card comes into view, so the share sheet opens straight from the tap
+addEventListener('DOMContentLoaded',()=>{const el=document.getElementById('shr');if(el&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){shPrep();io.disconnect()}});io.observe(el)}});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -405,7 +459,7 @@ const EN_STATIC={
  lead2:'All the year’s answers are gathered into a book, month by month. You can open it any time, and by the end of the year it becomes a book about how you lived this year, day by day.',
  c1h:'Take it with you',c1p:'All the year’s answers as one text, by month and day.',bCopy:'Copy the text',bDl:'Download .md file',
  c2h:'Backup of answers',c2p:'Answers are stored only in the browser, so it’s best to save a backup every now and then and keep it in the cloud. Otherwise they can’t be recovered after clearing the browser or changing phones. A backup can be loaded in another browser or on another device.',bBak:'Save a backup',bImp:'Load a backup',
- c3h:'Reminder',c3p:'A file for the calendar on your phone or computer: a daily reminder with a link to today’s window.',rTimeL:'Remind me at',bIcs:'Download the reminder',
+ tgH:'Share',tgP:'Send friends a link to the calendar<span class="shm">, or post a picture to your story</span>. Your answers stay where they are.',c3h:'Reminder',c3p:'A file for the calendar on your phone or computer: a daily reminder with a link to today’s window.',rTimeL:'Remind me at',bIcs:'Download the reminder',
  c4h:'A letter',lTxt:'On the last day of each month, one more thing will appear here.',
  c4p:'An AI assistant can read your answers and write you a letter about the month that has passed. On the last day of the year, a letter about the whole year will appear here too.',
  lSelL:'Letter about',
@@ -446,7 +500,7 @@ const I18N={
   allYear:y=>`Весь ${y} год`,need10:'Нужно хотя бы десять окон с ответами.',need3:'Нужно хотя бы три окна с ответами в этом месяце.',
   prompt:(yr,m)=>tpl(`Ниже мои ответы за ${yr?`${VY} год`:`${MON[m-1].toLowerCase()} ${VY} года`} из календаря «Год с собой»: каждый день я отвечаю себе на один вопрос. Напиши мне тёплое и честное письмо о том, каким был этот ${yr?'год':'месяц'}, на русском языке, обращаясь на «ты» (используй {женский|мужской} род). ${yr?'5–7':'3–5'} коротких абзацев, без заголовков, списков, пафоса, лести и общих мест. Замечай связи между ответами разных дней, называй конкретику из них, можно коротко процитировать мои собственные слова. Не больше ${yr?400:250} слов. Выведи только текст письма.\n\n`),
   promptOk:'Скопировано. Теперь открой ИИ-чат и вставь текст в поле сообщения.',promptFail:'Не получилось скопировать. Попробуй ещё раз.',
-  icsSum:'Год с собой: окно дня',icsDesc:u=>`Сегодняшнее окно ждёт: ${u}`,icsMsg:'Файл скачивается. Открой его, и календарь предложит добавить ежедневное напоминание.'
+  icsSum:'Год с собой: окошко дня',icsDesc:u=>`Сегодняшнее окно ждёт: ${u}`,icsMsg:'Файл скачивается. Открой его, и календарь предложит добавить ежедневное напоминание.'
  },
  en:{
   title:'A Year With Yourself',loc:'en-US',
@@ -687,6 +741,7 @@ function applyLang(){
  document.documentElement.lang=LANG;document.title=S.title;
  $('aTitle').setAttribute('content',S.title);$('mf').setAttribute('href',LANG==='en'?'manifest-en.webmanifest':'manifest.webmanifest');
  document.querySelectorAll('[data-i]').forEach(el=>{const v=T[el.dataset.i];if(v==null)return;if(el.classList.contains('lead'))el.dataset.t=v;else el.innerHTML=v});
+ shLabels(); // «Поделиться»: labels and the Telegram link follow the language
  document.querySelectorAll('[data-ia]').forEach(el=>el.dataset.ia.split(';').forEach(x=>{const [a,k]=x.split(':');if(T[k]!=null)el.setAttribute(a,T[k])}));
  $('whoRow').hidden=LANG==='en';
  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
@@ -782,8 +837,10 @@ $('bPrompt').addEventListener('click',async()=>{const msg=$('lMsg'),yr=LSEL==='y
 $('lTa').addEventListener('input',e=>{if(!LSEL)return;st.letters[LSEL]=e.target.value;st.lt[LSEL]=Date.now();changed()});
 
 /* Daily reminder as a calendar file */
+/* Б-50: calendar files keep to RFC 5545 — a line longer than 75 bytes is folded (CRLF and a space, never inside a letter), and the file ends with CRLF */
+const icsText=lines=>{const E=new TextEncoder();return lines.map(l=>{const out=[];let cur='',n=0,lim=75;for(const ch of l){const b=E.encode(ch).length;if(n+b>lim){out.push(cur);cur='';n=0;lim=74}cur+=ch;n+=b}out.push(cur);return out.join('\r\n ')}).join('\r\n')+'\r\n'};
 $('bIcs').addEventListener('click',()=>{const t=($('rTime').value||'21:00').split(':'),hh=pad(Math.min(23,+t[0]||0)),mi=pad(Math.min(59,+t[1]||0)),base=PRE?new Date(LAUNCH,0,1):new Date(),ds=`${base.getFullYear()}${pad(base.getMonth()+1)}${pad(base.getDate())}T${hh}${mi}00`,u=location.href.split('#')[0].split('?')[0]+(LANG==='en'?'?lang=en':''),z=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
- const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//God s soboy//RU','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:god-s-soboy-${Date.now()}@okoshki.space`,`DTSTAMP:${z}`,`DTSTART:${ds}`,'DURATION:PT10M','RRULE:FREQ=DAILY',`SUMMARY:${S.icsSum}`,`DESCRIPTION:${S.icsDesc(u)}`,`URL:${u}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${S.title}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n')+'\r\n';
+ const ics=icsText(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//God s soboy//RU','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:god-s-soboy-${Date.now()}@okoshki.space`,`DTSTAMP:${z}`,`DTSTART:${ds}`,'DURATION:PT10M','RRULE:FREQ=DAILY',`SUMMARY:${S.icsSum}`,`DESCRIPTION:${S.icsDesc(u)}`,`URL:${u}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${S.title}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR']);
  download('god-s-soboy-napominanie.ics',ics,'text/calendar;charset=utf-8');$('rMsg').textContent=S.icsMsg});
 
 /* Years */

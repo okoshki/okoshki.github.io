@@ -36,27 +36,39 @@ h1{font-size:clamp(40px,7vw,68px)}
 /* on 320 px phones «для рефлексии» (kept together) is wider than the column at 40 px */
 @media(max-width:380px){h1{font-size:clamp(34px,11vw,40px)}}
 .lead{color:var(--mut);max-width:36em;margin:14px 0 0;font-size:17px}
-.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:20px;margin-top:clamp(28px,5vw,48px)}
+/* four calendars: two a row on a computer, one a row on a phone (Dasha, 11.12: Saturdays get a full card) */
+.live{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:clamp(28px,5vw,48px)}
 .cal{display:flex;flex-direction:column;border-radius:22px;background:var(--card);box-shadow:0 30px 60px -30px #000,inset 0 0 0 1px var(--line);overflow:hidden;text-decoration:none;transition:transform .2s,box-shadow .2s}
 .cal:hover{transform:translateY(-3px);box-shadow:0 36px 60px -28px #000,inset 0 0 0 1px rgba(255,240,250,.28)}
 .cal:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 /* Explicit width: Safari misjudges a stretched flex child with aspect-ratio on first load. */
 .pic{position:relative;flex:none;width:calc(100% - 20px);aspect-ratio:16/8.4;margin:10px 10px 0;border-radius:14px;overflow:hidden;background:#2a1f3d}
 .pic.slovo{background:#241a36 url(slovo-card-ru.jpg?v=1) center/cover}
+.pic.sub{background:#18122c url(subboty-card.jpg?v=4) center/cover}
+.pic.hab{background:#1a1330 url(privychka-card.jpg?v=1) center/cover}
 /* «Итоги года» are Russian-only: hidden on the English version of the page */
 html[lang=en] .pic.slovo{background-image:url(slovo-card-en.jpg?v=1)}
 .pic .doors{position:absolute;inset:0;display:grid;gap:5px;padding:5px}
 .pic .doors i{border:1.5px dashed rgba(255,246,250,.45);border-radius:4px}
 .pic .doors i.on{border:0;background:var(--pic,none) var(--px,0) var(--py,0)/var(--pw,100%) var(--ph,100%) no-repeat,radial-gradient(120% 95% at 50% 30%,#fff5dc 0%,#ffdca6 48%,#ea9580 100%);box-shadow:inset 2px 3px 8px rgba(70,18,60,.35)}
 .body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
-.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;color:var(--mut)}
+/* the status chip and the count on one line in every card (Dasha, 10.12, 21:05); the count is short («365 окон»), the chip says when */
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px;color:var(--mut);white-space:nowrap}
 .chip{font-size:13px;font-weight:600;color:#1a0f22;background:var(--acc);border-radius:99px;padding:2px 10px}
 .cal h2{font-size:clamp(30px,3.6vw,38px)}
 .cal p{margin:0;color:var(--mut)}
-.mine{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--ink);text-wrap:balance}
+.mine{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mut);text-wrap:balance}
 .mine:empty{display:none}.mine.hint{color:var(--mut);font-style:italic}.mine:empty+.go{margin-top:auto}
-.mine .mh{display:block}.mine .ml{list-style:none;margin:4px 0 0;padding:0}.mine .ml li{position:relative;padding-left:1.1em}.mine .ml li::before{content:'•';position:absolute;left:.2em;color:var(--acc)}
+.mine .mh{display:block;font-family:"Yeseva One",Georgia,serif;font-size:17px;line-height:1.2;color:var(--ink)}.mine .ml{list-style:none;margin:4px 0 0;padding:0}.mine .ml li{position:relative;padding-left:1.1em;font-size:14px;color:var(--mut)}.mine .ml li::before{content:'•';position:absolute;left:.2em;color:var(--acc)}
 .go{font-weight:600;color:var(--acc)}
+/* Cards side by side share their rows: picture, status and count, title, description, progress, link line up across
+   the cards, sized by the fullest one; a shorter description leaves its space above the divider (test bug list, main page 1) */
+@supports (grid-template-rows:subgrid){
+ .cal{display:grid;grid-row:span 6;grid-template-rows:subgrid;row-gap:0}
+ .cal .body{display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:10px}
+ .mine{margin-top:0;align-self:start}.mine:empty{display:block;border-top-color:transparent;padding-top:0}.mine:empty+.go{margin-top:0}
+ .go{align-self:start}
+}
 .soon{margin-top:clamp(44px,6vw,72px)}
 .soon h2{font-size:clamp(28px,4vw,38px)}
 .soon>p{color:var(--mut);margin:8px 0 0}
@@ -82,6 +94,17 @@ footer b{color:var(--ink);font-weight:600}
 .about p{margin:0 0 12px;color:var(--mut)}
 .about a{display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink);text-decoration:none;padding:7px 14px;border-radius:99px;box-shadow:inset 0 0 0 1px rgba(255,240,250,.3)}
 .about a:hover,.about a:focus-visible{background:rgba(255,240,250,.08)}
+.project{grid-column:1/-1;padding:20px 22px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.project h3{font-size:22px;color:var(--ink);margin:2px 0 8px}
+/* «Личные данные» and «Установка на телефон» live inside «О проекте» as two tiles (Dasha, 11.12: no repeats, one look) */
+.pfacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.pfact{padding:16px 18px;border-radius:16px;background:rgba(255,240,250,.035);box-shadow:inset 0 0 0 1px var(--line)}
+.pfh{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.pfact .pic{flex:none;width:34px;height:34px;padding:7px;border-radius:50%;color:#ffd9a6;background:rgba(255,220,166,.1);box-shadow:inset 0 0 0 1px rgba(255,220,166,.22)}
+.pfact h4{font-size:16px;color:var(--ink);margin:0;font-weight:600}
+.pfact p{margin:0 0 8px;color:var(--mut);font-size:14.5px}.pfact p:last-child{margin-bottom:0}
+.pfact .inst li{font-size:14.5px}.pfact .inst li:last-child{margin-bottom:0}
+@media(max-width:700px){.pfacts{grid-template-columns:minmax(0,1fr)}.pfact{padding:14px 16px}}.project p{margin:0 0 10px;color:var(--mut);max-width:62em}.project p:last-child{margin-bottom:0}
 .contacts{grid-column:1/-1;padding:20px 22px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 .contacts h3{font-size:22px;color:var(--ink);margin:2px 0 14px}
 .ct-links{display:flex;flex-wrap:wrap;gap:10px}
@@ -106,6 +129,7 @@ footer b{color:var(--ink);font-weight:600}
 .pay .cp{margin-top:auto}
 .cp{font:600 12.5px/1 inherit;color:var(--ink);background:none;border:0;box-shadow:inset 0 0 0 1px rgba(255,240,250,.3);border-radius:99px;padding:5px 10px;cursor:pointer}
 
+.next .idea:last-child:nth-child(odd){grid-column:1/-1}
 @media(max-width:860px){.live{grid-template-columns:minmax(0,1fr)}.next{grid-template-columns:minmax(0,1fr)}footer{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.cal{transition:none}}
 </style>
@@ -120,7 +144,7 @@ footer b{color:var(--ink);font-weight:600}
 <a class="cal" id="cItogi" href="itogi/" style="--acc:#ff6a4c">
 <div class="pic" id="pItogi"></div>
 <div class="body">
-<div class="meta"><span class="chip" id="sItogi">Каждый декабрь</span><span data-t="itM">31 окно, с 1 по 31 декабря</span></div>
+<div class="meta"><span class="chip" id="sItogi">Каждый декабрь</span><span data-t="itM">31 окно</span></div>
 <h2 data-t="itH">Итоги года</h2>
 <p data-t="itP">Спокойно оглянуться на прожитый год: по вопросу в день до самого Нового года. А 31 декабря будет сюрприз.</p>
 <div class="mine" id="mItogi"></div>
@@ -130,7 +154,7 @@ footer b{color:var(--ink);font-weight:600}
 <a class="cal" id="aGod" href="god-s-soboy/" style="--acc:#8fb0ff">
 <div class="pic" id="pGod"></div>
 <div class="body">
-<div class="meta"><span class="chip" id="sGod">Старт 1 января 2027</span><span data-t="gM">365 окон, весь год</span></div>
+<div class="meta"><span class="chip" id="sGod">Старт 1 января 2027</span><span data-t="gM">365 окон</span></div>
 <h2 data-t="gH">Год с собой</h2>
 <p data-t="gP">Вопросы к себе на целый год. Окна по будням короткие, на пару минут, а воскресные побольше. У каждого месяца своя тема.</p>
 <div class="mine" id="mGod"></div>
@@ -140,10 +164,19 @@ footer b{color:var(--ink);font-weight:600}
 <a class="cal" id="aSlovo" href="slovo-dnya/" style="--acc:#f0b27a">
 <div class="pic slovo" role="img" aria-label="Отрывной календарь «Слово дня» 2027 висит у окна" data-ta="sAlt"></div>
 <div class="body">
-<div class="meta"><span class="chip" id="sSlovo">Старт 1 января 2027</span><span data-t="sM">365 листков, весь год</span></div>
+<div class="meta"><span class="chip" id="sSlovo">Старт 1 января 2027</span><span data-t="sM">365 листков</span></div>
 <h2 data-t="sH">Слово дня</h2>
 <p data-t="sP">Отрывной календарь: каждый день новый листок с короткой фразой и маленькой картинкой. Оторвать, прочитать, а самые тёплые сохранить в избранное.</p>
 <div class="mine" id="mSlovo"></div>
+<span class="go" data-t="open">Открыть календарь →</span>
+</div>
+<a class="cal" id="aSub" href="subboty/" style="--acc:#6fd6c2">
+<div class="pic sub" role="img" aria-label="Три иллюминатора самолёта: море с корабликом, облака на закате и горы ночью" data-ta="stAlt"></div>
+<div class="body">
+<div class="meta"><span class="chip" id="sSub">Старт 2 января 2027</span><span data-t="n52">52 окна</span></div>
+<h2 data-t="stH">Офлайн-субботы</h2>
+<p data-t="stP">Каждую субботу 2027 года выключить интернет на телефоне и компьютере, а вечером ответить на несколько вопросов о том, как прошёл день. Всё, что захочется найти в интернете, можно записать в список на воскресенье.</p>
+<div class="mine" id="mSub"></div>
 <span class="go" data-t="open">Открыть календарь →</span>
 </div>
 </a>
@@ -151,19 +184,23 @@ footer b{color:var(--ink);font-weight:600}
 
 <section class="soon">
 <h2 data-t="soonH">Скоро</h2>
-<p data-t="soonP">Январь — время новых начинаний: одна привычка и что-то новое. А февраль — переходный месяц: самое время посмотреть на знакомое под новым углом. И бонус на весь год: со 2 января — офлайн-субботы.</p>
+<p data-t="soonP">Январь — время новых начинаний: одна привычка и что-то новое. А февраль — переходный месяц: самое время посмотреть на знакомое под новым углом и разобраться, как ИИ может помогать в обычной жизни.</p>
 <div class="next">
-<div class="idea"><div class="n"><span data-t="mSat">Со 2 января</span> · <span data-t="n52">52 окна</span></div><h3 data-t="stH">Офлайн-субботы</h3><p data-t="stP">Каждую субботу 2027 года выключить интернет на телефоне и компьютере, а вечером ответить на несколько вопросов о том, как прошёл день. Всё, что захочется найти в интернете, можно записать в список на воскресенье.</p></div>
-<div class="idea"><div class="n"><span data-t="mJan">В январе</span> · <span data-t="n25">25 окон</span></div><h3 data-t="hbH">Одна привычка</h3><p data-t="hbP">Привить одну новую привычку. Каждое утро короткое послание и задание, которое помогает сделать её сегодня. С опорой на «Атомные привычки» и не только.</p></div>
+<div class="idea"><div class="n"><span data-t="mJan">В январе</span> · <span data-t="n25">25 окон</span></div><h3 data-t="hbH">Одна привычка</h3><p data-t="hbP">Привить одну новую привычку. Каждое утро короткое послание и задание, которое помогает сделать её сегодня. В основе — идеи книги Джеймса Клира «Атомные привычки». Пересказ наш, задания тоже, плюс пара сюрпризов по пути.</p></div>
 <div class="idea"><div class="n"><span data-t="mJan">В январе</span> · <span data-t="n25">25 окон</span></div><h3 data-t="nwH">Что-то новое</h3><p data-t="nwP">Каждый день маленький новый опыт без денежных затрат и без лишнего общения: подойдёт интровертам и тем, кому тревожно среди людей.</p></div>
-<div class="idea"><div class="n"><span data-t="mFeb">В феврале</span> · <span data-t="n25">25 окон</span></div><h3 data-t="crH">Креативность</h3><p data-t="crP">Творчество в широком смысле: делать привычные вещи по-новому и выходить за рамки своих шаблонов. Задания опираются на исследования, и все их можно выполнить в одиночку.</p></div></div>
+<div class="idea"><div class="n"><span data-t="mFeb">В феврале</span> · <span data-t="n25">25 окон</span></div><h3 data-t="crH">Креативность</h3><p data-t="crP">Творчество в широком смысле: делать привычные вещи по-новому и выходить за рамки своих шаблонов. Задания опираются на исследования, и все их можно выполнить в одиночку.</p></div><div class="idea"><div class="n"><span data-t="mFeb">В феврале</span> · <span data-t="n25">25 окон</span></div><h3 data-t="aiH">ИИ в повседневной жизни</h3><p data-t="aiP">Каждый день новый способ, как ИИ может помочь в обычной жизни: в делах, покупках, учёбе и отдыхе. Без программирования и технических знаний.</p></div></div>
 </section>
 
 <footer>
-<div>
-<p data-t="priv"><b>Личные данные.</b> Сайт не собирает и не хранит личные данные: здесь нет регистрации, аккаунтов и рекламы, а посещения считаются только анонимно. Ответы хранятся только в браузере на твоём устройстве. Если нужно сохранить копию ответов, то кнопка для этого есть внутри каждого календаря.</p>
+<section class="project" aria-labelledby="projH">
+<h3 id="projH" data-t="prH">О проекте</h3>
+<p data-t="prP1">Okoshki — бесплатные веб-календари для разговоров с собой. Каждый день открывается одно окошко, а за ним вопрос или маленькое дело: несколько минут, чтобы заметить, как ты, что для тебя важно и чего хочется дальше.</p>
+<p data-t="prP2">Календари помогают посмотреть на себя со стороны, завести новую привычку и наладить отношения с собой и с миром вокруг. У каждого своя тема, от рефлексии до повседневной жизни, и новые календари появляются регулярно.</p>
+<div class="pfacts">
+<div class="pfact"><div class="pfh"><svg class="pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor" stroke="none"/></svg><h4 data-t="pvH">Личные данные</h4></div><p data-t="pvP">Сайт не собирает и не хранит личные данные: здесь нет регистрации, аккаунтов и рекламы. Ответы хранятся только в браузере на твоём устройстве. Если нужно сохранить копию ответов, то кнопка для этого есть внутри каждого календаря.</p></div>
+<div class="pfact"><div class="pfh"><svg class="pic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M10.5 18.5h3"/><path d="M12 6.5v6m-2.6-2.6L12 12.5l2.6-2.6"/></svg><h4 data-t="inH">Установка на телефон</h4></div><div class="inst" data-t="inst"><p>Календари можно установить как приложение, и тогда они работают без интернета. Открой календарь и:</p><ul><li><b>iPhone, Safari:</b> «Поделиться» → «На экран „Домой“»</li><li><b>Android, Chrome:</b> меню ⋮ → «Добавить на главный экран» → «Установить» или «Создать ярлык» → «Добавить»</li></ul></div></div>
 </div>
-<div class="inst" data-t="inst"><p><b>Установка на телефон.</b> Календари можно установить как приложение, и тогда они работают без интернета. Открой календарь и:</p><ul><li><b>iPhone, Safari:</b> «Поделиться» → «На экран „Домой“»</li><li><b>Android, Chrome:</b> меню ⋮ → «Добавить на главный экран» → «Установить» или «Создать ярлык» → «Добавить»</li></ul></div>
+</section>
 <section class="about" aria-labelledby="aboutH">
 <img class="ava" src="about.jpg?v=1" alt="" width="64" height="64" loading="lazy" decoding="async">
 <div>
@@ -178,10 +215,10 @@ footer b{color:var(--ink);font-weight:600}
 <div class="donate">
 <h4 data-t="dnH">Поддержать проект</h4>
 <p data-t="dnP">Okoshki бесплатные и без рекламы. Но можно угостить меня кофе ☕</p>
-<div class="ct-links"><a href="https://paypal.me/okoshki" target="_blank" rel="noopener">PayPal ↗</a><a href="https://boosty.to/okoshki/donate" target="_blank" rel="noopener"><span data-t="dnBo">Boosty — для карт из России</span> ↗</a></div>
+<div class="ct-links"><a href="https://paypal.me/okoshki" target="_blank" rel="noopener">PayPal ↗</a><a href="https://boosty.to/okoshki/donate" target="_blank" rel="noopener"><span data-t="dnBo">Boosty</span> ↗</a></div>
 <p class="pay-sub" data-t="dnB">Или переводом:</p>
 <div class="pay-grid">
-<div class="pay"><h5 data-t="dnGe">TBC Bank · Грузия</h5><div class="chips"><span class="chip">GEL</span><span class="chip">EUR</span><span class="chip">USD</span></div><div class="num">GE02 TB74 7874 5061 2000 05</div><div class="pmeta"><span class="lbl" data-t="dnR">Получатель</span>P/E DARYA YUSHKOVA</div><button type="button" class="cp" data-c="GE02TB7478745061200005" data-t="dnC">Скопировать</button></div>
+<div class="pay"><h5 data-t="dnGe">TBC Bank · Грузия</h5><div class="chips"><span class="chip">GEL</span><span class="chip">EUR</span><span class="chip">USD</span></div><div class="num">GE02 TB74 7874 5061 2000 05</div><div class="pmeta"><span class="lbl" data-t="dnR">Получатель</span>P/E Darya Yushkova</div><button type="button" class="cp" data-c="GE02TB7478745061200005" data-t="dnC">Скопировать</button></div>
 <div class="pay"><h5 data-t="dnWi">Wise · Европа</h5><div class="chips"><span class="chip">EUR</span><span class="chip">USD</span><span class="chip">GBP</span><span class="chip">AUD</span><span class="chip">CAD</span><span class="chip">JPY</span></div><div class="num">BE81 9676 1540 2924</div><div class="pmeta"><span class="lbl" data-t="dnR2">Получатель</span>Darya Yushkova</div><div class="pmeta"><span class="lbl">BIC</span>TRWIBEB1XXX</div><button type="button" class="cp" data-c="BE81967615402924" data-t="dnC2">Скопировать</button></div>
 <div class="pay"><h5 data-t="dnCr">USDT · сеть TRON (TRC-20)</h5><div class="cr-row"><svg class="qr" role="img" aria-label="QR" viewBox="0 0 33 33" class="segno"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#17102a" d="M2 2.5h7m1 0h1m1 0h1m1 0h4m1 0h1m1 0h1m2 0h7m-29 1h1m5 0h1m2 0h2m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m3 0h1m3 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h3m2 0h1m1 0h2m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m3 0h2m3 0h4m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h2m1 0h1m1 0h2m2 0h2m1 0h1m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h1m1 0h1m1 0h1m4 0h2m-20 1h1m1 0h1m3 0h2m1 0h3m1 0h1m1 0h2m1 0h2m3 0h1m2 0h1m1 0h1m-29 1h2m2 0h1m2 0h1m1 0h1m1 0h2m4 0h3m1 0h3m1 0h1m2 0h1m-26 1h1m2 0h1m1 0h2m3 0h9m2 0h2m2 0h1m-24 1h1m2 0h1m1 0h2m2 0h2m2 0h1m1 0h1m1 0h2m1 0h1m2 0h1m-26 1h6m4 0h2m1 0h1m1 0h3m1 0h1m1 0h3m1 0h1m-28 1h2m1 0h2m1 0h1m3 0h1m1 0h2m1 0h1m1 0h3m1 0h2m2 0h1m-26 1h1m1 0h2m1 0h1m3 0h1m1 0h1m2 0h6m1 0h2m1 0h2m1 0h1m-29 1h3m1 0h1m3 0h1m3 0h2m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m-29 1h1m2 0h4m1 0h1m1 0h1m1 0h2m2 0h1m2 0h2m1 0h2m4 0h1m-22 1h2m1 0h1m1 0h1m3 0h3m1 0h1m2 0h1m2 0h2m-28 1h2m2 0h1m1 0h2m2 0h2m1 0h3m1 0h3m4 0h1m1 0h1m1 0h1m-27 1h3m2 0h1m2 0h3m1 0h1m1 0h1m2 0h1m5 0h1m-26 1h2m2 0h3m5 0h3m1 0h2m1 0h6m3 0h1m-21 1h1m1 0h2m1 0h2m1 0h2m1 0h2m3 0h2m1 0h1m-28 1h7m1 0h2m1 0h1m3 0h1m3 0h2m1 0h1m1 0h1m3 0h1m-29 1h1m5 0h1m2 0h3m1 0h1m5 0h2m3 0h2m2 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m3 0h1m3 0h1m1 0h6m1 0h3m-29 1h1m1 0h3m1 0h1m2 0h2m2 0h1m2 0h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h3m2 0h6m5 0h1m1 0h3m-29 1h1m5 0h1m3 0h3m1 0h3m4 0h1m1 0h3m-26 1h7m1 0h1m2 0h2m2 0h1m4 0h4m1 0h2m1 0h1"/></svg><div class="num addr">TWFfHywYKQfUzeLtNSBd33Sg91xNPvYMLJ</div></div><button type="button" class="cp" data-c="TWFfHywYKQfUzeLtNSBd33Sg91xNPvYMLJ" data-t="dnC3">Скопировать</button></div>
 </div>
@@ -261,26 +298,29 @@ function star(W,H){const cx=W/2,cy=H*.53,R=Math.min(H*.44,W*.21),pt=(R,r,cx,cy,n
   +`<polygon points='${body}' fill='url(#g)' stroke='url(#g)' stroke-width='${fat}' stroke-linejoin='round'/>`
   +`<polygon points='${hi}' fill='#fff' opacity='.45' stroke='#fff' stroke-width='${(R*.1).toFixed(1)}' stroke-linejoin='round' filter='url(#soft)'/>`
   +`<ellipse cx='${(cx-R*.2).toFixed(1)}' cy='${(cy-R*.32).toFixed(1)}' rx='${(R*.11).toFixed(1)}' ry='${(R*.07).toFixed(1)}' fill='#fff' opacity='.85' filter='url(#soft)'/></svg>`}
-const now=new Date(),Y=now.getFullYear(),M=now.getMonth();
+const now=new Date(),Y=now.getFullYear(),M=now.getMonth(),IJ=M===0&&now.getDate()<=10; /* IJ: Итоги still open, January 1–10 (Dasha, 10.12: closes after the 10th, not at the end of January) */
 /* Keep short words and numbers with their neighbours, so a line never ends on «с» or starts with a lone «2.» (Dasha, 8.12). */
 const nb=(s,end=true)=>{for(let i=0;i<2;i++)s=s.replace(/(^|[\s\u00a0(«])([а-яёa-z]{1,2}|\d+) /giu,'$1$2\u00a0');return end?s.replace(/ (\S{1,3})$/,'\u00a0$1'):s};
 /* Language: shared with the calendars through the same storage key. */
 const EN={h1:'Calendars for\u00a0reflection',
  lead:'Okoshki (Russian for “little windows”) is advent-style calendars for conversations with yourself. Each day one window opens, with a question and space for your answer. Your answers stay only on your device.',
- cals:'Calendars',itM:'31 windows, December 1 to 31',itH:'Year in Review',
+ cals:'Calendars',itM:'31 windows',itH:'Year in Review',
  itP:'A calm look back at the year: one question a day until New Year, with a surprise on December 31.',
- open:'Open calendar →',gM:'365 windows, all year',gH:'A Year With Yourself',
- sM:'365 sheets, all year',sH:'Word of the Day',sP:'A tear-off calendar: every day a new sheet with a short phrase and a little picture. Tear it off, read it, and save the warmest ones to your favorites.',sAlt:'The Word of the Day tear-off calendar for 2027 hanging by a window',
+ open:'Open calendar →',gM:'365 windows',gH:'A Year With Yourself',
+ sM:'365 sheets',sH:'Word of the Day',sP:'A tear-off calendar: every day a new sheet with a short phrase and a little picture. Tear it off, read it, and save the warmest ones to your favorites.',stAlt:'Three airplane windows: the sea with a little boat, clouds at sunset and mountains at night',hbAlt:'Three designs at the start: a tamagotchi with an egg, a crystal on a stone and a young camellia in a pot',sAlt:'The Word of the Day tear-off calendar for 2027 hanging by a window',
  gP:'Questions to yourself for a whole year. Short windows on weekdays that take a couple of minutes, bigger ones on Sundays, and each month has its own theme.',
- soonH:'Coming soon',soonP:'January is a time for new beginnings: one habit and something new. And February is a month of transition, the right time to look at familiar things from a new angle. Plus a bonus for the whole year: Offline Saturdays start on January 2.',n25:'25 windows',mJan:'In January',mFeb:'In February',mSat:'From January 2',n52:'52 windows',stH:'Offline Saturdays',stP:'Every Saturday of 2027, switch off the internet on your phone and computer, and in the evening answer a few questions about how the day went. Anything you want to look up online goes on a list for Sunday.',
- crH:'Creativity',crP:'Creativity in the broad sense: doing familiar things in new ways and stepping outside your usual patterns. Backed by research, and all of it can be done on your own.',
+ soonH:'Coming soon',soonP:'January is a time for new beginnings: one habit and something new. And February is a month of transition, the right time to look at familiar things from a new angle and figure out how AI can help in everyday life.',n25:'25 windows',mJan:'In January',mFeb:'In February',mSat:'From January 2',n52:'52 windows',stH:'Offline Saturdays',stP:'Every Saturday of 2027, switch off the internet on your phone and computer, and in the evening answer a few questions about how the day went. Anything you want to look up online goes on a list for Sunday.',
+ crH:'Creativity',crP:'Creativity in the broad sense: doing familiar things in new ways and stepping outside your usual patterns. Backed by research, and all of it can be done on your own.',aiH:'AI in Everyday Life',aiP:'Each day, a new way to use AI for the little things: errands, shopping, learning and downtime. No coding or tech skills needed.',
  nwH:'Something New',nwP:'A small new experience every day, with no spending and no extra socialising: good for introverts and for anyone who feels anxious around people.',
- hbH:'One Habit',hbP:'Build one new habit. Every morning a short message and a task that helps you do it today. Based on “Atomic Habits” and more.',
- priv:'<b>Personal data.</b> The site doesn’t collect or store personal data: no sign-up, no accounts, no ads, and visits are counted only anonymously. Your answers are kept only in the browser on your device. If you want to save a copy of your answers, every calendar has a button for that.',
- inst:'<p><b>Install on your phone.</b> The calendars can be installed as an app, and then they work offline. Open a calendar, then:</p><ul><li><b>iPhone, Safari:</b> “Share” → “Add to Home Screen”</li><li><b>Android, Chrome:</b> menu ⋮ → “Add to home screen” → “Install” or “Create shortcut” → “Add”</li></ul>',
+ hbH:'One Habit',hbP:'Build one new habit. Every morning a short message and a task that helps you do it today. Built on the ideas in James Clear’s <i>Atomic Habits</i>. Retold in our words, with tasks of our own and a few surprises along the way.',
+ pvH:'Personal data',pvP:'The site doesn’t collect or store personal data: no sign-up, no accounts, no ads. Your answers are kept only in the browser on your device. If you want to save a copy of your answers, every calendar has a button for that.',inH:'Install on your phone',
+ inst:'<p>The calendars can be installed as an app, and then they work offline. Open a calendar, then:</p><ul><li><b>iPhone, Safari:</b> “Share” → “Add to Home Screen”</li><li><b>Android, Chrome:</b> menu ⋮ → “Add to home screen” → “Install” or “Create shortcut” → “Add”</li></ul>',
+ prH:'About the project',prP1:'Okoshki (Russian for “little windows”) is a collection of free web calendars for conversations with yourself. Each day one window opens with a question or a small task: a few minutes to notice how you are, what matters and what you want next.',
+ prP2:'The calendars help with self-reflection, building new habits and a better relationship with yourself and the world around you. Every calendar has its own theme, from reflection to everyday life, and new ones arrive regularly.',
+ 
  abH:'About the author',
  abP:'Hi, I’m Dasha. I’ve kept advent calendars and challenges for myself for years. One day I realised that lots of people love them as much as I do, and I wanted to make calendars like these for everyone. That’s how Okoshki began. By day I’m an AI Quality Engineer, and Okoshki is my way of being creative.',
- abL:'Find me on LinkedIn',ctH:'Project contacts',copy:'© 2026 Okoshki',dnH:'Support the project',dnP:'Okoshki is free and ad-free. But you can buy me a coffee ☕',dnB:'Or by transfer:',dnGe:'TBC Bank · Georgia',dnWi:'Wise · Europe',dnC2:'Copy',dnC3:'Copy',dnCr:'USDT · TRON network (TRC-20)',dnR2:'Beneficiary',dnR:'Beneficiary',dnK:'Bank',dnC:'Copy',dnBo:'Boosty — for cards from Russia',title:'Okoshki · Calendars for reflection'};
+ abL:'Find me on LinkedIn',ctH:'Project contacts',copy:'© 2026 Okoshki',dnH:'Support the project',dnP:'Okoshki is free and ad-free. But you can buy me a coffee ☕',dnB:'Or by transfer:',dnGe:'TBC Bank · Georgia',dnWi:'Wise · Europe',dnC2:'Copy',dnC3:'Copy',dnCr:'USDT · TRON network (TRC-20)',dnR2:'Beneficiary',dnR:'Beneficiary',dnK:'Bank',dnC:'Copy',dnBo:'Boosty',title:'Okoshki · Calendars for reflection'};
 const RU={};document.querySelectorAll('[data-t]').forEach(el=>{RU[el.dataset.t]=el.innerHTML});RU.cals='Календари';RU.title=document.title;
 const qs=new URLSearchParams(location.search).get('lang');
 let LANG=qs==='ru'||qs==='en'?qs:(()=>{try{const v=localStorage.getItem('god-lang');if(v==='ru'||v==='en')return v}catch(e){}return (navigator.languages||[navigator.language||'']).some(l=>/^ru/i.test(l))?'ru':'en'})();
@@ -293,13 +333,26 @@ function statusText(){const en=LANG==='en';
     Год с собой from 2027); before the start or out of season a short italic hint takes its place. */
  const td=now.getDate(),dl=Math.round((Date.UTC(2027,0,1)-Date.UTC(Y,M,td))/864e5);
  const days=n=>en?`${n} ${n===1?'day':'days'}`:`${n} ${plural(n,'день','дня','дней')}`;
- const iw=Math.max(0,(M===11?Math.min(now.getDate(),31):M===0?31:0)-it.a);
+ const iw=Math.max(0,(M===11?Math.min(now.getDate(),31):IJ?31:0)-it.a);
  const gy=Math.max(Y,2027),gw=Math.max(0,(Y<gy?0:Math.min(new Date(gy,1,29).getMonth()===1?366:365,/* leap years have 366 windows (bug list Б-34) */Math.floor((Date.UTC(Y,M,now.getDate())-Date.UTC(gy,0,1))/864e5)+1))-gs.a);
- document.getElementById('sItogi').textContent=M===11?(en?'Running now':'Идёт сейчас'):M===0?(en?'Open until January 31':'Открыто до 31 января'):(en?'Every December':'Каждый декабрь');
- prog('mItogi',(M===11||M===0||it.o)&&(en?`Your ${iy} review:`:`Твои итоги ${iy}:`),en?[`${it.o} of 31 windows opened`,iw?`${iw} waiting for an answer`:'all answered so far']:[`открыто ${it.o} ${plural(it.o,'окно','окна','окон')} из 31`,iw?`${iw===1?'ждёт':'ждут'} ответа: ${iw}`:'на все есть ответы'],en?'The next review opens on December 1':'Следующие итоги откроются 1 декабря');
+ document.getElementById('sItogi').textContent=M===11?(en?'Running now':'Идёт сейчас'):IJ?(en?'Until January 10':'До 10 января'):(en?'Every December':'Каждый декабрь');
+ prog('mItogi',(M===11||IJ||it.o)&&(en?`Your ${iy} review:`:`Твои итоги ${iy}:`),en?[`${it.o} of 31 windows opened`,iw?`${iw} waiting for an answer`:'all answered so far']:[`открыто ${it.o} ${plural(it.o,'окно','окна','окон')} из 31`,iw?`${iw===1?'ждёт':'ждут'} ответа: ${iw}`:'на все есть ответы'],en?'The next review opens on December 1':'Следующие итоги откроются 1 декабря');
  document.getElementById('sGod').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):(en?`All of ${Y}`:`Весь ${Y}-й год`);
  document.getElementById('sSlovo').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):Y===2027?(en?'All of 2027':'Весь 2027-й год'):(en?'2027':'2027');
  {const n=(()=>{try{return (JSON.parse(localStorage.getItem('slovo-2027-fav'))||[]).length}catch(e){return 0}})();const ms=document.getElementById('mSlovo');const tx=n?(en?`${n} ${n===1?'sheet':'sheets'} in your favorites.`:`В избранном ${n} ${plural(n,'листок','листка','листков')}.`):Y<2027?(dl===1?(en?'The first page tomorrow':'Первый листок завтра'):(en?`${days(dl)} to the first page`:`До первого листка ${days(dl)}`)):Y===2027?(en?'Tap the heart on a page to keep it in your favorites':'Сердечко на листке сохраняет его в избранное'):'';/* after 2027 there are no pages left to save, so no hint (bug list Б-35) */ms.classList.toggle('hint',!n&&!!tx);ms.textContent=tx?nb(tx):''}
+ /* Офлайн-субботы (Dasha, 11.12: a full card): start on January 2, 2027; while it runs, landed flights from its own key (subboty-2027) */
+ {const ds=Math.round((Date.UTC(2027,0,2)-Date.UTC(Y,M,td))/864e5);
+  const SS=(()=>{try{return JSON.parse(localStorage.getItem('subboty-2027'))||{}}catch(err){return {}}})();
+  const n=Object.values(SS.e||{}).filter(x=>x&&(x.done||(x.t1!=null&&x.t2!=null))).length,joined=!!SS.started||n>0;
+  /* before someone takes a boarding pass: the nearest Saturday instead of a zero (Dasha, 11.12) */
+  const dw=new Date(Y,M,td).getDay(),sat=new Date(Y,M,td+(6-dw)),MR=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],ME=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const next=Y!==2027||sat.getFullYear()!==2027?'':dw===6?(en?'Your flight is today':'Рейс сегодня'):(en?`Next flight: Saturday, ${ME[sat.getMonth()]} ${sat.getDate()}`:`Ближайший рейс — в субботу, ${sat.getDate()} ${MR[sat.getMonth()]}`);
+  document.getElementById('sSub').textContent=ds>0?(en?'Starts January 2, 2027':'Старт 2 января 2027'):Y===2027?(en?'All of 2027':'Весь 2027-й год'):'2027';
+  prog('mSub',(ds<=0&&joined&&(Y===2027||n))&&(en?'Your Saturdays in 2027:':'Твои субботы 2027:'),en?[`${n} offline ${n===1?'flight':'flights'}`]:[`рейсов без сети: ${n}`],ds>0?(ds===1?(en?'The first flight is tomorrow':'Первый рейс завтра'):(en?`${days(ds)} to the first flight`:`До первого рейса ${days(ds)}`)):next);}
+ /* Одна привычка (Dasha, 11.12: a full card, on the stand first): opens on January 1, 2027, then can be started any day; the current habit from its own key (privychka) */
+ if(document.getElementById('aHab')){const H=(()=>{try{return JSON.parse(localStorage.getItem('privychka'))||{}}catch(err){return {}}})(),h=H.h&&Array.isArray(H.h.w)&&H.h.w.length?H.h:null,wn=h?Math.min(25,h.w.length):0,fin=!!(h&&wn===25&&h.w[24]&&h.w[24].m);
+  document.getElementById('sHab').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):(en?'Start any day':'В любой день');
+  prog('mHab',!!h&&(en?'Your habit:':'Твоя привычка:'),fin?[en?'all 25 windows done':'все 25 окон позади']:[en?`window ${wn} of 25`:`окно ${wn} из 25`],Y<2027?(dl===1?(en?'Starts tomorrow':'Старт завтра'):(en?`${days(dl)} to go`:`До старта ${days(dl)}`)):(en?'You can start on any day':'Начать можно в любой день'));}
  prog('mGod',(Y>=2027||gs.o)&&(en?`Your ${gy}:`:`Твой ${gy}:`),en?[`${gs.o} ${gs.o===1?'window':'windows'} opened`,gw?`${gw} waiting for an answer`:'all answered so far']:[`открыто ${gs.o} ${plural(gs.o,'окно','окна','окон')}`,gw?`${gw===1?'ждёт':'ждут'} ответа: ${gw}`:'на все есть ответы'],dl===1?(en?'Starts tomorrow':'Старт завтра'):(en?`${days(dl)} to go`:`До старта ${days(dl)}`));
 }
 function applyLang(){const D=LANG==='en'?EN:RU;
@@ -310,6 +363,10 @@ function applyLang(){const D=LANG==='en'?EN:RU;
  document.querySelector('[data-ta="cals"]').setAttribute('aria-label',D.cals);
  document.getElementById('aGod').setAttribute('href',LANG==='en'?'god-s-soboy/?lang=en':'god-s-soboy/?lang=ru');
  document.getElementById('aSlovo').setAttribute('href','slovo-dnya/?lang='+LANG);
+ document.getElementById('aSub').setAttribute('href','subboty/?lang='+LANG);
+ {const a=document.getElementById('aHab');if(a)a.setAttribute('href','odna-privychka/?lang='+LANG)}
+ document.querySelectorAll('[data-ta=stAlt]').forEach(el=>el.setAttribute('aria-label',LANG==='en'?EN.stAlt:'Три иллюминатора самолёта: море с корабликом, облака на закате и горы ночью'));
+ document.querySelectorAll('[data-ta=hbAlt]').forEach(el=>el.setAttribute('aria-label',LANG==='en'?EN.hbAlt:'Три дизайна в начале: тамагочи с яйцом, кристалл на камне и молодая камелия в горшке'));
  document.getElementById('cItogi').setAttribute('href',LANG==='en'?'itogi/?lang=en':'itogi/');
  document.querySelectorAll('[data-ta=sAlt]').forEach(el=>el.setAttribute('aria-label',LANG==='en'?EN.sAlt:'Отрывной календарь «Слово дня» 2027 висит у окна'));
  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===LANG)));
@@ -320,8 +377,8 @@ document.getElementById('lang').addEventListener('click',e=>{const b=e.target.cl
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const count=s=>({o:s&&s.opened?Object.values(s.opened).filter(Boolean).length:0,a:s&&s.ans?Object.values(s.ans).filter(v=>v&&Object.values(v).some(x=>String(x).trim())).length:0});
 const plural=(n,a,b,c)=>{const t=n%10,h=n%100;return t===1&&h!==11?a:t>=2&&t<=4&&(h<12||h>14)?b:c};
-/* Итоги: the December calendar of this year, or of last year during January. */
-const iy=M===0?Y-1:Y,it=count(read('itogi-'+iy));
+/* Итоги: the December calendar of this year, or of last year until January 10. */
+const iy=IJ?Y-1:Y,it=count(read('itogi-'+iy));
 /* Год с собой */
 const gs=count(read('god-'+Math.max(Y,2027)));
 applyLang();
