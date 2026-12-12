@@ -34,7 +34,8 @@ const draw=()=>{const T=L[document.documentElement.lang==='en'?'en':'ru'];el.set
  el.querySelector('#sDay').textContent=T.d;el.querySelector('#sMonth').textContent=T.m;el.querySelector('#sReset').textContent=T.r;pad()};
 // the page keeps 34px (Neon 48px, its hint sits 16px lower) under the calendar for the hint and «перейти сразу»; the panel comes on top of that (Б-31)
 // П-6: the same 12px rhythm as on the site — buttons, 12px, «Сразу к сегодняшнему листку», 12px, the panel
-const pad=()=>{document.body.style.setProperty('--padB',(el.offsetHeight+51)+'px')};
+// Б-51: 12px up to the panel's outer edge (its 2px top border included), so +53, not +51; the panel's real (fractional) height, not the rounded offsetHeight
+const pad=()=>{document.body.style.setProperty('--padB',(el.getBoundingClientRect().height+53)+'px')};
 draw();new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});addEventListener('resize',pad);new ResizeObserver(pad).observe(el);
 el.querySelector('#sDay').onclick=()=>go(new Date(cur.getTime()+864e5));
 el.querySelector('#sMonth').onclick=()=>go(at(cur.getFullYear(),cur.getMonth()+1,1));
@@ -619,7 +620,7 @@ const T={
  ru:{name:'Слово дня',title:'Слово дня · 2027',favs:'Избранное',close:'Закрыть',backBtn:'Назад',home:'Все календари',
   months:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],
   wd:['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'],
-  favAria:'В избранное',tgAria:'Отправить листок в Телеграм',igL:'Инстаграм',moreL:'Ещё',linkL:'Ссылка',linkOk:'Скопировано',igSaved:'Картинка сохранена',igFail:'Не получилось',tgL:'Телеграм',tgS:'Поделиться в Телеграме',tgCal:'«Слово дня» — отрывной календарь на 2027 год: каждый день новый листок с вдохновляющей фразой и милой иллюстрацией.',tgTail:'«Слово дня» — отрывной календарь на 2027 год',cpAria:'Скопировать фразу',cpOk:'Фраза скопирована',cpFail:'Не получилось скопировать',undo:'Вернуть листок',sound:'Звук',
+  favAria:'В избранное',tgAria:'Отправить листок в Телеграм',igL:'Инстаграм',moreL:'Ещё',linkL:'Ссылка',linkOk:'Скопировано',igSaved:'Картинка сохранена',igFail:'Не получилось',tgL:'Телеграм',tgS:'Поделиться в Телеграме',tgCal:'«Слово дня» — отрывной календарь на 2027 год: каждый день новый листок с вдохновляющей фразой и милой иллюстрацией.',tgTail:'«Слово дня» — отрывной календарь на 2027 год',cpAria:'Скопировать фразу',cpOk:'Скопировано',cpFail:'Не получилось скопировать',undo:'Вернуть листок',sound:'Звук',
   hint:'потяни листок вниз, чтобы оторвать',hintCover:'потяни обложку вниз, чтобы начать год',
   hintWait:'календарь откроется 1 января',hintTomorrow:'следующий листок будет завтра',
   catchup:'Сразу к сегодняшнему листку',hintLast:'это последний листок года',
@@ -629,7 +630,7 @@ const T={
  en:{name:'Word of the Day',title:'Word of the Day · 2027',favs:'Favorites',close:'Close',backBtn:'Back',home:'All calendars',
   months:['January','February','March','April','May','June','July','August','September','October','November','December'],
   wd:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
-  favAria:'Add to favorites',tgAria:'Send this page on Telegram',igL:'Instagram',moreL:'More',linkL:'Link',linkOk:'Copied',igSaved:'Picture saved',igFail:'Didn’t work',tgL:'Telegram',tgS:'Share on Telegram',tgCal:'Word of the Day: a tear-off calendar for 2027. A new page every day, with an inspiring phrase and a cute illustration.',tgTail:'Word of the Day, a tear-off calendar for 2027',cpAria:'Copy the phrase',cpOk:'Phrase copied',cpFail:'Couldn’t copy',undo:'Put the sheet back',sound:'Sound',
+  favAria:'Add to favorites',tgAria:'Send this page on Telegram',igL:'Instagram',moreL:'More',linkL:'Link',linkOk:'Copied',igSaved:'Picture saved',igFail:'Didn’t work',tgL:'Telegram',tgS:'Share on Telegram',tgCal:'Word of the Day: a tear-off calendar for 2027. A new page every day, with an inspiring phrase and a cute illustration.',tgTail:'Word of the Day, a tear-off calendar for 2027',cpAria:'Copy the phrase',cpOk:'Copied',cpFail:'Couldn’t copy',undo:'Put the sheet back',sound:'Sound',
   hint:'pull the sheet down to tear it off',hintCover:'pull the cover down to start the year',
   hintWait:'the calendar opens on January 1',hintTomorrow:'the next sheet comes tomorrow',
   catchup:'Skip to today’s sheet',hintLast:'this is the last sheet of the year',
