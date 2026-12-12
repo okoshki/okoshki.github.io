@@ -360,7 +360,7 @@ function statusText(){const en=LANG==='en';
   const n=Object.values(SS.e||{}).filter(x=>x&&(x.done||(x.t1!=null&&x.t2!=null))).length,joined=!!SS.started||n>0;
   /* before someone takes a boarding pass: the nearest Saturday instead of a zero (Dasha, 11.12) */
   const dw=new Date(Y,M,td).getDay(),sat=new Date(Y,M,td+(6-dw)),MR=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],ME=['January','February','March','April','May','June','July','August','September','October','November','December'];
-  const next=Y!==2027||sat.getFullYear()!==2027?'':dw===6?(en?'Your offline flight is today':'Рейс без сети — сегодня'):(en?`Next offline flight: Saturday, ${ME[sat.getMonth()]} ${sat.getDate()}`:`Ближайший рейс без сети — в субботу, ${sat.getDate()} ${MR[sat.getMonth()]}`);
+  const next=Y!==2027||sat.getFullYear()!==2027?'':dw===6?(en?'Your offline flight is today':'Рейс без сети — сегодня'):(en?`Next flight: Saturday, ${ME[sat.getMonth()]} ${sat.getDate()}`:`Ближайший рейс в субботу, ${sat.getDate()} ${MR[sat.getMonth()]}`);
   document.getElementById('sSub').textContent=ds>0?(en?'Starts January 2, 2027':'Старт 2 января 2027'):Y===2027?(en?'All of 2027':'Весь 2027-й год'):'2027';
   prog('mSub',(ds<=0&&joined&&(Y===2027||n))&&(en?'Your Saturdays in 2027:':'Твои субботы 2027:'),en?[`${n} offline ${n===1?'flight':'flights'}`]:[`рейсов без сети: ${n}`],ds>0?(ds===1?(en?'The first flight is tomorrow':'Первый рейс завтра'):(en?`${days(ds)} to the first flight`:`До первого рейса ${days(ds)}`)):next);}
  /* Одна привычка (Dasha, 11.12: a full card, on the stand first): opens on January 1, 2027, then can be started any day; the current habit from its own key (privychka) */
