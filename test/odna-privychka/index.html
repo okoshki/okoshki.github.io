@@ -953,7 +953,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!app.
  else if(a==='pastall'){PASTALL=!PASTALL;render();const b=document.querySelector('[data-act=pastall]');if(b)b.focus()}
  else if(a==='wipe'){WIPE=!WIPE;render();const y=document.querySelector('[data-act=wipeyes]');if(y)y.focus()}
  else if(a==='wipeno'){WIPE=false;render();const w=document.querySelector('[data-act=wipe]');if(w)w.focus()}
- else if(a==='wipeyes'){WIPE=false;S=fresh();save();render();scrollTo(0,0)}
+ else if(a==='wipeyes'){WIPE=false;S=fresh();save();render();scrollTo(0,0);const q=document.getElementById('q1');if(q)q.focus({preventScroll:true})}
  else if(a==='bak'){download(`odna-privychka-${today()}.json`,JSON.stringify({app:APP,v:1,saved:new Date().toISOString(),data:S},null,1),'application/json');msg(T.bakOk)}
  else if(a==='imp'){const f=document.getElementById('impF');if(f)f.click()}
  else if(a==='rem')ics();
