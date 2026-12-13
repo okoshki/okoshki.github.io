@@ -237,7 +237,7 @@ body[data-t=crystal] .sheet>div{background:var(--sh)}
 .pbtn{position:absolute;width:40px;height:40px;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pbtn:focus-visible{outline:3px solid #5b45c0;outline-offset:2px}
 .pbtn:active{background:rgba(255,255,255,.25)}
-.pet-pop{opacity:0;transform-box:fill-box;transform-origin:center}
+.pet-fx,.pet-sel{transform-box:fill-box;transform-origin:center}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* crystal shimmer: sparkles flare and turn a little, specks twinkle, the highlights on the faces drift on their own and follow the tilt */
 .spark{transform-box:fill-box;transform-origin:center;animation:tw 3s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.12;transform:scale(.35) rotate(0deg)}40%{opacity:1;transform:scale(1.3) rotate(25deg)}60%{opacity:.85;transform:scale(1) rotate(35deg)}}
@@ -668,14 +668,22 @@ if(stage===4){draw(['.#.','###','.#.'],sc+spr[0].length+1,sr+1);draw(['#'],sc-2,
  else if(mood==='x'){draw(['.####.','######','.####.'],Math.min(cols-6,sc+w),sr);draw(['#','.','#'],Math.min(cols-5,sc+w+1),sr+4);draw(['#','.','#'],Math.min(cols-3,sc+w+3),sr+5)}
  else if(mood==='wait'){draw(['.###.','#...#','...#.','..#..','.....','..#..'],Math.min(cols-5,sc+w+1),sr)}
  PG=H}
-// little joys for the three buttons (Dasha, 13.12, 20:16: «маленькая радость без влияния на рост»): the middle one shows a big heart, the right one
-// a star, like a real tamagotchi's screen, both hidden until pressed; the left one makes the pet hop (a class on .pet-bob). Nothing here changes the growth.
-{const w=spr[0].length,r0=sr+Math.floor(spr.length/2)-3,c0=sc+Math.floor(w/2)-3; // in the pet's place: the pet steps aside while it shows
- PG=el(H,'g',{class:'pet-pop pop-h'});draw(['.##.##.','#######','#######','.#####.','..###..','...#...'],c0,r0);
- PG=el(H,'g',{class:'pet-pop pop-s'});draw(['...#...','...#...','#######','.#####.','..###..','.##.##.','##...##'],c0,r0);PG=H}
+// the three buttons work as on the original tamagotchi (Dasha, 13.12, 21:15: «да, давай попробуем»): the left one walks through the icons on top,
+// the middle one does what the chosen icon means, the right one goes back. Sprout — the status screen, heart — a hug, sun — a game of
+// «which way?», star — a treat. Little joys only: nothing here changes the growth. The pieces are drawn hidden; app.html shows them.
+{const w=spr[0].length,hh=spr.length,heart=['.#.#.','#####','.###.','..#..'],fx=(cls)=>el(H,'g',{class:'pet-fx '+cls,style:'opacity:0'});
+ PG=fx('fx-hug');draw(heart,Math.max(0,sc-6),sr+1);draw(heart,Math.min(cols-5,sc+w+1),sr+2);
+ const fc=Math.min(cols-8,sc+w+1),fr=sr+hh-8;
+ [['..###..','.#####.','##...##','##...##','##...##','.#####.','..###..'],['..##...','.###...','##..#..','##...##','##...##','.#####.','..###..'],
+  ['.......','.......','.......','#....##','##...##','.#####.','..###..'],['.......','.......','.......','.......','.#.....','....#..','#..#...']]
+  .forEach((f,k)=>{PG=fx('fx-food f'+k);draw(f,fc,fr)});
+ const ar=sr+Math.floor(hh/2)-2;PG=fx('fx-arr');draw(['..#','.##','###','.##','..#'],Math.max(0,sc-5),ar);draw(['#..','##.','###','##.','#..'],Math.min(cols-3,sc+w+2),ar);PG=H;
+ const T1=el(H,'text',{class:'pet-fx fx-t1',x:ox+cols*P/2,y:oy+rows*P*.44,'text-anchor':'middle','font-family':'Pixelify Sans','font-size':12,'font-weight':600,fill:'#26301f',style:'opacity:0'}),
+  T2=el(H,'text',{class:'pet-fx fx-t2',x:ox+cols*P/2,y:oy+rows*P*.62,'text-anchor':'middle','font-family':'Pixelify Sans','font-size':11,fill:'#26301f',style:'opacity:0'});
+ H.setAttribute('data-step',String(N));H.setAttribute('data-stage',String(stage))}
 // top icons (sprout, heart, sun, star) and bottom hearts
 const icons=[['..#..','.#.#.','..#..','..#..'],['.#.#.','#####','.###.','..#..'],['#.#.#','.###.','##.##','.###.'],['..#..','#####','.###.','#...#']];
-icons.forEach((ic,i)=>draw(ic,3+Math.round(i*(cols-17)/3),1));
+icons.forEach((ic,i)=>{const c=3+Math.round(i*(cols-17)/3);draw(ic,c,1);el(H,'rect',{class:'pet-sel',x:ox+(c-1)*P,y:oy+.2*P,width:7*P,height:5.6*P,rx:3,fill:'none',stroke:'#26301f','stroke-width':1.3,style:'opacity:0'})});
 // the hearts at the bottom count the fives of steps (Dasha, 13.12, 20:09): steps 1–5 one heart, 6–10 two, 11–15 three, 16–20 four, 21–25 and the end five
 const hearts=Math.min(5,Math.ceil((g+1)/5));const hr=rows-4;
 for(let i=0;i<5;i++){const c0=3+Math.round(i*(cols-9)/4);const hs=['#.#','###','.#.'];hs.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch==='#'){if(i<hearts)px(c0+c,hr+r);else if(r===0||c!==1)el(H,'rect',{x:ox+(c0+c)*P+.5,y:oy+(hr+r)*P+.5,width:P-1,height:P-1,fill:'#26301f',opacity:.18})}}))}
@@ -734,7 +742,7 @@ ru:{title:'Одна привычка',tgS:'Поделиться в Телегр�
  privacy:'Сайт не собирает и не хранит личные данные. Ответы никуда не отправляются.',noSave:'Этот браузер не даёт сохранять. Отметки могут пропасть.',
  pet:{grew:['','Вылупился!','Подрос: уже не малыш','Уже подросток','Вырос!'],egg:'Вот-вот вылупится и будет расти вместе с привычкой',almost:'Ещё чуть-чуть — и будет совсем взрослый',fin:'Вырос вместе с привычкой!',d:'Сыт и счастлив',m:'Перекусил, доволен',x:'Скучал, но ждёт тебя'},
  alt:{camellia:'Камелия в горшке',crystal:'Кристалл на камне',pet:'Питомец в тамагочи'},
- pb:['Попрыгать','Послать сердечко','Показать звёздочку']},
+ pb:['Выбрать','Нажать','Назад'],ps:{step:n=>`Шаг ${n} из 25`,done:'Все 25 шагов',stages:['яйцо','малыш','ростик','подросток','взрослый'],win:'Угадал!',lose:'Мимо',icons:['Как он','Обнять','Поиграть: влево или вправо?','Угостить']}},
 en:{title:'One Habit',tgS:'Share on Telegram',tgT:'One Habit: 25 days, one habit. Every morning, a message and a small task so the habit actually happens.',home:'All calendars',dz:{camellia:'Camellia',crystal:'Crystal',pet:'Tamagotchi'},
  colors:{aqua:'aqua',pink:'pink',peach:'peach',violet:'violet',cream:'cream',terra:'terracotta',sage:'sage',powder:'blush',silver:'silver'},colorL:'Color:',
  lead:'A month for one habit. Every morning, a small step: a note and a little task. Every evening, one check-in: “done,” “the minimum,” or “didn’t happen.”',
@@ -757,7 +765,7 @@ en:{title:'One Habit',tgS:'Share on Telegram',tgT:'One Habit: 25 days, one habit
  privacy:'This site doesn’t collect or store any personal data. Your answers never leave your device.',noSave:'This browser won’t let the page save. Your check-ins may be lost.',
  pet:{grew:['','Hatched!','Growing up: not a baby anymore','A teenager already','All grown up!'],egg:'About to hatch, and it’ll grow along with your habit',almost:'Just a bit more, and it’ll be all grown up',fin:'All grown up, right along with your habit!',d:'Full and happy',m:'Had a snack, happy enough',x:'Missed you, still waiting'},
  alt:{camellia:'A camellia in a pot',crystal:'A crystal on a stone',pet:'A pet in a tamagotchi'},
- pb:['Make it hop','Send a heart','Show a star']}};
+ pb:['Select','Press','Back'],ps:{step:n=>`Step ${n} of 25`,done:'All 25 steps',stages:['egg','baby','kid','teen','grown-up'],win:'You got it!',lose:'Nope!',icons:['How it’s doing','Hug','Play: left or right?','Treat']}}};
 let T=I18N[LANG];
 const MO={ru:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
 const fmtD=k=>{const [y,m,d]=k.split('-').map(Number);return LANG==='en'?`${MO.en[m-1]} ${d}`:`${d} ${MO.ru[m-1]}`};
@@ -889,15 +897,34 @@ function stageHTML(h,sub){return `<div class="stage" id="stage"><div class="hd">
 const arrow=r=>`<svg class="arw${r?' r':''}" viewBox="0 0 24 20" aria-hidden="true" focusable="false"><path d="M21 4C15 4.2 8.6 7.6 5 15M5 15l.4-5.4M5 15l5.1-2.2"/></svg>`;
 function mountPicture(design,st,N,color,mood,last){const box=document.getElementById('stage');if(!box)return;const {svg,note}=picture(design,st,N,color,mood);box.insertBefore(svg,box.firstChild);
  svg.removeAttribute('aria-hidden');svg.setAttribute('role','img');svg.setAttribute('aria-label',T.alt[design]+(design==='pet'?': '+petStatus(st,N,last):''));
- if(design==='pet'){/* the reactions are driven from script, not by restarting CSS animations: Safari sometimes skipped the restart, and the
-   screen stayed empty (Dasha, 13.12, 20:35: «иногда нажимаю кнопочки, и нету вообще ничего на экране») */
-  const still=matchMedia('(prefers-reduced-motion: reduce)').matches,pet=svg.querySelector('.pet-bob'),mood=svg.querySelector('.pet-mood');let tm=0;
-  const show=icon=>{clearTimeout(tm);svg.querySelectorAll('.pet-pop').forEach(e=>e.style.opacity=0);icon.style.opacity=1;pet.style.visibility=mood.style.visibility='hidden';
-   if(!still&&icon.animate)icon.animate([{transform:'scale(.6)'},{transform:'scale(1.12)',offset:.25},{transform:'scale(1)',offset:.4},{transform:'scale(1)'}],{duration:1100,easing:'ease-out'});
-   tm=setTimeout(()=>{icon.style.opacity=0;pet.style.visibility=mood.style.visibility=''},1100)};
-  const hop=()=>{if(!still&&pet.animate)pet.animate([{transform:'translateY(0)'},{transform:'translateY(-12px)',offset:.33},{transform:'translateY(-4px)',offset:.66},{transform:'translateY(0)'}],{duration:600,easing:'ease-out'})};
+ if(design==='pet'){/* the buttons work as on the original tamagotchi (Dasha, 13.12, 21:15: «да, давай попробуем»): left — the next icon on top,
+   middle — do it, right — back; in the game left and right are the guesses. Shown from script, with inline styles and element.animate, never
+   by restarting CSS animations: Safari sometimes skipped a restart and left the screen empty (Dasha, 13.12, 20:35). Nothing here changes the growth. */
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches,$=q=>svg.querySelector(q),pet=$('.pet-bob'),mood=$('.pet-mood'),sels=[...svg.querySelectorAll('.pet-sel')],
+   t1=$('.fx-t1'),t2=$('.fx-t2'),stp=+svg.dataset.step,stg=+svg.dataset.stage,live=document.createElement('span');
+  live.className='sr';live.setAttribute('aria-live','polite');box.appendChild(live);
+  let sel=-1,mode='',tm=[],anims=[];
+  const go=(f,ms)=>tm.push(setTimeout(f,ms)),anim=(e,k,o)=>{if(!still&&e.animate)anims.push(e.animate(k,o))},
+   say=(a,b='')=>{t1.textContent=a;t2.textContent=b;t1.style.opacity=t2.style.opacity=a?1:0;if(a)live.textContent=b?a+'. '+b:a},
+   fx=(q,v)=>svg.querySelectorAll(q).forEach(e=>e.style.opacity=v?1:0),petShow=v=>{pet.style.visibility=mood.style.visibility=v?'':'hidden'},
+   reset=()=>{tm.forEach(clearTimeout);tm=[];anims.forEach(x=>x.cancel());anims=[];mode='';fx('.pet-fx',0);say('');petShow(1)},
+   mark=()=>{sels.forEach((e,i)=>e.style.opacity=i===sel?1:0);if(sel>=0)live.textContent=T.ps.icons[sel]},
+   hop=()=>anim(pet,[{transform:'translateY(0)'},{transform:'translateY(-12px)',offset:.33},{transform:'translateY(-4px)',offset:.66},{transform:'translateY(0)'}],{duration:600,easing:'ease-out'}),
+   hug=()=>{const h=$('.fx-hug');h.style.opacity=1;anim(h,[{transform:'translateY(0)'},{transform:'translateY(-8px)'}],{duration:450,iterations:4,direction:'alternate',easing:'ease-in-out'})};
+  const act=[
+   ()=>{petShow(0);say(stp>=26?T.ps.done:T.ps.step(stp),T.ps.stages[stg]);go(reset,2600)}, // sprout: how it is doing
+   ()=>{mood.style.visibility='hidden';hug();hop();go(reset,1900)}, // heart: a hug
+   ()=>{mode='game';mood.style.visibility='hidden';fx('.fx-arr',1);go(reset,8000)}, // sun: which way will it go?
+   ()=>{mood.style.visibility='hidden';const f=[0,1,2,3].map(k=>$('.fx-food.f'+k));f[0].style.opacity=1; // star: a treat, eaten in three bites
+    [1,2,3].forEach(k=>go(()=>{f[k-1].style.opacity=0;f[k].style.opacity=1;hop()},k*550));go(reset,2400)}];
+  const guess=d=>{mode='';fx('.fx-arr',0);const way=Math.random()<.5?-1:1;
+   anim(pet,[{transform:'translateX(0)'},{transform:`translateX(${way*22}px)`}],{duration:350,easing:'ease-out',fill:'forwards'});
+   go(()=>{petShow(0);t2.textContent=live.textContent=way===d?T.ps.win:T.ps.lose;t2.style.opacity=1;if(way===d)hug()},700);go(reset,2300)};
+  const press=[()=>{if(mode==='game')return guess(-1);reset();sel=(sel+1)%4;mark()},
+   ()=>{if(mode==='game')return;reset();if(sel<0){sel=0;mark()}else act[sel]()},
+   ()=>{if(mode==='game')return guess(1);reset();sel=-1;mark()}];
   [[143,414],[195,430],[247,414]].forEach(([x,y],i)=>{const b=document.createElement('button');b.type='button';b.className='pbtn';b.dataset.pb=i;b.setAttribute('aria-label',T.pb[i]);
-   b.style.left=(x/390*100)+'%';b.style.top=(y/600*100)+'%';b.onclick=()=>i===0?hop():show(svg.querySelector(i===1?'.pop-h':'.pop-s'));box.appendChild(b)})}
+   b.style.left=(x/390*100)+'%';b.style.top=(y/600*100)+'%';b.onclick=press[i];box.appendChild(b)})}
  const n=document.getElementById('note');if(!n)return;if(design==='pet'){n.textContent=petStatus(st,N,last);}else{const tx=note.textContent||'',m=tx.match(/\s*([↙↘])\s*$/);n.textContent=m?tx.slice(0,m.index):tx;if(m)n.insertAdjacentHTML('beforeend',arrow(m[1]==='↘'))}
  const px=v=>v==null||v===''?null:parseFloat(v);const L=px(note.style.left),Tp=px(note.style.top),Wd=px(note.style.width),Bt=px(note.style.bottom);
  if(L!=null)n.style.left=(L/390*100)+'%';if(Tp!=null)n.style.top=(Tp/600*100)+'%';if(Bt!=null){n.style.top='auto';n.style.bottom=(Bt/600*100)+'%'}if(Wd!=null)n.style.width=(Wd/390*100)+'%';n.style.textAlign=note.style.textAlign||'';if(design==='pet'){n.style.left='0';n.style.width='100%';
