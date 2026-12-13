@@ -1,7 +1,7 @@
 {
   "name": "Одна привычка · тест",
   "short_name": "Привычка · тест",
-  "description": "25 окон на одну привычку.",
+  "description": "25 шагов на одну привычку.",
   "lang": "ru",
   "start_url": "./?lang=ru",
   "scope": "./",

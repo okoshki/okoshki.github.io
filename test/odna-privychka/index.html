@@ -19,23 +19,51 @@ S.key=function(i){const o=own(this);return i>=0&&i<o.length?o[i]:null};Object.de
 S.clear=function(){for(const k of own(this))r.call(this,P+k)};
 const kd=Object.getOwnPropertyDescriptor(StorageEvent.prototype,'key');Object.defineProperty(StorageEvent.prototype,'key',{configurable:true,get(){const k=kd.get.call(this);return k==null?k:k.startsWith(P)?k.slice(P.length):'real:'+k}});
 addEventListener('DOMContentLoaded',()=>{const K='privychka-stand-day',p2=n=>String(n).padStart(2,'0'),cur=new Date();
-const L={ru:{h:'Тестовый стенд · черновые тексты',a:'Панель тестового стенда',d:'+1 день',e:'К 25-му окну',r:'Сначала',wd:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],mo:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],f:(w,d,M,y,t)=>`${w}, ${d} ${M} ${y} · ${t}`},
- en:{h:'Test stand · draft texts',a:'Test stand panel',d:'+1 day',e:'To window 25',r:'Start over',wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mo:['January','February','March','April','May','June','July','August','September','October','November','December'],f:(w,d,M,y,t)=>`${w}, ${M} ${d}, ${y} · ${t}`}};
+const L={ru:{h:'Тестовый стенд · черновые тексты',a:'Панель тестового стенда',d:'+1 день',t1:'→ 3:59',t2:'→ 4:00',r30:'Напоминание: 30 дней назад',r0:'Напоминание: сбросить',fo:['Свернуть','Развернуть'],e:'К 25-му шагу',r:'Сначала',
+  s:(n,k,m)=>`Шаг ${n} · попытка ${k} · засчитано ${m} · рост ${m} из 25`,fin:m=>`Привычка пройдена · засчитано ${m} · рост 25 из 25`,none:'Привычка ещё не начата',rem:d=>d==null?'напоминание не скачано':`напоминание скачано ${d} дн. назад`,
+  wd:['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],mo:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],f:(w,d,M,y,t)=>`${w}, ${d} ${M} ${y} · ${t}`},
+ en:{h:'Test stand · draft texts',a:'Test stand panel',d:'+1 day',t1:'→ 3:59',t2:'→ 4:00',r30:'Reminder: 30 days ago',r0:'Reminder: reset',fo:['Hide','Show'],e:'To step 25',r:'Start over',
+  s:(n,k,m)=>`Step ${n} · attempt ${k} · counted ${m} · growth ${m} of 25`,fin:m=>`Habit finished · counted ${m} · growth 25 of 25`,none:'No habit started yet',rem:d=>d==null?'reminder not downloaded':`reminder downloaded ${d} days ago`,
+  wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mo:['January','February','March','April','May','June','July','August','September','October','November','December'],f:(w,d,M,y,t)=>`${w}, ${M} ${d}, ${y} · ${t}`}};
 const iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
 const go=d=>{try{localStorage.setItem(K,iso(d))}catch(e){}location.reload()};
+// the calendar's day starts at 4:00: dayOf(t) is the date of that day, at noon
+const dayOf=t=>{const d=new Date(t-4*36e5);return new Date(d.getFullYear(),d.getMonth(),d.getDate(),12,0)};
+const key=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,dayN=k=>{const [y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
 const el=document.createElement('div');el.id='pStand';el.setAttribute('role','region');
-el.innerHTML='<span class="ps-now"><b id="pHead"></b> · <span id="pNow"></span></span><button type="button" id="pDay"></button><button type="button" id="pEnd"></button><button type="button" id="pReset"></button>';
-const st=document.createElement('style');st.textContent='#pStand{position:fixed;left:0;right:0;bottom:0;z-index:7;background:rgba(10,8,20,.96);border-top:2px solid #ffd84d;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font:13px/1.3 system-ui,sans-serif;color:#f3eefa}#pStand .ps-now{flex-basis:100%;text-align:center}#pStand b{color:#ffd84d;font-weight:600}#pStand button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;border-radius:10px;padding:5px 12px;font:inherit;min-height:36px}#pStand [hidden]{display:none}';
+el.innerHTML='<span class="ps-now"><b id="pHead"></b> · <span id="pNow"></span> <button type="button" id="pFold" class="ps-fold" aria-expanded="true"></button></span><span class="ps-st" id="pState" role="status"></span><button type="button" id="pDay"></button><button type="button" id="p359"></button><button type="button" id="p400"></button><button type="button" id="pRem30"></button><button type="button" id="pRem0"></button><button type="button" id="pEnd"></button><button type="button" id="pReset"></button>';
+const st=document.createElement('style');st.textContent='#pStand{position:fixed;left:0;right:0;bottom:0;z-index:7;background:rgba(10,8,20,.96);border-top:2px solid #ffd84d;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font:13px/1.3 system-ui,sans-serif;color:#f3eefa}#pStand .ps-now,#pStand .ps-st{flex-basis:100%;text-align:center}#pStand .ps-st{color:#cfe9ff}#pStand b{color:#ffd84d;font-weight:600}#pStand button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;border-radius:10px;padding:5px 12px;font:inherit;min-height:36px}#pStand [hidden]{display:none}#pStand .ps-fold{min-height:28px;padding:2px 10px;margin-left:6px;font-size:12px}#pStand.fold>button{display:none}@media (max-width:520px){#pStand{font-size:12.5px;gap:5px}#pStand button{min-height:32px;padding:4px 10px}}';
 document.head.appendChild(st);document.body.appendChild(el);
 const pad=()=>{document.body.style.paddingBottom=(el.offsetHeight+12)+'px'};
+function data(){try{const s=JSON.parse(localStorage.getItem('privychka'));return s&&typeof s==='object'?s:null}catch(e){return null}}
+function habit(){const s=data();return s&&s.h&&Array.isArray(s.h.w)?s:null}
+const ok=m=>m==='d'||m==='m';
+// the status: which step is open, which attempt at it, how many steps counted (= growth), the reminder
+function state(T){const s=habit(),r=data(),rd=r&&typeof r.remD==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.remD)?dayN(key(dayOf(cur.getTime())))-dayN(r.remD):null;
+ if(!s)return T.none+' · '+T.rem(rd);const w=s.h.w,m=w.filter(x=>ok(x.m)).length;if(m>=25)return T.fin(m)+' · '+T.rem(rd);
+ const stepAt=i=>1+w.slice(0,i).filter(x=>ok(x.m)).length,n=stepAt(w.length-1);let k=0;for(let i=0;i<w.length;i++)if(stepAt(i)===n)k++;
+ return T.s(n,k,m)+' · '+T.rem(rd)}
 const draw=()=>{const T=L[document.documentElement.lang==='en'?'en':'ru'];el.setAttribute('aria-label',T.a);el.querySelector('#pHead').textContent=T.h;
  el.querySelector('#pNow').textContent=T.f(T.wd[cur.getDay()],cur.getDate(),T.mo[cur.getMonth()],cur.getFullYear(),`${p2(cur.getHours())}:${p2(cur.getMinutes())}`);
- el.querySelector('#pDay').textContent=T.d;el.querySelector('#pReset').textContent=T.r;const e=el.querySelector('#pEnd');e.textContent=T.e;e.hidden=!habit();pad()};
-function habit(){try{const s=JSON.parse(localStorage.getItem('privychka'));return s&&s.h?s:null}catch(e){return null}}
+ el.querySelector('#pState').textContent=state(T);
+ for(const [id,k] of [['pDay','d'],['p359','t1'],['p400','t2'],['pRem30','r30'],['pRem0','r0'],['pEnd','e'],['pReset','r']])el.querySelector('#'+id).textContent=T[k];
+ const h=!!habit();el.querySelector('#pEnd').hidden=!h;el.querySelector('#pRem30').hidden=!h;el.querySelector('#pRem0').hidden=!h;
+ // the buttons fold away for looking at the page on a small phone; the date and the status stay (kept for the next visit)
+ const f=(()=>{try{return localStorage.getItem('privychka-stand-fold')==='1'}catch(e){return false}})(),fb=el.querySelector('#pFold');el.classList.toggle('fold',f);fb.textContent=T.fo[f?1:0];fb.setAttribute('aria-expanded',String(!f));pad()};
 draw();new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});addEventListener('resize',pad);
+// the status follows every mark and every new screen of the calendar
+{const app=document.getElementById('app');if(app)new MutationObserver(()=>{clearTimeout(draw.t);draw.t=setTimeout(draw,50)}).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']})}
+el.querySelector('#pFold').onclick=()=>{try{localStorage.getItem('privychka-stand-fold')==='1'?localStorage.removeItem('privychka-stand-fold'):localStorage.setItem('privychka-stand-fold','1')}catch(e){}draw()};
 el.querySelector('#pDay').onclick=()=>go(new Date(cur.getTime()+864e5));
-el.querySelector('#pEnd').onclick=()=>{const s=habit();if(!s)return;const P='ddmdxdddmddddmdxddddmddd',day=n=>{const d=new Date(cur.getTime()-4*36e5-n*864e5);return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`};
- s.h.w=Array.from({length:25},(_,i)=>({d:day(24-i),m:i<24?P[i]:null}));try{localStorage.setItem('privychka',JSON.stringify(s))}catch(e){}location.reload()};
+// the next morning of the calendar's current day: 3:59 (the mark can still be changed) and 4:00 (it is closed, the next step opens)
+el.querySelector('#p359').onclick=()=>{const d=dayOf(cur.getTime());go(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,3,59))};
+el.querySelector('#p400').onclick=()=>{const d=dayOf(cur.getTime());go(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,4,0))};
+const setRem=v=>{const s=data()||{};if(v==null)delete s.remD;else s.remD=v;try{localStorage.setItem('privychka',JSON.stringify(s))}catch(e){}location.reload()};
+el.querySelector('#pRem30').onclick=()=>{const d=dayOf(cur.getTime());setRem(key(new Date(d.getFullYear(),d.getMonth(),d.getDate()-30,12,0)))};
+el.querySelector('#pRem0').onclick=()=>setRem(null);
+// steps 1–24 counted over 26 days (two «Не вышло» days repeat their step), step 25 open today
+el.querySelector('#pEnd').onclick=()=>{const s=habit();if(!s)return;const P='ddmdxdddmddddmdxddddmddddd',t=dayOf(cur.getTime()),day=n=>key(new Date(t.getFullYear(),t.getMonth(),t.getDate()-n,12,0));
+ s.h.w=[...P].map((m,i)=>({d:day(P.length-i),m}));s.h.w.push({d:day(0),m:null});try{localStorage.setItem('privychka',JSON.stringify(s))}catch(e){}location.reload()};
 el.querySelector('#pReset').onclick=()=>{try{localStorage.clear()}catch(e){}go(new Date(2027,0,1,12,0))};
 });
 })();
@@ -130,6 +158,8 @@ body[data-t=pet] .marks button[aria-pressed=true]{box-shadow:inset 0 -3px 0 #5b3
 
 body[data-t=crystal] .marks button[aria-pressed=true]{background:linear-gradient(180deg,var(--g1),var(--g2))}
 .after{margin:10px 0 0;font-size:14px;color:var(--mut)}
+/* 30 days after the reminder was downloaded: the line and the same button, in the step card (Dasha, 12.12, 23:33) */
+.remend{margin:14px 0 0;padding:12px;border-radius:12px;background:var(--acc2)}.remend .p{margin:0 0 10px;color:var(--ink)}
 .mini{font-size:14px;color:var(--mut);margin-top:12px}
 .mini b{color:var(--ink);font-weight:600}
 .lnk{border:0;background:none;padding:0;color:var(--acc);text-decoration:underline;text-underline-offset:3px;font-size:14px}
@@ -220,7 +250,7 @@ body[data-t=pet]{font-size:17px;line-height:1.55;letter-spacing:.025em}body[data
 /* Cormorant has a small x-height: text set in it is scaled to read like the rest; headings keep their sizes (their font shorthand resets this) */
 body:not([data-t=pet]){font-size-adjust:.47}
 .marks{flex-wrap:wrap;gap:8px}.marks button{flex:1 1 auto;padding:8px 12px;line-height:1.15;white-space:nowrap} /* bigger labels, always on one line with air to the edges; if the three do not fit in a row, the last one takes the next row whole (Dasha, 11.12, 12:56) */body:not([data-t=pet]) .marks button{font-size:16px}
-/* lining figures, so «окно 1 из 25» and the dates sit on the line */
+/* lining figures, so «шаг 1 из 25» and the dates sit on the line */
 body,body h1,body h2,body .msg,body .stats b,body .camnote{font-variant-numeric:lining-nums} body:not([data-t=pet]) .k{font-weight:600}
 body[data-t=camellia][data-c=terra]{--bg:#f3e8db;--card:#fcf6ef;--acc2:#f3e6da}
 body[data-t=camellia][data-c=sage]{--bg:#e7eee4;--card:#f8fbf6;--acc2:#e6eee2}
@@ -252,141 +282,188 @@ function el(p,n,a){const e=document.createElementNS(NS,n);for(const k in a)e.set
 // picture notes follow the page language
 const L2=(ru,en)=>typeof LANG!=='undefined'&&LANG==='en'?en:ru;
 // The three designs of «Одна привычка», drawn into an <svg viewBox="0 0 390 600"> from the day marks.
-// st: marks so far ('d' done, 'm' minimum, 'x' didn't happen), N: the number of the window shown (st.length+1, 26 when all are marked).
+// st: the marks of the counted steps ('d' done, 'm' the minimum: both grow the picture alike; «Не вышло» days are not in it, Dasha, 12.12, 23:20),
+// N: the step shown (st.length+1, 26 once step 25 counts), so growth and the step number go together.
 
 function drawCamellia(H,st,N){
-
-let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+// The camellia approved by Dasha on 12.12, 23:21 (sketch: okoshki-content/design/camellia/growth.html, renders «Camellia days 1-5…21-25.png»):
+// a small tree whose full shape is fixed by its seed; growth only reveals it from the soil upwards. Since 13.12 it grows from the counted
+// steps (st.length = N-1, «Сделано» and «По минимуму» alike), so the step number and the growth are the same scale.
+const n=Math.max(1,Math.min(25,N)); // step 25 shown and the end (26) look the same: all three flowers open
+const rng=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+// camellia leaf: broad ellipse with a pointed tip and fine teeth
+function leafPath(L,W){const pts=[],K=14;
+  for(let i=0;i<=K;i++){const t=i/K,w=Math.sin(Math.PI*Math.pow(t,.85))*W*(1-.15*t);pts.push([t*L,-w+(i%2&&i<K?-.5:0)])}
+  for(let i=K;i>=0;i--){const t=i/K,w=Math.sin(Math.PI*Math.pow(t,.85))*W*(1-.15*t);pts.push([t*L,w+(i%2&&i<K?.5:0)])}
+  let d='M0 0';for(let i=1;i<pts.length;i++){const [x,y]=pts[i],[px,py]=pts[i-1];d+=` Q${px.toFixed(1)} ${py.toFixed(1)} ${((x+px)/2).toFixed(1)} ${((y+py)/2).toFixed(1)}`}
+  return d+'Z'}
+function bpt(b,u){const a=(1-u)*(1-u),c=2*u*(1-u),d=u*u;return [a*b.x0+c*b.x1+d*b.x2,a*b.y0+c*b.y1+d*b.y2]}
+function btan(b,u){const dx=2*(1-u)*(b.x1-b.x0)+2*u*(b.x2-b.x1),dy=2*(1-u)*(b.y1-b.y0)+2*u*(b.y2-b.y1);return Math.atan2(dy,dx)}
+// the plant at its full size, fixed by the seed
+function plantPlan(seed){const r=rng(seed);const br=[];
+  const bx=195,by=466;
+  function add(parent,u,x,y,ang,L,w,depth){
+    const bend=(r()-.5)*.5;
+    const b={depth,x0:x,y0:y,x1:x+Math.cos(ang)*L*.5,y1:y+Math.sin(ang)*L*.5,x2:x+Math.cos(ang+bend)*L,y2:y+Math.sin(ang+bend)*L,L,w,
+      born:parent?parent.reach(u):0,leaves:[],kids:[]};
+    b.reach=(uu)=>{const tb=b.born;return tb+(1-tb)*Math.pow(uu,1/0.85)};
+    br.push(b);
+    // leaves alternate along the branch, denser towards the tip
+    const k=Math.round(L/(depth===0?15:14));
+    for(let i=0;i<k;i++){const u0=depth===0?.04:.2;const uu=u0+(.85-u0)*(i/Math.max(1,k-1))+r()*.03;
+      b.leaves.push({u:Math.min(.98,uu),side:i%2?1:-1,tilt:.7+r()*.55,L:21+r()*9,W:.4,back:r()<.3,sh:r()})}
+    b.leaves.push({u:.995,side:1,tilt:.35,L:15,W:.38,back:false,sh:r(),tip:true});
+    b.leaves.push({u:.995,side:-1,tilt:.42,L:14,W:.38,back:false,sh:r(),tip:true});
+    if(depth<2){const us=depth===0?[.3,.48,.66]:[.45,.72];
+      us.forEach((uu,i)=>{const side=(i+(seed%2))%2?1:-1;const pp=bpt(b,uu);
+        add(b,uu,pp[0],pp[1],ang+side*(.55+r()*.35),L*(depth===0?.52:.5)*(1-uu*.35)+r()*10,w*.6,depth+1)})}
+    if(depth>=1)b.bud={blush:r()<.6};
+    return b}
+  // three shoots from the soil: a little bush from the start, no long bare trunk
+  add(null,0,bx-4,by,-Math.PI/2-.26,205,4.2,0);
+  add(null,0,bx+1,by,-Math.PI/2+.03,285,4.8,0);
+  add(null,0,bx+6,by,-Math.PI/2+.3,215,4.0,0);
+  return br}
+const vis=(b,g)=>g<=b.born?0:clamp(0.12*(b.depth===0)+(1-0.12*(b.depth===0))*Math.pow((g-b.born)/(1-b.born),.85),0,1);
+// camellia petal: broad, round-tipped, slightly wavy edge (Camellia japonica, double form)
+function petal(g,w,h,fillId,rim){
+  const d=`M0 0 C ${-w*.55} ${-h*.08}, ${-w*.62} ${-h*.62}, ${-w*.46} ${-h*.86} C ${-w*.3} ${-h*1.04}, ${-w*.08} ${-h*1.0}, 0 ${-h*.97} C ${w*.08} ${-h*1.0}, ${w*.3} ${-h*1.04}, ${w*.46} ${-h*.86} C ${w*.62} ${-h*.62}, ${w*.55} ${-h*.08}, 0 0Z`;
+  el(g,'path',{d,fill:`url(#${fillId})`,stroke:'#b9506b','stroke-width':Math.max(.35,w*.022),'stroke-opacity':.55});
+  el(g,'path',{d:`M${-w*.5} ${-h*.7} C ${-w*.4} ${-h*.35}, ${-w*.2} ${-h*.12}, 0 0 C ${-w*.3} ${-h*.1}, ${-w*.55} ${-h*.4}, ${-w*.5} ${-h*.7}Z`,fill:'#7d1f3a',opacity:.16});
+  if(rim)el(g,'path',{d:`M${-w*.44} ${-h*.84} C ${-w*.28} ${-h*1.0}, ${w*.28} ${-h*1.0}, ${w*.44} ${-h*.84}`,stroke:'#fbe3e7','stroke-width':Math.max(.6,w*.05),fill:'none',opacity:.7,'stroke-linecap':'round'});
+  el(g,'path',{d:`M0 ${-h*.12} L0 ${-h*.7}`,stroke:'#a8445a','stroke-width':Math.max(.4,w*.025),opacity:.35});
+}
+// o: 0..1 — 0.2 a coloured bud, 0.5 a cup, 1 a full rosette
+function flower(p,x,y,R,o,rot){
+  const F=el(p,'g',{transform:`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})`});const rr0=rng(Math.round(x*7+y*13)+11);
+  el(F,'ellipse',{cx:2,cy:R*.12,rx:R*1.0*Math.max(.45,o),ry:R*.8*Math.max(.45,o),fill:'#3a1f26',opacity:.2,filter:'url(#soft)'});
+  if(o<.3){ // fat coloured bud with sepals
+    const s=R*.55;const G=el(F,'g',{});
+    el(G,'ellipse',{cx:0,cy:-s*.55,rx:s*.62,ry:s*.8,fill:'url(#pB)'});
+    for(const k of[-1,1])el(G,'path',{d:`M0 ${-s*1.3} Q ${k*s*.7} ${-s*.9} ${k*s*.45} ${-s*.1}`,stroke:'#f3c0c9','stroke-width':s*.08,fill:'none',opacity:.6});
+    el(G,'path',{d:`M${-s*.7} ${s*.15} Q${-s*.8} ${-s*.6} ${-s*.1} ${-s*.7} Q${-s*.2} ${-s*.1} 0 ${s*.2} Z`,fill:'#56713f'});
+    el(G,'path',{d:`M${s*.7} ${s*.15} Q${s*.8} ${-s*.55} ${s*.1} ${-s*.65} Q${s*.2} ${-s*.1} 0 ${s*.2} Z`,fill:'#4a6337'});
+    return}
+  const t=(o-.3)/.7; // 0 cup → 1 open
+  const rows=[[10,1,'pA',0],[9,.86,'pA',18],[8,.72,'pB',6],[7,.58,'pB',27],[6,.44,'pC',12],[5,.31,'pC',40],[4,.2,'pD',20]];
+  const shown=Math.max(3,Math.round(3+t*4));
+  const sq=.55+.33*t; // perspective: flat-ish when open, cupped when young
+  const RR=R*(.55+.45*t);
+  rows.slice(rows.length-shown).forEach(([k,f,id,off],ri)=>{
+    const rr=RR*f;const spread=t<1?(.55+.45*t):1;const lift=-ri*RR*.045;
+    const order=[...Array(k).keys()].sort(()=>rr0()-.5);
+    for(const i of order){let a=(i/k*360+off+(rr0()-.5)*14);
+      if(f>.75&&t<.6){a=((a+180)%360)-180;a=a*spread}
+      const kk=.88+rr0()*.22;
+      const g=el(F,'g',{transform:`translate(0 ${lift.toFixed(1)}) scale(1 ${sq.toFixed(2)}) rotate(${a.toFixed(1)})`});
+      petal(g,rr*1.02*kk,rr*kk,id,f>.5)}
+    // soft shadow ring under the next row gives the layered depth
+    el(F,'ellipse',{cx:0,cy:0,rx:rr*.62,ry:rr*.62*sq,fill:'#6e2236',opacity:.12,filter:'url(#soft)'});
+  });
+  // tight centre of the double flower
+  el(F,'ellipse',{cx:0,cy:-RR*.02,rx:RR*.13,ry:RR*.1,fill:'url(#pD)'});
+  el(F,'path',{d:`M${-RR*.1} 0 Q0 ${-RR*.16} ${RR*.1} 0`,stroke:'#f6cfd6','stroke-width':RR*.02,fill:'none',opacity:.8});
+  return RR*sq}
+function bud(p,x,y,s,pink){const g=el(p,'g',{transform:`translate(${x.toFixed(1)} ${y.toFixed(1)})`});
+  const pv=pink===true?1:(pink||0);const full=pv>=.6,part=pv>0&&!full;
+  el(g,'ellipse',{cx:0,cy:-s*.7,rx:s*.8,ry:s*1.02,fill:full?'url(#budP)':part?'url(#budL)':'url(#budG)',stroke:full||part?'#8c3a4c':'#33452a','stroke-width':Math.max(.8,s*.13)});
+  el(g,'path',{d:`M${-s*.55} ${-s*.35} Q0 ${-s*.9} ${s*.55} ${-s*.35}`,stroke:'#6f6a3c','stroke-width':Math.max(.5,s*.08),fill:'none',opacity:.7});
+  el(g,'ellipse',{cx:-s*.25,cy:-s*1.05,rx:s*.18,ry:s*.26,fill:'#fff',opacity:.45});
+  const k=pv>0?1-.45*Math.min(1,pv*1.5):1; // the sepals open up as the bud turns pink
+  el(g,'path',{d:`M${-s*.95} ${s*.15} Q${-s*1.0} ${-s*1.0*k} 0 ${-s*1.35*k} Q${-s*.25} ${-s*.4*k} ${-s*.1} ${s*.25} Z`,fill:'#5d7646'});
+  el(g,'path',{d:`M${s*.95} ${s*.15} Q${s*.98} ${-s*.9*k} ${s*.08} ${-s*1.15*k} Q${s*.25} ${-s*.35*k} ${s*.1} ${s*.25} Z`,fill:'#4d6539'});
+  el(g,'path',{d:`M${-s*.4} ${s*.3} Q0 ${-s*.5*k} ${s*.4} ${s*.3} Z`,fill:'#6b8452'});}
+const g=Math.min(1,(4+2*(n-1))/52); // 4 twigs at the start, 2 per counted step, the full tree on step 25
 const defs=el(H,'defs',{});
-function lg(id,stops,x2='0',y2='1',x1='0',y1='0'){const g=el(defs,'linearGradient',{id,x1,y1,x2,y2});stops.forEach(s=>el(g,'stop',{offset:s[0],'stop-color':s[1],'stop-opacity':s[2]??1}))}
-lg('wall',[['0','#f5f2ea'],['1','#e9e4d6']]);lg('sill',[['0','#fbfaf5'],['1','#ddd8c8']]);
-lg('pot',[['0','#f3ece0'],['.55','#e6dccb'],['1','#cbbfa9']],'1','0');lg('soil',[['0','#5a4330'],['1','#3a2a1d']]);
-lg('leaf',[['0','#9cc977'],['.5','#5f9a48'],['1','#3c6e32']],'0','0','1','1');
-const bl=el(defs,'filter',{id:'bl',x:'-50%',y:'-50%',width:'200%',height:'200%'});el(bl,'feGaussianBlur',{stdDeviation:'7'});
-const bl1=el(defs,'filter',{id:'bl1',x:'-50%',y:'-50%',width:'200%',height:'200%'});el(bl1,'feGaussianBlur',{stdDeviation:'1.2'});
+const lin=(id,stops,x2=0,y2=1)=>{const gr=el(defs,'linearGradient',{id,x1:0,y1:0,x2,y2});stops.forEach(([o,c,k])=>{const s=el(gr,'stop',{offset:o,'stop-color':c});if(k!=null)s.setAttribute('data-k',k)})};
+lin('wall',[[0,'#f1ebe0'],[1,'#e3dacb']],1,1);lin('sill',[[0,'#f6f2ea'],[1,'#d9cfbe']]);
+lin('lf',[[0,'#5f7d5c'],[.5,'#3c5a40'],[1,'#2c4232']]);lin('lfB',[[0,'#46604a'],[1,'#22362a']]);lin('lfY',[[0,'#86a06c'],[1,'#56724a']]);
+// the pot's side: shade, light, body, shade; camPaint (app) recolours it by data-k (0 light, 1 body, 2 shade) for the pot colours
+lin('pot',[[0,'#cbbfa9',2],[.3,'#ede5d6',0],[.55,'#e6dccb',1],[1,'#bcae96',2]],1,0);
+const rg=(id,stops)=>{const gr=el(defs,'radialGradient',{id,cx:.5,cy:1,r:1.05,fx:.5,fy:1,gradientUnits:'objectBoundingBox'});stops.forEach(([o,c])=>el(gr,'stop',{offset:o,'stop-color':c}))};
+rg('pA',[[0,'#b23a58'],[.45,'#dc6f88'],[.85,'#f3aebd'],[1,'#f9d3da']]);rg('pB',[[0,'#a83352'],[.5,'#d6667f'],[.9,'#f0a6b6'],[1,'#f7c9d2']]);rg('pC',[[0,'#9c2c49'],[.55,'#cf5c77'],[1,'#ee9fb0']]);rg('pD',[[0,'#8e2440'],[1,'#d56b84']]);
+lin('budG',[[0,'#e6edb8'],[.5,'#b5c97f'],[1,'#7c9452']]);lin('budL',[[0,'#e994a8'],[.45,'#d4ad9e'],[1,'#7c9452']]);lin('budP',[[0,'#e4a4aa'],[.5,'#c36d7a'],[1,'#7b8f58']]);
+const sf=el(defs,'filter',{id:'soft',x:'-30%',y:'-30%',width:'160%',height:'160%'});el(sf,'feGaussianBlur',{stdDeviation:1.4});
+const bl=el(defs,'filter',{id:'sh',x:'-30%',y:'-30%',width:'160%',height:'160%'});el(bl,'feGaussianBlur',{stdDeviation:6});
+// room: the wall fills the whole picture (the step screen shows more than the sketch's frame), the sill runs to the bottom edge
 el(H,'rect',{width:390,height:844,fill:'url(#wall)'});
-const lt=el(H,'g',{opacity:.55,filter:'url(#bl)'});[[200,130],[300,130]].forEach(([x,y])=>{el(lt,'path',{d:`M${x} ${y} l 80 0 l 60 260 l -80 0 Z`,fill:'#fffbe6'})});
-el(H,'rect',{x:0,y:570,width:390,height:36,fill:'url(#sill)'});el(H,'rect',{x:0,y:568,width:390,height:3,fill:'#fff',opacity:.8});
-// pot (speckled ceramic) and saucer
-el(H,'ellipse',{cx:200,cy:577,rx:96,ry:9,fill:'#5a5240',opacity:.22,filter:'url(#bl)'});
-// saucer: a shallow dish with a side, a rim and the well inside (Dasha, 10.12: the flat oval did not read as a saucer); camPaint recolours [data-sau]
-el(H,'path',{d:'M109 565 L 114 574 Q 121 581 142 581 L 248 581 Q 269 581 276 574 L 281 565 Z',fill:'#bcb2a1','data-sau':'side'});
-el(H,'ellipse',{cx:195,cy:565,rx:86,ry:8,fill:'#d8cdb9','data-sau':'rim'});
-el(H,'ellipse',{cx:195,cy:565,rx:76,ry:5.5,fill:'#cbc1ae','data-sau':'well'});
-el(H,'path',{d:'M113 568 Q 195 578 277 568',fill:'none',stroke:'#fff',opacity:.4,'stroke-width':1.2});
-const potD='M128 470 L 262 470 L 248 562 Q 246 570 236 570 L 154 570 Q 144 570 142 562 Z';
-el(H,'path',{d:potD,fill:'url(#pot)'});
-const cp=el(defs,'clipPath',{id:'potc'});el(cp,'path',{d:potD});const sp=el(H,'g',{'clip-path':'url(#potc)'});
-for(let i=0;i<70;i++)el(sp,'circle',{cx:128+rnd()*134,cy:470+rnd()*100,r:.6+rnd()*1.1,fill:'#8a7a62',opacity:.5});
-el(H,'rect',{x:122,y:462,width:146,height:14,rx:4,fill:'#efe7da'});el(H,'rect',{x:122,y:474,width:146,height:2,fill:'#c9bda7',opacity:.6});
-el(H,'rect',{x:140,y:486,width:10,height:64,rx:5,fill:'#fff',opacity:.35,filter:'url(#bl1)'});
-el(H,'ellipse',{cx:195,cy:466,rx:66,ry:6,fill:'url(#soil)'});
-for(let i=0;i<30;i++)el(H,'circle',{cx:135+rnd()*120,cy:463+rnd()*6,r:.8+rnd()*1.6,fill:['#6b5038','#2e2117','#7a5c40'][i%3]});
-// statuses: done 1, minimum 0.5
-// growth events: each done day = 2 new leaf twigs, minimum = 1; 4 short twigs from the start: a young plant whose top is its highest point (Dasha, 10.12: the first bush was too lush, the centre looked cut off)
-const ev=[];for(let i=0;i<4;i++)ev.push({day:-1});st.forEach((s,i)=>{const n=s==='d'?2:s==='m'?1:0;for(let j=0;j<n;j++)ev.push({day:i+1})});
-const n=ev.length,lastDay=N-1;
-let s2=21;const r2=()=>{s2=(s2*16807)%2147483647;return s2/2147483647};
-const bx=196,by=466;
-// two stems; nodes climb them, so old leaves stay where they were and new ones appear higher
-const A=[],B=[];ev.forEach((e,k)=>{(k%3===2?B:A).push(k)});
-const stepA=5.6,stepB=5.2,baseA=34,baseB=30;
-const hA=baseA+A.length*stepA+16,hB=baseB+B.length*stepB+10;
-const stemX=(st,h)=>st==='A'?bx+Math.sin(h/60)*4-h*.01:bx+8+h*.22+Math.sin(h/45)*3;
-const stemPath=(st,H)=>{let d='';for(let h=0;h<=H;h+=6)d+=(h?' L ':'M ')+stemX(st,h).toFixed(1)+' '+(by-h-(st==='B'?0:0)).toFixed(1);return d};
-// gradients
-const lgr=(id,c1,c2)=>{const g=el(defs,'linearGradient',{id,x1:'0',y1:'0',x2:'0',y2:'1'});el(g,'stop',{offset:'0','stop-color':c1});el(g,'stop',{offset:'1','stop-color':c2})};
-lgr('lf','#4d8f43','#173f1f');lgr('lfb','#3a6f35','#0f2c16');lgr('lfy','#b38a3e','#4f6b26');lgr('stem','#7a5a3e','#5a4130');
-const rgr=(id,st)=>{const g=el(defs,'radialGradient',{id,cx:'50%',cy:'55%',r:'60%'});st.forEach(q=>el(g,'stop',{offset:q[0],'stop-color':q[1]}))};
-const pg=(id,a,b,c)=>{const g=el(defs,'linearGradient',{id,x1:'0',y1:'1',x2:'0',y2:'0'});[['0',a],['.55',b],['1',c]].forEach(q=>el(g,'stop',{offset:q[0],'stop-color':q[1]}))};
-pg('petA','#a50f39','#e61d4e','#ff5d83');pg('petB','#920b32','#d61847','#f64b73');pg('petC','#7b0828','#be113e','#e93b64');rgr('budg',[['0','#dfe08f'],['.6','#a3b54f'],['1','#5f7d2c']]);rgr('budp',[['0','#ffb0c0'],['.6','#e66a86'],['1','#a8a43e']]);
-function leaf(p,x,y,ang,len,w,kind){const g=el(p,'g',{transform:`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(0)})`});
- el(g,'path',{d:`M0 0 C ${len*.22} ${-w}, ${len*.72} ${-w*.95}, ${len} 0 C ${len*.72} ${w*.95}, ${len*.22} ${w}, 0 0Z`,fill:`url(#${kind})`,stroke:'#0f2a14','stroke-width':.5,'stroke-opacity':.5});
- el(g,'path',{d:`M1 0 Q ${len*.5} ${-w*.12} ${len*.96} 0`,fill:'none',stroke:'#a9cf8f','stroke-width':.8,opacity:kind==='lfb'?.25:.5});
- el(g,'ellipse',{cx:len*.42,cy:-w*.38,rx:len*.26,ry:w*.17,fill:'#fff',opacity:kind==='lfb'?.12:.32,transform:`rotate(-4 ${len*.42} ${-w*.38})`})}
-function camellia(p,x,y,R,rot=0){const F=el(p,'g',{transform:`translate(${x} ${y}) rotate(${rot}) scale(1 .8)`});
- el(F,'ellipse',{cx:2,cy:R*.22,rx:R*1.02,ry:R*.95,fill:'#5c1a2c',opacity:.22,filter:'url(#bl1)'});
- const petal=(g,w,h,fill)=>{el(g,'path',{d:`M0 0 C ${-w*.55} ${-h*.15}, ${-w*.62} ${-h*.82}, ${-w*.2} ${-h*.98} Q 0 ${-h*1.06} ${w*.2} ${-h*.98} C ${w*.62} ${-h*.82}, ${w*.55} ${-h*.15}, 0 0Z`,fill,stroke:'#ff8aa6','stroke-width':.7,'stroke-opacity':.6});
-  el(g,'path',{d:`M${-w*.3} ${-h*.9} Q 0 ${-h*1.02} ${w*.3} ${-h*.9}`,fill:'none',stroke:'#fff','stroke-width':1,opacity:.28});
-  el(g,'path',{d:`M0 ${-h*.1} L 0 ${-h*.75}`,stroke:'#fff','stroke-width':.6,opacity:.18})};
- // rows from outside in; each inner row sits a little higher (we look at the flower from slightly above and in front)
- const rows=[[8,1,.86,0,'url(#petA)'],[7,.8,.84,22,'url(#petA)'],[6,.62,.82,8,'url(#petB)'],[5,.46,.8,34,'url(#petB)'],[4,.31,.78,14,'url(#petC)'],[3,.19,.74,50,'url(#petC)']];
- rows.forEach(([cnt,f,wf,off,fill],ri)=>{const r=R*f,cy=-ri*R*.035;if(ri)el(F,'circle',{cx:0,cy:cy+R*.04,r:r*.82,fill:'#6e1028',opacity:.2,filter:'url(#bl1)'});for(let i=0;i<cnt;i++){const ang=i/cnt*360+off+(ri%2?6:-4);
-  const g=el(F,'g',{transform:`translate(0 ${cy.toFixed(1)}) rotate(${ang.toFixed(1)})`});petal(g,r*wf*1.25,r,fill)}});
- el(F,'circle',{cx:0,cy:-R*.2,r:R*.1,fill:'#8a0a2c'});el(F,'circle',{cx:-R*.03,cy:-R*.23,r:R*.05,fill:'#e34a72'})}
-function bud(p,x,y,s,pink){const g=el(p,'g',{transform:`translate(${x} ${y})`});
- el(g,'ellipse',{cx:0,cy:0,rx:s*.78,ry:s*.9,fill:'url(#budg)'});
- if(pink)el(g,'path',{d:`M${-s*.32} ${-s*.6} Q 0 ${-s*1.05} ${s*.32} ${-s*.6} Q 0 ${-s*.42} ${-s*.32} ${-s*.6}Z`,fill:'#e02a58'});
- for(const [a,sc] of [[-40,.95],[40,.95],[-12,1],[14,1],[0,.8]])el(g,'path',{d:`M0 ${s*.9} C ${-s*.62} ${s*.55}, ${-s*.55} ${-s*.2}, 0 ${-s*.42} C ${s*.55} ${-s*.2}, ${s*.62} ${s*.55}, 0 ${s*.9}Z`,fill:a===0?'#9cab4a':'#6f8a35',stroke:'#4d6a26','stroke-width':.4,transform:`rotate(${a} 0 ${s*.9}) scale(${sc})`});
- el(g,'ellipse',{cx:-s*.25,cy:-s*.25,rx:s*.18,ry:s*.12,fill:'#fff',opacity:.4})}
-const BACK=el(H,'g',{}),STEM=el(H,'g',{}),FRONT=el(H,'g',{}),FL=el(H,'g',{});
-// wall shadow
-el(H,'ellipse',{cx:bx+24,cy:by-hA*.55,rx:70+n*1.2,ry:hA*.5,fill:'#6b6450',opacity:.08,filter:'url(#bl)'});
-H.insertBefore(H.lastChild,BACK);
-// stems taper towards the tip, like a living shoot
-const stemPoly=(st,H,w0,w1)=>{const L=[],R=[];for(let h=0;h<=H;h+=5){const w=w0+(w1-w0)*h/H,x=stemX(st,h),y=by-h;L.push([x-w/2,y]);R.push([x+w/2,y])}
- return 'M'+L.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L ')+' L '+R.reverse().map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L ')+'Z'};
-el(STEM,'path',{d:stemPoly('A',hA,4.6,1.6),fill:'url(#stem)'});
-el(STEM,'path',{d:stemPoly('B',hB,3.6,1.3),fill:'url(#stem)'});
-const buds=[];let newest=null;
-const capY=by-hA+24; // no twig tip above this line, so the main stem with its top bud stays the highest point
-ev.forEach((e,k)=>{const onA=k%3!==2,idx=(onA?A:B).indexOf(k),h=(onA?baseA+idx*stepA:baseB+idx*stepB),H0=onA?hA:hB;
- const x0=stemX(onA?'A':'B',h),y0=by-h,side=(k%2?1:-1)*(onA?1:1),rel=h/H0;
- const age=e.day<0?99:lastDay-e.day+1,young=age<=1;
- let tl=(22+r2()*30)*(1.25-rel*.55)*(young?.75:1);const ta=side*(48+r2()*28);
- const ar=ta*Math.PI/180;{const lim=(y0-capY)/(Math.cos(ar)*.75);if(tl>lim)tl=Math.max(9,lim)}
- const tx=x0+Math.sin(ar)*tl,ty=y0-Math.cos(ar)*tl*.75;
- el(STEM,'path',{d:`M${x0.toFixed(1)} ${y0} Q ${(x0+tx)/2} ${(y0+ty)/2-4} ${tx.toFixed(1)} ${ty.toFixed(1)}`,fill:'none',stroke:'#6a4c34','stroke-width':1.3,opacity:.85});
- const kind=young?'lfy':'lf',back=r2()<.3;
- const L=(young?19:28)+r2()*7,W=L*.42;
- // leaves along and at the end of the twig, drooping outward
- const tgt=back?BACK:FRONT,kk=back?'lfb':kind;
- leaf(tgt,tx,ty,(side>0?-10:190)+side*(r2()*40),L,W,kk);
- leaf(tgt,tx,ty,(side>0?-55:235)+side*(r2()*25),L*.9,W*.9,kk);
- leaf(tgt,(x0+tx)/2,(y0+ty)/2,(side>0?20:160)+side*r2()*30,L*.85,W*.85,kk);
- if(r2()<.55)leaf(r2()<.5?BACK:FRONT,x0*.7+tx*.3,y0*.7+ty*.3,(side>0?-80:260)+side*r2()*30,L*.8,W*.8,r2()<.5?'lfb':kind);
- // leaves on the stem itself: none at first, then more and more as the bush grows; by day 25 about half the stem is covered
- {const u=((k*2654435761)%1000)/1000,v=((k*40503+7)%1000)/1000,gNow=st.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0),p=Math.min(.5,gNow/41);
-  if(rel>.15&&u<p)leaf(FRONT,x0+(v-.5)*6,y0+2,(k%2?45:135)+(v-.5)*50,L*.78,W*.95,kind)}
- if(k%7===3&&e.day<=lastDay)buds.push({x:tx+side*3,y:ty-4,age:e.day<0?lastDay+4:lastDay-e.day+1});
- if(young)newest={x:tx,y:ty}});
-// the top: a terminal bud that becomes the main flower on day 25
-const topX=stemX('A',hA),topY=by-hA;
-// growing tips: a pair of young leaves turned upwards at the top of each stem, so the stems end like shoots, not cut
-const tipKind=st.length&&st[st.length-1]!=='x'?'lfy':'lf';
-leaf(FRONT,topX,topY+7,-58,19,7.5,tipKind);leaf(FRONT,topX,topY+7,-122,18,7,tipKind);leaf(BACK,topX,topY+12,-150,17,7,'lfb');leaf(BACK,topX,topY+12,-30,17,7,'lfb');
-{const tbX=stemX('B',hB),tbY=by-hB;leaf(FRONT,tbX,tbY+4,-62,15,6,tipKind);leaf(FRONT,tbX,tbY+4,-112,14,5.6,tipKind);leaf(BACK,tbX,tbY+8,-20,15,6,'lfb')}
-// flowers open slowly and stay small for a while (Dasha, 10.12, 13:08: the first one starts on window 13, buds turn pink from 11; full bloom only at the very end):
-// the lower left one opens over windows 13–25, the lower right over 15–25, the top one over 17–25. Opening is eased (slow at first) and stops at 80%
-// before the last window, so the flowers still look half open on 23–24 and all three burst into full bloom together on window 25.
-// Two windows before, the bud swells and shows pink.
-// The two lower ones are the oldest buds on each side, so they stay in place day to day.
-const opening=(s,e)=>N<s?0:N>=e?1:.8*Math.pow((N-s+1)/(e-s+1),1.7);
-const bL=buds.find(b=>b.x<topX-10),bR=buds.find(b=>b.x>topX+10&&b.y>topY+80);
-const bloom=(b,s,e,R,seed,rot)=>{const o=opening(s,e),up=N>=s-1?Math.min(18,(N-s+2)*6):0;if(up)el(FL,'path',{d:`M${b.x} ${b.y+6} q ${rot>0?-3:3} -${(up/2).toFixed(1)} 0 ${-up}`,fill:'none',stroke:'#5f4a33','stroke-width':1.6});if(o>0)camelliaFlower(defs,FL,b.x,b.y-up,R*(.3+.7*o),seed,rot,o);else if(N>=s-2)bud(FL,b.x,b.y-up,8.5,true);else bud(FL,b.x,b.y,Math.min(8,3.5+b.age*.25),b.age>10)};
-buds.forEach(b=>{if(b===bL)bloom(b,13,25,21,23,-14);else if(b===bR)bloom(b,15,25,20,41,12);else bud(FL,b.x,b.y,Math.min(8,3.5+b.age*.25),b.age>10)});
-const ot=opening(17,25);if(ot>0)camelliaFlower(defs,FL,topX,topY-3-7*ot,31*(.3+.7*ot),7,-6,ot);else bud(FL,topX,topY-3,4.5+N*.22,N>=12);
+const lgt=el(defs,'linearGradient',{id:'light',x1:0,y1:0,x2:1,y2:0});el(lgt,'stop',{offset:0,'stop-color':'#fffaf0','stop-opacity':.6});el(lgt,'stop',{offset:1,'stop-color':'#fffaf0','stop-opacity':0});
+el(H,'path',{d:'M0 0 H126 L250 580 H0 Z',fill:'url(#light)'});
+el(H,'rect',{x:0,y:570,width:390,height:36,fill:'url(#sill)'});
+const plan=plantPlan(29);
+const SH=el(H,'g',{transform:'translate(26 8)',opacity:.12,filter:'url(#sh)'}),BACK=el(H,'g',{}),STEM=el(H,'g',{}),FRONT=el(H,'g',{}),FL=el(H,'g',{});
+plan.forEach(b=>{const f=vis(b,g);if(f<=0)return;
+  // the visible part of the branch: de Casteljau split at f
+  const q1=[b.x0+(b.x1-b.x0)*f,b.y0+(b.y1-b.y0)*f],q2=bpt(b,f);
+  const d=`M${b.x0.toFixed(1)} ${b.y0.toFixed(1)} Q${q1[0].toFixed(1)} ${q1[1].toFixed(1)} ${q2[0].toFixed(1)} ${q2[1].toFixed(1)}`;
+  const w=Math.max(.9,b.w*(.35+.65*g));
+  el(SH,'path',{d,stroke:'#3a2e24','stroke-width':w,fill:'none'});
+  el(STEM,'path',{d,stroke:'#6b5544','stroke-width':w,fill:'none','stroke-linecap':'round'});
+  el(STEM,'path',{d,stroke:'#8d7562','stroke-width':w*.35,fill:'none','stroke-linecap':'round',transform:'translate(-.6 -.3)',opacity:.55});
+  b.leaves.forEach(l=>{
+    const u=l.tip?f:l.u;if(!l.tip&&f<u+.02)return;
+    const age=l.tip?0:clamp((f-u)/.2,0,1);const young=l.tip||age<.2;const sc=l.tip?1:.55+.45*age;
+    const [x,y]=bpt(b,u),a=btan(b,u)+l.side*l.tilt;const L=l.L*sc,W=L*l.W;const dd=leafPath(L,W);
+    const tr=`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a*180/Math.PI).toFixed(1)})`;
+    el(SH,'path',{d:dd,transform:tr,fill:'#3a2e24'});
+    const G=el(l.back&&!young?BACK:FRONT,'g',{transform:tr});
+    el(G,'path',{d:dd,fill:young?'url(#lfY)':l.back?'url(#lfB)':'url(#lf)'});
+    el(G,'path',{d:`M1 0 Q${L*.5} ${-W*.12} ${L*.95} 0`,stroke:young?'#c3cfa3':'#8fa585','stroke-width':.7,fill:'none',opacity:.8});
+    if(!l.back||young)el(G,'path',{d:`M${L*.18} ${-W*.25} Q${L*.5} ${-W*.85} ${L*.8} ${-W*.22}`,stroke:'#fff','stroke-width':1.1,fill:'none',opacity:.26,'stroke-linecap':'round'});
+  });
+});
+// three flowers (Dasha 12.12): one high near the top of the tallest shoot, two lower on the side branches.
+// Buds (Dasha 12.12, 23:16): no bud field. From step 7 one new bud every other step: the three main buds
+// (top 7, lower right 9, lower left 11 — its branch only grows out by 11) and two small green ones (13, 15). From step 15 nothing new appears;
+// the main buds turn pink and open one after another — lower left (18–22), lower right (19–23), top last (21–25); all three open on 25.
+const gAt=k=>(4+2*(k-1))/52;
+const opening=(s,e)=>n<s?0:n>=e?1:.3+.7*Math.pow((n-s+1)/(e-s+1),1.3);
+const main=plan.filter(b=>b.depth===0).sort((a,b)=>b.L-a.L)[0];const fm=vis(main,g);const tp=bpt(main,Math.max(.05,fm*.86));
+const topFull=bpt(main,.86);
+const cand=plan.filter(b=>b.depth===1).map(b=>({b,p:bpt(b,1),v10:vis(b,gAt(10)),v12:vis(b,gAt(12))}));
+const pick=(arr,ty)=>arr.sort((a,b)=>Math.abs(a.p[1]-ty)-Math.abs(b.p[1]-ty))[0];
+// lower left = the far-left branch, lower right = the far-right low branch (both well below the top flower)
+const LB=pick(cand.filter(c=>c.p[0]<120),topFull[1]+125);
+const RB=pick(cand.filter(c=>c.p[0]>280),topFull[1]+140);
+const tipOf=c=>{if(!c)return null;const f=vis(c.b,g);if(f<=.05)return null;const q=bpt(c.b,f);return {x:q[0],y:q[1]}};
+const L1=tipOf(LB),R1=tipOf(RB);
+// the two small green buds sit in leaf axils low on the side shoots
+const shoots=plan.filter(b=>b.depth===0);
+[[shoots[0],.42,13,-1],[shoots[2],.5,15,1]].forEach(([sb,u,d,side])=>{if(!sb||n<d)return;if(vis(sb,g)<u+.04)return;
+  const [x,y]=bpt(sb,u),a=btan(sb,u)+side*1.15;bud(FL,x+Math.cos(a)*6,y+Math.sin(a)*6,4.6+Math.min(1.2,(n-d)*.15),0)});
+const one=(pt,appear,s,e,R,rot)=>{if(!pt||n<appear)return 0;const o=opening(s,e);
+  if(o>0)return flower(FL,pt.x,pt.y,R,o,rot)||0;bud(FL,pt.x,pt.y+2,5+Math.min(4,(n-appear)*.45),clamp((n-appear-1)/4,0,1));return 0};
+one(L1&&{x:L1.x,y:L1.y-2},11,18,22,36,-14);
+one(R1&&{x:R1.x,y:R1.y-2},9,19,23,34,12);
+const topX=tp[0],topY=tp[1]-4,topR=one({x:topX,y:topY},7,21,25,40,-4);
+// pot: matte ceramic with a saucer (the saucer must read as a saucer, Dasha 10.12); camPaint recolours the pot ('pot'), the wall and [data-sau]
+el(H,'ellipse',{cx:195,cy:578,rx:96,ry:8,fill:'#000',opacity:.1,filter:'url(#soft)'});
+el(H,'path',{d:'M109 565 L114 574 Q121 581 142 581 L248 581 Q269 581 276 574 L281 565 Z',fill:'#c3b8a5','data-sau':'side'});
+el(H,'ellipse',{cx:195,cy:565,rx:86,ry:8,fill:'#dcd2c0','data-sau':'rim'});el(H,'ellipse',{cx:195,cy:565,rx:76,ry:5.5,fill:'#cdc3b0','data-sau':'well'});
+el(H,'path',{d:'M130 472 H260 L248 562 Q246 570 236 570 L154 570 Q144 570 142 562 Z',fill:'url(#pot)'});
+el(H,'rect',{x:124,y:463,width:142,height:13,rx:3,fill:'#e9e1d2'});el(H,'rect',{x:124,y:474,width:142,height:2,fill:'#bfb29b',opacity:.6});
+el(H,'ellipse',{cx:195,cy:467,rx:64,ry:5,fill:'#4a3a2c'});
 // note
 const note={textContent:'',style:{}};
-// how much grew (done 1, the minimum 0.5, as for the tamagotchi): the notes of window 20 and of the end follow it (Dasha, 11.12, П-5: «надпись должна соответствовать росту»)
-const gC=st.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0);
+// П-5 (Dasha, 11.12: the caption follows the growth): since 13.12 the end comes only once step 25 counts, so the plant is always full grown
+// there and on step 20 19 steps have counted: one caption each (Dasha, 13.12, 11:18: «да»)
 // captions about the plant all sit in one place, upper right, with the same air between their last line and the highest point of the plant
 // (the top bud or flower), whatever the language and the number of lines (Dasha, 10.12, 13:27: the text was too close to the plant)
-const pTop=ot>0?topY-3-7*ot-31*(.3+.7*ot)*.85:topY-14;
+const pTop=topR?topY-topR:topY-14;
 const above=(ru,en)=>{note.textContent=L2(ru,en);note.style.left='206px';note.style.width='168px';note.style.bottom=(600-pTop+34)+'px'};
 // the first day: what this plant is about, not a label for the bud (Dasha, 9.12, 21:25)
 if(N===1)above('Камелия будет расти вместе с привычкой','The camellia will grow along with your habit');
-// the last window echoes the first one: the plant grew along with the habit (Dasha, 10.12, 13:12)
-else if(N>=25){note.textContent=gC>=20?L2('Камелия выросла вместе с привычкой и зацвела ↙','The camellia grew along with your habit, and now it’s in bloom ↙'):gC>=5?L2('Камелия растёт вместе с привычкой и уже зацвела ↙','The camellia is growing along with your habit, and it’s already in bloom ↙'):L2('Камелия ещё маленькая, но уже зацвела ↙','The camellia is still small, but it’s already in bloom ↙');note.style.left=(topX+42)+'px';note.style.width='146px';note.style.bottom=(600-topY+14)+'px'}
-else if(N===13&&bL)above('Раскрывается первый цветок','The first flower is opening');
-else if(N===15&&bR)above('Раскрывается второй цветок','The second flower is opening');
-else if(N===20&&gC>=15)above('До полного цветения осталось совсем чуть-\u2060чуть','Full bloom is just around the corner');
-else if(N===17)above('Раскрывается верхний бутон','The top bud is opening');
-else if(newest){note.textContent=L2('Бронзовые — новые листья','The bronze ones are new leaves');note.style.left='22px';note.style.top='496px';note.style.width='110px';note.style.lineHeight='1.2';note.style.fontSize='15px'}
-
+// the last step echoes the first one: the plant grew along with the habit (Dasha, 10.12, 13:12)
+else if(N>=25){note.textContent=L2('Камелия выросла вместе с привычкой и зацвела ↙','The camellia grew along with your habit, and now it’s in bloom ↙');note.style.left='262px';note.style.width='120px';note.style.bottom=(600-pTop+8)+'px'} // upper right, above the top flower and beside the title (on a 320px phone too), its arrow pointing down to the flower
+// the flowers open one after another: lower left from step 18, lower right from 19, the top one from 21
+else if(N===18&&L1)above('Раскрывается первый цветок','The first flower is opening');
+else if(N===19&&R1)above('Раскрывается второй цветок','The second flower is opening');
+else if(N===20)above('До полного цветения осталось совсем чуть-⁠чуть','Full bloom is just around the corner');
+else if(N===21)above('Раскрывается верхний бутон','The top bud is opening');
 return note}
 
-function drawCrystal(H,st,N){
+function drawCrystal(H,st,N,mood){
 
 let seed=5;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 const defs=el(H,'defs',{});
@@ -400,7 +477,7 @@ el(H,'rect',{width:390,height:844,fill:'url(#bg)'});
 const cone=el(H,'path',{d:'M150 0 L 240 0 L 330 560 L 60 560 Z',fill:'#9ff6ea',opacity:.05,filter:'url(#b20)'});
 for(let i=0;i<14;i++){const x=rnd()*390,y=120+rnd()*420,r=3+rnd()*12;el(H,'circle',{cx:x,cy:y,r,fill:i%3?'#7ff0e2':'#fff',opacity:.05+rnd()*.08,filter:'url(#b3)'})}
 // growth
-const g=st.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0);
+const g=st.reduce((t,s)=>t+(s==='d'||s==='m'?1:0),0);
 const SURF=548;
 // gradients for the faces
 const HUES=[[0,0],[1,14],[2,-12]];
@@ -448,9 +525,9 @@ const mainLen=88+g*9.4,mainW=30+g*1.35;
 st.forEach((s,i)=>{if(s==='x')return;const side=k%2?1:-1,age=N-1-i,j=k++;
  const tier=j%5===2?1.9:j%5===4?1.45:1,tall=tier>1.5;
  const ang=side*(tall?(6+((j*23)%16)):(12+((j*23)%52))),off=side*(tall?(16+((j*17)%34)):(12+((j*17)%84)));
- const base=s==='d'?(62+((j*29)%72)):(34+((j*11)%20));
+ const base=62+((j*29)%72); // «По минимуму» grows a crystal as big as «Сделано» (Dasha, 12.12, 23:20)
  const len=Math.min(mainLen*.7,base*1.22*tier*(1-Math.abs(ang)/150))*Math.min(1,.55+age*.16);
- items.push({x:195+off,ang,len,w:Math.max(12,len*(tall?.24:.29)),back:j%3===0,fresh:age===1,age,hue:j%3})});
+ items.push({x:195+off,ang,len,w:Math.max(12,len*(tall?.24:.29)),back:j%3===0,fresh:age===1&&mood!=='x',age,hue:j%3})}); // after a «Не вышло» day nothing new glows: the newest crystal is not yesterday's
 const rockTop=x=>SURF-50+Math.pow((x-195)/125,2)*34;
 items.filter(c=>c.back).forEach(c=>{const t=crystal(backG,c.x,rockTop(c.x)+6,c.ang,c.len,c.w,{back:1,fresh:c.fresh,hue:c.hue});tips.push({...t,c})});
 const mt=crystal(backG,197,rockTop(197)+8,-3,mainLen,mainW,{fresh:N===1});
@@ -489,8 +566,8 @@ const fr=tips.find(t=>t.c.fresh);
 if(N===1){note.textContent=L2('Первый кристалл, а вместе с привычкой вырастут и другие','Your first crystal; more will grow along with your habit');note.style.left=(mt.tx+16)+'px';note.style.top=(mt.ty-78)+'px';note.style.width=Math.min(170,370-mt.tx-16)+'px'}
 // near the end and at the end the note ties the cluster to the habit, as the camellia does (Dasha, 10.12, 13:28), and follows how much grew
 // (Dasha, 11.12, П-5): 20+ grown, 5+ growing, less — only just started; window 20 says «almost» only when 15+ have grown by then
-else if(N>=25){const gX=st.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0);note.textContent=gX>=20?L2('Друза выросла вместе с привычкой и сияет','The cluster grew along with your habit, and now it sparkles'):gX>=5?L2('Друза растёт вместе с привычкой и уже сияет','The cluster is growing along with your habit, and it already sparkles'):L2('Друза только начала расти. Ещё 25 окон, и она подрастёт','The cluster has only just started to grow. Another 25 windows, and it’ll get bigger');note.style.left='234px';note.style.top='128px';note.style.width='146px'}
-else if(N===20&&st.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0)>=15){note.textContent=L2('Ещё немного, и друза полностью вырастет','Just a little more, and the cluster will be fully grown');note.style.left='234px';note.style.top='128px';note.style.width='146px'}
+else if(N>=25){note.textContent=L2('Друза выросла вместе с привычкой и сияет','The cluster grew along with your habit, and now it sparkles');note.style.left='234px';note.style.top='128px';note.style.width='146px'}
+else if(N===20){note.textContent=L2('Ещё немного, и друза полностью вырастет','Just a little more, and the cluster will be fully grown');note.style.left='234px';note.style.top='128px';note.style.width='146px'}
 // «вчерашний» never lies on the big crystal: to its left the note points right, otherwise it starts past the big crystal;
 // and it never lies on any other crystal either: it rises above the highest crystal under its width (Dasha, 10.12: taller neighbours)
 else if(fr){const segs=tips.map(t=>({x0:t.c.x,y0:rockTop(t.c.x)+8,x1:t.tx,y1:t.ty,hw:t.c.w/2})).concat([{x0:197,y0:rockTop(197)+8,x1:mt.tx,y1:mt.ty,hw:mainW/2}]);
@@ -519,7 +596,7 @@ const gr=el(defs,'filter',{id:'grain'});el(gr,'feTurbulence',{type:'fractalNoise
 el(H,'rect',{width:390,height:844,filter:'url(#grain)'});
 el(H,'circle',{cx:300,cy:190,r:110,fill:'#c9f3ec',opacity:.6,filter:'url(#b24)'});el(H,'circle',{cx:80,cy:470,r:100,fill:'#ffd3ea',opacity:.6,filter:'url(#b24)'});
 // growth: done 1, minimum 0.5
-const g=st.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0);
+const g=st.reduce((t,s)=>t+(s==='d'||s==='m'?1:0),0);
 const stage=g<1?0:g<6?1:g<13?2:g<20?3:4;
 const names=['яйцо','малыш','ростик','подросток','взрослый'];
 // the device: translucent aqua egg with thickness, faceplate, screen, three buttons, ball chain
@@ -587,71 +664,19 @@ el(H,'ellipse',{cx:cx+96,cy:cy+40,rx:7,ry:30,fill:'#fff',opacity:.3,filter:'url(
 rg('bY',[['0','#fff7d6'],['.5','#ffd65c'],['1','#e7a92e']],'35%','30%','70%');rg('bP',[['0','#ffe6f2'],['.5','#ff86bd'],['1','#d9578f']],'35%','30%','70%');
 [[cx-52,cy+84,'bY'],[cx,cy+100,'bP'],[cx+52,cy+84,'bY']].forEach(([x,y,f])=>{el(H,'ellipse',{cx:x,cy:y+2,rx:17,ry:16,fill:PAL.ring,opacity:.55});el(H,'ellipse',{cx:x,cy:y+4,rx:14,ry:12,fill:'#000',opacity:.2,filter:'url(#b1)'});el(H,'circle',{cx:x,cy:y,r:13,fill:`url(#${f})`});el(H,'ellipse',{cx:x-4,cy:y-5,rx:5,ry:2.6,fill:'#fff',opacity:.75})});
 const note={textContent:'',style:{}};
-const gY=st.slice(0,-1).reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0),stY=gY<1?0:gY<6?1:gY<13?2:gY<20?3:4,last=st[st.length-1];
+const gY=st.slice(0,-1).reduce((t,s)=>t+(s==='d'||s==='m'?1:0),0),stY=gY<1?0:gY<6?1:gY<13?2:gY<20?3:4,last=st[st.length-1];
 const grew=['','вылупился!','подрос: теперь ростик','уже подросток','вырос!'];
 note.textContent=stage===0?'Вот-вот вылупится':stage>stY?grew[stage]:last==='d'?'Сыт и счастлив':last==='m'?'Перекусил, доволен':'Скучал, но ждёт тебя';
 Object.assign(note.style,{left:'0',width:'390px',textAlign:'center',top:'522px',fontSize:'9px',color:'#5b45c0'});
 
 note.stage=stage;return note}
 
-// A semi-double camellia, drawn loose and uneven: wavy irregular petals in two rows, a few twisted petaloids,
-// and the dense golden bouquet of stamens that every camellia has in the middle.
-function camelliaFlower(defs,p,x,y,R,seed,rot,op=1){
- let sd=seed||1;const rn=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
- if(!defs.querySelector('#cpA')){
-  const lg=(id,st)=>{const g=el(defs,'linearGradient',{id,x1:'0',y1:'1',x2:'0',y2:'0'});st.forEach(q=>el(g,'stop',{offset:q[0],'stop-color':q[1]}))};
-  lg('cpA',[['0','#9c0c36'],['.35','#d81b4d'],['.8','#ef3a68'],['1','#f8628a']]);
-  lg('cpB',[['0','#8a0a2f'],['.4','#cc1645'],['1','#f04d77']]);
-  lg('cpC',[['0','#7a0828'],['1','#e0325f']]);
-  const rg=el(defs,'radialGradient',{id:'cst',cx:'50%',cy:'50%',r:'50%'});[['0','#fff7c2'],['.6','#f7d24a'],['1','#e3a41b']].forEach(q=>el(rg,'stop',{offset:q[0],'stop-color':q[1]}));
-  const f=el(defs,'filter',{id:'csh',x:'-50%',y:'-50%',width:'200%',height:'200%'});el(f,'feGaussianBlur',{stdDeviation:'1.6'});
- }
- const F=el(p,'g',{transform:`translate(${x} ${y}) rotate(${rot||0}) scale(1 .8)`});
- // op < 1: a flower that is still opening; its petals gather upwards into a cup, the stamens show only once it is half open
- const sp=.3+.7*op,cupA=a=>(((a%360)+540)%360-180)*sp;
- // smooth closed path through points (Catmull-Rom)
- const smooth=pts=>{let d=`M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;for(let i=0;i<pts.length;i++){const p0=pts[(i-1+pts.length)%pts.length],p1=pts[i],p2=pts[(i+1)%pts.length],p3=pts[(i+2)%pts.length];
-  d+=` C ${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)}, ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`}return d+'Z'};
- // one petal: narrow at the base, broad rounded uneven top with a wavy edge
- function petal(ang,len,wid,fill,cup){const pts=[],n=14,ph=rn()*6,wv=.05+rn()*.06,skew=(rn()-.5)*.35;
-  pts.push([0,0]);
-  for(let i=0;i<=n;i++){const t=i/n,a=Math.PI*(1-t);
-   const bx=Math.cos(a)*wid*(1+skew*Math.cos(a)),by=-len*.55-Math.sin(a)*len*.45;
-   const w=1+wv*Math.sin(t*Math.PI*3+ph)+(rn()-.5)*.04;
-   pts.push([bx*w,by*w])}
-  pts.splice(1,0,[-wid*.45,-len*.25]);pts.push([wid*.45,-len*.25]);
-  const g=el(F,'g',{transform:`rotate(${cupA(ang).toFixed(1)})`});
-  el(g,'path',{d:smooth(pts),fill:'#4a0618',opacity:.25,filter:'url(#csh)',transform:'translate(1.2 2)'});
-  el(g,'path',{d:smooth(pts),fill,stroke:'#ff8eaa','stroke-width':.6,'stroke-opacity':.55});
-  for(let v=0;v<5;v++){const vx=(v-2)/2*wid*.6;el(g,'path',{d:`M0 ${-len*.08} Q ${vx*.5} ${-len*.5} ${vx} ${-len*.86}`,fill:'none',stroke:'#ffd0dc','stroke-width':.45,opacity:.22})}
-  if(cup)el(g,'path',{d:`M${-wid*.55} ${-len*.72} Q 0 ${-len*(.6+rn()*.1)} ${wid*.55} ${-len*.74}`,fill:'none',stroke:'#7a0a2a','stroke-width':.7,opacity:.18,filter:'url(#csh)'});
-  el(g,'path',{d:`M${-wid*.5} ${-len*.93} Q 0 ${-len*1.02} ${wid*.45} ${-len*.94}`,fill:'none',stroke:'#fff','stroke-width':1.1,opacity:.22})}
- // outer row: 7 big petals, uneven angles and sizes
- for(let i=0;i<7;i++)petal(i*360/7+(rn()-.5)*16,R*(.9+rn()*.2),R*(.46+rn()*.12),'url(#cpA)',rn()<.4);
- // second row: 6 smaller, more upright
- for(let i=0;i<6;i++)petal(i*60+25+(rn()-.5)*20,R*(.66+rn()*.14),R*(.36+rn()*.1),'url(#cpB)',true);
- // a few twisted petaloids among the stamens
- for(let i=0;i<4;i++)petal(rn()*360,R*(.32+rn()*.12),R*(.18+rn()*.08),'url(#cpC)',true);
- if(op<.55){if(op<.75)sepals();return F}
- // golden stamens: a dense, slightly lopsided bouquet
- el(F,'ellipse',{cx:0,cy:-R*.04,rx:R*.3,ry:R*.26,fill:'#5c0a20',opacity:.35,filter:'url(#csh)'});
- const S=el(F,'g',{transform:'scale(1 1.25)'});
- const tips=[];for(let i=0;i<120;i++){const a=rn()*Math.PI*2,rr=Math.pow(rn(),.6)*R*.24;tips.push([Math.cos(a)*rr,Math.sin(a)*rr*.75-R*.13])}
- tips.sort((a,b)=>a[1]-b[1]);
- tips.forEach(([tx,ty])=>el(S,'line',{x1:tx*.3,y1:R*.02,x2:tx,y2:ty,stroke:'#fbf1cf','stroke-width':.55,opacity:.9}));
- tips.forEach(([tx,ty])=>el(S,'ellipse',{cx:tx,cy:ty,rx:R*(.02+rn()*.01),ry:R*(.016+rn()*.008),fill:rn()<.3?'#e39a16':'url(#cst)'}));
- if(op<1)S.setAttribute('opacity',Math.min(1,(op-.55)/.4).toFixed(2));
- if(op<.75)sepals();
- return F
- // green sepals hugging the base of a flower that is still opening
- function sepals(){for(const a of [-34,0,34])el(F,'path',{d:`M0 ${R*.12} C ${-R*.2} ${R*.02}, ${-R*.16} ${-R*.3}, 0 ${-R*.36} C ${R*.16} ${-R*.3}, ${R*.2} ${R*.02}, 0 ${R*.12}Z`,fill:a?'#6f8a35':'#9cab4a',stroke:'#4d6a26','stroke-width':.5,transform:`rotate(${a*sp} 0 ${R*.12})`})}}
-
 </script>
 <script>
 'use strict';
 const APP='privychka',KEY='privychka',WIN=25;
 const OPEN=new Date(2026,11,31,4,0).getTime(); // shown as «from 1 January»; the first window really opens a day early, at 4:00
-const C = [{"ru": {"m": "Чем меньше начало, тем легче продолжить", "t": "Сегодня хватит совсем чуть-чуть: одна страница книги, одно новое иностранное слово, одна минута холодной воды в конце душа или одна вещь, которую давно хотелось выбросить. Захочется больше — пожалуйста, но засчитывается уже это."}, "en": {"m": "The smaller the start, the easier it is to keep going", "t": "Today, a tiny bit is enough: one page of a book, one new word in another language, one minute of cold water at the end of your shower, or one thing you’ve been meaning to toss. Want to do more? Go for it, but this already counts."}}, {"ru": {"m": "У привычки должен быть адрес", "t": "Реши, где и во сколько она будет случаться, чтобы не держать её в голове весь день. Например: «пробежка в 7:30, от подъезда до парка и обратно».", "q": true}, "en": {"m": "Give your habit an address", "t": "Decide where and when it will happen, so you don’t have to keep it in your head all day. For example: “a run at 7:30 a.m., from my front door to the park and back.”", "q": true}}, {"ru": {"m": "Прицепи привычку к тому, что и так делаешь каждый день", "t": "Закончи фразу: «Когда я…, я сразу…». Например: «Когда я ложусь в кровать и выключаю уведомления, я сразу открываю книгу».", "q": true}, "en": {"m": "Hook your habit onto something you already do every day", "t": "Finish the sentence: “When I…, I’ll…” For example: “When I get into bed and silence my notifications, I’ll open my book.”", "q": true}}, {"ru": {"m": "Образец послания окна 4, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 4 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 4, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 4 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 5, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 5 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 5, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 5 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 6, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 6 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 6, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 6 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 7, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 7 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 7, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 7 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 8, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 8 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 8, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 8 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 9, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 9 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 9, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 9 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 10, примерно такой длины", "t": "Текст-образец задания с вопросом: здесь человек пишет короткий ответ в поле ниже. Настоящий текст окна 10 появится, когда будет готов.", "q": true}, "en": {"m": "Sample message for window 10, about this long", "t": "A sample task with a question: you write a short answer in the field below. The real text for window 10 will go here once it’s ready.", "q": true}}, {"ru": {"m": "Образец послания окна 11, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 11 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 11, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 11 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 12, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 12 появится здесь, когда будет готов. А это окно нарочно длиннее остальных: так видно, как переносится текст, если задание получится на четыре-пять строк, и не наезжает ли он на поле ответа и кнопки."}, "en": {"m": "Sample message for window 12, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 12 will go here once it’s ready. This one is deliberately longer than the rest, to show how the text wraps when a task runs to four or five lines and whether it bumps into the buttons."}}, {"ru": {"m": "Образец послания окна 13, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 13 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 13, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 13 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 14, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 14 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 14, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 14 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 15, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 15 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 15, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 15 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 16, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 16 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 16, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 16 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 17, примерно такой длины", "t": "Текст-образец задания с вопросом: здесь человек пишет короткий ответ в поле ниже. Настоящий текст окна 17 появится, когда будет готов.", "q": true}, "en": {"m": "Sample message for window 17, about this long", "t": "A sample task with a question: you write a short answer in the field below. The real text for window 17 will go here once it’s ready.", "q": true}}, {"ru": {"m": "Образец послания окна 18, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 18 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 18, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 18 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 19, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 19 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 19, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 19 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 20, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 20 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 20, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 20 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 21, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 21 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 21, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 21 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 22, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 22 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 22, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 22 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 23, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 23 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 23, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 23 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 24, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 24 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 24, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 24 will go here once it’s ready."}}, {"ru": {"m": "Образец послания окна 25, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих окон. Настоящий текст окна 25 появится здесь, когда будет готов."}, "en": {"m": "Sample message for window 25, about this long", "t": "A sample task, two or three lines long, like the real windows. The real text for window 25 will go here once it’s ready."}}];
+const C = [{"ru": {"m": "Чем меньше начало, тем легче продолжить", "t": "Сегодня хватит совсем чуть-чуть: одна страница книги, одно новое иностранное слово, одна минута холодной воды в конце душа или одна вещь, которую давно хотелось выбросить. Захочется больше — пожалуйста, но засчитывается уже это."}, "en": {"m": "The smaller the start, the easier it is to keep going", "t": "Today, a tiny bit is enough: one page of a book, one new word in another language, one minute of cold water at the end of your shower, or one thing you’ve been meaning to toss. Want to do more? Go for it, but this already counts."}}, {"ru": {"m": "У привычки должен быть адрес", "t": "Реши, где и во сколько она будет случаться, чтобы не держать её в голове весь день. Например: «пробежка в 7:30, от подъезда до парка и обратно».", "q": true}, "en": {"m": "Give your habit an address", "t": "Decide where and when it will happen, so you don’t have to keep it in your head all day. For example: “a run at 7:30 a.m., from my front door to the park and back.”", "q": true}}, {"ru": {"m": "Прицепи привычку к тому, что и так делаешь каждый день", "t": "Закончи фразу: «Когда я…, я сразу…». Например: «Когда я ложусь в кровать и выключаю уведомления, я сразу открываю книгу».", "q": true}, "en": {"m": "Hook your habit onto something you already do every day", "t": "Finish the sentence: “When I…, I’ll…” For example: “When I get into bed and silence my notifications, I’ll open my book.”", "q": true}}, {"ru": {"m": "Образец послания шага 4, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 4 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 4, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 4 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 5, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 5 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 5, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 5 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 6, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 6 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 6, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 6 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 7, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 7 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 7, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 7 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 8, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 8 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 8, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 8 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 9, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 9 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 9, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 9 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 10, примерно такой длины", "t": "Текст-образец задания с вопросом: здесь человек пишет короткий ответ в поле ниже. Настоящий текст шага 10 появится, когда будет готов.", "q": true}, "en": {"m": "Sample message for step 10, about this long", "t": "A sample task with a question: you write a short answer in the field below. The real text for step 10 will go here once it’s ready.", "q": true}}, {"ru": {"m": "Образец послания шага 11, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 11 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 11, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 11 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 12, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 12 появится здесь, когда будет готов. А этот шаг нарочно длиннее остальных: так видно, как переносится текст, если задание получится на четыре-пять строк, и не наезжает ли он на поле ответа и кнопки."}, "en": {"m": "Sample message for step 12, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 12 will go here once it’s ready. This one is deliberately longer than the rest, to show how the text wraps when a task runs to four or five lines and whether it bumps into the buttons."}}, {"ru": {"m": "Образец послания шага 13, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 13 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 13, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 13 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 14, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 14 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 14, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 14 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 15, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 15 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 15, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 15 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 16, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 16 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 16, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 16 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 17, примерно такой длины", "t": "Текст-образец задания с вопросом: здесь человек пишет короткий ответ в поле ниже. Настоящий текст шага 17 появится, когда будет готов.", "q": true}, "en": {"m": "Sample message for step 17, about this long", "t": "A sample task with a question: you write a short answer in the field below. The real text for step 17 will go here once it’s ready.", "q": true}}, {"ru": {"m": "Образец послания шага 18, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 18 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 18, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 18 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 19, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 19 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 19, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 19 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 20, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 20 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 20, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 20 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 21, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 21 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 21, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 21 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 22, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 22 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 22, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 22 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 23, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 23 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 23, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 23 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 24, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 24 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 24, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 24 will go here once it’s ready."}}, {"ru": {"m": "Образец послания шага 25, примерно такой длины", "t": "Текст-образец задания: две-три строки, как у настоящих шагов. Настоящий текст шага 25 появится здесь, когда будет готов."}, "en": {"m": "Sample message for step 25, about this long", "t": "A sample task, two or three lines long, like the real steps. The real text for step 25 will go here once it’s ready."}}];
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const mb=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return(t^t>>>14)>>>0};
 function content(i){const c=C[i];if(c==null)return null;if(typeof c!=='string')return c[LANG];
@@ -664,47 +689,47 @@ const plural=(n,a,b,c)=>{const m10=n%10,m100=n%100;return m10===1&&m100!==11?a:m
 const I18N={
 ru:{title:'Одна привычка',tgS:'Поделиться в Телеграме',tgT:'«Одна привычка» — 25 дней на одну привычку: каждое утро послание и маленькое задание, чтобы привычка точно случилась.',home:'Все календари',dz:{camellia:'Камелия',crystal:'Кристалл',pet:'Тамагочи'},cam:'Цветёт зимой, когда почти всё вокруг спит.',
  colors:{aqua:'аква',pink:'розовый',peach:'персик',violet:'фиолетовый',cream:'кремовый',terra:'терракота',sage:'шалфей',powder:'пудровый',silver:'серебристый'},colorL:'Цвет:',
- lead:'Месяц на одну привычку. Каждое утро окно с посланием и маленьким заданием, вечером одна отметка: «сделано», «по минимуму» или «не вышло». С каждым днём растёт то, что выберешь.',
+ lead:'Месяц на одну привычку. Каждое утро шаг: послание и маленькое задание. Вечером одна отметка: «сделано», «по минимуму» или «не вышло». С каждым шагом растёт то, что выберешь.',
  basis:'В основе — идеи книги Джеймса Клира «Атомные привычки». Пересказ наш, задания тоже, плюс пара сюрпризов по пути.',
- honest:'Честно о сроках: чтобы привычка стала автоматической, нужно в среднем около двух месяцев, кому-то меньше, кому-то больше. Поэтому 25 окон — сильный старт, а не финиш.',
+ honest:'Честно о сроках: чтобы привычка стала автоматической, нужно в среднем около двух месяцев, кому-то меньше, кому-то больше. Поэтому 25 шагов — сильный старт, а не финиш.',
  soonH:'Откроется 1 января',soonP:n=>n<=1?'Уже завтра.':`Через ${n} ${plural(n,'день','дня','дней')}. Начать можно в любой удобный день.`,
  q1:'Какая привычка?',q1p:'Читать полчаса в день',q1h:'Одна, своими словами. Можно начать новое, например бегать, а можно бросить старое — скажем, бездумно скроллить соцсети.',q2:'Крошечная версия',opt:'необязательно',q2p:'2 страницы',q2h:'Так привычка выглядит в самый трудный день. Это тоже считается.',
  q3:'Что будет расти',q4:'Другие привычки — на потом',q4h:'Сейчас одна. Остальные подождут здесь.',start:'Начать',need:'Напиши привычку и выбери, что будет расти.',
  habitL:'Моя привычка:',ansP:'Твой ответ',ansL:'Ответ на задание',miniL:'Крошечная версия:',edit:'Изменить привычку',save:'Сохранить',cancel:'Отмена',
- kick:n=>`Утро · окно ${n} из 25`,miss:'Вчера не вышло. Бывает. Сегодня просто попробуй снова.',ev:'Вечером отметь, как прошёл день:',
+ kick:n=>`Утро · шаг ${n} из 25`,miss:'Вчера не вышло. Бывает. Сегодня просто попробуй снова.',ev:'Вечером отметь, как прошёл день:',
  marks:{d:'Сделано',m:'По минимуму',x:'Не вышло'},after:{d:'Отмечено: сделано.',m:'Отмечено: по минимуму. Это тоже считается.',x:'Отмечено: не вышло. Завтра новый день.'},
- change:'Поменять отметку можно до следующего окна. Оно откроется завтра утром.',stale:d=>`Это окно открылось ${d}. Отметь, как прошёл тот день, и сразу откроется окно на сегодня.`,
+ change:'Поменять отметку можно до следующего шага. Он откроется завтра утром.',changeX:'Поменять отметку можно до завтрашнего утра. Тогда этот шаг откроется снова.',stale:d=>`Этот шаг открылся ${d}. Отметь, как прошёл тот день, и сразу откроется шаг на сегодня.`,
  empty:'Здесь будет послание этого утра.',days:'Дни',lg:{d:'Сделано',m:'По минимуму',x:'Не вышло'},
- later:'На потом',laterE:'Другие привычки, за которые хочется взяться позже. После 25-го окна следующую можно будет выбрать из этого списка.',add:'Добавить',addP:'Привычка на потом',del:'Убрать',
- finH:'Двадцать пять окон позади',finP:'Это сильный старт. Чтобы привычка стала автоматической, ей нужно ещё около месяца, так что не останавливайся.',st:{d:'Сделано',m:'По минимуму',x:'Не вышло'},
- pic:'Сохранить картинку',next:'Начать следующую привычку',nxH:'Что дальше?',back:'Назад к итогам',more:n=>`Показать все (${n})`,less:'Свернуть',cntL:(d,m,x)=>`Сделано ${d}, по минимуму ${m}, не вышло ${x}`,restart:'Начать заново с окна 1',restartQ:'Начать эту привычку заново с окна 1? Пройденные окна сохранятся в разделе «Мои привычки».',restartYes:'Да, начать заново',wipe:'Стереть всё',wipeQ:'Стереть все привычки, отметки и ответы на этом устройстве? Вернуть их будет нельзя.',wipeYes:'Да, стереть всё',cut:n=>`Остановлено на окне ${n}`,lastH:'Это последнее окно. Когда отметишь его, можно будет пройти ещё 25 окон с этой привычкой или взять следующую из списка «На потом».',laterN:'После 25-го окна следующую можно будет выбрать из этого списка.',nxP:'Эта привычка останется в разделе «Мои привычки», с картинкой, датами и счётом.',again:'Ещё 25 окон с этой же привычкой',againH:'Привычке обычно нужно около двух месяцев, так что второй круг — хорошая идея.',other:'Другая привычка',fromLater:'Взять из списка «На потом»:',coll:'Мои привычки',
+ later:'На потом',laterE:'Другие привычки, за которые хочется взяться позже. После 25-го шага следующую можно будет выбрать из этого списка.',add:'Добавить',addP:'Привычка на потом',del:'Убрать',
+ finH:'Двадцать пять шагов позади',finP:'Это сильный старт. Чтобы привычка стала автоматической, ей нужно ещё около месяца, так что не останавливайся.',st:{d:'Сделано',m:'По минимуму',x:'Не вышло'},
+ pic:'Сохранить картинку',next:'Начать следующую привычку',nxH:'Что дальше?',back:'Назад к итогам',more:n=>`Показать все (${n})`,less:'Свернуть',cntL:(d,m,x)=>`Сделано ${d}, по минимуму ${m}, не вышло ${x}`,restart:'Начать заново с шага 1',restartQ:'Начать эту привычку заново с шага 1? Пройденные шаги сохранятся в разделе «Мои привычки».',restartYes:'Да, начать заново',wipe:'Стереть всё',wipeQ:'Стереть все привычки, отметки и ответы на этом устройстве? Вернуть их будет нельзя.',wipeYes:'Да, стереть всё',cut:n=>`Остановлено на шаге ${n}`,lastH:'Это последний шаг. Когда он будет засчитан, можно будет пройти ещё 25 шагов с этой привычкой или взять следующую из списка «На потом».',laterN:'После 25-го шага следующую можно будет выбрать из этого списка.',nxP:'Эта привычка останется в разделе «Мои привычки», с картинкой, датами и счётом.',again:'Ещё 25 шагов с этой же привычкой',againH:'Привычке обычно нужно около двух месяцев, так что второй круг — хорошая идея.',other:'Другая привычка',fromLater:'Взять из списка «На потом»:',coll:'Мои привычки',
  setH:'Копия и напоминание',bakP:'Ответы хранятся только в браузере на этом устройстве.',bak:'Сохранить копию',imp:'Загрузить копию',impOk:'Копия загружена.',impBad:'Не получилось прочитать файл.',bakOk:'Копия скачивается.',
- remP:'Напоминание в календарь телефона, чтобы каждое утро не забывать открыть окно.',remT:'Во сколько',rem:'Скачать напоминание',remSum:'Одна привычка: утреннее окошко',
- how:'Как это работает',howS:['Выбери одну привычку. Если хочешь, добавь её крошечную версию: так привычка выглядит в самый трудный день.','Каждое утро открывается окно: послание и маленькое задание, чтобы привычка случилась.','Вечером одна отметка: «сделано», «по минимуму» или «не вышло». С каждой отметкой растёт то, что выбрано в начале.','Новое окно открывается на следующий день, когда предыдущее отмечено. Пропуск не страшен: просто попробуй снова.','Ответы хранятся только на этом устройстве.'],ok:'Понятно',
+ remP:'Напоминание в календарь телефона: каждое утро 30 дней, чтобы не забывать про свой шаг. Если шаги займут больше, скачай его ещё раз.',remT:'Во сколько',rem:'Скачать напоминание',remSum:'Одна привычка: шаг на сегодня',remEnd:'Напоминания из календаря закончились. Если они помогали, скачай ещё на 30 дней.',
+ how:'Как это работает',howS:['Выбери одну привычку. Если хочешь, добавь её крошечную версию: так привычка выглядит в самый трудный день.','Каждое утро открывается шаг: послание и маленькое задание, чтобы привычка случилась.','Вечером одна отметка: «сделано», «по минимуму» или «не вышло». «Сделано» и «по минимуму» засчитывают шаг, и то, что выбрано в начале, подрастает.','Следующий шаг открывается на следующий день. Если не вышло, завтра будет тот же шаг: пропуск не страшен, просто попробуй снова.','Ответы хранятся только на этом устройстве.'],ok:'Понятно',
  privacy:'Сайт не собирает и не хранит личные данные. Ответы никуда не отправляются.',noSave:'Этот браузер не даёт сохранять. Отметки могут пропасть.',
- pet:{grew:['','Вылупился!','Подрос: уже не малыш','Уже подросток','Вырос!'],egg:'Вот-вот вылупится и будет расти вместе с привычкой',eggF:'Ещё не вылупился, но уже готов ко второму кругу',almost:'Ещё чуть-чуть — и будет совсем взрослый',fin:'Вырос вместе с привычкой!',finG:'Растёт вместе с привычкой',d:'Сыт и счастлив',m:'Перекусил, доволен',x:'Скучал, но ждёт тебя'},
+ pet:{grew:['','Вылупился!','Подрос: уже не малыш','Уже подросток','Вырос!'],egg:'Вот-вот вылупится и будет расти вместе с привычкой',almost:'Ещё чуть-чуть — и будет совсем взрослый',fin:'Вырос вместе с привычкой!',d:'Сыт и счастлив',m:'Перекусил, доволен',x:'Скучал, но ждёт тебя'},
  alt:{camellia:'Камелия в горшке',crystal:'Кристалл на камне',pet:'Питомец в тамагочи'}},
 en:{title:'One Habit',tgS:'Share on Telegram',tgT:'One Habit: 25 days, one habit. Every morning, a message and a small task so the habit actually happens.',home:'All calendars',dz:{camellia:'Camellia',crystal:'Crystal',pet:'Tamagotchi'},cam:'It blooms in winter, when almost everything else is asleep.',
  colors:{aqua:'aqua',pink:'pink',peach:'peach',violet:'violet',cream:'cream',terra:'terracotta',sage:'sage',powder:'blush',silver:'silver'},colorL:'Color:',
- lead:'A month for one habit. Every morning a window opens with a note and a small task; every evening, one check-in: “done,” “the minimum,” or “didn’t happen.” Day by day, whatever you pick grows.',
+ lead:'A month for one habit. Every morning, a step: a note and a small task. Every evening, one check-in: “done,” “the minimum,” or “didn’t happen.” With every step, whatever you pick grows.',
  basis:'Built on the ideas in James Clear’s <i>Atomic Habits</i>. Retold in our words, with tasks of our own and a few surprises along the way.',
- honest:'An honest note on timing: it takes about two months on average for a habit to become automatic, less for some people and more for others. So 25 windows are a strong start, not the finish line.',
+ honest:'An honest note on timing: it takes about two months on average for a habit to become automatic, less for some people and more for others. So 25 steps are a strong start, not the finish line.',
  soonH:'Opens on January 1',soonP:n=>n<=1?'Tomorrow.':`In ${n} days. You can start on any day that works for you.`,
  q1:'Which habit?',q1p:'Read 30 minutes a day',q1h:'Just one, in your own words. You can start something new, like running, or quit something old, like mindless scrolling.',q2:'Tiny version',opt:'optional',q2p:'2 pages',q2h:'This is the habit on your hardest day. It still counts.',
  q3:'What will grow',q4:'Other habits — for later',q4h:'One for now. The rest can wait here.',start:'Start',need:'Write down your habit and choose what will grow.',
  habitL:'My habit:',ansP:'Your answer',ansL:'Your answer to the task',miniL:'Tiny version:',edit:'Edit habit',save:'Save',cancel:'Cancel',
- kick:n=>`Morning · window ${n} of 25`,miss:'Yesterday didn’t happen. That’s okay. Just try again today.',ev:'In the evening, check in on how the day went:',
+ kick:n=>`Morning · step ${n} of 25`,miss:'Yesterday didn’t happen. That’s okay. Just try again today.',ev:'In the evening, check in on how the day went:',
  marks:{d:'Done',m:'The minimum',x:'Didn’t happen'},after:{d:'Checked in: done.',m:'Checked in: the minimum. It still counts.',x:'Checked in: didn’t happen. Tomorrow is a new day.'},
- change:'You can change it until the next window opens tomorrow morning.',stale:d=>`This window opened on ${d}. Check in on how that day went, and today’s window will open right away.`,
+ change:'You can change it until the next step opens tomorrow morning.',changeX:'You can change it until tomorrow morning, when this step opens again.',stale:d=>`This step opened on ${d}. Check in on how that day went, and today’s step will open right away.`,
  empty:'This morning’s note will be here.',days:'Days',lg:{d:'Done',m:'The minimum',x:'Didn’t happen'},
- later:'For later',laterE:'Other habits you’d like to take on later. After window 25, you can pick your next one from this list.',add:'Add',addP:'A habit for later',del:'Remove',
- finH:'Twenty-five windows done',finP:'That’s a strong start. Your habit needs about another month to become automatic, so don’t stop now.',st:{d:'Done',m:'The minimum',x:'Didn’t happen'},
- pic:'Save the picture',next:'Start the next habit',nxH:'What’s next?',back:'Back to your results',more:n=>`Show all (${n})`,less:'Show less',cntL:(d,m,x)=>`Done ${d}, the minimum ${m}, didn’t happen ${x}`,restart:'Start over from window 1',restartQ:'Start this habit over from window 1? The windows you’ve done will stay in “My habits.”',restartYes:'Yes, start over',wipe:'Erase everything',wipeQ:'Erase all your habits, check-ins, and answers on this device? This can’t be undone.',wipeYes:'Yes, erase everything',cut:n=>`Stopped at window ${n}`,lastH:'This is the last window. Once you check it in, you can do another 25 windows with this habit or pick the next one from your “For later” list.',laterN:'After window 25, you can pick your next one from this list.',nxP:'This habit stays in “My habits,” with its picture, dates, and tally.',again:'Another 25 windows with the same habit',againH:'A habit usually takes about two months, so a second round makes sense.',other:'A different habit',fromLater:'Pick from your “For later” list:',coll:'My habits',
+ later:'For later',laterE:'Other habits you’d like to take on later. After step 25, you can pick your next one from this list.',add:'Add',addP:'A habit for later',del:'Remove',
+ finH:'Twenty-five steps done',finP:'That’s a strong start. Your habit needs about another month to become automatic, so don’t stop now.',st:{d:'Done',m:'The minimum',x:'Didn’t happen'},
+ pic:'Save the picture',next:'Start the next habit',nxH:'What’s next?',back:'Back to your results',more:n=>`Show all (${n})`,less:'Show less',cntL:(d,m,x)=>`Done ${d}, the minimum ${m}, didn’t happen ${x}`,restart:'Start over from step 1',restartQ:'Start this habit over from step 1? The steps you’ve done will stay in “My habits.”',restartYes:'Yes, start over',wipe:'Erase everything',wipeQ:'Erase all your habits, check-ins, and answers on this device? This can’t be undone.',wipeYes:'Yes, erase everything',cut:n=>`Stopped at step ${n}`,lastH:'This is the last step. Once it counts, you can do another 25 steps with this habit or pick the next one from your “For later” list.',laterN:'After step 25, you can pick your next one from this list.',nxP:'This habit stays in “My habits,” with its picture, dates, and tally.',again:'Another 25 steps with the same habit',againH:'A habit usually takes about two months, so a second round makes sense.',other:'A different habit',fromLater:'Pick from your “For later” list:',coll:'My habits',
  setH:'Backup and reminder',bakP:'Your answers are stored only in this browser on this device.',bak:'Save a backup',imp:'Load a backup',impOk:'Backup loaded.',impBad:'Couldn’t read the file.',bakOk:'Downloading your backup.',
- remP:'A reminder in your phone’s calendar, so you don’t forget to open the window each morning.',remT:'Time',rem:'Download the reminder',remSum:'One Habit: your morning window',
- how:'How it works',howS:['Choose one habit. If you like, add its tiny version too: that’s the habit on your hardest day.','Every morning a window opens with a note and a small task to help the habit happen.','In the evening, one check-in: “done,” “the minimum,” or “didn’t happen.” With every check-in, what you picked at the start grows.','A new window opens the next day, once the previous one is checked in. Missing a day is okay: just try again.','Your answers stay on this device only.'],ok:'Got it',
+ remP:'A reminder in your phone’s calendar every morning for 30 days, so you don’t forget your step. If your steps take longer, just download it again.',remT:'Time',rem:'Download the reminder',remSum:'One Habit: today’s step',remEnd:'Your calendar reminders have run out. If they helped, download another 30 days.',
+ how:'How it works',howS:['Choose one habit. If you like, add its tiny version too: that’s the habit on your hardest day.','Every morning a step opens with a note and a small task to help the habit happen.','In the evening, one check-in: “done,” “the minimum,” or “didn’t happen.” “Done” and “the minimum” both count the step, and what you picked at the start grows.','The next step opens the next day. If it didn’t happen, you get the same step again tomorrow: missing a day is okay, just try again.','Your answers stay on this device only.'],ok:'Got it',
  privacy:'This site doesn’t collect or store any personal data. Your answers never leave your device.',noSave:'This browser won’t let the page save. Your check-ins may be lost.',
- pet:{grew:['','Hatched!','Growing up: not a baby anymore','A teenager already','All grown up!'],egg:'About to hatch, and it’ll grow along with your habit',eggF:'Hasn’t hatched yet, but it’s ready for round two',almost:'Just a bit more, and it’ll be all grown up',fin:'All grown up, right along with your habit!',finG:'Still growing, right along with your habit',d:'Full and happy',m:'Had a snack, happy enough',x:'Missed you, still waiting'},
+ pet:{grew:['','Hatched!','Growing up: not a baby anymore','A teenager already','All grown up!'],egg:'About to hatch, and it’ll grow along with your habit',almost:'Just a bit more, and it’ll be all grown up',fin:'All grown up, right along with your habit!',d:'Full and happy',m:'Had a snack, happy enough',x:'Missed you, still waiting'},
  alt:{camellia:'A camellia in a pot',crystal:'A crystal on a stone',pet:'A pet in a tamagotchi'}}};
 let T=I18N[LANG];
 const MO={ru:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
@@ -722,11 +747,18 @@ function save(){let ok=true;try{const out=JSON.stringify(S);localStorage.setItem
 addEventListener('storage',e=>{if(e.key!==KEY||e.newValue===RAW)return;const r=parse(e.newValue);if(!r)return;RAW=e.newValue;
  const a=document.activeElement,typing=a&&a.tagName==='INPUT'&&a.type==='text';S=Object.assign(fresh(),r);if(!typing)render()});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-// ---- windows: open in order; the next one opens on a new day (from 4:00) once this one is checked in ----
+// ---- steps (Dasha, 12.12, 23:14–23:36): h.w holds the days, one entry per attempt {d: the day it opened, m: its mark}.
+// «Сделано» and «По минимуму» count the step (and grow the picture alike); «Не вышло» does not: the same step opens again the next day.
+// Today's mark can be changed until 4:00 the next day. A day left without a mark keeps its step: no new step opens until that day
+// gets its verdict; that late mark is final, and today's attempt opens at once (the next step, or the same one after «Не вышло»).
+// The habit ends once step 25 counts, however many days it takes.
+const ok=m=>m==='d'||m==='m';
+const counted=h=>h.w.filter(x=>ok(x.m)).map(x=>x.m); // the counted steps' marks, in order: what the picture grows from
+const finished=h=>!!h&&Array.isArray(h.w)&&counted(h).length>=WIN;
+const stepAt=(h,i)=>Math.min(WIN,1+h.w.slice(0,i).filter(x=>ok(x.m)).length); // the step of attempt i
 function sync(){const h=S.h;if(!h||!Array.isArray(h.w)||!h.w.length)return false;const last=h.w[h.w.length-1],t=today();
- if(last.m&&h.w.length<WIN&&t>last.d){h.w.push({d:t,m:null});return true}return false}
-const marks=h=>h.w.filter(x=>x.m).map(x=>x.m);
-const finished=h=>h&&h.w.length===WIN&&!!h.w[WIN-1].m;
+ if(last.m&&!finished(h)&&t>last.d){const nw={d:t,m:null};if(last.m==='x'&&last.a)nw.a=last.a;h.w.push(nw);return true}return false} // a repeated step keeps its answer
+const marks=h=>h.w.filter(x=>x.m).map(x=>x.m); // every mark, «Не вышло» included (the tally)
 // ---- drawing: each design renders into its own svg; ids get a prefix so several pictures can share a page ----
 let SEQ=0;
 function uniq(svg){const P='u'+(++SEQ)+'_';svg.querySelectorAll('[id]').forEach(e=>{e.id=P+e.id});
@@ -736,7 +768,7 @@ const PALS={pet:[['aqua','#43bdb3'],['pink','#ff96c2'],['peach','#ffa48e'],['vio
 const colorOf=(design,c)=>{const p=PALS[design]||[];return p.some(x=>x[0]===c)?c:p.length?p[0][0]:'aqua'};
 // camellia: the pot, its saucer and the wall behind it in the colour chosen at the start (Dasha, 9.12, 20:59: all four stay)
 const CAMP={terra:{pot:['#e3a582','#cc7d57','#9d553a'],sau:'#b8704e',wall:['#f7ede2','#ecdcc9']},sage:{pot:['#e0e9db','#c2d3bc','#93aa8c'],sau:'#b2c5ab',wall:['#eff4ec','#e0e9dc']},powder:{pot:['#f6ded8','#e9c5bc','#c79b91'],sau:'#dcb3a9',wall:['#fbf1ef','#f2e2de']}};
-function camPaint(svg,p){const set=(id,c)=>{const g=svg.querySelector('#'+id);if(g)[...g.querySelectorAll('stop')].forEach((s,i)=>s.setAttribute('stop-color',c[Math.min(i,c.length-1)]))};set('pot',p.pot);set('wall',p.wall);const sh=(c,k)=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(c.slice(i,i+2),16)*k)).toString(16).padStart(2,'0')).join('');svg.querySelectorAll('[data-sau]').forEach(e=>{const t=e.getAttribute('data-sau');e.setAttribute('fill',t==='rim'?p.sau:sh(p.sau,t==='side'?.87:.94))})}
+function camPaint(svg,p){const set=(id,c)=>{const g=svg.querySelector('#'+id);if(g)[...g.querySelectorAll('stop')].forEach((s,i)=>{const k=s.getAttribute('data-k');s.setAttribute('stop-color',c[k!=null?+k:Math.min(i,c.length-1)])})}; /* data-k: which of the colour's tones a stop takes (the new camellia's pot: shade, light, body, shade) */set('pot',p.pot);set('wall',p.wall);const sh=(c,k)=>'#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(c.slice(i,i+2),16)*k)).toString(16).padStart(2,'0')).join('');svg.querySelectorAll('[data-sau]').forEach(e=>{const t=e.getAttribute('data-sau');e.setAttribute('fill',t==='rim'?p.sau:sh(p.sau,t==='side'?.87:.94))})}
 const CRY={violet:[98,.95,1],pink:[158,.9,1.03],silver:[36,.13,1.04]};
 function hsl2hex(h,s,l){h=((h%360)+360)%360;s=Math.max(0,Math.min(1,s));l=Math.max(0,Math.min(1,l));const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return '#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('')}
 function turn(c,dh,sm,lm){let r,g,b,m;
@@ -747,7 +779,7 @@ function turn(c,dh,sm,lm){let r,g,b,m;
  if(s<.08)return c;return hsl2hex(h+dh,s*sm,l*lm)}
 function recolor(svg,[dh,sm,lm]){svg.querySelectorAll('*').forEach(e=>{for(const a of ['fill','stroke','stop-color','flood-color']){const v=e.getAttribute(a);if(v&&v[0]!=='u'&&v!=='none')e.setAttribute(a,turn(v,dh,sm,lm))}})}
 function picture(design,st,N,color,mood,vb){const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox',vb||'0 0 390 600');svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.setAttribute('aria-hidden','true');
- let note={textContent:'',style:{}};try{note=design==='camellia'?drawCamellia(svg,st,N):design==='crystal'?drawCrystal(svg,st,N):drawPet(svg,st,N,color||'aqua',mood)}catch(e){console.error(e)}
+ let note={textContent:'',style:{}};try{note=design==='camellia'?drawCamellia(svg,st,N):design==='crystal'?drawCrystal(svg,st,N,mood):drawPet(svg,st,N,color||'aqua',mood)}catch(e){console.error(e)}
  if(design==='crystal'&&CRY[color])recolor(svg,CRY[color]);if(design==='camellia'&&CAMP[color])camPaint(svg,CAMP[color]);uniq(svg);return {svg,note}}
 const VB={camellia:'0 110 390 470',crystal:'0 120 390 470',pet:'0 120 390 470'};
 const PVB={camellia:'70 300 250 301',crystal:'70 280 250 301',pet:'30 140 330 398'}; // the start, close up
@@ -756,13 +788,14 @@ const app=document.getElementById('app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let MSG='',WIPE=false,PASTALL=false;
 function topBar(){return `<div class="top"><a href="../${LANG==='en'?'?lang=en':''}">‹ ${T.home}</a><div class="lng" role="group" aria-label="Язык / Language"><button type="button" data-lang="ru" aria-pressed="${LANG==='ru'}">RU</button><button type="button" data-lang="en" aria-pressed="${LANG==='en'}">EN</button></div></div>`}
-function stripHTML(h){const w=h.w;let s='';for(let i=0;i<WIN;i++){const x=w[i];s+=`<i class="${x&&x.m?x.m:''}${x&&!x.m?' t':''}" title="${i+1}"></i>`}
+// the strip: one cell per step; a counted step shows its mark, the open step today's mark (or «today»); the tally counts «Не вышло» by days
+function stripHTML(h){const w=h.w,c=counted(h),fin=finished(h),cur=w[w.length-1];let s='';for(let i=0;i<WIN;i++){const k=i<c.length?c[i]:!fin&&!ok(cur.m)&&i===c.length?(cur.m||'t'):'';s+=`<i class="${k==='t'?' t':k}" title="${i+1}"></i>`}
  return `<div class="strip" role="img" aria-label="${T.days}: ${['d','m','x'].map(k=>T.lg[k]+' '+w.filter(x=>x.m===k).length).join(', ')}">${s}</div><div class="legend"><span style="--c:var(--acc)">${T.lg.d}</span><span style="--c:color-mix(in srgb,var(--acc) 45%,var(--card))">${T.lg.m}</span><span style="--c:color-mix(in srgb,#e0559a 22%,var(--card))">${T.lg.x}</span></div>`}
 function laterHTML(){return `<section class="card" aria-labelledby="lH"><h2 id="lH">${T.later}</h2>${S.later.length?`<ul class="list">${S.later.map(x=>`<li><span>${esc(x.t)}</span><button type="button" data-del="${x.id}" aria-label="${T.del}: ${esc(x.t)}">×</button></li>`).join('')}</ul><p class="p">${T.laterN}</p>`:`<p class="p">${T.laterE}</p>`}
  <form class="add" data-form="later"><input type="text" name="t" maxlength="120" placeholder="${T.addP}" aria-label="${T.addP}"><button class="btn ghost" type="submit">${T.add}</button></form></section>`}
 // «Мои привычки»: newest first, six at a time, the tally with the colours of the legend (Dasha, 9.12, 23:58: what if there are 10–15)
 function pastHTML(){if(!S.past.length)return '';const all=S.past.map((h,i)=>[h,i]).reverse(),show=PASTALL?all:all.slice(0,6),sd=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(LANG==='en'?'en-US':'ru-RU',{day:'numeric',month:'short'})};
- return `<section class="card" aria-labelledby="pH"><h2 id="pH">${T.coll}</h2><div class="past" id="past">${show.map(([h,i])=>{const c={d:0,m:0,x:0};h.w.forEach(x=>{if(x.m)c[x.m]++});return `<div data-pi="${i}"><b>${esc(h.name)}</b><span class="dt">${sd(h.w[0].d)} — ${sd(h.w[h.w.length-1].d)}</span><span class="cnt" role="img" aria-label="${T.cntL(c.d,c.m,c.x)}"><i class="d"></i>${c.d}<i class="m"></i>${c.m}<i class="x"></i>${c.x}</span>${finished(h)?'':`<span class="dt">${T.cut(h.w.length)}</span>`}</div>`}).join('')}</div>${all.length>6?`<p style="margin:12px 0 0"><button class="chip" type="button" data-act="pastall" aria-expanded="${PASTALL}">${PASTALL?T.less:T.more(all.length)}</button></p>`:''}</section>`}
+ return `<section class="card" aria-labelledby="pH"><h2 id="pH">${T.coll}</h2><div class="past" id="past">${show.map(([h,i])=>{const c={d:0,m:0,x:0};h.w.forEach(x=>{if(x.m)c[x.m]++});return `<div data-pi="${i}"><b>${esc(h.name)}</b><span class="dt">${sd(h.w[0].d)} — ${sd(h.w[h.w.length-1].d)}</span><span class="cnt" role="img" aria-label="${T.cntL(c.d,c.m,c.x)}"><i class="d"></i>${c.d}<i class="m"></i>${c.m}<i class="x"></i>${c.x}</span>${finished(h)?'':`<span class="dt">${T.cut(stepAt(h,h.w.length-1))}</span>`}</div>`}).join('')}</div>${all.length>6?`<p style="margin:12px 0 0"><button class="chip" type="button" data-act="pastall" aria-expanded="${PASTALL}">${PASTALL?T.less:T.more(all.length)}</button></p>`:''}</section>`}
 function setHTML(){return `<section class="card" aria-labelledby="sH"><h2 id="sH">${T.setH}</h2><p class="p">${T.bakP}</p><div class="row"><button class="btn ghost" type="button" data-act="bak">${T.bak}</button><button class="btn ghost" type="button" data-act="imp">${T.imp}</button><input type="file" id="impF" accept=".json,application/json" hidden></div>
  <p class="p" style="margin-top:14px">${T.remP}</p><div class="row"><label style="flex:0 0 148px;min-width:0"><span class="p" style="display:block;margin:0 0 4px">${T.remT}</span><input type="time" id="remT" value="${esc(S.rem||'08:00')}"></label><button class="btn ghost" type="button" data-act="rem" style="align-self:flex-end">${T.rem}</button></div>
  <p class="p" id="setMsg" role="status">${esc(MSG)}</p></section>`}
@@ -821,23 +854,24 @@ const shButtons=cls=>{const L=SH.L();return `<a class="${cls}" data-sh="tg" href
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;const k=b.dataset.sh;if(k==='tg'){b.href=shTgHref();return}e.preventDefault();e.stopPropagation();k==='ig'?shIg(b):shMore(b)},true);
 document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-sh="ig"]'))shPrep()},true);
 function foot(){return `<footer><p class="fl"><button class="chip" type="button" data-act="how">${ICO.how}${T.how}</button>${S.h&&!finished(S.h)?`<button class="chip" type="button" data-act="edit">${ICO.edit}${T.edit}</button>`:''}${S.h||S.past.length||S.later.length?`<button class="chip mut" type="button" data-act="wipe" aria-expanded="${WIPE}">${ICO.wipe}${T.wipe}</button>`:''}</p>${WIPE?`<div class="wp"><p class="p" id="wpQ">${T.wipeQ}</p><div class="row" role="group" aria-labelledby="wpQ"><button class="btn dng" type="button" data-act="wipeyes">${T.wipeYes}</button><button class="btn ghost" type="button" data-act="wipeno">${T.cancel}</button></div></div>`:''}<p>${T.privacy}</p><p class="fl shrow">${shButtons('chip')}</p></footer>`}
-// «Цветёт зимой…»: only while it is winter (December to February), on the day the first flower opens and at the end (Dasha, 9.12, 20:59)
-function camNote(h,n){const m=new Date().getMonth();return h.design==='camellia'&&(n===13||n===26)&&(m===11||m<2)?`<p class="camnote">${T.cam}</p>`:''}
+// «Цветёт зимой…»: only while it is winter (December to February), on the day the first flower opens (step 18 since the new camellia) and at the end (Dasha, 9.12, 20:59)
+function camNote(h,n){const m=new Date().getMonth();return h.design==='camellia'&&(n===18||n===26)&&(m===11||m<2)?`<p class="camnote">${T.cam}</p>`:''}
 // the habit, its tiny version and «Изменить привычку» open the card, under the picture: over the picture a long habit ran into it (Dasha, 9.12, 22:48)
 // «Изменить привычку» is rarely needed mid-way, so it is a quiet link at the bottom of the window card (Dasha, 9.12, 22:58)
 function habitHead(h){return `<div class="hb"><div class="habit">${T.habitL} <b>${esc(h.name)}</b></div>${h.mini?`<div class="habit">${T.miniL} <b>${esc(h.mini)}</b></div>`:''}</div>`}
 function stageHTML(h,sub){return `<div class="stage" id="stage"><div class="hd">${topBar()}<h1>${T.title}</h1>${sub||''}</div><div class="note" id="note"></div></div>`}
 // the arrows of the picture notes are drawn, not the ↙ / ↘ characters: on phones those turn into emoji (Dasha, 9.12, 23:16)
 const arrow=r=>`<svg class="arw${r?' r':''}" viewBox="0 0 24 20" aria-hidden="true" focusable="false"><path d="M21 4C15 4.2 8.6 7.6 5 15M5 15l.4-5.4M5 15l5.1-2.2"/></svg>`;
-function mountPicture(design,st,N,color,mood){const box=document.getElementById('stage');if(!box)return;const {svg,note}=picture(design,st,N,color,mood);box.insertBefore(svg,box.firstChild);
- svg.removeAttribute('aria-hidden');svg.setAttribute('role','img');svg.setAttribute('aria-label',T.alt[design]+(design==='pet'?': '+petStatus(st,N):''));
- const n=document.getElementById('note');if(!n)return;if(design==='pet'){n.textContent=petStatus(st,N);}else{const tx=note.textContent||'',m=tx.match(/\s*([↙↘])\s*$/);n.textContent=m?tx.slice(0,m.index):tx;if(m)n.insertAdjacentHTML('beforeend',arrow(m[1]==='↘'))}
+function mountPicture(design,st,N,color,mood,last){const box=document.getElementById('stage');if(!box)return;const {svg,note}=picture(design,st,N,color,mood);box.insertBefore(svg,box.firstChild);
+ svg.removeAttribute('aria-hidden');svg.setAttribute('role','img');svg.setAttribute('aria-label',T.alt[design]+(design==='pet'?': '+petStatus(st,N,last):''));
+ const n=document.getElementById('note');if(!n)return;if(design==='pet'){n.textContent=petStatus(st,N,last);}else{const tx=note.textContent||'',m=tx.match(/\s*([↙↘])\s*$/);n.textContent=m?tx.slice(0,m.index):tx;if(m)n.insertAdjacentHTML('beforeend',arrow(m[1]==='↘'))}
  const px=v=>v==null||v===''?null:parseFloat(v);const L=px(note.style.left),Tp=px(note.style.top),Wd=px(note.style.width),Bt=px(note.style.bottom);
  if(L!=null)n.style.left=(L/390*100)+'%';if(Tp!=null)n.style.top=(Tp/600*100)+'%';if(Bt!=null){n.style.top='auto';n.style.bottom=(Bt/600*100)+'%'}if(Wd!=null)n.style.width=(Wd/390*100)+'%';n.style.textAlign=note.style.textAlign||'';if(design==='pet'){n.style.left='0';n.style.width='100%';n.style.top='86%'}}
 // window 20 and the final screen tie the pet to the habit (Dasha, 10.12, 13:28); a growth step that day still comes first on window 20
-function petStatus(st,N){const g=a=>a.reduce((t,s)=>t+(s==='d'?1:s==='m'?.5:0),0),stage=v=>v<1?0:v<6?1:v<13?2:v<20?3:4,s=stage(g(st)),y=stage(g(st.slice(0,-1))),last=st[st.length-1];
- if(N>=26)return s===4?T.pet.fin:s===0?T.pet.eggF:T.pet.finG; // an egg at the end: its own line (Dasha, 11.12, П-5)
- return s===0?T.pet.egg:s>y?T.pet.grew[s]:N===20&&s===3&&g(st)>=15?T.pet.almost:T.pet[last]||''}
+// st: the counted steps' marks; last: the latest mark of any day («Не вышло» too), for the mood line
+function petStatus(st,N,last){const g=a=>a.length,stage=v=>v<1?0:v<6?1:v<13?2:v<20?3:4,s=stage(g(st)),y=ok(last)?stage(g(st.slice(0,-1))):s;
+ if(N>=26)return T.pet.fin; // the end comes once step 25 counts: always grown up (П-5, Dasha, 13.12, 11:18)
+ return s===0?T.pet.egg:s>y?T.pet.grew[s]:N===20?T.pet.almost:T.pet[last]||''}
 // the tab icon, the home-screen icon and the install manifest follow the chosen design and colour (Dasha, 10.12, 13:26):
 // the crystal and the tamagotchi have an icon per colour, the camellia one (its flower is always red); before any choice, the aqua tamagotchi (Dasha, 10.12, 13:57)
 function setAppIcon(){const h=S.h,d=(h?h.design:S.draft&&S.draft.design)||'pet';let sfx='';
@@ -868,21 +902,21 @@ function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start'
  <div class="row" style="margin-top:18px"><button class="btn" type="submit" ${ok?'':'disabled'}>${T.start}</button></div>${ok?'':`<p class="hint">${T.need}</p>`}</form>
  ${laterHTML()}${pastHTML()}${foot()}`;
  previews(true);pastPictures()}
-function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=h.w.length-1,w=h.w[i],st=marks(h),N=Math.min(26,st.length+1);document.body.dataset.t=h.design;
- const prev=i>0?h.w[i-1]:null,c=content(i)||{m:T.empty,t:''},t=today();
- const mood=h.design!=='pet'?null:w.m?w.m:prev&&prev.m==='x'?'wait':null;
+function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=h.w.length-1,w=h.w[i],st=counted(h),N=Math.min(26,st.length+1),n=stepAt(h,i);document.body.dataset.t=h.design;
+ const prev=i>0?h.w[i-1]:null,c=content(n-1)||{m:T.empty,t:''},t=today();
+ const mood=h.design==='crystal'?(marks(h).pop()==='x'?'x':null):h.design!=='pet'?null:w.m?w.m:prev&&prev.m==='x'?'wait':null;
  
  app.innerHTML=`${stageHTML(h)}
- <section class="card" aria-labelledby="wK">${habitHead(h)}<div class="k" id="wK">${T.kick(i+1)}</div>${prev&&prev.m==='x'?`<p class="miss">${T.miss}</p>`:''}
- ${camNote(h,i+1)}<p class="msg">${esc(c.m)}</p>${c.t?`<p class="task">${esc(c.t)}</p>`:''}${c.q?`<textarea class="ans" id="ans" name="ans" rows="2" placeholder="${T.ansP}" aria-label="${T.ansL}">${esc(w.a||'')}</textarea>`:''}
+ <section class="card" aria-labelledby="wK">${habitHead(h)}<div class="k" id="wK">${T.kick(n)}</div>${prev&&prev.m==='x'?`<p class="miss">${T.miss}</p>`:''}
+ ${camNote(h,n)}<p class="msg">${esc(c.m)}</p>${c.t?`<p class="task">${esc(c.t)}</p>`:''}${c.q?`<textarea class="ans" id="ans" name="ans" rows="2" placeholder="${T.ansP}" aria-label="${T.ansL}">${esc(w.a||'')}</textarea>`:''}
  ${w.d<t&&!w.m?`<p class="miss">${T.stale(fmtD(w.d))}</p>`:''}
  <p class="ev" id="evL">${T.ev}</p><div class="marks" role="group" aria-labelledby="evL">${['d','m','x'].map(k=>`<button type="button" data-mark="${k}" data-nonb aria-pressed="${w.m===k}">${T.marks[k]}</button>`).join('')}</div>
- ${w.m?`<p class="after" role="status">${T.after[w.m]} ${i<WIN-1?T.change:''}</p>`:''}${i===WIN-1&&!w.m?`<p class="last">${T.lastH}</p>`:''}
+ ${w.m?`<p class="after" role="status">${T.after[w.m]} ${w.m==='x'?T.changeX:n<WIN?T.change:''}</p>`:''}${n===WIN&&!w.m?`<p class="last">${T.lastH}</p>`:''}${remDue()?`<div class="remend"><p class="p">${T.remEnd}</p><div class="row"><button class="btn ghost" type="button" data-act="rem">${T.rem}</button></div></div>`:''}
  <div style="margin-top:16px">${stripHTML(h)}</div>
 </section>
  ${laterHTML()}${pastHTML()}${setHTML()}${foot()}`;
- mountPicture(h.design,st,N,h.color,mood);pastPictures();tilt(h.design==='crystal')}
-function renderFinal(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,st=marks(h),c={d:0,m:0,x:0};st.forEach(k=>c[k]++);document.body.dataset.t=h.design;
+ mountPicture(h.design,st,N,h.color,mood,marks(h).pop());pastPictures();tilt(h.design==='crystal')}
+function renderFinal(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,st=counted(h),c={d:0,m:0,x:0};marks(h).forEach(k=>c[k]++);document.body.dataset.t=h.design;
  app.innerHTML=`${stageHTML(h)}
  <section class="card">${habitHead(h)}<h2>${T.finH}</h2>${camNote(h,26)}<div class="stats">${['d','m','x'].map(k=>`<div data-nonb><b>${c[k]}</b>${T.st[k]}</div>`).join('')}</div><p class="p">${T.finP}</p>
  <div class="row"><button class="btn ghost" type="button" data-act="pic">${T.pic}</button></div><div style="margin-top:16px">${stripHTML(h)}</div>
@@ -891,8 +925,8 @@ function renderFinal(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,st=
  ${S.later.length?`<p class="p" style="margin-top:14px" id="nxL">${T.fromLater}</p><div class="row picks" role="group" aria-labelledby="nxL">${S.later.map(x=>`<button class="btn ghost" type="button" data-next="${x.id}">${esc(x.t)}</button>`).join('')}</div>`:''}
  <div class="row" style="margin-top:14px"><button class="btn ghost" type="button" data-act="next">${T.other}</button></div></section>
  ${laterHTML()}${pastHTML()}${setHTML()}${foot()}`;
- mountPicture(h.design,st,26,h.color,h.design==='pet'?'d':null);pastPictures();tilt(h.design==='crystal')}
-function pastPictures(){document.querySelectorAll('[data-pi]').forEach(b=>{const h=S.past[+b.dataset.pi];if(!h)return;const st=marks(h),{svg}=picture(h.design,st,finished(h)?26:Math.min(25,st.length+1),h.color,null,VB[h.design]);b.insertBefore(svg,b.firstChild)})}
+ mountPicture(h.design,st,26,h.color,h.design==='pet'?'d':null,'d');pastPictures();tilt(h.design==='crystal')}
+function pastPictures(){document.querySelectorAll('[data-pi]').forEach(b=>{const h=S.past[+b.dataset.pi];if(!h)return;const st=counted(h),{svg}=picture(h.design,st,finished(h)?26:Math.min(25,st.length+1),h.color,null,VB[h.design]);b.insertBefore(svg,b.firstChild)})}
 // crystal: highlights glide across the faces as the phone tilts (or the pointer moves on a computer)
 let TILT=false;
 function tilt(on){const st=document.getElementById('stage');if(!on||!st)return;const set=v=>st.style.setProperty('--tx',(Math.max(-1,Math.min(1,v))*10).toFixed(2)+'px');
@@ -910,10 +944,14 @@ function importMerge(o){const b=Object.assign(fresh(),isObj(o)?o:{});
   else if(!S.past.some(p=>p.id===b.h.id)&&finished(b.h))S.past.push(b.h)}}
 /* Б-50: calendar files keep to RFC 5545 — a line longer than 75 bytes is folded (CRLF and a space, never inside a letter), and the file ends with CRLF */
 const icsText=lines=>{const E=new TextEncoder();return lines.map(l=>{const out=[];let cur='',n=0,lim=75;for(const ch of l){const b=E.encode(ch).length;if(n+b>lim){out.push(cur);cur='';n=0;lim=74}cur+=ch;n+=b}out.push(cur);return out.join('\r\n ')}).join('\r\n')+'\r\n'};
-function ics(){const t=(document.getElementById('remT')||{}).value||'08:00',[hh,mm]=t.split(':');S.rem=t;save();const u=location.href.split(/[?#]/)[0]+(LANG==='en'?'?lang=en':'');
+// the reminder (Dasha, 12.12, 23:29–23:35): 30 mornings, as before; the day it was downloaded is kept (S.remD), and from the 30th day
+// after it, while the steps go on, the step card shows a line with the same button. A new download counts 30 days anew.
+const dayN=k=>{const [y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const remDue=()=>!!S.remD&&typeof S.remD==='string'&&/^\d{4}-\d\d-\d\d$/.test(S.remD)&&dayN(today())-dayN(S.remD)>=30;
+function ics(){const t=(document.getElementById('remT')||{}).value||S.rem||'08:00',[hh,mm]=t.split(':');S.rem=t;S.remD=today();save();const u=location.href.split(/[?#]/)[0]+(LANG==='en'?'?lang=en':'');
  const d=new Date(Date.now()+864e5),ds=`${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}`;
  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Okoshki//Privychka//RU','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:privychka-${Date.now()}@okoshki.space`,`DTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'')}`,`DTSTART:${ds}T${hh}${mm}00`,'DURATION:PT10M','RRULE:FREQ=DAILY;COUNT=30',`SUMMARY:${T.remSum}`,`DESCRIPTION:${u}`,`URL:${u}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${T.title}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'];
- download('odna-privychka.ics',icsText(L),'text/calendar')}
+ download('odna-privychka.ics',icsText(L),'text/calendar');if(document.querySelector('.remend')){render();const b=document.querySelector('[data-act=rem]');if(b)b.focus()}}
 function savePicture(){const s=document.querySelector('#stage>svg');if(!s)return;const W=1080,H=Math.round(W*600/390),x=new XMLSerializer().serializeToString(s).replace('<svg ','<svg width="'+W+'" height="'+H+'" ');
  const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H+220;const g=c.getContext('2d');g.fillStyle=getComputedStyle(document.body).getPropertyValue('--bg')||'#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,W,H);
   const st=getComputedStyle(document.body),cnt={d:0,m:0,x:0};marks(S.h).forEach(k=>cnt[k]++);g.fillStyle=st.getPropertyValue('--ink');g.font='600 54px '+st.getPropertyValue('--fb');g.fillText(S.h.name,64,H+90);

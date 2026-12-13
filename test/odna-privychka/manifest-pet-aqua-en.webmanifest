@@ -1,7 +1,7 @@
 {
   "name": "One Habit · тест",
   "short_name": "One Habit · test",
-  "description": "25 windows for one habit.",
+  "description": "25 steps for one habit.",
   "lang": "en",
   "start_url": "./?lang=en",
   "scope": "./",
