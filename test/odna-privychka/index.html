@@ -443,7 +443,7 @@ const shoots=plan.filter(b=>b.depth===0);
   const [x,y]=bpt(sb,u),a=btan(sb,u)+side*1.15;bud(FL,x+Math.cos(a)*6,y+Math.sin(a)*6,4.6+Math.min(1.2,(n-d)*.15),0)});
 const one=(pt,appear,s,e,R,rot)=>{if(!pt||n<appear)return 0;const o=opening(s,e);
   if(o>0)return flower(FL,pt.x,pt.y,R,o,rot)||0;bud(FL,pt.x,pt.y+2,5+Math.min(4,(n-appear)*.45),clamp((n-appear-1)/4,0,1));return 0};
-one(L1&&{x:L1.x,y:L1.y-2},11,18,22,36,-14);
+one(L1&&{x:L1.x+16,y:L1.y-12},11,18,22,36,-14); // the left one a little nearer the middle and higher: with the right one and the top it made too even a triangle (Dasha, 13.12, 21:50)
 one(R1&&{x:R1.x,y:R1.y-2},9,19,23,34,12);
 const topX=tp[0],topY=tp[1]-4,topR=one({x:topX,y:topY},7,21,25,40,-4);
 // pot: matte ceramic with a saucer (the saucer must read as a saucer, Dasha 10.12); camPaint recolours the pot ('pot'), the wall and [data-sau]
@@ -615,8 +615,12 @@ else if(fr){const segs=tips.map(t=>({x0:t.c.x,y0:rockTop(t.c.x)+8,x1:t.tx,y1:t.t
 
 return note}
 
-const APPLE=[['.....#..','....#.##','.###.##.','########','########','########','.######.','..##.##.'],['.....#..','....#.##','.###.##.','..######','...#####','..######','.######.','..##.##.'],
- ['.....#..','....#.##','....###.','.....###','....####','.....###','....###.','....#.#.'],['.....#..','....#...','...###..','....#...','....#...','....#...','...###..','........']];
+// the treat: a donut with a small hole, bitten on the side that faces the pet; whole, bitten, half, crumbs (Dasha, 13.12, 21:51:
+// «яблоко жуткое… верни пончик, только не делай такую большую дырку»)
+const DONUT=[['...###...','.#######.','.#######.','####.####','###...###','####.####','.#######.','.#######.','...###...'],
+ ['...###...','.#######.','..######.','..##.####','..#...###','..##.####','.#######.','.#######.','...###...'],
+ ['.........','.....###.','.....####','.....####','......###','.....####','.....###.','......##.','.........'],
+ ['.........','.........','.........','.........','......#..','........#','.....#...','.......#.','.........']];
 function drawPet(H,st,N,COL,mood){
 
 const PAL={aqua:{shell:['#f1fffc','#9be9e0','#43bdb3','#24958e'],side:['#3fb6ac','#167d77'],bez:['#2f7f79','#1b5652'],ring:'#1d7a74',ins:'#0d5a55',pl:'#bdeee7',bl:'#7fd4cc'},
@@ -684,7 +688,7 @@ if(stage===4){draw(['.#.','###','.#.'],sc+spr[0].length+1,sr+1);draw(['#'],sc-2,
 // the pet's mood after the evening mark (and in the morning after a day that didn't happen)
 {const mg=el(H,'g',{class:'pet-mood'});PG=mg;const w=spr[0].length,hh=spr.length,heart=['.#.#.','#####','.###.','..#..'];
  if(mood==='d'){draw(heart,Math.max(0,sc-6),sr+1);draw(heart,Math.min(cols-5,sc+w+1),sr+3)}
- else if(mood==='m'){draw(APPLE[1],Math.min(cols-8,sc+w+1),sr+hh-9)} // a bitten apple, bitten on the pet's side (Dasha, 13.12, 21:33–21:34: the donut did not read as one)
+ else if(mood==='m'){draw(DONUT[1],Math.min(cols-10,sc+w+1),sr+hh-10)} // the bitten donut, bitten on the pet's side
  else if(mood==='x'){draw(['.####.','######','.####.'],Math.min(cols-6,sc+w),sr);draw(['#','.','#'],Math.min(cols-5,sc+w+1),sr+4);draw(['#','.','#'],Math.min(cols-3,sc+w+3),sr+5)}
  else if(mood==='wait'){draw(['.###.','#...#','...#.','..#..','.....','..#..'],Math.min(cols-5,sc+w+1),sr)}
  PG=H}
@@ -693,9 +697,8 @@ if(stage===4){draw(['.#.','###','.#.'],sc+spr[0].length+1,sr+1);draw(['#'],sc-2,
 // «which way?», star — a treat. Little joys only: nothing here changes the growth. The pieces are drawn hidden; app.html shows them.
 {const w=spr[0].length,hh=spr.length,heart=['.#.#.','#####','.###.','..#..'],fx=(cls)=>el(H,'g',{class:'pet-fx '+cls,style:'opacity:0'});
  PG=fx('fx-hug');draw(heart,Math.max(0,sc-6),sr+1);draw(heart,Math.min(cols-5,sc+w+1),sr+2);
- const fc=Math.min(cols-8,sc+w+1),fr=sr+hh-9;
- // an apple, as plain as the original's food, eaten from the side that faces the pet: whole, bitten, half, the core (Dasha, 13.12, 21:33–21:34)
- APPLE.forEach((f,k)=>{PG=fx('fx-food f'+k);draw(f,fc,fr)});
+ const fc=Math.min(cols-10,sc+w+1),fr=sr+hh-10;
+ DONUT.forEach((f,k)=>{PG=fx('fx-food f'+k);draw(f,fc,fr)});
  const ar=sr+Math.floor(hh/2)-2;PG=fx('fx-arr');draw(['..#','.##','###','.##','..#'],Math.max(0,sc-5),ar);draw(['#..','##.','###','##.','#..'],Math.min(cols-3,sc+w+2),ar);PG=H;
  const T1=el(H,'text',{class:'pet-fx fx-t1',x:ox+cols*P/2,y:oy+rows*P*.44,'text-anchor':'middle','font-family':'Pixelify Sans','font-size':12,'font-weight':600,fill:'#26301f',style:'opacity:0'}),
   T2=el(H,'text',{class:'pet-fx fx-t2',x:ox+cols*P/2,y:oy+rows*P*.62,'text-anchor':'middle','font-family':'Pixelify Sans','font-size':11,fill:'#26301f',style:'opacity:0'});
@@ -759,7 +762,7 @@ ru:{title:'Одна привычка',tgS:'Поделиться в Телегр�
  remP:'Напоминание в календарь телефона: каждое утро 30 дней, чтобы не забывать про свой шаг. Если шаги займут больше, скачай его ещё раз.',remT:'Во сколько',rem:'Скачать напоминание',remSum:'Одна привычка: шаг на сегодня',remEnd:'Напоминания из календаря закончились. Если они помогали, скачай ещё на 30 дней.',
  how:'Как это работает',howS:['Выбери одну привычку. Если хочешь, добавь её крошечную версию: так привычка выглядит в самый трудный день.','Каждое утро открывается шаг: послание и маленькое задание, чтобы привычка случилась.','Вечером одна отметка: «сделано», «по минимуму» или «не вышло». «Сделано» и «по минимуму» засчитывают шаг, а «не вышло» даёт попробовать этот шаг ещё раз.','Следующий шаг открывается на следующий день. Если не вышло, завтра будет тот же шаг: пропуск не страшен, просто попробуй снова.','Ответы хранятся только на этом устройстве.'],ok:'Понятно',
  privacy:'Сайт не собирает и не хранит личные данные. Ответы никуда не отправляются.',noSave:'Этот браузер не даёт сохранять. Отметки могут пропасть.',
- pet:{grew:['','Вылупился!','Подрос: уже не малыш',['Уже подросток','Почти взрослый','Совсем большой стал','Растёт не по дням, а по часам'],'Вырос!'],egg:'Вот-вот вылупится и будет расти вместе с привычкой',almost:'Ещё чуть-чуть — и будет совсем взрослый',fin:'Вырос вместе с привычкой!',d:'Сыт и счастлив',m:'Перекусил, доволен',x:'Скучал, но ждёт тебя'},
+ pet:{grew:['','Вылупился!','Подрос: уже не малыш',['Уже не маленький','Почти взрослый','Совсем большой стал','Растёт не по дням, а по часам'],'Вырос!'],egg:'Вот-вот вылупится и будет расти вместе с привычкой',almost:'Ещё чуть-чуть — и будет совсем взрослый',fin:'Вырос вместе с привычкой!',d:'Сыт и счастлив',m:'Перекусил, доволен',x:'Скучал, но ждёт тебя'},
  alt:{camellia:'Камелия в горшке',crystal:'Кристалл на камне',pet:'Питомец в тамагочи'},
  pb:['Выбрать','Нажать','Назад'],ps:{step:n=>`Шаг ${n} из 25`,done:'Все 25 шагов',win:'Угадал!',lose:'Мимо',icons:['Как он','Обнять','Поиграть: влево или вправо?','Угостить']}},
 en:{title:'One Habit',tgS:'Share on Telegram',tgT:'One Habit: 25 days, one habit. Every morning, a message and a small task so the habit actually happens.',home:'All calendars',dz:{camellia:'Camellia',crystal:'Crystal',pet:'Tamagotchi'},
@@ -782,7 +785,7 @@ en:{title:'One Habit',tgS:'Share on Telegram',tgT:'One Habit: 25 days, one habit
  remP:'A reminder in your phone’s calendar every morning for 30 days, so you don’t forget your step. If your steps take longer, just download it again.',remT:'Time',rem:'Download the reminder',remSum:'One Habit: today’s step',remEnd:'Your calendar reminders have run out. If they helped, download another 30 days.',
  how:'How it works',howS:['Choose one habit. If you like, add its tiny version too: that’s the habit on your hardest day.','Every morning a step opens with a note and a small task to help the habit happen.','In the evening, one check-in: “done,” “the minimum,” or “didn’t happen.” “Done” and “the minimum” count the step; “didn’t happen” lets you try the same step again.','The next step opens the next day. If it didn’t happen, you get the same step again tomorrow: missing a day is okay, just try again.','Your answers stay on this device only.'],ok:'Got it',
  privacy:'This site doesn’t collect or store any personal data. Your answers never leave your device.',noSave:'This browser won’t let the page save. Your check-ins may be lost.',
- pet:{grew:['','Hatched!','Growing up: not a baby anymore',['A teenager already','Almost grown up','Getting so big!','Growing like a weed'],'All grown up!'],egg:'About to hatch, and it’ll grow along with your habit',almost:'Just a bit more, and it’ll be all grown up',fin:'All grown up, right along with your habit!',d:'Full and happy',m:'Had a snack, happy enough',x:'Missed you, still waiting'},
+ pet:{grew:['','Hatched!','Growing up: not a baby anymore',['Not so little anymore','Almost grown up','Getting so big!','Growing like a weed'],'All grown up!'],egg:'About to hatch, and it’ll grow along with your habit',almost:'Just a bit more, and it’ll be all grown up',fin:'All grown up, right along with your habit!',d:'Full and happy',m:'Had a snack, happy enough',x:'Missed you, still waiting'},
  alt:{camellia:'A camellia in a pot',crystal:'A crystal on a stone',pet:'A pet in a tamagotchi'},
  pb:['Select','Press','Back'],ps:{step:n=>`Step ${n} of 25`,done:'All 25 steps',win:'You got it!',lose:'Nope!',icons:['How it’s doing','Hug','Play: left or right?','Treat']}}};
 let T=I18N[LANG];
@@ -957,7 +960,7 @@ function mountPicture(design,st,N,color,mood,last){const box=document.getElement
 // st: the counted steps' marks; last: the latest mark of any day («Не вышло» too), for the mood line
 function petStatus(st,N,last){const g=a=>a.length,stage=v=>v<1?0:v<6?1:v<13?2:v<20?3:4,s=stage(g(st)),y=ok(last)?stage(g(st.slice(0,-1))):s;
  if(N>=26)return T.pet.fin; // the end comes once step 25 counts: always grown up (П-5, Dasha, 13.12, 11:18)
- const gr=T.pet.grew[s],k=S.h&&S.h.w&&S.h.w[0]?[...String(S.h.w[0].d)].reduce((t,c)=>t+c.charCodeAt(0),0):0; // the teen line: one of four, the same for the whole habit (Dasha, 13.12, 21:35: «можно все использовать»)
+ const gr=T.pet.grew[s],k=S.h&&S.h.w&&S.h.w[0]?[...String(S.h.w[0].d)].reduce((t,c)=>t+c.charCodeAt(0),0):0; // the teen line: one of four, the same for the whole habit (Dasha, 13.12, 21:35: «можно все использовать»; 21:51: «Уже не маленький» instead of the teenager one)
  return s===0?T.pet.egg:s>y?(Array.isArray(gr)?gr[k%gr.length]:gr):N===20?T.pet.almost:T.pet[last]||''}
 // the tab icon, the home-screen icon and the install manifest follow the chosen design and colour (Dasha, 10.12, 13:26):
 // the crystal and the tamagotchi have an icon per colour, the camellia one (its flower is always red); before any choice, the aqua tamagotchi (Dasha, 10.12, 13:57)
