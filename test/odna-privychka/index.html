@@ -450,9 +450,16 @@ const topX=tp[0],topY=tp[1]-4,topR=one({x:topX,y:topY},7,21,25,40,-4);
 el(H,'ellipse',{cx:195,cy:578,rx:96,ry:8,fill:'#000',opacity:.1,filter:'url(#soft)'});
 el(H,'path',{d:'M109 565 L114 574 Q121 581 142 581 L248 581 Q269 581 276 574 L281 565 Z',fill:'#c3b8a5','data-sau':'side'});
 el(H,'ellipse',{cx:195,cy:565,rx:86,ry:8,fill:'#dcd2c0','data-sau':'rim'});el(H,'ellipse',{cx:195,cy:565,rx:76,ry:5.5,fill:'#cdc3b0','data-sau':'well'});
-el(H,'path',{d:'M130 472 H260 L248 562 Q246 570 236 570 L154 570 Q144 570 142 562 Z',fill:'url(#pot)'});
-el(H,'rect',{x:124,y:463,width:142,height:13,rx:3,fill:'#e9e1d2'});el(H,'rect',{x:124,y:474,width:142,height:2,fill:'#bfb29b',opacity:.6});
-el(H,'ellipse',{cx:195,cy:467,rx:64,ry:5,fill:'#4a3a2c'});
+const potD='M130 472 H260 L248 562 Q246 570 236 570 L154 570 Q144 570 142 562 Z';el(H,'path',{d:potD,fill:'url(#pot)'});
+// speckled ceramic, a soft light along the left side and crumbs of soil, as the first camellia's pot had (Dasha, 13.12, 21:40:
+// «более реально выглядящими керамическими горшками»); their own random numbers, so the plant does not change
+{let s3=7;const r3=()=>{s3=(s3*16807)%2147483647;return s3/2147483647};
+ const pc=el(defs,'clipPath',{id:'potc'});el(pc,'path',{d:potD});const sp=el(H,'g',{'clip-path':'url(#potc)'});
+ for(let i=0;i<70;i++)el(sp,'circle',{cx:130+r3()*130,cy:472+r3()*98,r:.6+r3()*1.1,fill:'#8a7a62',opacity:.5});
+ el(H,'rect',{x:124,y:463,width:142,height:13,rx:3,fill:'#e9e1d2'});el(H,'rect',{x:124,y:474,width:142,height:2,fill:'#bfb29b',opacity:.6});
+ el(H,'rect',{x:142,y:486,width:10,height:64,rx:5,fill:'#fff',opacity:.35,filter:'url(#sh)'});
+ el(H,'ellipse',{cx:195,cy:467,rx:64,ry:5,fill:'#4a3a2c'});
+ for(let i=0;i<30;i++)el(H,'circle',{cx:137+r3()*116,cy:464+r3()*5,r:.8+r3()*1.6,fill:['#6b5038','#2e2117','#7a5c40'][i%3]})}
 // note
 const note={textContent:'',style:{}};
 // П-5 (Dasha, 11.12: the caption follows the growth): since 13.12 the end comes only once step 25 counts, so the plant is always full grown
