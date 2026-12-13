@@ -422,10 +422,13 @@ const main=plan.filter(b=>b.depth===0).sort((a,b)=>b.L-a.L)[0];const fm=vis(main
 const topFull=bpt(main,.86);
 const cand=plan.filter(b=>b.depth===1).map(b=>({b,p:bpt(b,1),v10:vis(b,gAt(10)),v12:vis(b,gAt(12))}));
 const pick=(arr,ty)=>arr.sort((a,b)=>Math.abs(a.p[1]-ty)-Math.abs(b.p[1]-ty))[0];
-// lower left = the far-left branch, lower right = the far-right low branch (both well below the top flower)
+// lower left = the far-left branch, lower right = the far-right low branch (both well below the top flower); the flowers sit at FLU along them
 const LB=pick(cand.filter(c=>c.p[0]<120),topFull[1]+125);
 const RB=pick(cand.filter(c=>c.p[0]>280),topFull[1]+140);
-const tipOf=c=>{if(!c)return null;const f=vis(c.b,g);if(f<=.05)return null;const q=bpt(c.b,f);return {x:q[0],y:q[1]}};
+// the side flowers sit a little back from the branch tips, among the leaves, not out at the ends (Dasha, 13.12, 16:49: «слишком по бокам далеко…
+// поближе к центру»): the bud rides the growing tip until the branch passes FLU, then stays there while the branch grows on
+const FLU=.55;
+const tipOf=c=>{if(!c)return null;const f=vis(c.b,g);if(f<=.05)return null;const q=bpt(c.b,Math.min(f,FLU));return {x:q[0],y:q[1]}};
 const L1=tipOf(LB),R1=tipOf(RB);
 // the two small green buds sit in leaf axils low on the side shoots
 const shoots=plan.filter(b=>b.depth===0);
