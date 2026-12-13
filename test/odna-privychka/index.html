@@ -242,8 +242,9 @@ body[data-t=crystal] .sheet>div{background:var(--sh)}
 .spark{transform-box:fill-box;transform-origin:center;animation:tw 3s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.12;transform:scale(.35) rotate(0deg)}40%{opacity:1;transform:scale(1.3) rotate(25deg)}60%{opacity:.85;transform:scale(1) rotate(35deg)}}
 .mote{animation:mote 4s ease-in-out infinite}@keyframes mote{0%,100%{opacity:.12}50%{opacity:.9}}
-.spec{transform:translateX(var(--tx,0px));transition:transform .25s ease-out;animation:shine 5.5s ease-in-out infinite}
-.spec2{transform:translateX(calc(var(--tx,0px) * -.6));transition:transform .25s ease-out;animation:shine 7s ease-in-out infinite reverse}
+.spec{transform:translateX(var(--tx,0px));transition:transform .25s ease-out}
+.spec2{transform:translateX(calc(var(--tx,0px) * -.6));transition:transform .25s ease-out}
+.stage>svg.fx{pointer-events:none;will-change:transform} /* the twinkling sparkles and specks on a layer of their own, over the still picture */
 @keyframes shine{0%,100%{translate:-2.5px 0;opacity:.5}50%{translate:2.5px 0;opacity:1}}
 @media (prefers-reduced-motion:reduce){.pet-bob,.pet-jump,.pet-mood,.spark,.mote,.spec,.spec2{animation:none}.spec,.spec2{transition:none}}
 
@@ -918,6 +919,10 @@ function stageHTML(h,sub){return `<div class="stage" id="stage"><div class="hd">
 // the arrows of the picture notes are drawn, not the ↙ / ↘ characters: on phones those turn into emoji (Dasha, 9.12, 23:16)
 const arrow=r=>`<svg class="arw${r?' r':''}" viewBox="0 0 24 20" aria-hidden="true" focusable="false"><path d="M21 4C15 4.2 8.6 7.6 5 15M5 15l.4-5.4M5 15l5.1-2.2"/></svg>`;
 function mountPicture(design,st,N,color,mood,last){const box=document.getElementById('stage');if(!box)return;const {svg,note}=picture(design,st,N,color,mood);box.insertBefore(svg,box.firstChild);
+ /* the crystal's twinkling sparkles and specks go onto a light svg of their own over the picture, so their animation never repaints the
+    crystals, the blurs and the reflection under them (Dasha, 13.12, 22:46: on a phone the motion stuttered) */
+ if(design==='crystal'){const fx=document.createElementNS(NS,'svg');['viewBox','preserveAspectRatio'].forEach(a=>fx.setAttribute(a,svg.getAttribute(a)));fx.setAttribute('aria-hidden','true');fx.setAttribute('class','fx');
+  [...svg.children].filter(e=>e.matches('.mote')||e.querySelector('.spark')).forEach(e=>fx.appendChild(e));svg.after(fx)}
  svg.removeAttribute('aria-hidden');svg.setAttribute('role','img');svg.setAttribute('aria-label',T.alt[design]+(design==='pet'?': '+petStatus(st,N,last):''));
  if(design==='pet'){/* the buttons work as on the original tamagotchi (Dasha, 13.12, 21:15: «да, давай попробуем»): left — the next icon on top,
    middle — do it, right — back; in the game left and right are the guesses. Shown from script, with inline styles and element.animate, never
@@ -1020,9 +1025,14 @@ function renderFinal(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,st=
 function pastPictures(){document.querySelectorAll('[data-pi]').forEach(b=>{const h=S.past[+b.dataset.pi];if(!h)return;const st=counted(h),{svg}=picture(h.design,st,finished(h)?26:Math.min(25,st.length+1),h.color,null,VB[h.design]);b.insertBefore(svg,b.firstChild)})}
 // crystal: highlights glide across the faces as the phone tilts (or the pointer moves on a computer)
 let TILT=false;
-function tilt(on){const st=document.getElementById('stage');if(!on||!st)return;const set=v=>st.style.setProperty('--tx',(Math.max(-1,Math.min(1,v))*10).toFixed(2)+'px');
- if(TILT)return;TILT=true;addEventListener('deviceorientation',e=>{if(e.gamma!=null){const s=document.getElementById('stage');if(s)s.style.setProperty('--tx',(Math.max(-1,Math.min(1,e.gamma/30))*10).toFixed(2)+'px')}});
- addEventListener('pointermove',e=>{const s=document.getElementById('stage');if(!s||e.pointerType==='touch')return;const r=s.getBoundingClientRect();s.style.setProperty('--tx',(((e.clientX-r.left)/r.width-.5)*20).toFixed(2)+'px')});
+let TXV=null,TXQ=0;
+/* the highlights follow the tilt at most once a frame and only by whole half pixels: the sensor fires all the time, even in a still hand,
+   and every change repaints the crystal (Dasha, 13.12, 22:46: «Motion работает не очень гладко») */
+function setTx(v){const t=(Math.round(Math.max(-1,Math.min(1,v))*20)/2).toFixed(1);if(t===TXV)return;TXV=t;if(TXQ)return;
+ TXQ=requestAnimationFrame(()=>{TXQ=0;const s=document.getElementById('stage');if(s)s.style.setProperty('--tx',TXV+'px')})}
+function tilt(on){const st=document.getElementById('stage');if(!on||!st)return;
+ if(TILT)return;TILT=true;addEventListener('deviceorientation',e=>{if(e.gamma!=null)setTx(e.gamma/30)});
+ addEventListener('pointermove',e=>{const s=document.getElementById('stage');if(!s||e.pointerType==='touch')return;const r=s.getBoundingClientRect();setTx(((e.clientX-r.left)/r.width-.5)*2)});
  // iOS asks before giving the tilt: on the first tap
  if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')addEventListener('click',()=>{DeviceOrientationEvent.requestPermission().catch(()=>{})},{once:true})}
 // ---- actions ----
