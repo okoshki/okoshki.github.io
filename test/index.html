@@ -19,7 +19,7 @@ S.key=function(i){const o=own(this);return i>=0&&i<o.length?o[i]:null};Object.de
 S.clear=function(){for(const k of own(this))r.call(this,P+k)};
 const kd=Object.getOwnPropertyDescriptor(StorageEvent.prototype,'key');Object.defineProperty(StorageEvent.prototype,'key',{configurable:true,get(){const k=kd.get.call(this);return k==null?k:k.startsWith(P)?k.slice(P.length):'real:'+k}});
 addEventListener('DOMContentLoaded',()=>{const el=document.createElement('nav');el.id='tStand';
-const DAYS=[['2026-12-13T12:00','13 декабря','December 13'],['2027-01-01T12:00','1 января','January 1'],['2027-01-11T12:00','11 января','January 11'],['2027-02-01T12:00','1 февраля','February 1']];
+const DAYS=[['2026-12-13T12:00','13 декабря','December 13'],['2027-01-01T12:00','1 января','January 1'],['2027-01-11T12:00','11 января','January 11'],['2027-01-15T12:00','15 января','January 15'],['2027-02-01T12:00','1 февраля','February 1']];
 const draw=()=>{const en=document.documentElement.lang==='en',q='?lang='+(en?'en':'ru');el.setAttribute('aria-label',en?'Test stands':'Тестовые стенды');
 el.innerHTML=(en?'<b>Test stand</b>':'<b>Тестовый стенд</b>')+[['itogi/',en?'Year in Review':'Итоги года'],['god-s-soboy/',en?'A Year With Yourself':'Год с собой'],['slovo-dnya/',en?'Word of the Day':'Слово дня'],['subboty/',en?'Offline Saturdays':'Офлайн-субботы'],['odna-privychka/',en?'One Habit':'Одна привычка']].map(([h,t])=>`<a href="${h}${q}">${t}</a>`).join('')
  +`<span class="ts-days"><span>${en?'Main page on:':'Главная на дату:'}</span>`+DAYS.map(([d,r,e])=>`<button type="button" data-day="${d}">${en?e:r}</button>`).join('')+`<button type="button" data-day="">${en?'Now':'Сейчас'}</button></span>`;
@@ -200,7 +200,7 @@ without script every card sits in one grid, in the December order. -->
 <a class="cal" id="aGod" href="god-s-soboy/" style="--acc:#8fb0ff">
 <div class="pic" id="pGod"></div>
 <div class="body">
-<div class="meta"><span class="chip" id="sGod">Старт 1 января 2027</span><span data-t="gM">365 окон</span></div>
+<div class="meta"><span class="chip" id="sGod">Доступен с 1 января</span><span data-t="gM">365 окон</span></div>
 <h3 data-t="gH">Год с собой</h3>
 <p data-t="gP">Вопросы к себе на целый год. Окна по будням короткие, на пару минут, а воскресные побольше. У каждого месяца своя тема.</p>
 <div class="mine" id="mGod"></div>
@@ -210,7 +210,7 @@ without script every card sits in one grid, in the December order. -->
 <a class="cal" id="aSlovo" href="slovo-dnya/" style="--acc:#f0b27a">
 <div class="pic slovo" role="img" aria-label="Отрывной календарь «Слово дня» 2027 висит у окна" data-ta="sAlt"></div>
 <div class="body">
-<div class="meta"><span class="chip" id="sSlovo">Старт 1 января 2027</span><span data-t="sM">365 листков</span></div>
+<div class="meta"><span class="chip" id="sSlovo">Доступен с 1 января</span><span data-t="sM">365 листков</span></div>
 <h3 data-t="sH">Слово дня</h3>
 <p data-t="sP">Отрывной календарь: каждый день новый листок с короткой фразой и маленькой картинкой. Оторвать, прочитать, а самые тёплые сохранить в избранное.</p>
 <div class="mine" id="mSlovo"></div>
@@ -220,7 +220,7 @@ without script every card sits in one grid, in the December order. -->
 <a class="cal" id="aSub" href="subboty/" style="--acc:#7ab4ec">
 <div class="pic sub" role="img" aria-label="Три иллюминатора самолёта: море с корабликом, облака на закате и горы ночью" data-ta="stAlt"></div>
 <div class="body">
-<div class="meta"><span class="chip" id="sSub">Старт 2 января 2027</span><span data-t="n52">52 рейса</span></div>
+<div class="meta"><span class="chip" id="sSub">Первый рейс 2 января</span><span data-t="n52">52 рейса</span></div>
 <h3 data-t="stH">Офлайн-субботы</h3>
 <p data-t="stP">Каждая суббота 2027 года — рейс в режиме полёта: интернет выключен на телефоне и компьютере, а вечером несколько вопросов о том, как прошёл день. Всё, что захочется найти в интернете, сдаётся в багаж до воскресенья.</p>
 <div class="mine" id="mSub"></div>
@@ -230,9 +230,9 @@ without script every card sits in one grid, in the December order. -->
 <a class="cal" id="aHab" href="odna-privychka/" style="--acc:#f59bc4">
 <div class="pic hab" role="img" aria-label="Три дизайна, выросшие к концу: тамагочи, друза кристаллов и камелия в цвету" data-ta="hbAlt"></div>
 <div class="body">
-<div class="meta"><span class="chip" id="sHab">Старт 1 января 2027</span><span data-t="n25s">25 шагов</span></div>
+<div class="meta"><span class="chip" id="sHab">Доступен с 1 января</span><span data-t="n25s">25 шагов</span></div>
 <h3 data-t="hbH">Одна привычка</h3>
-<p data-t="hbP">Привить одну новую привычку. Каждое утро короткое послание и задание, которое помогает сделать её сегодня. В основе — идеи книги Джеймса Клира «Атомные привычки». Пересказ наш, задания тоже, плюс пара сюрпризов по пути.</p>
+<p data-t="hbP">Привить одну новую привычку. Каждое утро послание и небольшое задание, которые помогают привычке случиться сегодня. В основе — идеи книги Джеймса Клира «Атомные привычки». Пересказ наш, задания тоже, плюс пара сюрпризов по пути.</p>
 <div class="mine" id="mHab"></div>
 <span class="go" data-t="open">Открыть календарь →</span>
 </div>
@@ -249,6 +249,7 @@ without script every card sits in one grid, in the December order. -->
 </div>
 </div>
 </section>
+<section class="row" id="rowNext" aria-labelledby="rowNextH" hidden><h2 class="rowh" id="rowNextH">Следующий календарь</h2></section>
 <section class="row" id="rowAll" aria-labelledby="rowAllH" hidden><h2 class="rowh" id="rowAllH">Все календари</h2></section>
 <div id="parked" hidden></div>
 </div>
@@ -262,7 +263,7 @@ without script every card sits in one grid, in the December order. -->
 <div class="idea" data-plan="cr"><div class="n"><span data-t="mFeb">В феврале</span> · <span data-t="n25">25 окон</span></div><h3 data-t="crH">Креативность</h3><p data-t="crP">Творчество в широком смысле: делать привычные вещи по-новому и выходить за рамки своих шаблонов. Задания опираются на исследования, и все их можно выполнить в одиночку.</p></div>
 <div class="idea" data-plan="ai"><div class="n"><span data-t="mFeb">В феврале</span> · <span data-t="n25">25 окон</span></div><h3 data-t="aiH">ИИ в повседневной жизни</h3><p data-t="aiP">Каждый день новый способ, как ИИ может помочь в обычной жизни: в делах, покупках, учёбе и отдыхе. Без программирования и технических знаний.</p></div>
 <div class="idea" data-plan="ss"><div class="n"><span data-t="mMar">В марте</span> · <span data-t="n25">25 окон</span></div><h3 data-t="ssH">Самосострадание</h3><p data-t="ssP">Как говорить с собой мягче, когда что-то не получилось. Каждый день короткое упражнение на основе исследований Кристин Нефф: для тех, кто привык себя критиковать.</p></div>
-<div class="idea" data-plan="rz" hidden><div class="n"><span data-t="mMar">В марте</span> · <span data-t="n25">25 окон</span></div><h3 data-t="rzH">Расхламление</h3><p data-t="rzP">Каждый день одно маленькое дело, чтобы дома стало просторнее: ящик, полка, шкаф. Без генеральной уборки за один выходной.</p></div>
+<div class="idea" data-plan="rz" hidden><div class="n"><span data-t="mMar">В марте</span> · <span data-t="n25">25 окон</span></div><h3 data-t="rzH">Расхламление</h3><p data-t="rzP">Каждый день одно маленькое дело, чтобы стало просторнее дома, в телефоне и в голове. Без генеральной уборки за один выходной.</p></div>
 </div>
 </section>
 
@@ -375,8 +376,7 @@ function star(W,H){const cx=W/2,cy=H*.53,R=Math.min(H*.44,W*.21),pt=(R,r,cx,cy,n
   +`<ellipse cx='${(cx-R*.2).toFixed(1)}' cy='${(cy-R*.32).toFixed(1)}' rx='${(R*.11).toFixed(1)}' ry='${(R*.07).toFixed(1)}' fill='#fff' opacity='.85' filter='url(#soft)'/></svg>`}
 const now=new Date(),Y=now.getFullYear(),M=now.getMonth(),IJ=M===0&&now.getDate()<=10;
 const MR=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],MP=['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'],ME=['January','February','March','April','May','June','July','August','September','October','November','December'];
-/* «Что-то новое»: in the month row from January 11 */
-const NEW_ON=new Date(2027,0,11); /* IJ: Итоги still open, January 1–10 (Dasha, 10.12: closes after the 10th, not at the end of January) */
+/* IJ: Итоги still open, January 1–10 (Dasha, 10.12: closes after the 10th, not at the end of January) */
 /* Keep short words and numbers with their neighbours, so a line never ends on «с» or starts with a lone «2.» (Dasha, 8.12). */
 const nb=(s,end=true)=>{for(let i=0;i<2;i++)s=s.replace(/(^|[\s\u00a0(«])([а-яёa-z]{1,2}|\d+) /giu,'$1$2\u00a0');return end?s.replace(/ (\S{1,3})$/,'\u00a0$1'):s};
 /* Language: shared with the calendars through the same storage key. */
@@ -387,10 +387,10 @@ const EN={h1:'Calendars for\u00a0reflection',
  open:'Open calendar →',gM:'365 windows',gH:'A Year With Yourself',
  sM:'365 sheets',sH:'Word of the Day',sP:'A tear-off calendar: every day a new sheet with a short phrase and a little picture. Tear it off, read it, and save the warmest ones to your favorites.',stAlt:'Three airplane windows: the sea with a little boat, clouds at sunset and mountains at night',hbAlt:'The three designs, fully grown: a tamagotchi, a crystal cluster and a camellia in bloom',sAlt:'The Word of the Day tear-off calendar for 2027 hanging by a window',
  gP:'Questions to yourself for a whole year. Short windows on weekdays that take a couple of minutes, bigger ones on Sundays, and each month has its own theme.',
- soonH:'Coming soon',soonP:'Two new calendars come out every month. Here are the next ones.',rowNow:'Running now',rowLast:'Final days',rowJan1:'Starting January 1',rowAll:'All calendars',n25s:'25 steps',soonGo:'Opening soon',mMar:'In March',nwAlt:'A winter town with 25 closed windows',ssH:'Self-Compassion',ssP:'How to talk to yourself more kindly when something goes wrong. A short exercise every day, based on Kristin Neff’s research: for anyone who’s used to being hard on themselves.',rzH:'Decluttering',rzP:'One small task a day to give your home more room to breathe: a drawer, a shelf, a closet. No marathon clean-out in a single weekend.',n25:'25 windows',mJan:'In January',mFeb:'In February',mSat:'From January 2',n52:'52 flights',stH:'Offline Saturdays',stP:'Every Saturday of 2027 is a flight in airplane mode: the internet is off on your phone and computer, and in the evening you answer a few questions about how the day went. Anything you want to look up online goes in your luggage until Sunday.',
+ soonH:'Coming soon',soonP:'Two new calendars come out every month. Here are the next ones.',rowNow:'Running now',rowLast:'Final days',rowJan1:'Starting January 1',rowAll:'All calendars',n25s:'25 steps',soonGo:'Opening soon',mMar:'In March',nwAlt:'A winter town with 25 closed windows',ssH:'Self-Compassion',ssP:'How to talk to yourself more kindly when something goes wrong. A short exercise every day, based on Kristin Neff’s research: for anyone who’s used to being hard on themselves.',rzH:'Decluttering',rzP:'One small task a day to make more room at home, on your phone, and in your head. No marathon clean-out in a single weekend.',n25:'25 windows',mJan:'In January',mFeb:'In February',mSat:'From January 2',n52:'52 flights',stH:'Offline Saturdays',stP:'Every Saturday of 2027 is a flight in airplane mode: the internet is off on your phone and computer, and in the evening you answer a few questions about how the day went. Anything you want to look up online goes in your luggage until Sunday.',
  crH:'Creativity',crP:'Creativity in the broad sense: doing familiar things in new ways and stepping outside your usual patterns. Backed by research, and all of it can be done on your own.',aiH:'AI in Everyday Life',aiP:'Each day, a new way to use AI for the little things: errands, shopping, learning and downtime. No coding or tech skills needed.',
  nwH:'Something New',nwP:'A small new experience every day, with no spending and no extra socialising: good for introverts and for anyone who feels anxious around people.',
- hbH:'One Habit',hbP:'Build one new habit. Every morning a short message and a task that helps you do it today. Built on the ideas in James Clear’s <i>Atomic Habits</i>. Retold in our words, with tasks of our own and a few surprises along the way.',
+ hbH:'One Habit',hbP:'Build one new habit. Every morning, a short note and a small task to help the habit happen today. Built on the ideas in James Clear’s <i>Atomic Habits</i>. Retold in our words, with tasks of our own and a few surprises along the way.',
  pvH:'Personal data',pvP:'The site doesn’t collect or store personal data: no sign-up, no accounts, no ads. Your answers are kept only in the browser on your device. If you want to save a copy of your answers, every calendar has a button for that.',inH:'Install on your phone',
  inst:'<p>The calendars can be installed as an app, and then they work offline. Open a calendar, then:</p><ul><li><b>iPhone, Safari:</b> “Share” → “Add to Home Screen”</li><li><b>Android, Chrome:</b> menu ⋮ → “Add to home screen” → “Install” or “Create shortcut” → “Add”</li></ul>',
  prH:'About the project',prP1:'Okoshki (Russian for “little windows”) is a collection of free web calendars for conversations with yourself. Each day one window opens with a question or a small task: a few minutes to notice how you are, what matters and what you want next.',
@@ -415,8 +415,8 @@ function statusText(){const en=LANG==='en';
  const gy=Math.max(Y,2027),gw=Math.max(0,(Y<gy?0:Math.min(new Date(gy,1,29).getMonth()===1?366:365,/* leap years have 366 windows (bug list Б-34) */Math.floor((Date.UTC(Y,M,now.getDate())-Date.UTC(gy,0,1))/864e5)+1))-gs.a);
  document.getElementById('sItogi').textContent=M===11||IJ?(en?'Until January 10':'До 10 января'):(en?'Every December':'Каждый декабрь'); /* «Идёт сейчас» is the row heading in December (13.12) */
  prog('mItogi',(M===11||IJ||it.o)&&(en?`Your ${iy} review:`:`Твои итоги ${iy}:`),en?[`${it.o} of 31 windows opened`,iw?`${iw} waiting for an answer`:'all answered so far']:[`открыто ${it.o} ${plural(it.o,'окно','окна','окон')} из 31`,iw?`${iw===1?'ждёт':'ждут'} ответа: ${iw}`:'на все есть ответы'],en?'The next review opens on December 1':'Следующие итоги откроются 1 декабря');
- document.getElementById('sGod').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):(en?`All of ${Y}`:`Весь ${Y}-й год`);
- document.getElementById('sSlovo').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):Y===2027?(en?'All of 2027':'Весь 2027-й год'):(en?'2027':'2027');
+ document.getElementById('sGod').textContent=Y<2027?(en?'Available starting January 1':'Доступен с 1 января'):(en?`All of ${Y}`:`Весь ${Y}-й год`);
+ document.getElementById('sSlovo').textContent=Y<2027?(en?'Available starting January 1':'Доступен с 1 января'):Y===2027?(en?'All of 2027':'Весь 2027-й год'):(en?'2027':'2027');
  {const n=(()=>{try{return (JSON.parse(localStorage.getItem('slovo-2027-fav'))||[]).length}catch(e){return 0}})();const ms=document.getElementById('mSlovo');const tx=n?(en?`${n} ${n===1?'sheet':'sheets'} in your favorites.`:`В избранном ${n} ${plural(n,'листок','листка','листков')}.`):Y<2027?(dl===1?(en?'The first page tomorrow':'Первый листок завтра'):(en?`${days(dl)} to the first page`:`До первого листка ${days(dl)}`)):Y===2027?(en?'Tap the heart on a page to keep it in your favorites':'Сердечко на листке сохраняет его в избранное'):'';/* after 2027 there are no pages left to save, so no hint (bug list Б-35) */ms.classList.toggle('hint',!n&&!!tx);ms.textContent=tx?nb(tx):''}
  /* Офлайн-субботы (Dasha, 11.12: a full card): start on January 2, 2027; while it runs, landed flights from its own key (subboty-2027) */
  {const ds=Math.round((Date.UTC(2027,0,2)-Date.UTC(Y,M,td))/864e5);
@@ -425,15 +425,17 @@ function statusText(){const en=LANG==='en';
   /* before someone takes a boarding pass: the nearest Saturday instead of a zero (Dasha, 11.12) */
   const dw=new Date(Y,M,td).getDay(),sat=new Date(Y,M,td+(6-dw));
   const next=Y!==2027||sat.getFullYear()!==2027?'':dw===6?(en?'Your offline flight is today':'Рейс без сети — сегодня'):(en?`Next flight: Saturday, ${ME[sat.getMonth()]} ${sat.getDate()}`:`Ближайший рейс в субботу, ${sat.getDate()} ${MR[sat.getMonth()]}`);
-  document.getElementById('sSub').textContent=ds>0?(en?'Starts January 2, 2027':'Старт 2 января 2027'):Y===2027?(en?'All of 2027':'Весь 2027-й год'):'2027';
+  document.getElementById('sSub').textContent=ds>0?(en?'First flight: January 2':'Первый рейс 2 января'):Y===2027?(en?'All of 2027':'Весь 2027-й год'):'2027';
   prog('mSub',(ds<=0&&joined&&(Y===2027||n))&&(en?'Your Saturdays in 2027:':'Твои субботы 2027:'),en?[`${n} offline ${n===1?'flight':'flights'}`]:[`рейсов без сети: ${n}`],ds>0?(ds===1?(en?'The first flight is tomorrow':'Первый рейс завтра'):(en?`${days(ds)} to the first flight`:`До первого рейса ${days(ds)}`)):next);}
  /* Одна привычка (Dasha, 11.12: a full card, on the stand first): opens on January 1, 2027, then can be started any day; the current habit from its own key (privychka).
     Steps, not windows (Dasha, 12.12, 23:14): «Сделано» and «По минимуму» count a step, «Не вышло» repeats it, so the step is the counted ones + 1 */
  if(document.getElementById('aHab')){const H=(()=>{try{return JSON.parse(localStorage.getItem('privychka'))||{}}catch(err){return {}}})(),h=H.h&&Array.isArray(H.h.w)&&H.h.w.length?H.h:null,done=h?h.w.filter(x=>x&&(x.m==='d'||x.m==='m')).length:0,fin=done>=25,sn=Math.min(25,done+1);
-  document.getElementById('sHab').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):(en?'Start any day':'В любой день');
+  document.getElementById('sHab').textContent=Y<2027?(en?'Available starting January 1':'Доступен с 1 января'):(en?'Start any day':'Старт в любой день');
   prog('mHab',!!h&&(en?'Your habit:':'Твоя привычка:'),fin?[en?'all 25 steps done':'все 25 шагов позади']:[en?`step ${sn} of 25`:`шаг ${sn} из 25`],Y<2027?(dl===1?(en?'Starts tomorrow':'Старт завтра'):(en?`${days(dl)} to go`:`До старта ${days(dl)}`)):(en?'You can start on any day':'Начать можно в любой день'));}
- /* Что-то новое: a card from January 11 until the calendar is out; the start is «в середине января», no exact date (Dasha, 13.12, 14:32) */
- document.getElementById('sNew').textContent=en?'Starts in mid-January':'Старт в середине января';
+ /* the calendars of the plan (Что-то новое, then the 2027 plan): before the release «Доступен с середины / с начала <месяца>» (no exact
+    day, Dasha 13.12, 14:32 and 19:57), from it «Старт в любой день», like «Одна привычка» */
+ PLAN.forEach(q=>{const c=document.getElementById(q.id);if(!c||q.id==='aHab')return;const on=TODAY>=q.d,mo=q.d.getMonth(),mid=q.d.getDate()>=15;
+  c.querySelector('.chip').textContent=on?(en?'Start any day':'Старт в любой день'):en?`Available in ${mid?'mid-':'early '}${ME[mo]}`:`Доступен с ${mid?'середины':'начала'} ${MR[mo]}`});
  /* the row headings (Dasha, 13.12): see layout() */
  rowHeads(en);
  prog('mGod',(Y>=2027||gs.o)&&(en?`Your ${gy}:`:`Твой ${gy}:`),en?[`${gs.o} ${gs.o===1?'window':'windows'} opened`,gw?`${gw} waiting for an answer`:'all answered so far']:[`открыто ${gs.o} ${plural(gs.o,'окно','окна','окон')}`,gw?`${gw===1?'ждёт':'ждут'} ответа: ${gw}`:'на все есть ответы'],dl===1?(en?'Starts tomorrow':'Старт завтра'):(en?`${days(dl)} to go`:`До старта ${days(dl)}`));
@@ -444,6 +446,7 @@ function applyLang(){const D=LANG==='en'?EN:RU;
  document.querySelectorAll('.lead,.cal p,.meta span,.soon>p,.idea p,.idea h3,.idea .n span,footer p,footer li,footer h3,footer h4,.ct-links span').forEach(el=>{if(el.closest('.pay'))return;
   const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode())t.data=nb(t.data,!t.nextSibling&&t.parentNode===el)});
  document.querySelectorAll('[data-ta=nwAlt]').forEach(el=>el.setAttribute('aria-label',LANG==='en'?EN.nwAlt:'Зимний городок с 25 закрытыми окошками'));
+ document.querySelectorAll('[data-ta=plAlt]').forEach(el=>el.setAttribute('aria-label',LANG==='en'?'A little town with 25 closed windows':'Городок с 25 закрытыми окошками'));
  document.getElementById('aGod').setAttribute('href',LANG==='en'?'god-s-soboy/?lang=en':'god-s-soboy/?lang=ru');
  document.getElementById('aSlovo').setAttribute('href','slovo-dnya/?lang='+LANG);
  document.getElementById('aSub').setAttribute('href','subboty/?lang='+LANG);
@@ -464,40 +467,54 @@ const plural=(n,a,b,c)=>{const t=n%10,h=n%100;return t===1&&h!==11?a:t>=2&&t<=4&
 const iy=IJ?Y-1:Y,it=count(read('itogi-'+iy));
 /* Год с собой */
 const gs=count(read('god-'+Math.max(Y,2027)));
-/* Rows by the date (Dasha, 12.12, 23:09–23:14). The month row: in December «Итоги года» and the January calendars; from January 1 the
-   calendars of the month (and «Итоги» until January 10, then hidden until next December). The year row: the three calendars for all of 2027,
-   then the calendars of the months gone by, in plan order. «Скоро»: the next four of the plan that are not on the page. */
-const MONTHLY=[{id:'aHab',y:2027,m:0},{id:'cNew',y:2027,m:0,from:NEW_ON}],TODAY=new Date(Y,M,now.getDate());
-/* Which row each card goes to, by the date (Dasha, 13.12, 19:35–19:37; the comment above the rows) */
-function sections(){const out=MONTHLY.filter(c=>!c.from||TODAY>=c.from),YEAR=['aGod','aSlovo','aSub'],S=[];
- if(Y<2027){S.push(['rowNow','now',['cItogi']],['rowNew','jan1',[...YEAR,...MONTHLY.filter(c=>c.y===2027&&c.m===0&&!c.from).map(c=>c.id)]]);return S}
- const fresh=out.filter(c=>c.y===Y&&c.m===M).map(c=>c.id);
- const older=out.filter(c=>c.y<Y||(c.y===Y&&c.m<M)).map((c,i)=>[c,i]).sort((a,b)=>(b[0].y*12+b[0].m)-(a[0].y*12+a[0].m)||b[1]-a[1]).map(x=>x[0].id);
+/* Releases (Dasha, 13.12, 19:57): from January 2027 one calendar comes out on the 1st and one on the 15th of each month, in the order
+   of «Скоро» (the publication plan); the next one is on the page already as a preview card, about two weeks ahead. The cards of the plan
+   that have no page yet are built from their «Скоро» entry, with a placeholder picture (its own cover comes when the calendar is made). */
+const TODAY=new Date(Y,M,now.getDate()),YEAR=['aGod','aSlovo','aSub'];
+const PLAN=[{id:'aHab',k:'hb',d:new Date(2027,0,1)},{id:'cNew',k:'nw',d:new Date(2027,0,15),acc:'#9fd6a8'},
+ {id:'cCr',k:'cr',d:new Date(2027,1,1),acc:'#ffb37a'},{id:'cAi',k:'ai',d:new Date(2027,1,15),acc:'#8fd0ff'},
+ {id:'cSs',k:'ss',d:new Date(2027,2,1),acc:'#f7a8c8'},{id:'cRz',k:'rz',d:new Date(2027,2,15),acc:'#c7b2ff'}];
+/* a card for each planned calendar that has none in the markup, made like «Что-то новое» */
+PLAN.forEach(q=>{if(document.getElementById(q.id))return;const X=q.id.slice(1),idea=document.querySelector(`#next [data-plan=${q.k}]`);
+ const d=document.createElement('div');d.className='cal';d.id=q.id;d.hidden=true;d.style.setProperty('--acc',q.acc);
+ d.innerHTML=`<div class="pic" id="p${X}" role="img" aria-label="Городок с 25 закрытыми окошками" data-ta="plAlt"></div><div class="body"><div class="meta"><span class="chip" id="s${X}"></span><span data-t="n25">25 окон</span></div><h3 data-t="${q.k}H">${idea.querySelector('h3').innerHTML}</h3><p data-t="${q.k}P">${idea.querySelector('p').innerHTML}</p><div class="mine" id="m${X}"></div><span class="go" data-t="soonGo">Скоро откроется</span></div>`;
+ document.getElementById('parked').appendChild(d)});
+/* once out, a planned card reads like a calendar that is open: the stand has no page for it yet, so it stays a card without a link */
+PLAN.forEach(q=>{const g=document.getElementById(q.id).querySelector('.go');if(q.id!=='aHab'&&TODAY>=q.d)g.dataset.t='open'});
+/* Which row each card goes to, by the date (Dasha, 13.12, 19:35–19:57; the comment above the rows) */
+function sections(){const S=[];
+ if(Y<2027){S.push(['rowNow','now',['cItogi']],['rowNext','jan1',[...YEAR,'aHab']]);return S}
+ const out=PLAN.filter(q=>TODAY>=q.d),nd=PLAN.filter(q=>q.d>TODAY).map(q=>+q.d).sort((a,b)=>a-b)[0];
+ const fresh=out.filter(q=>q.d.getFullYear()===Y&&q.d.getMonth()===M).map(q=>q.id);
+ const older=out.filter(q=>!fresh.includes(q.id)).reverse().map(q=>q.id);
  if(M===11)S.push(['rowNow','now',['cItogi']]);
  if(IJ)S.push(['rowNow','last',['cItogi']]);
- /* in January 2027 every 2027 calendar is new: this month's ones first (the two big cards), then the three for the whole year */
- if(Y===2027&&M===0)S.push(['rowNew','new',[...fresh,...YEAR]]);
- else{if(fresh.length)S.push(['rowNew','new',fresh]);S.push(['rowAll','all',[...YEAR,...older]])}
+ /* in January 2027 every 2027 calendar is new: this month's ones first (big cards), then the three for the whole year */
+ if(Y===2027&&M===0)S.push(['rowNew','new',[...fresh,...YEAR]]);else if(fresh.length)S.push(['rowNew','new',fresh]);
+ if(nd)S.push(['rowNext','next',PLAN.filter(q=>+q.d===nd).map(q=>q.id)]);
+ if(!(Y===2027&&M===0))S.push(['rowAll','all',[...YEAR,...older]]);
  return S}
 /* two big or three smaller cards a row, so a row is always full: 2 = 2, 3 = 3, 4 = 2+2, 5 = 2+3, 6 = 3+3, 7 = 2+2+3…; one card = one wide card */
 function rowSizes(n){if(n<1)return [];if(n===1)return [1];const z=n%3===1?[2,2]:n%3===2?[2]:[];let r=n-z.reduce((a,b)=>a+b,0);while(r>0){z.push(3);r-=3}return z}
 const SECS=sections();
-function rowHeads(en){const T={now:['Идёт сейчас','Running now'],last:['Последние дни','Final days'],jan1:['С 1 января','Starting January 1'],new:[`Новые в ${MP[M]}`,`New in ${ME[M]}`],all:['Все календари','All calendars']};
+function rowHeads(en){const T={now:['Идёт сейчас','Running now'],last:['Последние дни','Final days'],jan1:['С 1 января','Starting January 1'],next:['Следующий календарь','Up next'],new:[`Новые в ${MP[M]}`,`New in ${ME[M]}`],all:['Все календари','All calendars']};
  SECS.forEach(([id,key])=>{document.getElementById(id+'H').textContent=T[key][en?1:0]})}
 function layout(){const el=id=>document.getElementById(id),park=el('parked'),used=new Set();
- ['rowNow','rowNew','rowAll'].forEach(id=>{const sec=el(id);sec.querySelectorAll('.live').forEach(g=>{[...g.children].forEach(c=>park.appendChild(c));g.remove()});sec.hidden=true});
+ ['rowNow','rowNew','rowNext','rowAll'].forEach(id=>{const sec=el(id);sec.querySelectorAll('.live').forEach(g=>{[...g.children].forEach(c=>park.appendChild(c));g.remove()});sec.hidden=true});
  SECS.forEach(([id,key,ids])=>{const sec=el(id);let k=0;sec.hidden=false;
   rowSizes(ids.length).forEach(z=>{const g=document.createElement('div');g.className='live'+(z===3?' three':z===1?' one':'');
    ids.slice(k,k+z).forEach(c=>{const e=el(c);e.hidden=false;g.appendChild(e);used.add(c)});k+=z;sec.appendChild(g)})});
  [...park.children].forEach(c=>{c.hidden=!used.has(c.id)});
  /* «Итоги» in their last days: the card and its chip stand out */
  el('cItogi').classList.toggle('hot',IJ);el('sItogi').classList.toggle('hot',IJ);
- let n=0,last=null;document.querySelectorAll('#next [data-plan]').forEach(d=>{const show=!(d.dataset.plan==='nw'&&used.has('cNew'))&&n<4;d.hidden=!show;d.classList.remove('wide');if(show){n++;last=d}});if(last&&n%2)last.classList.add('wide')}
+ const onPage=new Set(PLAN.filter(q=>used.has(q.id)).map(q=>q.k));let n=0,last=null;document.querySelectorAll('#next [data-plan]').forEach(d=>{const show=!onPage.has(d.dataset.plan)&&n<4;d.hidden=!show;d.classList.remove('wide');if(show){n++;last=d}});if(last&&n%2)last.classList.add('wide');
+ /* nothing left in the plan to show: no empty «Скоро» */
+ document.querySelector('section.soon').hidden=!n}
 layout();
 applyLang();
 /* One town through four seasons: each quarter of the picture is a different time of year. */
 function seasons(id,cols,rows){const el=document.getElementById(id);const W=Math.round(el.clientWidth)||520,H=Math.round(el.clientHeight)||270;el.style.background='none';let d='';for(let i=0;i<cols*rows;i++)d+=`<i${i<Math.min(gs.o,cols*rows)?' class="on"':''}></i>`;el.innerHTML=`<div class="doors" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${d}</div>`;[1,3,7,10].forEach((m,i)=>{const sp=document.createElement('span');sp.style.cssText=`position:absolute;top:0;bottom:0;left:${i*25}%;width:25.2%`;sp.style.background=`${svg(W,H,m)} ${-i*W/4}px 0/${W}px ${H}px no-repeat`;el.insertBefore(sp,el.firstChild)})}
-function draw(){paint('pItogi',12,8,4,i=>i<Math.min(it.o,32),star);seasons('pGod',8,4);if(!document.getElementById('cNew').hidden)paint('pNew',1,5,5,null)}
+function draw(){paint('pItogi',12,8,4,i=>i<Math.min(it.o,32),star);seasons('pGod',8,4);PLAN.forEach(q=>{const c=document.getElementById(q.id);if(q.id!=='aHab'&&!c.hidden)paint('p'+q.id.slice(1),q.d.getMonth()+1,5,5,null)})}
 draw();let t=0,lastPW=0;const redraw=()=>{clearTimeout(t);t=setTimeout(draw,150)};addEventListener('resize',redraw);
 /* Redraw if a preview changes size after load (fonts, late layout). */
 new ResizeObserver(()=>{const w=Math.round(document.getElementById('pGod').clientWidth);if(w&&w!==lastPW){if(lastPW)redraw();lastPW=w}}).observe(document.getElementById('pGod'));
