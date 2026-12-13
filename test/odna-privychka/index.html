@@ -240,13 +240,14 @@ body[data-t=crystal] .sheet>div{background:var(--sh)}
 .pet-fx,.pet-sel{transform-box:fill-box;transform-origin:center}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* crystal shimmer: sparkles flare and turn a little, specks twinkle, the highlights on the faces drift on their own and follow the tilt */
 .spark{transform-box:fill-box;transform-origin:center;animation:tw 3s ease-in-out infinite}
-@keyframes tw{0%,100%{opacity:.12;transform:scale(.35) rotate(0deg)}40%{opacity:1;transform:scale(1.3) rotate(25deg)}60%{opacity:.85;transform:scale(1) rotate(35deg)}}
-.mote{animation:mote 4s ease-in-out infinite}@keyframes mote{0%,100%{opacity:.12}50%{opacity:.9}}
+@keyframes tw{0%,100%{opacity:.1;transform:scale(.3) rotate(0deg)}40%{opacity:1;transform:scale(1.55) rotate(30deg)}60%{opacity:.9;transform:scale(1.1) rotate(45deg)}}
+.mote{animation:mote 3s ease-in-out infinite}@keyframes mote{0%,100%{opacity:.1;transform:translateY(0)}50%{opacity:1;transform:translateY(-6px)}}
+.glint-band{transform:translateX(-200px)}.fx .glint-band{animation:glint 4.5s ease-in-out infinite}@keyframes glint{0%{transform:translateX(-200px)}60%,100%{transform:translateX(620px)}}
 .spec{transform:translateX(var(--tx,0px));transition:transform .25s ease-out}
 .spec2{transform:translateX(calc(var(--tx,0px) * -.6));transition:transform .25s ease-out}
 .stage>svg.fx{pointer-events:none;will-change:transform} /* the twinkling sparkles and specks on a layer of their own, over the still picture */
 @keyframes shine{0%,100%{translate:-2.5px 0;opacity:.5}50%{translate:2.5px 0;opacity:1}}
-@media (prefers-reduced-motion:reduce){.pet-bob,.pet-jump,.pet-mood,.spark,.mote,.spec,.spec2{animation:none}.spec,.spec2{transition:none}}
+@media (prefers-reduced-motion:reduce){.pet-bob,.pet-jump,.pet-mood,.spark,.mote,.spec,.spec2,.fx .glint-band{animation:none}.spec,.spec2{transition:none}}
 
 /* bold labels, buttons and the morning line: the font of the text, a little heavier. One family on a page: Cormorant Garamond;
    the tamagotchi: Pixelify Sans everywhere, with О, П and a short ы added to it (pixelify_fix.py; Dasha, 9.12, 21:25–21:57);
@@ -525,6 +526,7 @@ lg('spec',[['0','#fff',0],['.35','#fff',.75],['.7','#fff',.25],['1','#fff',0]]);
 const scene=el(H,'g',{id:'scene'});
 const glowG=el(scene,'g',{filter:'url(#b20)',opacity:.4});
 const backG=el(scene,'g',{});const rockG=el(scene,'g',{});const frontG=el(scene,'g',{});
+const GLC=el(defs,'clipPath',{id:'glc'});
 function crystal(p,x,y,ang,len,w,o={}){
  const a=w/2,T=a*1.7,Lb=len-T,d=a*.24,ax=a*.06,hn=o.hue||0,Bt=o.base||14;
  const P=(arr)=>arr.map(q=>q.join(',')).join(' ');
@@ -533,6 +535,7 @@ function crystal(p,x,y,ang,len,w,o={}){
  el(glowG,'polygon',{points:P([[-a,10],[a,10],[a,-Lb],[ax,-len],[-a,-Lb]]),fill:'#5ff2e3',transform:`translate(${x} ${y}) rotate(${ang})`,opacity:o.fresh?1:.6});
  const L=[[-a,Bt],[-a/2,Bt+d],[-a/2,-Lb+d],[-a,-Lb]],C=[[-a/2,Bt+d],[a/2,Bt+d],[a/2,-Lb+d],[-a/2,-Lb+d]],R=[[a/2,Bt+d],[a,Bt],[a,-Lb],[a/2,-Lb+d]];
  const tl=[[-a,-Lb],[-a/2,-Lb+d],[ax,-len]],tc=[[-a/2,-Lb+d],[a/2,-Lb+d],[ax,-len]],tr=[[a/2,-Lb+d],[a,-Lb],[ax,-len]];
+ el(GLC,'polygon',{points:P([[-a,14],[-a,-Lb],[ax,-len],[a,-Lb],[a,14]]),transform:`translate(${x} ${y}) rotate(${ang})`});
  el(G,'polygon',{points:P(L),fill:`url(#fL${hn})`});el(G,'polygon',{points:P(C),fill:`url(#fC${hn})`});el(G,'polygon',{points:P(R),fill:`url(#fR${hn})`});
  el(G,'ellipse',{cx:0,cy:-Lb*.45,rx:a*.55,ry:Lb*.35,fill:'url(#core)'});
  // inner phantoms and a refraction band
@@ -583,7 +586,7 @@ for(let i=0;i<260;i++){const x=80+rnd()*230,y=rockTop(x)+1+rnd()*9,s=.6+rnd()*1.
  el(rockG,'path',{d:`M${x} ${y-s} L ${x+s*.6} ${y} L ${x} ${y+s*.5} L ${x-s*.6} ${y} Z`,fill:rnd()<.4?'#e8fffb':'#6fdccf',opacity:.35+rnd()*.6})}
 el(rockG,'path',{d:`M80 ${rockTop(80)+3} Q 195 ${SURF-56} 310 ${rockTop(310)+3}`,fill:'none',stroke:'#dffffa','stroke-width':1.4,opacity:.22,filter:'url(#b1)'});
 // sparkles on tips
-function star(x,y,r,op){const W=el(H,'g',{transform:`translate(${x} ${y})`}),S=el(W,'g',{class:'spark',opacity:op,style:`animation-delay:${(rnd()*2.6).toFixed(2)}s;animation-duration:${(2.4+rnd()*1.8).toFixed(2)}s`});
+function star(x,y,r,op){const W=el(H,'g',{transform:`translate(${x} ${y})`}),S=el(W,'g',{class:'spark',opacity:op,style:`animation-delay:${(rnd()*2.6).toFixed(2)}s;animation-duration:${(1.7+rnd()*1.3).toFixed(2)}s`});
  el(S,'circle',{r:r*1.4,fill:'#bff9f2',opacity:.35,filter:'url(#b3)'});
  el(S,'path',{d:`M0 ${-r*2.2} L ${r*.18} ${-r*.18} L ${r*2.2} 0 L ${r*.18} ${r*.18} L 0 ${r*2.2} L ${-r*.18} ${r*.18} L ${-r*2.2} 0 L ${-r*.18} ${-r*.18} Z`,fill:'#fff'});
  el(S,'circle',{r:r*.35,fill:'#fff'})}
@@ -595,8 +598,13 @@ const refl=el(H,'g',{mask:'url(#fade)'});el(refl,'use',{href:'#scene',transform:
 el(H,'rect',{x:0,y:SURF,width:390,height:1,fill:'#9ff3e8',opacity:.15});
 star(mt.tx,mt.ty-2,N===1?4.5:3.6,.95);
 tips.sort((p,q)=>q.c.len-p.c.len).slice(0,5).forEach((t,i)=>star(t.tx,t.ty,1.6+(t.c.fresh?2.2:0)+(i<2?.8:0),.9));
+// a glint of light runs across the crystals now and then (Dasha, 13.12, 22:58: «усилить мерцание и переливание»); it is still here, and
+// moves only on the light layer of the step screen (.fx), so the picture under it is never repainted
+{lg('glg',[['0','#fff',0],['.38','#fff',.0],['.5','#ffffff',.7],['.62','#fff',0],['1','#fff',0]],0,0,1,0);
+ const gw=el(H,'g',{class:'glint','clip-path':'url(#glc)'}),gr=el(gw,'g',{transform:'rotate(18 195 400)'});
+ el(gr,'rect',{class:'glint-band',x:-200,y:-100,width:220,height:900,fill:'url(#glg)',opacity:.9})}
 // floating specks twinkle slowly, each at its own pace (Dasha, 9.12, 23:22: the shimmer was too faint)
-for(let i=0;i<30;i++){const x=110+rnd()*170,y=SURF-40-rnd()*(mainLen+80);el(H,'circle',{class:'mote',cx:x,cy:y,r:.6+rnd()*1.2,fill:'#e9fffc',opacity:.2+rnd()*.5,style:`animation-delay:${(rnd()*4).toFixed(2)}s;animation-duration:${(3+rnd()*3).toFixed(2)}s`})}
+for(let i=0;i<30;i++){const x=110+rnd()*170,y=SURF-40-rnd()*(mainLen+80);el(H,'circle',{class:'mote',cx:x,cy:y,r:.6+rnd()*1.2,fill:'#e9fffc',opacity:.2+rnd()*.5,style:`animation-delay:${(rnd()*4).toFixed(2)}s;animation-duration:${(2.1+rnd()*2.1).toFixed(2)}s`})}
 // note
 const note={textContent:'',style:{}};
 const fr=tips.find(t=>t.c.fresh);
@@ -922,7 +930,7 @@ function mountPicture(design,st,N,color,mood,last){const box=document.getElement
  /* the crystal's twinkling sparkles and specks go onto a light svg of their own over the picture, so their animation never repaints the
     crystals, the blurs and the reflection under them (Dasha, 13.12, 22:46: on a phone the motion stuttered) */
  if(design==='crystal'){const fx=document.createElementNS(NS,'svg');['viewBox','preserveAspectRatio'].forEach(a=>fx.setAttribute(a,svg.getAttribute(a)));fx.setAttribute('aria-hidden','true');fx.setAttribute('class','fx');
-  [...svg.children].filter(e=>e.matches('.mote')||e.querySelector('.spark')).forEach(e=>fx.appendChild(e));svg.after(fx)}
+  [...svg.children].filter(e=>e.matches('.mote,.glint')||e.querySelector('.spark')).forEach(e=>fx.appendChild(e));svg.after(fx)}
  svg.removeAttribute('aria-hidden');svg.setAttribute('role','img');svg.setAttribute('aria-label',T.alt[design]+(design==='pet'?': '+petStatus(st,N,last):''));
  if(design==='pet'){/* the buttons work as on the original tamagotchi (Dasha, 13.12, 21:15: «да, давай попробуем»): left — the next icon on top,
    middle — do it, right — back; in the game left and right are the guesses. Shown from script, with inline styles and element.animate, never
