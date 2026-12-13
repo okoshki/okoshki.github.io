@@ -235,10 +235,7 @@ body[data-t=crystal] .sheet>div{background:var(--sh)}
 .pbtn{position:absolute;width:40px;height:40px;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pbtn:focus-visible{outline:3px solid #5b45c0;outline-offset:2px}
 .pbtn:active{background:rgba(255,255,255,.25)}
-.pet-pop{opacity:0;transform-box:fill-box;transform-origin:center}.pet-pop.on{animation:pop 1.1s ease-out}
-@keyframes pop{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.12)}35%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
-.pet-bob.off,.pet-mood.off{visibility:hidden}
-.pet-bob.hop{animation:jump .6s ease-out}
+.pet-pop{opacity:0;transform-box:fill-box;transform-origin:center}
 /* crystal shimmer: sparkles flare and turn a little, specks twinkle, the highlights on the faces drift on their own and follow the tilt */
 .spark{transform-box:fill-box;transform-origin:center;animation:tw 3s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.12;transform:scale(.35) rotate(0deg)}40%{opacity:1;transform:scale(1.3) rotate(25deg)}60%{opacity:.85;transform:scale(1) rotate(35deg)}}
@@ -246,7 +243,7 @@ body[data-t=crystal] .sheet>div{background:var(--sh)}
 .spec{transform:translateX(var(--tx,0px));transition:transform .25s ease-out;animation:shine 5.5s ease-in-out infinite}
 .spec2{transform:translateX(calc(var(--tx,0px) * -.6));transition:transform .25s ease-out;animation:shine 7s ease-in-out infinite reverse}
 @keyframes shine{0%,100%{translate:-2.5px 0;opacity:.5}50%{translate:2.5px 0;opacity:1}}
-@media (prefers-reduced-motion:reduce){.pet-bob,.pet-jump,.pet-mood,.spark,.mote,.spec,.spec2,.pet-bob.hop{animation:none}.pet-pop.on{animation:none;opacity:1}.spec,.spec2{transition:none}}
+@media (prefers-reduced-motion:reduce){.pet-bob,.pet-jump,.pet-mood,.spark,.mote,.spec,.spec2{animation:none}.spec,.spec2{transition:none}}
 
 /* bold labels, buttons and the morning line: the font of the text, a little heavier. One family on a page: Cormorant Garamond;
    the tamagotchi: Pixelify Sans everywhere, with О, П and a short ы added to it (pixelify_fix.py; Dasha, 9.12, 21:25–21:57);
@@ -535,22 +532,16 @@ const tips=[];const items=[];let k=0;
 // sizes vary as in a real quartz cluster: a few tall points close to the main one and more upright, some medium, the rest small
 // (Dasha, 10.12, 14:21: the main crystal taller, the others too small next to it); a point never reaches 70% of the main one
 const mainLen=88+g*9.4,mainW=30+g*1.35;
-// every counted step puts its crystal in its own place, so each day the cluster visibly changes (Dasha, 13.12, 20:12: after step 15
-// the new crystals hid behind the old ones, the last 5–6 days looked the same). The places go from the middle outwards, left and right
-// in turn: tall ones next to the main crystal first, then medium ones further out, and the last days add low crystals at the very
-// edges and in front of the cluster, where nothing covers them. [x offset from the main crystal, angle, length, in front]
-const SLOTS=[[-24,-9,205,1],[28,13,172,1],[-50,-20,158,0],[52,23,146,1],[-6,-4,112,2],[16,9,96,2],[-68,-31,132,1],[74,34,120,0],
- [-36,-14,92,2],[88,44,104,1],[-84,-41,110,0],[40,19,84,2],[-100,-52,92,1],[104,55,88,1],[-58,-24,78,2],[62,27,74,2],
- [-110,-56,78,1],[112,58,74,1],[-76,-11,96,2],[80,17,92,2],[-22,-28,84,2],[26,32,82,2],[-98,-38,86,2],[102,42,84,2],[4,-6,78,2]];
-// layers: 0 — behind the main crystal, in its shade; 1 — behind it, lit; 2 — in front of it
-st.forEach((s,i)=>{if(s==='x')return;const age=N-1-i,j=k++,q=SLOTS[Math.min(j,SLOTS.length-1)];
- // a new crystal comes up at a little over half its size and reaches it in three days («По минимуму» grows as «Сделано», 12.12)
- const len=Math.min(mainLen*.72,q[2])*Math.min(1,.55+age*.16);
- items.push({x:195+q[0],ang:q[1],len,w:Math.max(12,len*(q[2]>=140?.24:.3)),layer:q[3],back:q[3]<2,fresh:age===1&&mood!=='x',age,hue:j%3})}); // after a «Не вышло» day nothing new glows: the newest crystal is not yesterday's
+st.forEach((s,i)=>{if(s==='x')return;const side=k%2?1:-1,age=N-1-i,j=k++;
+ const tier=j%5===2?1.9:j%5===4?1.45:1,tall=tier>1.5;
+ const ang=side*(tall?(6+((j*23)%16)):(12+((j*23)%52))),off=side*(tall?(16+((j*17)%34)):(12+((j*17)%84)));
+ const base=62+((j*29)%72); // «По минимуму» grows a crystal as big as «Сделано» (Dasha, 12.12, 23:20)
+ const len=Math.min(mainLen*.7,base*1.22*tier*(1-Math.abs(ang)/150))*Math.min(1,.55+age*.16);
+ items.push({x:195+off,ang,len,w:Math.max(12,len*(tall?.24:.29)),back:j%3===0,fresh:age===1&&mood!=='x',age,hue:j%3})}); // after a «Не вышло» day nothing new glows: the newest crystal is not yesterday's
 const rockTop=x=>SURF-50+Math.pow((x-195)/125,2)*34;
-items.filter(c=>c.back).forEach(c=>{const t=crystal(backG,c.x,rockTop(c.x)+6,c.ang,c.len,c.w,{back:c.layer===0,fresh:c.fresh,hue:c.hue});tips.push({...t,c})});
+items.filter(c=>c.back).forEach(c=>{const t=crystal(backG,c.x,rockTop(c.x)+6,c.ang,c.len,c.w,{back:1,fresh:c.fresh,hue:c.hue});tips.push({...t,c})});
 const mt=crystal(backG,197,rockTop(197)+8,-3,mainLen,mainW,{fresh:N===1});
-items.filter(c=>!c.back).forEach(c=>{const t=crystal(frontG,c.x,rockTop(c.x)+10,c.ang,c.len,c.w,{fresh:c.fresh,hue:c.hue});tips.push({...t,c})});
+items.filter(c=>!c.back).forEach(c=>{const t=crystal(frontG,c.x,rockTop(c.x)+10,c.ang,c.len*.85,c.w,{fresh:c.fresh,hue:c.hue});tips.push({...t,c})});
 // the stone: rough, dark, with a sparkling druse on top
 const rf=el(defs,'filter',{id:'rough',x:'-10%',y:'-10%',width:'120%',height:'130%'});
 el(rf,'feTurbulence',{type:'fractalNoise',baseFrequency:'.045',numOctaves:'3',seed:'3',result:'n'});el(rf,'feDisplacementMap',{in:'SourceGraphic',in2:'n',scale:'9'});
@@ -575,9 +566,7 @@ const mk=el(defs,'mask',{id:'fade'});lg('fadeG',[['0','#fff',0],['1','#fff',.5]]
 const refl=el(H,'g',{mask:'url(#fade)'});el(refl,'use',{href:'#scene',transform:`translate(0 ${SURF*2}) scale(1 -1)`,opacity:.55});
 el(H,'rect',{x:0,y:SURF,width:390,height:1,fill:'#9ff3e8',opacity:.15});
 star(mt.tx,mt.ty-2,N===1?4.5:3.6,.95);
-tips.sort((p,q)=>q.c.len-p.c.len).slice(0,5).filter(t=>!t.c.fresh).forEach((t,i)=>star(t.tx,t.ty,1.6+(i<2?.8:0),.9));
-// the crystal that came with the last counted step always carries a bright star, wherever it stands (Dasha, 13.12, 20:12: each day should look new)
-tips.filter(t=>t.c.fresh).forEach(t=>star(t.tx,t.ty,3.8,1));
+tips.sort((p,q)=>q.c.len-p.c.len).slice(0,5).forEach((t,i)=>star(t.tx,t.ty,1.6+(t.c.fresh?2.2:0)+(i<2?.8:0),.9));
 // floating specks twinkle slowly, each at its own pace (Dasha, 9.12, 23:22: the shimmer was too faint)
 for(let i=0;i<30;i++){const x=110+rnd()*170,y=SURF-40-rnd()*(mainLen+80);el(H,'circle',{class:'mote',cx:x,cy:y,r:.6+rnd()*1.2,fill:'#e9fffc',opacity:.2+rnd()*.5,style:`animation-delay:${(rnd()*4).toFixed(2)}s;animation-duration:${(3+rnd()*3).toFixed(2)}s`})}
 // note
@@ -891,9 +880,15 @@ function stageHTML(h,sub){return `<div class="stage" id="stage"><div class="hd">
 const arrow=r=>`<svg class="arw${r?' r':''}" viewBox="0 0 24 20" aria-hidden="true" focusable="false"><path d="M21 4C15 4.2 8.6 7.6 5 15M5 15l.4-5.4M5 15l5.1-2.2"/></svg>`;
 function mountPicture(design,st,N,color,mood,last){const box=document.getElementById('stage');if(!box)return;const {svg,note}=picture(design,st,N,color,mood);box.insertBefore(svg,box.firstChild);
  svg.removeAttribute('aria-hidden');svg.setAttribute('role','img');svg.setAttribute('aria-label',T.alt[design]+(design==='pet'?': '+petStatus(st,N,last):''));
- if(design==='pet'){const pop=(el,c)=>{if(!el)return;el.classList.remove(c);void el.getBBox();el.classList.add(c);clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove(c),1200)};
+ if(design==='pet'){/* the reactions are driven from script, not by restarting CSS animations: Safari sometimes skipped the restart, and the
+   screen stayed empty (Dasha, 13.12, 20:35: «иногда нажимаю кнопочки, и нету вообще ничего на экране») */
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches,pet=svg.querySelector('.pet-bob'),mood=svg.querySelector('.pet-mood');let tm=0;
+  const show=icon=>{clearTimeout(tm);svg.querySelectorAll('.pet-pop').forEach(e=>e.style.opacity=0);icon.style.opacity=1;pet.style.visibility=mood.style.visibility='hidden';
+   if(!still&&icon.animate)icon.animate([{transform:'scale(.6)'},{transform:'scale(1.12)',offset:.25},{transform:'scale(1)',offset:.4},{transform:'scale(1)'}],{duration:1100,easing:'ease-out'});
+   tm=setTimeout(()=>{icon.style.opacity=0;pet.style.visibility=mood.style.visibility=''},1100)};
+  const hop=()=>{if(!still&&pet.animate)pet.animate([{transform:'translateY(0)'},{transform:'translateY(-12px)',offset:.33},{transform:'translateY(-4px)',offset:.66},{transform:'translateY(0)'}],{duration:600,easing:'ease-out'})};
   [[143,414],[195,430],[247,414]].forEach(([x,y],i)=>{const b=document.createElement('button');b.type='button';b.className='pbtn';b.dataset.pb=i;b.setAttribute('aria-label',T.pb[i]);
-   b.style.left=(x/390*100)+'%';b.style.top=(y/600*100)+'%';b.onclick=()=>{if(i===0)return pop(svg.querySelector('.pet-bob'),'hop');svg.querySelectorAll('.pet-pop').forEach(e=>e.classList.remove('on'));pop(svg.querySelector(i===1?'.pop-h':'.pop-s'),'on');pop(svg.querySelector('.pet-bob'),'off');pop(svg.querySelector('.pet-mood'),'off')};box.appendChild(b)})}
+   b.style.left=(x/390*100)+'%';b.style.top=(y/600*100)+'%';b.onclick=()=>i===0?hop():show(svg.querySelector(i===1?'.pop-h':'.pop-s'));box.appendChild(b)})}
  const n=document.getElementById('note');if(!n)return;if(design==='pet'){n.textContent=petStatus(st,N,last);}else{const tx=note.textContent||'',m=tx.match(/\s*([↙↘])\s*$/);n.textContent=m?tx.slice(0,m.index):tx;if(m)n.insertAdjacentHTML('beforeend',arrow(m[1]==='↘'))}
  const px=v=>v==null||v===''?null:parseFloat(v);const L=px(note.style.left),Tp=px(note.style.top),Wd=px(note.style.width),Bt=px(note.style.bottom);
  if(L!=null)n.style.left=(L/390*100)+'%';if(Tp!=null)n.style.top=(Tp/600*100)+'%';if(Bt!=null){n.style.top='auto';n.style.bottom=(Bt/600*100)+'%'}if(Wd!=null)n.style.width=(Wd/390*100)+'%';n.style.textAlign=note.style.textAlign||'';if(design==='pet'){n.style.left='0';n.style.width='100%';n.style.top='86%'}}
