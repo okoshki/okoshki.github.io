@@ -197,7 +197,7 @@ puts every card in its row by the date; the markup is the December order. -->
 <div class="cal" id="cNew" style="--acc:#9fd6a8" hidden>
 <div class="pic" id="pNew" role="img" aria-label="Зимний городок с 25 закрытыми окошками" data-ta="nwAlt"></div>
 <div class="body">
-<div class="meta"><span class="chip" id="sNew">Старт 15 января</span><span data-t="n25">25 окон</span></div>
+<div class="meta"><span class="chip" id="sNew">Старт в середине января</span><span data-t="n25">25 окон</span></div>
 <h3 data-t="nwH">Что-то новое</h3>
 <p data-t="nwP">Каждый день маленький новый опыт без денежных затрат и без лишнего общения: подойдёт интровертам и тем, кому тревожно среди людей.</p>
 <div class="mine" id="mNew"></div>
@@ -255,6 +255,7 @@ puts every card in its row by the date; the markup is the December order. -->
 </div>
 </section>
 
+<footer>
 <section class="project" aria-labelledby="projH">
 <h3 id="projH" data-t="prH">О проекте</h3>
 <p data-t="prP1">Okoshki — бесплатные веб-календари для разговоров с собой. Каждый день открывается одно окошко, а за ним вопрос или маленькое дело: несколько минут, чтобы заметить, как ты, что для тебя важно и чего хочется дальше.</p>
@@ -363,8 +364,8 @@ function star(W,H){const cx=W/2,cy=H*.53,R=Math.min(H*.44,W*.21),pt=(R,r,cx,cy,n
   +`<ellipse cx='${(cx-R*.2).toFixed(1)}' cy='${(cy-R*.32).toFixed(1)}' rx='${(R*.11).toFixed(1)}' ry='${(R*.07).toFixed(1)}' fill='#fff' opacity='.85' filter='url(#soft)'/></svg>`}
 const now=new Date(),Y=now.getFullYear(),M=now.getMonth(),IJ=M===0&&now.getDate()<=10;
 const MR=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],MP=['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'],ME=['January','February','March','April','May','June','July','August','September','October','November','December'];
-/* «Что-то новое»: in the month row from January 11, with its start date (to be confirmed by Dasha) */
-const NEW_ON=new Date(2027,0,11),NEW_D=new Date(2027,0,15),NEW_START=Date.UTC(2027,0,15); /* IJ: Итоги still open, January 1–10 (Dasha, 10.12: closes after the 10th, not at the end of January) */
+/* «Что-то новое»: in the month row from January 11 */
+const NEW_ON=new Date(2027,0,11); /* IJ: Итоги still open, January 1–10 (Dasha, 10.12: closes after the 10th, not at the end of January) */
 /* Keep short words and numbers with their neighbours, so a line never ends on «с» or starts with a lone «2.» (Dasha, 8.12). */
 const nb=(s,end=true)=>{for(let i=0;i<2;i++)s=s.replace(/(^|[\s\u00a0(«])([а-яёa-z]{1,2}|\d+) /giu,'$1$2\u00a0');return end?s.replace(/ (\S{1,3})$/,'\u00a0$1'):s};
 /* Language: shared with the calendars through the same storage key. */
@@ -420,10 +421,8 @@ function statusText(){const en=LANG==='en';
  if(document.getElementById('aHab')){const H=(()=>{try{return JSON.parse(localStorage.getItem('privychka'))||{}}catch(err){return {}}})(),h=H.h&&Array.isArray(H.h.w)&&H.h.w.length?H.h:null,done=h?h.w.filter(x=>x&&(x.m==='d'||x.m==='m')).length:0,fin=done>=25,sn=Math.min(25,done+1);
   document.getElementById('sHab').textContent=Y<2027?(en?'Starts January 1, 2027':'Старт 1 января 2027'):(en?'Start any day':'В любой день');
   prog('mHab',!!h&&(en?'Your habit:':'Твоя привычка:'),fin?[en?'all 25 steps done':'все 25 шагов позади']:[en?`step ${sn} of 25`:`шаг ${sn} из 25`],Y<2027?(dl===1?(en?'Starts tomorrow':'Старт завтра'):(en?`${days(dl)} to go`:`До старта ${days(dl)}`)):(en?'You can start on any day':'Начать можно в любой день'));}
- /* Что-то новое: a card with its start date from January 11 until the calendar is out (Dasha, 12.12, 23:12) */
- {const dn=Math.round((NEW_START-Date.UTC(Y,M,td))/864e5),c=document.getElementById('cNew');
-  document.getElementById('sNew').textContent=en?`Starts ${ME[NEW_D.getMonth()]} ${NEW_D.getDate()}`:`Старт ${NEW_D.getDate()} ${MR[NEW_D.getMonth()]}`;
-  prog('mNew','',[],dn>1?(en?`${days(dn)} to go`:`До старта ${days(dn)}`):dn===1?(en?'Starts tomorrow':'Старт завтра'):(en?'Opening soon':'Скоро откроется'));if(c)c.querySelector('.go').hidden=dn<=1}
+ /* Что-то новое: a card from January 11 until the calendar is out; the start is «в середине января», no exact date (Dasha, 13.12, 14:32) */
+ document.getElementById('sNew').textContent=en?'Starts in mid-January':'Старт в середине января';
  /* the heading of the month row: «Декабрь и январь» in December, then «Новые в январе», «Новые в феврале»… */
  document.getElementById('rowMH').textContent=M===11?(en?'December and January':'Декабрь и январь'):(en?`New in ${ME[M]}`:`Новые в ${MP[M]}`);
  prog('mGod',(Y>=2027||gs.o)&&(en?`Your ${gy}:`:`Твой ${gy}:`),en?[`${gs.o} ${gs.o===1?'window':'windows'} opened`,gw?`${gw} waiting for an answer`:'all answered so far']:[`открыто ${gs.o} ${plural(gs.o,'окно','окна','окон')}`,gw?`${gw===1?'ждёт':'ждут'} ответа: ${gw}`:'на все есть ответы'],dl===1?(en?'Starts tomorrow':'Старт завтра'):(en?`${days(dl)} to go`:`До старта ${days(dl)}`));
