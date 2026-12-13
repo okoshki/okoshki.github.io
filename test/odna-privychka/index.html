@@ -123,8 +123,8 @@ body[data-t=crystal][data-c=pink]{--lt:#fff2f7;--lt2:#ffcfe0;--k:#f59ac0;--g1:#f
 body[data-t=crystal] h1{font-size:10.8cqw;color:var(--lt)}
 .habit{margin-top:1.8cqw;font-size:max(14px,3.9cqw);color:var(--mut)}.habit+.habit{margin-top:.6cqw}
 .hb{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}.hb .habit{margin:0;font-size:15px;line-height:1.4}.hb .habit+.habit{margin-top:4px}.note .arw{display:inline-block;width:1.3em;height:1.08em;margin-left:.18em;vertical-align:-.28em;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.note .arw.r{transform:scaleX(-1)}
-.fl{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.fl>.chip+.chip{margin-left:auto}.chip.mut{color:var(--mut)}footer .wp{margin:12px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);border-top:1px solid var(--line)}footer .wp .p{color:var(--ink);margin:0}
+.fl{display:flex;justify-content:flex-start;align-items:center;gap:10px;flex-wrap:wrap} /* all bottom buttons line up on the left, as the text and the share buttons do (Dasha, 13.12, 20:50) */
+.fl>.chip+.chip{margin-left:0}.chip.mut{color:var(--mut)}footer .wp{margin:12px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);border-top:1px solid var(--line)}footer .wp .p{color:var(--ink);margin:0}
 .fl a.chip{text-decoration:none}.fl.shrow{justify-content:flex-start;margin-top:8px}.fl.shrow>.chip{margin-left:0}.fl.shrow .chip svg{width:16px;height:16px;flex:none}.fl>.chip+a.chip{margin-left:0}.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:5px 13px 5px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--acc);font-family:var(--fbb);font-weight:var(--fbw);font-size:13.5px;line-height:1.2;box-shadow:0 2px 10px rgba(0,0,0,.05)}.chip svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.rs{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.wp{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.btn.dng{background:#b3261e;color:#fff}
 .last{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--acc2);color:var(--ink);font-size:14px;line-height:1.45}
 .nxh{margin:22px 0 4px;font:var(--fhw) 20px/1.25 var(--fh)}
@@ -184,6 +184,8 @@ input[type=text],input[type=time],textarea.one{width:100%;border:1px solid var(-
 input[type=time]{display:block;max-width:100%;min-width:0;min-height:44px;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:left}input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0}
 /* Safari puts the value at the top of a min-height field: a fixed height and a line as tall as the field keep the time centred everywhere (Dasha, 11.12) */
 input[type=time]{height:44px;padding-top:0;padding-bottom:0;line-height:42px}
+/* Safari lays the time out in its own inner boxes, with a little padding of their own: the same 42px line for them keeps the digits in the middle (Dasha, 13.12, 20:49) */
+input[type=time]::-webkit-datetime-edit,input[type=time]::-webkit-datetime-edit-fields-wrapper{padding:0;line-height:42px;vertical-align:top}
 body[data-t=crystal] input,body[data-t=crystal] textarea.one{background:rgba(255,255,255,.05)}
 /* the habit fields wrap like one line that can grow, so a long example still fits on a narrow phone (Dasha, 10.12, 13:30) */
 textarea.one{display:block;box-sizing:border-box;resize:none;overflow:hidden;line-height:1.3;margin:0}
@@ -496,20 +498,23 @@ HUES.forEach(([n,h])=>{const c=(l,s=62)=>`hsl(${174+h},${s}%,${l}%)`;
  lg('fC'+n,[['0',c(15),.9],['.45',c(38),.68],['1',c(88,90),.85]]);
  lg('fR'+n,[['0',c(8),.95],['.6',c(22),.85],['1',c(52),.85]]);});
 lg('rain',[['0','#ff8fd8',0],['.25','#ffd98f',.55],['.5','#9dffcf',.6],['.75','#8fc4ff',.55],['1','#c99bff',0]],0,0,1,1);
-rg('core',[['0','#fff',.45],['1','#fff',0]]);
+rg('core',[['0','#fff',.45],['1','#fff',0]]);lg('under',[['0','#06181b'],['1','#123f42']]);
 lg('tL',[['0','#bdfdf5'],['1','#f4fffd']]);lg('tC',[['0','#6fdcd2'],['1','#dcfffb']]);lg('tR',[['0','#239a99'],['1','#79dcd4']]);
 lg('spec',[['0','#fff',0],['.35','#fff',.75],['.7','#fff',.25],['1','#fff',0]]);
 const scene=el(H,'g',{id:'scene'});
 const glowG=el(scene,'g',{filter:'url(#b20)',opacity:.4});
-const backG=el(scene,'g',{});const rockG=el(scene,'g',{});const frontG=el(scene,'g',{});
+const backG=el(scene,'g',{});const rockG=el(scene,'g',{id:'rockG'});const frontG=el(scene,'g',{});
 function crystal(p,x,y,ang,len,w,o={}){
- const a=w/2,T=a*1.7,Lb=len-T,d=a*.24,ax=a*.06,hn=o.hue||0;
+ // the base goes 20 deeper into the stone, so no crystal hangs above it where the edge of the stone dips (Dasha, 13.12, 20:44)
+ const a=w/2,T=a*1.7,Lb=len-T,d=a*.24,ax=a*.06,hn=o.hue||0,Bt=34;
  const P=(arr)=>arr.map(q=>q.join(',')).join(' ');
  const G=el(p,'g',{transform:`translate(${x} ${y}) rotate(${ang})`});
  // glow behind
  el(glowG,'polygon',{points:P([[-a,10],[a,10],[a,-Lb],[ax,-len],[-a,-Lb]]),fill:'#5ff2e3',transform:`translate(${x} ${y}) rotate(${ang})`,opacity:o.fresh?1:.6});
- const L=[[-a,14],[-a/2,14+d],[-a/2,-Lb+d],[-a,-Lb]],C=[[-a/2,14+d],[a/2,14+d],[a/2,-Lb+d],[-a/2,-Lb+d]],R=[[a/2,14+d],[a,14],[a,-Lb],[a/2,-Lb+d]];
+ const L=[[-a,Bt],[-a/2,Bt+d],[-a/2,-Lb+d],[-a,-Lb]],C=[[-a/2,Bt+d],[a/2,Bt+d],[a/2,-Lb+d],[-a/2,-Lb+d]],R=[[a/2,Bt+d],[a,Bt],[a,-Lb],[a/2,-Lb+d]];
  const tl=[[-a,-Lb],[-a/2,-Lb+d],[ax,-len]],tc=[[-a/2,-Lb+d],[a/2,-Lb+d],[ax,-len]],tr=[[a/2,-Lb+d],[a,-Lb],[ax,-len]];
+ // an opaque body under the glassy faces: a crystal in front hides the one behind it instead of showing its edges through (Dasha, 13.12, 20:43: steps 23–25 looked laid through each other)
+ el(G,'polygon',{points:P([[-a,Bt],[-a/2,Bt+d],[a/2,Bt+d],[a,Bt],[a,-Lb],[ax,-len],[-a,-Lb]]),fill:'url(#under)'});
  el(G,'polygon',{points:P(L),fill:`url(#fL${hn})`});el(G,'polygon',{points:P(C),fill:`url(#fC${hn})`});el(G,'polygon',{points:P(R),fill:`url(#fR${hn})`});
  el(G,'ellipse',{cx:0,cy:-Lb*.45,rx:a*.55,ry:Lb*.35,fill:'url(#core)'});
  // inner phantoms and a refraction band
@@ -521,18 +526,24 @@ function crystal(p,x,y,ang,len,w,o={}){
  el(G,'rect',{class:'spec2',x:-a*.86,y:-Lb*.7,width:Math.max(.8,a*.07),height:Lb*.5,fill:'url(#spec)',opacity:.6});
  // edges
  const E=(q1,q2,op,wd)=>el(G,'line',{x1:q1[0],y1:q1[1],x2:q2[0],y2:q2[1],stroke:'#f2fffd','stroke-width':wd,opacity:op});
- E([-a/2,14+d],[-a/2,-Lb+d],.55,.8);E([a/2,14+d],[a/2,-Lb+d],.3,.7);
+ E([-a/2,Bt+d],[-a/2,-Lb+d],.55,.8);E([a/2,Bt+d],[a/2,-Lb+d],.3,.7);
  E([-a,-Lb],[ax,-len],.8,.8);E([-a/2,-Lb+d],[ax,-len],.9,.9);E([a/2,-Lb+d],[ax,-len],.45,.7);E([-a,-Lb],[-a/2,-Lb+d],.7,.7);E([-a/2,-Lb+d],[a/2,-Lb+d],.6,.7);E([a/2,-Lb+d],[a,-Lb],.35,.6);
- el(G,'polygon',{points:P([[-a,14],[-a,-Lb],[ax,-len],[a,-Lb],[a,14]]),fill:'none',stroke:'#03282c','stroke-width':.6,opacity:.55});
+ el(G,'polygon',{points:P([[-a,Bt],[-a,-Lb],[ax,-len],[a,-Lb],[a,Bt]]),fill:'none',stroke:'#03282c','stroke-width':.6,opacity:.55});
  el(G,'line',{x1:a-.4,y1:10,x2:a-.4,y2:-Lb,stroke:'#a5fff3','stroke-width':.7,opacity:.45});
- if(o.back)el(G,'polygon',{points:P([[-a,14],[-a,-Lb],[ax,-len],[a,-Lb],[a,14]]),fill:'#031417',opacity:.38});
+ if(o.back)el(G,'polygon',{points:P([[-a,Bt],[-a,-Lb],[ax,-len],[a,-Lb],[a,Bt]]),fill:'#031417',opacity:.38});
  const r=ang*Math.PI/180;return {tx:x+Math.sin(r)*len,ty:y-Math.cos(r)*len}}
 // layout: the main crystal grows every good day; each good day also adds a crystal around it
 const tips=[];const items=[];let k=0;
 // sizes vary as in a real quartz cluster: a few tall points close to the main one and more upright, some medium, the rest small
 // (Dasha, 10.12, 14:21: the main crystal taller, the others too small next to it); a point never reaches 70% of the main one
 const mainLen=88+g*9.4,mainW=30+g*1.35;
+// from step 15 each good day grows a small crystal low in front, each in a place of its own, so the last days differ
+// as much as the first (Dasha, 13.12, 20:45: the late crystals vanished among the big ones, steps 24 and 25 looked the same)
+// four small clumps along the front; the days go round them, so the next crystal always grows somewhere else
+const CL=[[122,-22],[230,12],[168,-6],[276,26]],CA=[[-6,58,0],[22,42,-5],[-30,34,4]];
 st.forEach((s,i)=>{if(s==='x')return;const side=k%2?1:-1,age=N-1-i,j=k++;
+ if(j>=13){const q=j-13,[cx,tilt]=CL[q%4],[da,L0,dx]=CA[Math.floor(q/4)%3],len=L0*Math.min(1,.55+age*.16);
+  items.push({x:cx+dx,ang:tilt+da,len,w:Math.max(11,len*.3),small:1,fresh:age===1&&mood!=='x',age,hue:q%3});return}
  const tier=j%5===2?1.9:j%5===4?1.45:1,tall=tier>1.5;
  const ang=side*(tall?(6+((j*23)%16)):(12+((j*23)%52))),off=side*(tall?(16+((j*17)%34)):(12+((j*17)%84)));
  const base=62+((j*29)%72); // «По минимуму» grows a crystal as big as «Сделано» (Dasha, 12.12, 23:20)
@@ -541,19 +552,23 @@ st.forEach((s,i)=>{if(s==='x')return;const side=k%2?1:-1,age=N-1-i,j=k++;
 const rockTop=x=>SURF-50+Math.pow((x-195)/125,2)*34;
 items.filter(c=>c.back).forEach(c=>{const t=crystal(backG,c.x,rockTop(c.x)+6,c.ang,c.len,c.w,{back:1,fresh:c.fresh,hue:c.hue});tips.push({...t,c})});
 const mt=crystal(backG,197,rockTop(197)+8,-3,mainLen,mainW,{fresh:N===1});
-items.filter(c=>!c.back).forEach(c=>{const t=crystal(frontG,c.x,rockTop(c.x)+10,c.ang,c.len*.85,c.w,{fresh:c.fresh,hue:c.hue});tips.push({...t,c})});
+items.filter(c=>!c.back&&!c.small).forEach(c=>{const t=crystal(frontG,c.x,rockTop(c.x)+10,c.ang,c.len*.85,c.w,{fresh:c.fresh,hue:c.hue});tips.push({...t,c})});
+items.filter(c=>c.small).forEach(c=>{const t=crystal(frontG,c.x,rockTop(c.x)+11,c.ang,c.len,c.w,{fresh:c.fresh,hue:c.hue});tips.push({...t,c})});
 // the stone: rough, dark, with a sparkling druse on top
 const rf=el(defs,'filter',{id:'rough',x:'-10%',y:'-10%',width:'120%',height:'130%'});
 el(rf,'feTurbulence',{type:'fractalNoise',baseFrequency:'.045',numOctaves:'3',seed:'3',result:'n'});el(rf,'feDisplacementMap',{in:'SourceGraphic',in2:'n',scale:'9'});
 lg('rock',[['0','#0a1012'],['.5','#1c272a'],['.85','#3a4a4d'],['1','#5b6d70']]);
 const tx=el(defs,'filter',{id:'tex'});el(tx,'feTurbulence',{type:'fractalNoise',baseFrequency:'.9',numOctaves:'2',seed:'8'});el(tx,'feColorMatrix',{values:'0 0 0 0 .7  0 0 0 0 .85  0 0 0 0 .85  0 0 0 .55 -.2'});
-let rp='M58 '+(SURF+4);for(let x=58;x<=332;x+=6)rp+=` L ${x} ${rockTop(x)+(rnd()-.5)*5}`;rp+=` L 332 ${SURF+4} Z`;
+let rp='M58 '+(SURF+4);const RN={};for(let x=58;x<=332;x+=6)rp+=` L ${x} ${rockTop(x)+(RN[x]=(rnd()-.5)*5)}`;rp+=` L 332 ${SURF+4} Z`;
 el(rockG,'path',{d:rp,fill:'url(#rock)',filter:'url(#rough)'});
 const rc=el(defs,'clipPath',{id:'rc'});el(rc,'path',{d:rp});
 el(rockG,'rect',{x:50,y:SURF-80,width:290,height:90,filter:'url(#tex)','clip-path':'url(#rc)',opacity:.35});
 for(let i=0;i<260;i++){const x=80+rnd()*230,y=rockTop(x)+1+rnd()*9,s=.6+rnd()*1.4;
  el(rockG,'path',{d:`M${x} ${y-s} L ${x+s*.6} ${y} L ${x} ${y+s*.5} L ${x-s*.6} ${y} Z`,fill:rnd()<.4?'#e8fffb':'#6fdccf',opacity:.35+rnd()*.6})}
 el(rockG,'path',{d:`M80 ${rockTop(80)+3} Q 195 ${SURF-56} 310 ${rockTop(310)+3}`,fill:'none',stroke:'#dffffa','stroke-width':1.4,opacity:.22,filter:'url(#b1)'});
+// the front edge of the stone again, over the front crystals: they grow out of the stone instead of lying on it
+let lp='M40 '+(rockTop(40)+6);for(let x=46;x<=350;x+=6)lp+=` L ${x} ${rockTop(x)+6+(RN[x+2]||0)*1.6}`; // as uneven as the stone's own edgelp+=` L 350 ${SURF+30} L 40 ${SURF+30} Z`;
+const lip=el(defs,'clipPath',{id:'lip'});el(lip,'path',{d:lp});el(scene,'use',{href:'#rockG','clip-path':'url(#lip)'});
 // sparkles on tips
 function star(x,y,r,op){const W=el(H,'g',{transform:`translate(${x} ${y})`}),S=el(W,'g',{class:'spark',opacity:op,style:`animation-delay:${(rnd()*2.6).toFixed(2)}s;animation-duration:${(2.4+rnd()*1.8).toFixed(2)}s`});
  el(S,'circle',{r:r*1.4,fill:'#bff9f2',opacity:.35,filter:'url(#b3)'});
@@ -567,11 +582,12 @@ const refl=el(H,'g',{mask:'url(#fade)'});el(refl,'use',{href:'#scene',transform:
 el(H,'rect',{x:0,y:SURF,width:390,height:1,fill:'#9ff3e8',opacity:.15});
 star(mt.tx,mt.ty-2,N===1?4.5:3.6,.95);
 tips.sort((p,q)=>q.c.len-p.c.len).slice(0,5).forEach((t,i)=>star(t.tx,t.ty,1.6+(t.c.fresh?2.2:0)+(i<2?.8:0),.9));
+tips.filter(t=>t.c.small&&t.c.fresh).forEach(t=>star(t.tx,t.ty,2.6,.9));
 // floating specks twinkle slowly, each at its own pace (Dasha, 9.12, 23:22: the shimmer was too faint)
 for(let i=0;i<30;i++){const x=110+rnd()*170,y=SURF-40-rnd()*(mainLen+80);el(H,'circle',{class:'mote',cx:x,cy:y,r:.6+rnd()*1.2,fill:'#e9fffc',opacity:.2+rnd()*.5,style:`animation-delay:${(rnd()*4).toFixed(2)}s;animation-duration:${(3+rnd()*3).toFixed(2)}s`})}
 // note
 const note={textContent:'',style:{}};
-const fr=tips.find(t=>t.c.fresh);
+const fr=tips.find(t=>t.c.fresh&&!t.c.small); // a small front crystal has no free space above it, so the note would point at a big one: its glow and sparkle mark it instead
 // the first day says what the picture is about, as the camellia and the tamagotchi do (Dasha, 9.12, 23:16)
 if(N===1){note.textContent=L2('Первый кристалл, а вместе с привычкой вырастут и другие','Your first crystal; more will grow along with your habit');note.style.left=(mt.tx+16)+'px';note.style.top=(mt.ty-78)+'px';note.style.width=Math.min(170,370-mt.tx-16)+'px'}
 // near the end and at the end the note ties the cluster to the habit, as the camellia does (Dasha, 10.12, 13:28), and follows how much grew
@@ -617,7 +633,7 @@ for(let i=0;i<26;i++){const t=i/25*Math.PI*1.6+Math.PI*1.2,x=cx+Math.cos(t)*18,y
 el(H,'rect',{x:cx-9,y:cy-Hh-16,width:18,height:14,rx:5,fill:PAL.pl});
 el(H,'ellipse',{cx:cx,cy:cy+Hh+22,rx:W*.85,ry:14,fill:'#4b2f7a',opacity:.22,filter:'url(#b10)'});
 lg('side',[['0',PAL.side[0]],['1',PAL.side[1]]]);
-el(H,'path',{d:eggPath(1,0,9),fill:'url(#side)'});
+el(H,'path',{d:eggPath(1,0,9),fill:'url(#side)',class:'pet-shell'});
 rg('shell',[['0',PAL.shell[0],.95],['.35',PAL.shell[1],.9],['.8',PAL.shell[2],.92],['1',PAL.shell[3],.95]],'38%','30%','78%');
 el(H,'path',{d:eggPath(1),fill:'url(#shell)'});
 // see-through insides: a faint circuit board behind the faceplate
@@ -655,7 +671,8 @@ if(stage===4){draw(['.#.','###','.#.'],sc+spr[0].length+1,sr+1);draw(['#'],sc-2,
 // the pet's mood after the evening mark (and in the morning after a day that didn't happen)
 {const mg=el(H,'g',{class:'pet-mood'});PG=mg;const w=spr[0].length,hh=spr.length,heart=['.#.#.','#####','.###.','..#..'];
  if(mood==='d'){draw(heart,Math.max(0,sc-6),sr+1);draw(heart,Math.min(cols-5,sc+w+1),sr+3)}
- else if(mood==='m'){draw(['.###.','#####','##.##','#####','.###.'],Math.min(cols-5,sc+w+1),sr+hh-6)}
+ else if(mood==='m'){const dn=['..##...','.###...','##..#..','##...##','##...##','.#####.','..###..']; // a bitten donut: the round blob did not read as food (Dasha, 13.12, 20:49)
+  draw(dn,Math.min(cols-dn[0].length,sc+w+1),sr+hh-dn.length-1)}
  else if(mood==='x'){draw(['.####.','######','.####.'],Math.min(cols-6,sc+w),sr);draw(['#','.','#'],Math.min(cols-5,sc+w+1),sr+4);draw(['#','.','#'],Math.min(cols-3,sc+w+3),sr+5)}
  else if(mood==='wait'){draw(['.###.','#...#','...#.','..#..','.....','..#..'],Math.min(cols-5,sc+w+1),sr)}
  PG=H}
@@ -714,7 +731,7 @@ ru:{title:'Одна привычка',tgS:'Поделиться в Телегр�
  habitL:'Моя привычка:',ansP:'Твой ответ',ansL:'Ответ на задание',miniL:'Крошечная версия:',edit:'Изменить привычку',save:'Сохранить',cancel:'Отмена',
  kick:n=>`Утро · шаг ${n} из 25`,miss:'Вчера не вышло. Бывает. Сегодня просто попробуй снова.',ev:'Вечером отметь, как прошёл день:',
  marks:{d:'Сделано',m:'По минимуму',x:'Не вышло'},after:{d:'Отмечено: сделано.',m:'Отмечено: по минимуму. Это тоже считается.',x:'Отмечено: не вышло. Завтра новый день.'},
- change:'Поменять отметку можно до следующего шага. Он откроется завтра утром.',changeX:'Поменять отметку можно до 4:00 ночи. Потом этот шаг откроется снова.',stale:d=>`Этот шаг открылся ${d} и ещё ждёт отметки: как прошёл тот день?`,missLate:'В прошлый раз не вышло. Бывает. Сегодня просто попробуй снова.',
+ change:'Поменять отметку можно до следующего шага. Он откроется завтра утром.',changeX:'Поменять отметку можно до 4:00 ночи. Потом этот шаг откроется снова.',stale:d=>`Этот шаг открылся ${d} и ещё ждёт отметки: как прошёл день?`,missLate:'В прошлый раз не вышло. Бывает. Сегодня просто попробуй снова.',
  empty:'Здесь будет послание этого утра.',days:'Дни',lg:{d:'Сделано',m:'По минимуму',x:'Не вышло'},
  later:'На потом',laterE:'Другие привычки, за которые хочется взяться позже. После 25-го шага следующую можно будет выбрать из этого списка.',add:'Добавить',addP:'Привычка на потом',del:'Убрать',
  finH:'Двадцать пять шагов позади',finP:'Это сильный старт. Чтобы привычка стала автоматической, ей нужно ещё около месяца, так что не останавливайся.',st:{d:'Сделано',m:'По минимуму',x:'Не вышло'},
@@ -891,7 +908,12 @@ function mountPicture(design,st,N,color,mood,last){const box=document.getElement
    b.style.left=(x/390*100)+'%';b.style.top=(y/600*100)+'%';b.onclick=()=>i===0?hop():show(svg.querySelector(i===1?'.pop-h':'.pop-s'));box.appendChild(b)})}
  const n=document.getElementById('note');if(!n)return;if(design==='pet'){n.textContent=petStatus(st,N,last);}else{const tx=note.textContent||'',m=tx.match(/\s*([↙↘])\s*$/);n.textContent=m?tx.slice(0,m.index):tx;if(m)n.insertAdjacentHTML('beforeend',arrow(m[1]==='↘'))}
  const px=v=>v==null||v===''?null:parseFloat(v);const L=px(note.style.left),Tp=px(note.style.top),Wd=px(note.style.width),Bt=px(note.style.bottom);
- if(L!=null)n.style.left=(L/390*100)+'%';if(Tp!=null)n.style.top=(Tp/600*100)+'%';if(Bt!=null){n.style.top='auto';n.style.bottom=(Bt/600*100)+'%'}if(Wd!=null)n.style.width=(Wd/390*100)+'%';n.style.textAlign=note.style.textAlign||'';if(design==='pet'){n.style.left='0';n.style.width='100%';n.style.top='86%'}}
+ if(L!=null)n.style.left=(L/390*100)+'%';if(Tp!=null)n.style.top=(Tp/600*100)+'%';if(Bt!=null){n.style.top='auto';n.style.bottom=(Bt/600*100)+'%'}if(Wd!=null)n.style.width=(Wd/390*100)+'%';n.style.textAlign=note.style.textAlign||'';if(design==='pet'){n.style.left='0';n.style.width='100%';
+  /* halfway between the device and the card below, on any screen: the picture is cropped differently on each one (Dasha, 13.12, 20:48: the line was pressed up against the device) */
+  const place=()=>{const sh=svg.querySelector('.pet-shell'),b=box.getBoundingClientRect();if(!sh||!b.height)return;const d=sh.getBoundingClientRect().bottom,
+   nx=[...document.querySelectorAll('.card')].map(e=>e.getBoundingClientRect().top).filter(t=>t>d),end=Math.min(b.bottom,...nx);
+   n.style.top=Math.max(0,(d+end)/2-n.offsetHeight/2-b.top)+'px'};
+  place();if(self.ResizeObserver)new ResizeObserver(place).observe(box)}}
 // window 20 and the final screen tie the pet to the habit (Dasha, 10.12, 13:28); a growth step that day still comes first on window 20
 // st: the counted steps' marks; last: the latest mark of any day («Не вышло» too), for the mood line
 function petStatus(st,N,last){const g=a=>a.length,stage=v=>v<1?0:v<6?1:v<13?2:v<20?3:4,s=stage(g(st)),y=ok(last)?stage(g(st.slice(0,-1))):s;
