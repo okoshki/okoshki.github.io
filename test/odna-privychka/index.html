@@ -614,6 +614,8 @@ if(N===1){note.textContent=L2('Первый кристалл, а вместе с
 // (Dasha, 11.12, П-5): 20+ grown, 5+ growing, less — only just started; window 20 says «almost» only when 15+ have grown by then
 else if(N>=25){note.textContent=L2('Друза выросла вместе с привычкой и сияет','The cluster grew along with your habit, and now it sparkles');note.style.left='234px';note.style.top='128px';note.style.width='146px'}
 else if(N===20){note.textContent=L2('Ещё немного, и друза полностью вырастет','Just a little more, and the cluster will be fully grown');note.style.left='234px';note.style.top='128px';note.style.width='146px'}
+// halfway (Dasha, 13.12, 23:04: «да»), in the same place as step 20
+else if(N===13){note.textContent=L2('Половина пути позади','You’re halfway there');note.style.left='234px';note.style.top='128px';note.style.width='146px'}
 // «вчерашний» never lies on the big crystal: to its left the note points right, otherwise it starts past the big crystal;
 // and it never lies on any other crystal either: it rises above the highest crystal under its width (Dasha, 10.12: taller neighbours)
 else if(fr){const segs=tips.map(t=>({x0:t.c.x,y0:rockTop(t.c.x)+8,x1:t.tx,y1:t.ty,hw:t.c.w/2})).concat([{x0:197,y0:rockTop(197)+8,x1:mt.tx,y1:mt.ty,hw:mainW/2}]);
