@@ -657,7 +657,8 @@ if(stage===4){draw(['.#.','###','.#.'],sc+spr[0].length+1,sr+1);draw(['#'],sc-2,
 // top icons (sprout, heart, sun, star) and bottom hearts
 const icons=[['..#..','.#.#.','..#..','..#..'],['.#.#.','#####','.###.','..#..'],['#.#.#','.###.','##.##','.###.'],['..#..','#####','.###.','#...#']];
 icons.forEach((ic,i)=>draw(ic,3+Math.round(i*(cols-17)/3),1));
-const hearts=Math.min(5,Math.ceil(g/4));const hr=rows-4;
+// the hearts at the bottom count the fives of steps (Dasha, 13.12, 20:09): steps 1–5 one heart, 6–10 two, 11–15 three, 16–20 four, 21–25 and the end five
+const hearts=Math.min(5,Math.ceil((g+1)/5));const hr=rows-4;
 for(let i=0;i<5;i++){const c0=3+Math.round(i*(cols-9)/4);const hs=['#.#','###','.#.'];hs.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch==='#'){if(i<hearts)px(c0+c,hr+r);else if(r===0||c!==1)el(H,'rect',{x:ox+(c0+c)*P+.5,y:oy+(hr+r)*P+.5,width:P-1,height:P-1,fill:'#26301f',opacity:.18})}}))}
 const lv=el(H,'text',{x:lx+lw-7,y:ly+15,'text-anchor':'end','font-family':'Pixelify Sans','font-size':9,'font-weight':600,fill:'#26301f'});lv.textContent=`${typeof LANG!=='undefined'&&LANG==='en'?'Lv.':'Ур.'}${stage}`;
 // screen glass reflection
