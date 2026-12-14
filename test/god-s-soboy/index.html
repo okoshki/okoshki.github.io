@@ -18,6 +18,16 @@ const kk=S.key,ld=Object.getOwnPropertyDescriptor(S,'length'),own=t=>{const o=[]
 S.key=function(i){const o=own(this);return i>=0&&i<o.length?o[i]:null};Object.defineProperty(S,'length',{configurable:true,enumerable:true,get(){return own(this).length}});
 S.clear=function(){for(const k of own(this))r.call(this,P+k)};
 const kd=Object.getOwnPropertyDescriptor(StorageEvent.prototype,'key');Object.defineProperty(StorageEvent.prototype,'key',{configurable:true,get(){const k=kd.get.call(this);return k==null?k:k.startsWith(P)?k.slice(P.length):'real:'+k}});
+const SF=(()=>{const K='stand-fold',H=document.documentElement,L={ru:['▾','▴','Скрыть панель стенда: страница как на сайте','Показать панель стенда'],en:['▾','▴','Hide the stand panel: the page as on the site','Show the stand panel']};
+let on=false;try{on=localStorage.getItem(K)==='1'}catch(e){}H.classList.toggle('stand-fold',on);
+const cbs=[],btns=[];let pill=null;
+const sync=()=>{const T=L[H.lang==='en'?'en':'ru'];H.classList.toggle('stand-fold',on);btns.forEach(b=>{b.textContent=T[0];b.title=T[2];b.setAttribute('aria-label',T[2]);b.setAttribute('aria-expanded','true')});if(pill){pill.textContent=T[1];pill.title=T[3];pill.setAttribute('aria-label',T[3]);pill.setAttribute('aria-expanded','false')}cbs.forEach(f=>f(on))};
+const set=v=>{on=v;try{v?localStorage.setItem(K,'1'):localStorage.removeItem(K)}catch(e){}sync();const f=v?pill:btns[0];if(f)f.focus()};
+addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='html.stand-fold .st-panel{display:none!important}html.stand-fold .wrap.sb-wrap{padding-bottom:40px}.st-pill{position:fixed;right:6px;bottom:max(6px,env(safe-area-inset-bottom,0px));z-index:2147483647;box-sizing:border-box;width:28px;height:28px;padding:0;font:14px/1 system-ui,sans-serif;border:1px solid #ffd84d;border-radius:50%;background:rgba(26,22,38,.75);color:#ffd84d;cursor:pointer}html:not(.stand-fold) .st-pill{display:none}';
+ document.head.appendChild(st);pill=document.createElement('button');pill.type='button';pill.className='st-pill';pill.onclick=()=>set(false);document.body.appendChild(pill);sync();
+ new MutationObserver(sync).observe(H,{attributes:true,attributeFilter:['lang']})});
+return{add(el,place,cb){el.classList.add('st-panel');const b=document.createElement('button');b.type='button';b.className='st-hide';b.style.cssText='position:absolute;top:-16px;right:10px;display:block;box-sizing:border-box;width:32px;height:20px;min-width:0;min-height:0;padding:0;margin:0;font:13px/1 system-ui,sans-serif;border:1px solid #ffd84d;background:#1a1626;color:#ffd84d;border-radius:10px;cursor:pointer';b.onclick=()=>set(true);if(el.id)b.setAttribute('aria-controls',el.id);
+ btns.push(b);place(b);if(cb)cbs.push(cb);sync();return b},on:()=>on}})();
 addEventListener('DOMContentLoaded',()=>{const K='god-stand-day',p2=n=>String(n).padStart(2,'0');
 const WD=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'],MO=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
 const cur=new Date(),fmt=d=>`${WD[d.getDay()]}, ${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()} · ${p2(d.getHours())}:${p2(d.getMinutes())}`;
@@ -27,7 +37,7 @@ const el=document.createElement('div');el.id='gStand';el.setAttribute('role','re
 el.innerHTML='<span class="gs-now"><b>Тестовый стенд · заглушки</b> · <span id="gNow"></span></span><button type="button" id="gDay">+1 день</button><button type="button" id="gMonth">Месяц →</button><button type="button" id="gDec31">31 декабря</button><button type="button" id="gYear">2028 →</button><button type="button" id="gReset">Сначала</button>';
 const st=document.createElement('style');st.textContent='#gStand{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(10,8,20,.96);border-top:2px solid #ffd84d;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font:13px/1.3 system-ui,sans-serif;color:#f3eefa}#gStand .gs-now{flex-basis:100%;text-align:center}#gStand b{color:#ffd84d;font-weight:600}#gStand button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;border-radius:10px;padding:6px 10px;font:inherit;min-height:38px;white-space:nowrap;cursor:pointer}';
 document.head.appendChild(st);document.body.appendChild(el);el.querySelector('#gNow').textContent=fmt(cur);
-const pad=()=>{document.body.style.paddingBottom=(el.offsetHeight+12)+'px'};pad();addEventListener('resize',pad);
+const pad=()=>{document.body.style.paddingBottom=SF.on()?'':(el.offsetHeight+12)+'px'};SF.add(el,b=>el.appendChild(b),pad);pad();addEventListener('resize',pad);
 const at=(y,m,d)=>new Date(y,m,d,12,0);
 el.querySelector('#gDay').onclick=()=>go(new Date(cur.getTime()+864e5));
 el.querySelector('#gMonth').onclick=()=>go(at(cur.getFullYear(),cur.getMonth()+1,1));

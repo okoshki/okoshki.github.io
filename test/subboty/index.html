@@ -12,6 +12,17 @@ const kk=S.key,ld=Object.getOwnPropertyDescriptor(S,'length'),own=t=>{const o=[]
 S.key=function(i){const o=own(this);return i>=0&&i<o.length?o[i]:null};Object.defineProperty(S,'length',{configurable:true,enumerable:true,get(){return own(this).length}});
 S.clear=function(){for(const k of own(this))r.call(this,P+k)};
 const kd=Object.getOwnPropertyDescriptor(StorageEvent.prototype,'key');Object.defineProperty(StorageEvent.prototype,'key',{configurable:true,get(){const k=kd.get.call(this);return k==null?k:k.startsWith(P)?k.slice(P.length):'real:'+k}});
+const SF=(()=>{const K='stand-fold',H=document.documentElement,L={ru:['▾','▴','Скрыть панель стенда: страница как на сайте','Показать панель стенда'],en:['▾','▴','Hide the stand panel: the page as on the site','Show the stand panel']};
+let on=false;try{on=localStorage.getItem(K)==='1'}catch(e){}H.classList.toggle('stand-fold',on);
+const cbs=[],btns=[];let pill=null;
+const sync=()=>{const T=L[H.lang==='en'?'en':'ru'];H.classList.toggle('stand-fold',on);btns.forEach(b=>{b.textContent=T[0];b.title=T[2];b.setAttribute('aria-label',T[2]);b.setAttribute('aria-expanded','true')});if(pill){pill.textContent=T[1];pill.title=T[3];pill.setAttribute('aria-label',T[3]);pill.setAttribute('aria-expanded','false')}cbs.forEach(f=>f(on))};
+const set=v=>{on=v;try{v?localStorage.setItem(K,'1'):localStorage.removeItem(K)}catch(e){}sync();const f=v?pill:btns[0];if(f)f.focus()};
+addEventListener('DOMContentLoaded',()=>{const st=document.createElement('style');st.textContent='html.stand-fold .st-panel{display:none!important}html.stand-fold .wrap.sb-wrap{padding-bottom:40px}.st-pill{position:fixed;right:6px;bottom:max(6px,env(safe-area-inset-bottom,0px));z-index:2147483647;box-sizing:border-box;width:28px;height:28px;padding:0;font:14px/1 system-ui,sans-serif;border:1px solid #ffd84d;border-radius:50%;background:rgba(26,22,38,.75);color:#ffd84d;cursor:pointer}html:not(.stand-fold) .st-pill{display:none}';
+ document.head.appendChild(st);pill=document.createElement('button');pill.type='button';pill.className='st-pill';pill.onclick=()=>set(false);document.body.appendChild(pill);sync();
+ new MutationObserver(sync).observe(H,{attributes:true,attributeFilter:['lang']})});
+return{add(el,place,cb){el.classList.add('st-panel');const b=document.createElement('button');b.type='button';b.className='st-hide';b.style.cssText='position:absolute;top:-16px;right:10px;display:block;box-sizing:border-box;width:32px;height:20px;min-width:0;min-height:0;padding:0;margin:0;font:13px/1 system-ui,sans-serif;border:1px solid #ffd84d;background:#1a1626;color:#ffd84d;border-radius:10px;cursor:pointer';b.onclick=()=>set(true);if(el.id)b.setAttribute('aria-controls',el.id);
+ btns.push(b);place(b);if(cb)cbs.push(cb);sync();return b},on:()=>on}})();
+addEventListener('DOMContentLoaded',()=>{const el=document.querySelector('.sbx'),w=document.querySelector('.wrap');if(!el)return;el.id=el.id||'sbxStand';if(w)w.classList.add('sb-wrap');SF.add(el,b=>el.appendChild(b))});
 })();
 </script>
 <meta charset="utf-8">
