@@ -1015,7 +1015,7 @@ function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start'
  <label class="f" for="q2">${T.q2} <span class="opt">(${T.opt})</span></label><textarea class="one" rows="1" id="q2" name="mini" maxlength="80" placeholder="${T.q2p}">${esc(D.mini)}</textarea><div class="hint">${T.q2h}</div>
  <div class="f" style="font-weight:600;margin:16px 0 0" id="q3">${T.q3}</div><div class="designs" role="group" aria-labelledby="q3">${['pet','crystal','camellia'].map(d=>`<button type="button" class="dz" data-prev="${d}" data-design="${d}" aria-pressed="${D.design===d}" aria-label="${T.dz[d]}">${T.dz[d]}</button>`).join('')}</div>
  ${PALS[D.design]?`<div class="colors" role="group" aria-label="${T.colorL}">${T.colorL} ${PALS[D.design].map(([c,v])=>`<button type="button" data-color="${c}" style="background:${v}" aria-pressed="${dcol(D.design)===c}" aria-label="${T.colors[c]}"></button>`).join('')}</div>`:''}
- <div class="row" style="margin-top:18px"><button class="btn" type="submit" ${ok?'':'disabled'}>${T.start}</button></div>${ok?'':`<p class="hint">${T.need}</p>`}</form>
+ <div class="row" style="margin-top:18px"><button class="btn" type="submit" ${ok?'':'disabled'}>${T.start}</button></div>${ok?'':`<p class="hint need">${T.need}</p>`}</form>
  ${laterHTML()}${pastHTML()}${foot()}`;
  previews(true);pastPictures()}
 function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=h.w.length-1,w=h.w[i],st=counted(h),N=Math.min(26,st.length+1),n=stepAt(h,i);document.body.dataset.t=h.design;
@@ -1127,7 +1127,7 @@ app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.datase
   S.back=null;S.h={id:uid(),name:D.name,mini:D.mini,design:D.design,color:dcol(D.design),w:[{d:today(),m:null}]};S.draft={name:'',mini:'',design:null,cols:D.cols||{}};save();render();scrollTo(0,0)}
 });
 // the start form keeps what is typed, so nothing is lost on a reload
-app.addEventListener('input',e=>{const t=e.target;if(t.id==='ans'&&S.h){const w=S.h.w[S.h.w.length-1];w.a=t.value;w.at=Date.now();save();return}if(t.closest('form[data-form=setup]')&&(t.name==='name'||t.name==='mini')){S.draft[t.name]=t.value;save();const ok=S.draft.name.trim()&&S.draft.design,btn=document.querySelector('form[data-form=setup] [type=submit]');if(btn)btn.disabled=!ok}});
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='ans'&&S.h){const w=S.h.w[S.h.w.length-1];w.a=t.value;w.at=Date.now();save();return}if(t.closest('form[data-form=setup]')&&(t.name==='name'||t.name==='mini')){S.draft[t.name]=t.value;save();const ok=S.draft.name.trim()&&S.draft.design,btn=document.querySelector('form[data-form=setup] [type=submit]');if(btn){btn.disabled=!ok;/* Б-62: the «need» hint follows the button */const f=btn.form;let h=f.querySelector('p.hint.need');if(ok&&h)h.remove();else if(!ok&&!h){h=document.createElement('p');h.className='hint need';h.textContent=T.need;f.appendChild(h)}}}});
 app.addEventListener('change',e=>{if(e.target.id!=='impF')return;const file=e.target.files[0];if(!file)return;file.text().then(tx=>{const o=JSON.parse(tx);if(!o||o.app!==APP||!isObj(o.data))throw 0;importMerge(o.data);save();render();msg(T.impOk)}).catch(()=>msg(T.impBad))});
 // a new window may open at 4:00; check then, and whenever the page comes back
 function nextTick(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate(),4,0,5);if(t<=n)t.setDate(t.getDate()+1);setTimeout(()=>{render();nextTick()},Math.min(t-n,2147483000))}
