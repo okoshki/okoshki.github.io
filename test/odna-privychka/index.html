@@ -81,7 +81,8 @@ el.querySelector('#pReset').onclick=()=>{try{localStorage.clear()}catch(e){}go(n
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Одна привычка · тест</title>
-<meta name="description" content="Календарь на одну привычку: 25 окон по утрам и одна отметка вечером. Начать можно в любой день с 1 января.">
+<meta name="description" content="Календарь на одну привычку: 25 шагов по утрам и одна отметка вечером. Начать можно в любой день с 1 января.">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f1ede4">
 <link rel="manifest" href="manifest-pet-aqua.webmanifest">
 <link rel="icon" href="icon-pet-aqua-192.png">
@@ -891,7 +892,10 @@ async function habitStory(){if(document.fonts&&document.fonts.ready)await docume
   const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)});
   const X=Math.round((1080-W)/2);g.save();g.shadowColor='rgba(0,0,0,.22)';g.shadowBlur=60;g.shadowOffsetY=24;g.beginPath();g.roundRect?g.roundRect(X,285,W,H,44):g.rect(X,285,W,H);g.fillStyle=v('--card')||'#fff';g.fill();g.restore();
   g.save();g.beginPath();g.roundRect?g.roundRect(X,285,W,H,44):g.rect(X,285,W,H);g.clip();g.drawImage(im,X,285,W,H);g.restore()}
- else{g.fillStyle=v('--ink')||'#20322f';g.textAlign='center';g.font=(v('--fhw')||'400')+' 120px '+(v('--fh')||'Georgia,serif');g.fillText(T.title,540,760);
+ else{/* no habit yet: the calendar's cover, made ahead (make_share_pics.py), as in the other calendars (Dasha, 15.12: no picture before) */
+  const cov=await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='story-'+(LANG==='en'?'en':'ru')+'.jpg'});
+  if(cov){g.drawImage(cov,0,0,1080,1920);return shBlob(c,'image/png')}
+  g.fillStyle=v('--ink')||'#20322f';g.textAlign='center';g.font=(v('--fhw')||'400')+' 120px '+(v('--fh')||'Georgia,serif');g.fillText(T.title,540,760);
   g.font='400 44px '+(v('--fb')||'sans-serif');g.fillStyle=v('--mut')||'#546864';const words=T.tgT.replace(/^[^—:]*[—:]\s*/,'').split(' ');let line='',y=880;
   for(const w of words){const t=line?line+' '+w:w;if(g.measureText(t).width>880&&line){g.fillText(line,540,y);y+=62;line=w}else line=t}if(line)g.fillText(line,540,y)}
  shAddress(g,'okoshki.space/odna-privychka',v('--mut')||'rgba(0,0,0,.5)');return shBlob(c,'image/png')}
