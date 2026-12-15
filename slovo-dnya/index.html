@@ -141,7 +141,12 @@ button{font:inherit;color:inherit}
 .page.cover{container-type:inline-size}@container (max-width:220px){.cov .cp.cvtg{order:-1;align-self:flex-end;margin:-26px -14px -8px auto;height:34px;width:34px;padding:0}.cov .cvtg span{display:none}}
 /* on a small page (a short screen makes the whole calendar small) the word hides and the plane stays, so the row still fits */
 .top{container-type:inline-size}@container (max-width:215px){.cp.lbl span{display:none}.cp.lbl{padding:0}.acts .cp,.acts .fav{width:34px}.cp:last-child,.fav{margin-right:-8px}}@container (max-width:150px){.yr{display:none}}.cp svg{width:24px;height:24px}.cp.ok{opacity:1}
-.cpmsg{position:absolute;left:50%;bottom:14px;z-index:3;transform:translate(-50%,6px);opacity:0;pointer-events:none;padding:7px 13px;border-radius:99px;background:rgba(28,20,16,.84);color:#fff;font:600 13px/1.2 system-ui,-apple-system,sans-serif;white-space:nowrap;transition:opacity .2s,transform .2s}
+.cpmsg{position:absolute;left:50%;bottom:14px;z-index:3;transform:translate(-50%,6px);opacity:0;pointer-events:none;padding:7px 13px;border-radius:99px;background:#fffaf1;color:#4a3426;box-shadow:0 2px 10px rgba(90,60,30,.18),inset 0 0 0 1px rgba(150,110,70,.22);font:600 13px/1.2 system-ui,-apple-system,sans-serif;white-space:nowrap;transition:opacity .2s,transform .2s}
+/* Б-56 (Даша, 12.12): светлая плашка в тон стиля; 11 px, только когда листок уже сообщения */
+body.th-neon .cpmsg{background:#ffe6fb;color:#5a1f74;box-shadow:0 0 14px rgba(255,120,230,.55),inset 0 0 0 1px rgba(255,170,240,.9)}
+body.th-glass .cpmsg{background:rgba(232,234,255,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#3a3d8c;box-shadow:0 4px 16px rgba(80,90,180,.22),inset 0 0 0 1px rgba(140,150,235,.55)}
+.cpmsg.sm{font-size:11px}
+.cpmsg.wr{white-space:normal;width:calc(100% - 8px);padding:7px 6px;box-sizing:border-box;text-align:center;border-radius:14px} /* Б-60: on the narrowest sheet «Не получилось» (glued) needs 95 px in the CI font; 4 px to each edge and 6 px inside leave 98 */
 .cpmsg.on{opacity:1;transform:translate(-50%,0)}
 .fav.on svg{fill:currentColor}
 .fav.pop svg{animation:pop .45s cubic-bezier(.3,1.8,.5,1)}
@@ -710,7 +715,7 @@ function bindCopy(el){const g=el.querySelector('.tg');if(g){g.addEventListener('
   const b=el.querySelector('button.cp'),m=el.querySelector('.cpmsg');if(!b)return;let tm=0;
   b.addEventListener('pointerdown',e=>e.stopPropagation());
   b.addEventListener('click',async e=>{e.stopPropagation();const ok=await copyText(phraseOf(el));clearTimeout(tm);
-    b.innerHTML=ok?CHECK:COPY;b.classList.toggle('ok',ok);m.textContent=t(ok?'cpOk':'cpFail');m.classList.add('on');
+    b.innerHTML=ok?CHECK:COPY;b.classList.toggle('ok',ok);m.textContent=t(ok?'cpOk':'cpFail');m.classList.remove('sm','wr');if(m.offsetWidth+8>el.clientWidth)m.classList.add('sm');if(m.offsetWidth+8>el.clientWidth)m.classList.add('wr');m.classList.add('on');
     tm=setTimeout(()=>{b.innerHTML=COPY;b.classList.remove('ok');m.classList.remove('on');setTimeout(()=>{if(!m.classList.contains('on'))m.textContent=''},250)},2000)})}
 function makePage(p){
   const el=document.createElement('div');el.className='page';setVars(el,p);el.innerHTML=pageHTML(p);

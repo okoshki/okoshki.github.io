@@ -1,0 +1,25 @@
+{
+  "name": "Одна привычка",
+  "short_name": "Привычка",
+  "description": "25 шагов к новой привычке.",
+  "lang": "ru",
+  "start_url": "./?lang=ru",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1ede4",
+  "theme_color": "#f1ede4",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
