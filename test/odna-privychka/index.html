@@ -902,13 +902,13 @@ async function habitStory(){if(document.fonts&&document.fonts.ready)await docume
  shAddress(g,'okoshki.space/odna-privychka',v('--mut')||'rgba(0,0,0,.5)');return shBlob(c,'image/png')}
 const SH={line:()=>T.tgT,site:()=>'https://okoshki.space/odna-privychka/'+(LANG==='en'?'?lang=en':''),file:()=>'okoshki-odna-privychka.png',story:habitStory,
  key:()=>LANG+'|'+(S.h?[S.h.design,S.h.color||'',JSON.stringify(marks(S.h))].join('|'):'none')+'|'+(document.body.dataset.t||''),
- L:()=>LANG==='en'?{tg:'Telegram',ig:'Instagram',more:'More',link:'Link',saved:'Picture saved',copied:'Copied',fail:'Didn’t work'}:{tg:'Телеграм',ig:'Инстаграм',more:'Ещё',link:'Ссылка',saved:'Картинка сохранена',copied:'Скопировано',fail:'Не получилось'}};
+ L:()=>LANG==='en'?{tg:'Telegram',ig:'Instagram',more:'More',link:'More',saved:'Picture saved',copied:'Copied',fail:'Didn’t work'}:{tg:'Телеграм',ig:'Инстаграм',more:'Ещё',link:'Ещё',saved:'Картинка сохранена',copied:'Скопировано',fail:'Не получилось'}};
 /* «Поделиться» (Dasha, 10.12): three buttons in every calendar.
    Телеграм — the line about the calendar, an empty line, then the link; the whole message goes in t.me/share's url, so
    Telegram keeps this order. Инстаграм — a 1080×1920 story picture (SH.story() makes it: the calendar's own picture,
    no answers); on a phone it goes to the share sheet, where Instagram is; on a computer, whose share menu has no
    Instagram, the picture is saved and instagram.com opens in a new tab. Ещё — the phone's share sheet with the same
-   message; where there is none, «Ссылка» copies the address. The picture is made ahead (shPrep), so the share sheet
+   message; where there is none, it copies the address (still «Ещё», Dasha 16.12). The picture is made ahead (shPrep), so the share sheet
    opens straight from the tap. Each calendar fills SH: line(), site(), story(), file, L (labels), and calls shWire(). */
 const shDesk=()=>!matchMedia('(any-pointer:coarse)').matches;
 const shMsg=()=>SH.line()+'\n\n'+SH.site();
@@ -928,7 +928,7 @@ async function shMore(b){if(navigator.share){try{await navigator.share({text:shM
 function shAddress(g,text,color){g.save();g.font="500 34px 'Golos Text',Golos,system-ui,sans-serif";g.textAlign='center';g.fillStyle=color||'rgba(255,255,255,.6)';g.fillText(text,540,1700);g.restore()}
 const shCanvas=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;return c};
 const shBlob=(c,type)=>new Promise(r=>c.toBlob(r,type||'image/png',.92));
-/* the buttons' labels follow the page language; «Ещё» becomes «Ссылка» where there is no share sheet */
+/* the buttons' labels follow the page language; «Ещё» stays «Ещё» where there is no share sheet and copies the address (Dasha, 16.12) */
 function shLabels(root){const L=SH.L();(root||document).querySelectorAll('[data-sh]').forEach(el=>{const k=el.dataset.sh;const s=el.querySelector('span');if(!s)return;
  const v=k==='tg'?L.tg:k==='ig'?L.ig:navigator.share?L.more:L.link;if(!el.dataset.lbl)s.textContent=v;else el.dataset.lbl=v;if(k==='tg')el.href=shTgHref()})}
 const SH_ICO={tg:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 2.5 10.6 13.4"/><path d="M21.5 2.5 14.6 21.3l-4-7.9-7.9-3.9z"/></svg>',
