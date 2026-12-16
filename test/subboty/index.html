@@ -776,7 +776,7 @@ const header = () => `<div class="top"><div class="bar"><a class="home" href="..
 function cover() {
   const d = now(), f = T.firstFlight(T.date(SATS[0]));
   return `${header()}${porthole('half', '', skyOf(d))}
-  <section class="card"><h2>${T.coverH}</h2>${T.coverP.map(p => `<p>${p}</p>`).join('')}<p class="muted">${T.coverNote}</p>${d.getTime() < opensAt(0) ? `<p style="font-weight:600">${f}</p>` : ''}<button class="btn wide" data-act="start">${T.start}</button><div class="row" style="justify-content:center"><button class="linkbtn" data-act="how">${T.howH}</button></div><div class="row shr" style="justify-content:center">${shButtons('linkbtn')}</div></section>`;
+  <section class="card"><h2>${T.coverH}</h2>${T.coverP.map(p => `<p>${p}</p>`).join('')}<p class="muted">${T.coverNote}</p>${d.getTime() < opensAt(0) ? `<p style="font-weight:600">${f}</p>` : ''}<button class="btn wide" data-act="start">${T.start}</button><div class="row" style="justify-content:center;margin-top:12px"><button class="linkbtn" data-act="how">${T.howH}</button></div><div class="row shr" style="justify-content:center;margin-top:10px">${shButtons('linkbtn')}</div></section>`;
 }
 function render(keep) {
   clearTimeout(render.sh); render.sh = setTimeout(() => { if (document.querySelector('[data-sh="ig"]')) shPrep(); }, 1200);
