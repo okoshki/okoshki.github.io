@@ -279,9 +279,10 @@ textarea{min-height:120px;resize:vertical}
 
 .wrap{padding-bottom:120px}
 .sbx{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(10,8,20,.96);border-top:1px solid rgba(255,255,255,.14);padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
-.sbx .now{font-size:13px;color:var(--on);white-space:nowrap;flex-basis:100%;text-align:center}
+.sbx .now{font-size:13px;color:var(--on);flex-basis:100%;text-align:center}
 .sbx .now b{color:var(--flap);font-weight:600}
 .sbx button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:var(--on);border-radius:10px;padding:6px 10px;font-size:13px;min-height:38px;white-space:nowrap}
+.sbx button[aria-pressed=true]{border-color:var(--flap);color:var(--flap);background:rgba(255,216,77,.12)}
 
 /* «Поделиться»: Телеграм, Инстаграм, Ещё with small icons */
 [data-sh]{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}[data-sh] svg{flex:none}.linkbtn[data-sh]{text-decoration:none}.linkbtn[data-sh] span{text-decoration:underline}.shr{row-gap:6px}
@@ -303,15 +304,22 @@ window.NB=fix;
 const go=()=>{fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})();</script>
 <div class="wrap"><main class="app" id="app" aria-live="polite"></main></div>
-<div class="sbx" aria-label="Тестовая панель"><span class="now"><b>Тестовый стенд</b> · <span id="sbxNow"></span></span><button id="tHour">+3 часа</button><button id="tDay">+1 день</button><button id="tSat">Суббота →</button><button id="tDemo">Пример</button><button id="tReset">Сначала</button></div>
+<div class="sbx" aria-label="Тестовая панель"><span class="now"><b>Тестовый стенд</b> · <span id="sbxNow"></span></span><button id="tHour">+3 часа</button><button id="tDay">+1 день</button><button id="tSat">Суббота →</button><button id="tDemo">Пример</button><button id="tReset">Сначала</button><button id="tLive" aria-pressed="false">Реальное время</button></div>
 <script>
 {
 const APP = 'subboty';
 const SANDBOX = false;
 const START = new Date(2026, 11, 31, 20, 0);
-const CLOCK_KEY = 'subboty-stand-off';
+const CLOCK_KEY = 'subboty-stand-off', LIVE_KEY = 'subboty-stand-live';
 let OFF = 0; try { OFF = +localStorage.getItem(CLOCK_KEY) || 0; } catch (e) {}
-const now = () => new Date(START.getTime() + OFF * 36e5);
+// LIVE: null = the still stand clock (31 December 20:00 + OFF hours); a number = the device clock running, plus this many ms
+// moved by the panel buttons (0 = the real moment). Kept across reloads like OFF.
+let LIVE = null; try { const v = localStorage.getItem(LIVE_KEY); if (v !== null && v !== '' && isFinite(+v)) LIVE = +v; } catch (e) {}
+const setLive = v => { LIVE = v; try { if (v === null) localStorage.removeItem(LIVE_KEY); else localStorage.setItem(LIVE_KEY, String(v)); } catch (e) {} };
+const now = () => LIVE === null ? new Date(START.getTime() + OFF * 36e5) : new Date(Date.now() + LIVE);
+const moveClock = ms => LIVE === null ? setOff(OFF + Math.round(ms / 36e5)) : setLive(LIVE + ms);
+const setClock = t => LIVE === null ? setOff(Math.round((t - START.getTime()) / 36e5)) : setLive(t - Date.now());
+const resetClock = () => LIVE === null ? setOff(0) : setLive(0);
 const SANDBOX_TAG = '';
 const DAY = 864e5, HOUR = 36e5;
 const SATS = Array.from({length: 52}, (_, i) => new Date(2027, 0, 2 + 7 * i));
@@ -910,14 +918,29 @@ app.addEventListener('submit', ev => {
   S.list.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), text: t, sat: i, t: Date.now(), done: false}); save(); render(true);
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 });
-function sandboxRender(d) { const W = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб']; document.getElementById('sbxNow').textContent = `${W[d.getDay()]}, ${I18N.ru.date(d)} ${d.getFullYear()} · ${hm(d.getHours() * 60 + d.getMinutes())}`; }
+// The still clock shows hours and minutes; with «Реальное время» on (stand only) the clock runs and the line shows seconds,
+// and «сдвиг» when the buttons have moved the running clock away from the real moment.
+const shiftTxt = ms => { const a = Math.round(Math.abs(ms) / 6e4), d = Math.floor(a / 1440), h = Math.floor(a % 1440 / 60), m = a % 60;
+  return (ms < 0 ? '−' : '+') + [d && d + '\u00a0дн', h && h + '\u00a0ч', m && m + '\u00a0мин'].filter(Boolean).join('\u00a0'); };
+function sandboxRender(d) { const W = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+  const t = `${W[d.getDay()]}, ${I18N.ru.date(d)} ${d.getFullYear()} · ${hm(d.getHours() * 60 + d.getMinutes())}`;
+  document.getElementById('sbxNow').textContent = LIVE === null ? t
+    : `${Math.round(LIVE / 6e4) === 0 ? 'реальное время' : 'сдвиг\u00a0' + shiftTxt(LIVE)} · ${(t + ':' + String(d.getSeconds()).padStart(2, '0')).replace(/ /g, '\u00a0')}`; }
 const setOff = h => { OFF = h; try { localStorage.setItem(CLOCK_KEY, String(OFF)); } catch (e) {} };
-const sbMove = h => { keepText(); setOff(OFF + h); S.step = -1; save(); render(); };
-document.getElementById('tHour').onclick = () => sbMove(3);
-document.getElementById('tDay').onclick = () => sbMove(24);
+const sbMove = ms => { keepText(); moveClock(ms); S.step = -1; save(); render(); };
+document.getElementById('tHour').onclick = () => sbMove(3 * 36e5);
+document.getElementById('tDay').onclick = () => sbMove(24 * 36e5);
 // «Суббота →»: the next 10:00 that is a boarding day: Friday 1 January for the first flight, then every Saturday, 2 January included (bug report 2, 7.12).
-document.getElementById('tSat').onclick = () => { const t = now().getTime(), next = [opensAt(0), ...SATS.map(s => s.getTime())].map(x => x + 10 * 36e5).find(x => x > t); if (next) sbMove(Math.round((next - t) / 36e5)); };
-document.getElementById('tReset').onclick = () => { S = fresh(); setOff(0); save(); render(); };
+document.getElementById('tSat').onclick = () => { const t = now().getTime(), next = [opensAt(0), ...SATS.map(s => s.getTime())].map(x => x + 10 * 36e5).find(x => x > t); if (next) sbMove(next - t); };
+document.getElementById('tReset').onclick = () => { S = fresh(); resetClock(); save(); render(); };
+// «Реальное время» (stand only, Dasha 16.12): the page runs on the device clock, as on the site; pressed again, back to the still clock where it was.
+const liveBtn = document.getElementById('tLive');
+if (liveBtn) {
+  const liveShow = () => liveBtn.setAttribute('aria-pressed', String(LIVE !== null));
+  liveShow();
+  liveBtn.onclick = () => { keepText(); setLive(LIVE === null ? 0 : null); S.step = -1; save(); render(); liveShow(); };
+  setInterval(() => { if (LIVE !== null) sandboxRender(now()); }, 1000);
+}
 document.getElementById('tDemo').onclick = () => {
   // Sandbox-only sample answers to show the board and statistics. Not part of the calendar.
   const A = [
@@ -933,7 +956,7 @@ document.getElementById('tDemo').onclick = () => {
   A.forEach((a, i) => { if (!a) return; const sh = Math.round((SATS[i].getTime() - baseOf(i)) / 6e4); S.e[i] = {a: {moment:a.moment, easy:a.easy, hard:a.hard, fail:a.fail, other:a.other, bored:a.bored, pull:a.pull, better:a.better}, pull: a.p, rate: a.r, done: true, t1: a.t[0] + sh, t2: a.t[1] + sh}; });
   S.e[1].a.sur = 'Как скрипит снег под ногами';
   S.list = [['Найти рецепт хлеба на закваске', 0, true], ['Узнать, как называется птица с красной грудкой', 4, false], ['Ответить Ане про кино', 5, false], ['Купить батарейки для весов', 6, false]].map(([text, sat, done], j) => ({id: 'demo' + j, text, sat, t: j, done}));
-  setOff(Math.round((new Date(2027, 1, 20, 10).getTime() - START.getTime()) / 36e5)); save(); render();
+  setClock(new Date(2027, 1, 20, 10).getTime()); save(); render();
 };
 render();
 setInterval(() => { if (S.step < 0 && !document.querySelector('input:focus,textarea:focus')) render(); }, 60000);
