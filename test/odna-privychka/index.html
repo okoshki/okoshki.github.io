@@ -169,6 +169,7 @@ body[data-t=pet] .marks button[aria-pressed=true]{box-shadow:inset 0 -3px 0 #5b3
 
 body[data-t=crystal] .marks button[aria-pressed=true]{background:linear-gradient(180deg,var(--g1),var(--g2))}
 .after{margin:10px 0 0;font-size:14px;color:var(--mut)}
+.pk{margin:12px 0 0}.pkb{margin:12px 0 0;padding:14px 16px 2px;border-radius:14px;background:var(--acc2)}.pkb .msg{font-size:19px}.pkn{margin:0 0 8px;font-size:14px;color:var(--mut)}
 /* 30 days after the reminder was downloaded: the line and the same button, in the step card (Dasha, 12.12, 23:33) */
 .remend{margin:14px 0 0;padding:12px;border-radius:12px;background:var(--acc2)}.remend .p{margin:0 0 10px;color:var(--ink)}
 .mini{font-size:14px;color:var(--mut);margin-top:12px}
@@ -777,7 +778,7 @@ ru:{title:'Одна привычка',tgS:'Поделиться в Телегр�
  q3:'Что будет расти',q4:'Другие привычки — на потом',q4h:'Сейчас одна. Остальные подождут здесь.',start:'Начать',need:'Напиши привычку и выбери, что будет расти вместе с ней.',
  habitL:'Моя привычка:',ansP:'Твой ответ',ansL:'Ответ на задание',miniL:'Крошечная версия:',edit:'Изменить привычку',save:'Сохранить',cancel:'Отмена',
  kick:n=>`Утро · шаг ${n} из 25`,miss:'Вчера не вышло. Бывает. Сегодня просто попробуй снова.',ev:'Вечером отметь, как прошёл день:',
- marks:{d:'Сделано',m:'По минимуму',x:'Не вышло'},after:{d:'Отмечено: сделано.',m:'Отмечено: по минимуму. Это тоже считается.',x:'Отмечено: не вышло. Завтра новый день.'},
+ marks:{d:'Сделано',m:'По минимуму',x:'Не вышло'},after:{d:'Отмечено: сделано.',m:'Отмечено: по минимуму. Это тоже считается.',x:'Отмечено: не вышло. Завтра новый день.'},peek:'Заглянуть в завтрашний шаг',peekHide:'Свернуть',peekNote:'Это шаг на завтра. Отметить его можно будет завтра вечером.',kickT:n=>`Завтра · шаг ${n} из 25`,
  change:'Поменять отметку можно до следующего шага. Он откроется завтра утром.',changeX:'Поменять отметку можно до 4:00 ночи. Потом этот шаг откроется снова.',stale:d=>`Этот шаг открылся ${d} и ещё ждёт отметки: как прошёл день?`,missLate:'В прошлый раз не вышло. Бывает. Сегодня просто попробуй снова.',
  empty:'Здесь будет послание этого утра.',days:'Дни',lg:{d:'Сделано',m:'По минимуму',x:'Не вышло'},
  later:'На потом',laterE:'Другие привычки, за которые хочется взяться позже. После 25-го шага следующую можно будет выбрать из этого списка.',add:'Добавить',addP:'Привычка на потом',del:'Убрать',
@@ -800,7 +801,7 @@ en:{title:'One Habit',tgS:'Share on Telegram',tgT:'One Habit: 25 days, one habit
  q3:'What will grow',q4:'Other habits — for later',q4h:'One for now. The rest can wait here.',start:'Start',need:'Write down your habit and choose what will grow along with it.',
  habitL:'My habit:',ansP:'Your answer',ansL:'Your answer to the task',miniL:'Tiny version:',edit:'Edit habit',save:'Save',cancel:'Cancel',
  kick:n=>`Morning · step ${n} of 25`,miss:'Yesterday didn’t happen. That’s okay. Just try again today.',ev:'In the evening, check in on how the day went:',
- marks:{d:'Done',m:'The minimum',x:'Didn’t happen'},after:{d:'Checked in: done.',m:'Checked in: the minimum. It still counts.',x:'Checked in: didn’t happen. Tomorrow is a new day.'},
+ marks:{d:'Done',m:'The minimum',x:'Didn’t happen'},after:{d:'Checked in: done.',m:'Checked in: the minimum. It still counts.',x:'Checked in: didn’t happen. Tomorrow is a new day.'},peek:'Peek at tomorrow’s step',peekHide:'Hide',peekNote:'This is tomorrow’s step. You’ll check in on it tomorrow evening.',kickT:n=>`Tomorrow · step ${n} of 25`,
  change:'You can change it until the next step opens tomorrow morning.',changeX:'You can change it until 4:00 a.m. After that, this step opens again.',stale:d=>`This step opened on ${d} and is still waiting for a check-in: how did that day go?`,missLate:'It didn’t happen last time. That’s okay. Just try again today.',
  empty:'This morning’s note will be here.',days:'Days',lg:{d:'Done',m:'The minimum',x:'Didn’t happen'},
  later:'For later',laterE:'Other habits you’d like to take on later. After step 25, you can pick your next one from this list.',add:'Add',addP:'A habit for later',del:'Remove',
@@ -1043,6 +1044,11 @@ function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start'
  <div class="row" style="margin-top:18px"><button class="btn" type="submit" ${ok?'':'disabled'}>${T.start}</button></div>${ok?'':`<p class="hint need">${T.need}</p>`}</form>
  ${laterHTML()}${pastHTML()}${foot()}`;
  previews(true);pastPictures()}
+// «Заглянуть в завтрашний шаг» (Dasha, 16.12): after «Сделано» or «По минимуму», tomorrow's step is known, and a morning habit (getting
+// up at 8) is prepared the evening before. Only on a tap, never by itself; tomorrow it opens as usual, the check-in and the picture stay
+// by days. Not after «Не вышло» (tomorrow is the same step) and not on step 25. Collapsed again on every new render of another day.
+let PEEK=false,PEEKD=null;
+function peekHTML(m){const c=content(m-1)||{m:T.empty,t:''},o=PEEK&&PEEKD===today();return `<div class="pk"><button class="btn ghost" type="button" data-act="peek" aria-expanded="${o}"${o?' aria-controls="pkB"':''}>${o?T.peekHide:T.peek}</button>${o?`<div class="pkb" id="pkB"><p class="pkn">${T.peekNote}</p><div class="k">${T.kickT(m)}</div><p class="msg">${esc(c.m)}</p>${c.t?`<p class="task">${esc(c.t)}</p>`:''}</div>`:''}</div>`}
 function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=h.w.length-1,w=h.w[i],st=counted(h),N=Math.min(26,st.length+1),n=stepAt(h,i);document.body.dataset.t=h.design;
  const prev=i>0?h.w[i-1]:null,c=content(n-1)||{m:T.empty,t:''},t=today();
  const mood=h.design==='crystal'?(marks(h).pop()==='x'?'x':null):h.design!=='pet'?null:w.m?w.m:prev&&prev.m==='x'?'wait':null;
@@ -1052,7 +1058,7 @@ function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=
  <p class="msg">${esc(c.m)}</p>${c.t?`<p class="task">${esc(c.t)}</p>`:''}${c.q?`<textarea class="ans" id="ans" name="ans" rows="2" placeholder="${T.ansP}" aria-label="${T.ansL}">${esc(w.a||'')}</textarea>`:''}
  ${w.d<t&&!w.m?`<p class="miss">${T.stale(fmtD(w.d))}</p>`:''}
  <p class="ev" id="evL">${T.ev}</p><div class="marks" role="group" aria-labelledby="evL">${['d','m','x'].map(k=>`<button type="button" data-mark="${k}" data-nonb aria-pressed="${w.m===k}">${T.marks[k]}</button>`).join('')}</div>
- ${w.m?`<p class="after" role="status">${T.after[w.m]} ${w.m==='x'?T.changeX:n<WIN?T.change:''}</p>`:''}${n===WIN&&!w.m?`<p class="last">${T.lastH}</p>`:''}${remDue()?`<div class="remend"><p class="p">${T.remEnd}</p><div class="row"><button class="btn ghost" type="button" data-act="rem">${T.rem}</button></div></div>`:''}
+ ${w.m?`<p class="after" role="status">${T.after[w.m]} ${w.m==='x'?T.changeX:n<WIN?T.change:''}</p>`:''}${w.m&&w.m!=='x'&&n<WIN?peekHTML(n+1):''}${n===WIN&&!w.m?`<p class="last">${T.lastH}</p>`:''}${remDue()?`<div class="remend"><p class="p">${T.remEnd}</p><div class="row"><button class="btn ghost" type="button" data-act="rem">${T.rem}</button></div></div>`:''}
  <div style="margin-top:16px">${stripHTML(h)}</div>
 </section>
  ${laterHTML()}${pastHTML()}${setHTML()}${foot()}`;
@@ -1161,6 +1167,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!app.
  else if(a==='bak'){download(`odna-privychka-${today()}.json`,JSON.stringify({app:APP,v:1,saved:new Date().toISOString(),data:S},null,1),'application/json');msg(T.bakOk)}
  else if(a==='imp'){const f=document.getElementById('impF');if(f)f.click()}
  else if(a==='rem')ics();
+ else if(a==='peek'){PEEK=!(PEEK&&PEEKD===today());PEEKD=today();render();const k=document.querySelector('[data-act=peek]');if(k)k.focus({preventScroll:true})}
  else if(a==='pic')savePicture();
  else if(a==='next')nextHabit('','',null);
  else if(a==='again')nextHabit(S.h.name,S.h.mini,S.h.design);
