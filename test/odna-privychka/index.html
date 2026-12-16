@@ -1108,10 +1108,12 @@ function tilt(on){const st=document.getElementById('stage');if(!on||!st||matchMe
 // ---- actions ----
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 function msg(t){MSG=t;const m=document.getElementById('setMsg');if(m)m.textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>{MSG='';const m2=document.getElementById('setMsg');if(m2)m2.textContent=''},4000)}
-function importMerge(o){const b=Object.assign(fresh(),isObj(o)?o:{});
+/* loading a copy (Dasha, 16.12, 21:46): a step written in the copy replaces the one here (a step here with no mark and no answer,
+   typed in and wiped, too), and an answer empty in the copy keeps what is written here; a step empty in the copy keeps this one */
+function importMerge(o){const b=Object.assign(fresh(),isObj(o)?o:{}),has=v=>!!(v&&(v.m||String(v.a||'').trim()));
  const byId=(a,c)=>{const m=new Map();[...(Array.isArray(a)?a:[]),...(Array.isArray(c)?c:[])].forEach(x=>{if(isObj(x)&&x.id&&!m.has(x.id))m.set(x.id,x)});return [...m.values()]};
  S.later=byId(S.later,b.later);S.past=byId(S.past,b.past);
- if(isObj(b.h)&&Array.isArray(b.h.w)){if(!S.h)S.h=b.h;else if(S.h.id===b.h.id){const w=S.h.w.map((x,i)=>{const y=b.h.w[i];return !y?x:(y.at||0)>(x.at||0)?y:x});for(let i=w.length;i<b.h.w.length;i++)w.push(b.h.w[i]);S.h.w=w}
+ if(isObj(b.h)&&Array.isArray(b.h.w)){if(!S.h)S.h=b.h;else if(S.h.id===b.h.id){const w=S.h.w.map((x,i)=>{const y=b.h.w[i];if(!isObj(y)||!has(y))return x;if(!has(x))return y;const n=y,o=x;return !String(n.a||'').trim()&&String(o.a||'').trim()?Object.assign({},n,{a:o.a}):n});for(let i=w.length;i<b.h.w.length;i++)w.push(b.h.w[i]);S.h.w=w}
   else if(!S.past.some(p=>p.id===b.h.id)&&finished(b.h))S.past.push(b.h)}}
 /* Б-50: calendar files keep to RFC 5545 — a line longer than 75 bytes is folded (CRLF and a space, never inside a letter), and the file ends with CRLF */
 const icsText=lines=>{const E=new TextEncoder();return lines.map(l=>{const out=[];let cur='',n=0,lim=75;for(const ch of l){const b=E.encode(ch).length;if(n+b>lim){out.push(cur);cur='';n=0;lim=74}cur+=ch;n+=b}out.push(cur);return out.join('\r\n ')}).join('\r\n')+'\r\n'};

@@ -464,16 +464,26 @@ function noSave(on) {
 }
 // Each flight's entry carries the time it last changed here (at), so a backup can be laid in flight by flight.
 function stamp() { const prev = parse(RAW), pe = prev && isObj(prev.e) ? prev.e : {}, J = JSON.stringify; for (const k in S.e) if (J(S.e[k]) !== J(pe[k])) S.e[k].at = Date.now(); }
-// Loading a backup lays it into what is here instead of replacing the year (bug report 3, no. 10): for each flight the
-// entry that changed last wins (without times: a logged one over an unlogged one, then the fuller one, then this one);
-// baggage is joined by id; this device keeps its own settings and view.
+// Loading a backup lays it into what is here instead of replacing the year (bug report 3, no. 10), flight by flight;
+// baggage is joined by id; this device keeps its own settings and view. Since Dasha, 16.12, 21:46: an entry written in the
+// copy replaces the one here (an entry here with nothing in it, typed in and wiped, too), and an answer empty in the copy
+// keeps what is written here; an entry empty in the copy keeps this one.
 function importMerge(o) {
   const b = Object.assign(fresh(), isObj(o) ? o : {}), L = S, be = isObj(b.e) ? b.e : {};
   const fill = x => (x.done ? 1e6 : 0) + (x.t1 != null) + (x.t2 != null) + Object.values(x.a || {}).filter(v => String(v).trim()).length + (Array.isArray(x.pull) ? x.pull.length : 0) + (x.rate ? 1 : 0);
+  const pick = (x, y) => {
+    if (!fill(y)) return x;
+    if (!fill(x)) return y;
+    const n = y, m = x;
+    if (!isObj(m.a)) return n;
+    const a = Object.assign({}, isObj(n.a) ? n.a : {});
+    for (const q in m.a) if (!String(a[q] ?? '').trim() && String(m.a[q] ?? '').trim()) a[q] = m.a[q];
+    return Object.assign({}, n, {a});
+  };
   const e = {};
   for (const k of new Set([...Object.keys(be), ...Object.keys(L.e)])) {
     const x = L.e[k], y = isObj(be[k]) ? be[k] : null;
-    e[k] = !y ? x : !x ? y : x.at && y.at ? (y.at > x.at ? y : x) : fill(y) > fill(x) ? y : x;
+    e[k] = !y ? x : !x ? y : pick(x, y);
   }
   const have = new Set(L.list.map(it => it.id)), list = [...L.list, ...(Array.isArray(b.list) ? b.list.filter(it => isObj(it) && !have.has(it.id)) : [])];
   S = Object.assign(fresh(), b, L, {e, list, started: !!(L.started || b.started), first: L.first ?? b.first, step: -1, ui: Object.assign({}, b.ui, L.ui)});

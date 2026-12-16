@@ -839,12 +839,16 @@ function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{t
 $('bCopy').addEventListener('click',async()=>{$('bMsg').textContent=await copy(md())?S.copied:S.copyFail});
 $('bDl').addEventListener('click',()=>{download(`god-s-soboy-${VY}.md`,md(),'text/markdown;charset=utf-8');$('bMsg').textContent=S.dl});
 $('bBak').addEventListener('click',()=>{download(`god-s-soboy-${VY}-kopiya.json`,JSON.stringify(Object.assign({app:APP,year:VY},st)),'application/json');$('kMsg').textContent=S.bak});
+/* Loading a copy (Dasha, 16.12, 21:46): what is written in the copy replaces what was written here; an answer empty in the
+   copy keeps what is here. A day typed in and wiped here no longer keeps the copy's answers out. */
+const full=v=>String(v??'').trim()!=='';
+function fillIn(l,r){const o={};l=l&&typeof l==='object'?l:{};for(const i of new Set([...Object.keys(l),...Object.keys(r)])){const a=String(l[i]??''),b=String(r[i]??'');o[i]=full(b)?b:a}return o}
 function merge(s,r,y){
  const ok=k=>new RegExp(`^${y}-\\d\\d-\\d\\d$`).test(k);
  const ro=r.opened&&typeof r.opened==='object'?r.opened:{},ra=r.ans&&typeof r.ans==='object'?r.ans:{},rt=r.t&&typeof r.t==='object'?r.t:{},rl=r.letters&&typeof r.letters==='object'?r.letters:{},rlt=r.lt&&typeof r.lt==='object'?r.lt:{};
  for(const k in ro)if(ro[k]&&ok(k))s.opened[k]=1;
- for(const k in ra){const a=+rt[k]||0,b=+s.t[k]||0;if(ok(k)&&a>=b&&ra[k]&&typeof ra[k]==='object'){const c={};for(const i in ra[k])c[i]=String(ra[k][i]);s.ans[k]=c;s.t[k]=a;s.opened[k]=1}}
- for(const k in rl){if(typeof rl[k]==='string'&&(+rlt[k]||0)>(+s.lt[k]||0)){s.letters[k]=rl[k];s.lt[k]=+rlt[k]||0}}
+ for(const k in ra){const a=+rt[k]||0,b=+s.t[k]||0;if(ok(k)&&ra[k]&&typeof ra[k]==='object'&&Object.values(ra[k]).some(full)){s.ans[k]=fillIn(s.ans[k],ra[k]);s.t[k]=Math.max(a,b);s.opened[k]=1}}
+ for(const k in rl){if(typeof rl[k]==='string'&&full(rl[k])){s.letters[k]=rl[k];s.lt[k]=Math.max(+rlt[k]||0,+s.lt[k]||0)}}
  if(typeof r.start==='string'&&ok(r.start)&&(!s.start||r.start<s.start))s.start=r.start;
 }
 $('fImp').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;const msg=$('kMsg');
