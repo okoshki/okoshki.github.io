@@ -351,7 +351,7 @@ const I18N = {
   howFlight: 'Как прошёл<br>полёт?', raise: 'Поднять шторку',
   logL: 'Бортовой журнал', ph: 'Пара слов в журнал', ph2: 'Своими словами', back: 'Назад', close: 'Закрыть', next: 'Дальше', save: 'Записать в журнал',
   rateL: ['Болтанка', 'Мягкая посадка'], fromEnv: 'Бонусный вопрос из конверта', flightN: i => `Рейс ${String(i + 1).padStart(2, '0')}`, envBtn: 'Достать конверт', pocketL: 'В кармашке кресла — бонусный вопрос этой субботы', noteL: 'Записка из прошлой субботы',
-  untakeoff: 'Отменить взлёт', unland: 'Ещё в полёте? Вернуться в полёт', restart: 'Начать рейс заново', restartQ: 'Точно начать заново?', toBoard: 'Ко всем рейсам', doneH: 'Рейс завершён', doneP: 'Запись в журнале можно поправить до конца воскресенья.', edit: 'Изменить',
+  untakeoff: 'Отменить взлёт', untakeoffQ: 'Точно отменить взлёт?', unland: 'Ещё в полёте? Вернуться в полёт', unlandQ: 'Точно вернуться в полёт?', restart: 'Начать рейс заново', restartQ: 'Точно начать заново?', toBoard: 'Ко всем рейсам', doneH: 'Рейс завершён', doneP: 'Запись в журнале можно поправить до конца воскресенья.', edit: 'Изменить',
   bagH: 'Багаж', claimH: 'Выдача багажа', bagSat: 'Сегодня только сдаём. Выдача в воскресенье, на ленте и с галочками.', bagClaim: 'Всё, что ждало интернета. Отмечай, что уже получено.', bagEmpty: 'Багажа пока нет.', got: 'Получено', clear: 'Убрать полученное', clearAll: 'Убрать весь багаж', clearAllQ: 'Точно убрать всё?', del: t => `Убрать «${t}»`,
   board: 'Вылеты 2027', nowL: 'Сейчас', bDate: 'Дата', bFl: 'Рейс', bSt: 'Статус', all: 'Все 52 рейса', fold: 'Свернуть',
   ST: {done: 'ПРИБЫЛ', miss: 'ОТМЕНЁН', fly: 'В ПОЛЁТЕ', now: 'ПОСАДКА', fut: 'ПО РАСПИСАНИЮ', pre: '—'},
@@ -389,7 +389,7 @@ const I18N = {
   howFlight: 'How was<br>the flight?', raise: 'Raise the shade',
   logL: 'Logbook', ph: 'A few words for the logbook', ph2: 'In your own words', back: 'Back', close: 'Close', next: 'Next', save: 'Save to logbook',
   rateL: ['Turbulence', 'Soft landing'], fromEnv: 'Bonus question from the envelope', flightN: i => `Flight ${String(i + 1).padStart(2, '0')}`, envBtn: 'Take out the envelope', pocketL: 'In the seat pocket: this Saturday’s bonus question', noteL: 'A note from last Saturday',
-  untakeoff: 'Cancel take-off', unland: 'Still in the air? Back to the flight', restart: 'Restart this flight', restartQ: 'Restart for sure?', toBoard: 'See all flights', doneH: 'Flight completed', doneP: 'You can edit the logbook until the end of Sunday.', edit: 'Edit',
+  untakeoff: 'Cancel take-off', untakeoffQ: 'Really cancel take-off?', unland: 'Still in the air? Back to the flight', unlandQ: 'Really go back to the flight?', restart: 'Restart this flight', restartQ: 'Restart for sure?', toBoard: 'See all flights', doneH: 'Flight completed', doneP: 'You can edit the logbook until the end of Sunday.', edit: 'Edit',
   bagH: 'Baggage', claimH: 'Baggage claim', bagSat: 'Today we only check in. Claim is on Sunday, on the belt, with checkboxes.', bagClaim: 'Everything that waited for the internet. Tick what you’ve picked up.', bagEmpty: 'No baggage yet.', got: 'Picked up', clear: 'Remove picked up', clearAll: 'Remove all baggage', clearAllQ: 'Remove everything?', del: t => `Remove “${t}”`,
   board: 'Departures 2027', nowL: 'Now', bDate: 'Date', bFl: 'Flight', bSt: 'Status', all: 'All 52 flights', fold: 'Collapse',
   ST: {done: 'LANDED', miss: 'CANCELLED', fly: 'IN FLIGHT', now: 'BOARDING', fut: 'ON TIME', pre: '—'},
@@ -454,6 +454,7 @@ function merge3(b, m, t) {
 let S = fresh(), RAW = null;
 try { RAW = localStorage.getItem(KEY); const r = parse(RAW); if (r) S = Object.assign(fresh(), r); } catch (e) {}
 S.step = -1;
+if (isObj(S.ui)) { delete S.ui.utk; delete S.ui.uld; } // a cancel asked about before a reload is not asked any more
 const adopt = m => { const own = {}; OWN.forEach(k => { own[k] = S[k]; }); S = Object.assign(fresh(), m, own); };
 // When the browser won't let the page save (storage blocked or full), say so instead of losing entries silently (bug report 2, no. 8).
 function noSave(on) {
@@ -641,9 +642,9 @@ function satTab(d) {
   if (e.t2 == null) {
     const m = Math.max(0, minutesOf(d, i) - e.t1);
     return head + prevNote(i) + pass(i, d, {edit: true}) + `<section class="card" style="background:var(--bg2);color:var(--on)"><div class="live">${T.inFlight(Math.floor(m / 60), m % 60)}</div><p class="on2" style="margin:6px 0 12px">${T.bagHint}</p>${bagForm()}</section>
-      <section class="card"><p>${T.landP}</p><button class="btn wide" data-act="land">${T.land}</button></section><div class="row" style="justify-content:center"><button class="linkbtn" data-act="untakeoff">${T.untakeoff}</button></div>`;
+      <section class="card"><p>${T.landP}</p><button class="btn wide" data-act="land">${T.land}</button></section><div class="row" style="justify-content:center"><button class="linkbtn" data-act="untakeoff">${S.ui.utk ? T.untakeoffQ : T.untakeoff}</button></div>`;
   }
-  return head + pass(i, d, {edit: true}) + porthole('', '', skyOf(d), `<div>${T.howFlight}</div>`, viewOf(i)) + `<div class="row" style="justify-content:center"><button class="btn" data-act="open">${T.raise}</button></div><div class="row" style="justify-content:center"><button class="linkbtn" data-act="unland">${T.unland}</button></div>`;
+  return head + pass(i, d, {edit: true}) + porthole('', '', skyOf(d), `<div>${T.howFlight}</div>`, viewOf(i)) + `<div class="row" style="justify-content:center"><button class="btn" data-act="open">${T.raise}</button></div><div class="row" style="justify-content:center"><button class="linkbtn" data-act="unland">${S.ui.uld ? T.unlandQ : T.unland}</button></div>`;
 }
 function bagTab(d) {
   // Check-in from the moment a flight opens (Friday 1 January for the first one, Saturday 00:00 for the rest) to the end of its Saturday; claim after that (bug report 2, 7.12).
@@ -885,8 +886,10 @@ app.addEventListener('click', ev => {
   const b = ev.target.closest('button,input[type=checkbox]'); if (!b) return;
   const d = now(), i = openIdx(d);
   if (b.dataset.w !== undefined) return sheet(+b.dataset.w);
-  const ask = S.ui.clrAll, askR = S.ui.rst; S.ui.clrAll = false; S.ui.rst = false;
-  const moves = b.dataset.tab || ['next', 'back', 'start', 'edit', 'takeoff', 'land', 'untakeoff', 'unland'].includes(b.dataset.act);
+  // a second tap confirms «Убрать весь багаж», «Начать рейс заново» and, since Dasha 16.12, 22:02, «Отменить взлёт» and
+  // «Вернуться в полёт»: the first one turns the button into the question; any other tap disarms it
+  const ask = S.ui.clrAll, askR = S.ui.rst, askT = S.ui.utk, askL = S.ui.uld; S.ui.clrAll = false; S.ui.rst = false; S.ui.utk = false; S.ui.uld = false;
+  const moves = b.dataset.tab || ['next', 'back', 'start', 'edit', 'takeoff', 'land'].includes(b.dataset.act) || (b.dataset.act === 'untakeoff' && askT) || (b.dataset.act === 'unland' && askL);
   if (b.dataset.tab) { keepText(); S.tab = b.dataset.tab; }
   else if (b.dataset.view) S.view = b.dataset.view;
   else if (b.dataset.lang) { keepText(); LANG = b.dataset.lang; try { localStorage.setItem(APP + '-lang', LANG); } catch (e) {} try { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', LANG); history.replaceState(null, '', u); } } catch (e) {} }
@@ -903,8 +906,8 @@ app.addEventListener('click', ev => {
   else if (b.dataset.act === 'back') { keepText(); S.step--; ent(i).st = Math.max(0, S.step); }
   else if (b.dataset.act === 'start') { S.started = true; S.first = i >= 0 ? i : nextIdx(d); }
   else if (b.dataset.act === 'takeoff') ent(i).t1 = minutesOf(d, i);
-  else if (b.dataset.act === 'untakeoff') { ent(i).t1 = null; ent(i).t2 = null; }
-  else if (b.dataset.act === 'unland') ent(i).t2 = null;
+  else if (b.dataset.act === 'untakeoff') { if (askT) { ent(i).t1 = null; ent(i).t2 = null; } else S.ui.utk = true; }
+  else if (b.dataset.act === 'unland') { if (askL) ent(i).t2 = null; else S.ui.uld = true; }
   else if (b.dataset.act === 'restart') { if (askR) { const e = ent(i); e.t1 = null; e.t2 = null; e.done = false; S.step = -1; window.scrollTo(0, 0); } else S.ui.rst = true; }
   else if (b.dataset.act === 'land') ent(i).t2 = Math.max(ent(i).t1 ?? 0, minutesOf(d, i));
   else if (b.dataset.act === 'et') S.ui.et = true;
@@ -925,6 +928,9 @@ app.addEventListener('click', ev => {
   }
   else return;
   save(); render(!moves);
+  // the button that now asks keeps the focus, so a second Enter or Space confirms
+  const q = S.ui.utk ? 'untakeoff' : S.ui.uld ? 'unland' : S.ui.rst ? 'restart' : S.ui.clrAll ? 'clearall' : '';
+  if (q) { const f = app.querySelector(`[data-act="${q}"]`); if (f) f.focus({preventScroll: true}); }
 });
 app.addEventListener('submit', ev => {
   ev.preventDefault(); const inp = ev.target.querySelector('input[type=text]'), t = inp && inp.value.trim(); if (!t) return;
