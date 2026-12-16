@@ -282,6 +282,7 @@ textarea{min-height:120px;resize:vertical}
 .sbx .now{font-size:13px;color:var(--on);flex-basis:100%;text-align:center}
 .sbx .now b{color:var(--flap);font-weight:600}
 .sbx button{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:var(--on);border-radius:10px;padding:6px 10px;font-size:13px;min-height:38px;white-space:nowrap}
+.sbx button:disabled{opacity:.35}
 .sbx button[aria-pressed=true]{border-color:var(--flap);color:var(--flap);background:rgba(255,216,77,.12)}
 
 /* «Поделиться»: Телеграм, Инстаграм, Ещё with small icons */
@@ -313,12 +314,15 @@ const START = new Date(2026, 11, 31, 20, 0);
 const CLOCK_KEY = 'subboty-stand-off', LIVE_KEY = 'subboty-stand-live';
 let OFF = 0; try { OFF = +localStorage.getItem(CLOCK_KEY) || 0; } catch (e) {}
 // LIVE: null = the still stand clock (31 December 20:00 + OFF hours); a number = the device clock running, plus this many ms
-// moved by the panel buttons (0 = the real moment). Kept across reloads like OFF.
+// moved by the panel buttons (0 = the real moment; the buttons move whole days only). Kept across reloads like OFF.
 let LIVE = null; try { const v = localStorage.getItem(LIVE_KEY); if (v !== null && v !== '' && isFinite(+v)) LIVE = +v; } catch (e) {}
+// the same date at the device's time of day (a shift kept from the first version of the button could carry hours)
+if (LIVE !== null) { const b = Date.now(), g = new Date(b), n = new Date(b + LIVE); g.setFullYear(n.getFullYear(), n.getMonth(), n.getDate()); LIVE = g - b; }
 const setLive = v => { LIVE = v; try { if (v === null) localStorage.removeItem(LIVE_KEY); else localStorage.setItem(LIVE_KEY, String(v)); } catch (e) {} };
 const now = () => LIVE === null ? new Date(START.getTime() + OFF * 36e5) : new Date(Date.now() + LIVE);
 const moveClock = ms => LIVE === null ? setOff(OFF + Math.round(ms / 36e5)) : setLive(LIVE + ms);
-const setClock = t => LIVE === null ? setOff(Math.round((t - START.getTime()) / 36e5)) : setLive(t - Date.now());
+// running clock: the date of t at the device's time of day
+const setClock = t => { if (LIVE === null) return setOff(Math.round((t - START.getTime()) / 36e5)); const b = Date.now(), g = new Date(b), n = new Date(t); g.setFullYear(n.getFullYear(), n.getMonth(), n.getDate()); setLive(g - b); };
 const resetClock = () => LIVE === null ? setOff(0) : setLive(0);
 const SANDBOX_TAG = '';
 const DAY = 864e5, HOUR = 36e5;
@@ -929,14 +933,21 @@ function sandboxRender(d) { const W = ['Вс','Пн','Вт','Ср','Чт','Пт'
 const setOff = h => { OFF = h; try { localStorage.setItem(CLOCK_KEY, String(OFF)); } catch (e) {} };
 const sbMove = ms => { keepText(); moveClock(ms); S.step = -1; save(); render(); };
 document.getElementById('tHour').onclick = () => sbMove(3 * 36e5);
-document.getElementById('tDay').onclick = () => sbMove(24 * 36e5);
+// With «Реальное время» on, the buttons move only the date: the time of day stays the device's own (Dasha, 16.12, 16:44),
+// so «+3 часа» is off then.
+const sameTime = (d, day) => { const g = new Date(d); g.setFullYear(day.getFullYear(), day.getMonth(), day.getDate()); return g; };
+document.getElementById('tDay').onclick = () => { if (LIVE === null) return sbMove(24 * 36e5); const d = now(), n = new Date(d); n.setDate(n.getDate() + 1); sbMove(sameTime(d, n) - d); };
 // «Суббота →»: the next 10:00 that is a boarding day: Friday 1 January for the first flight, then every Saturday, 2 January included (bug report 2, 7.12).
-document.getElementById('tSat').onclick = () => { const t = now().getTime(), next = [opensAt(0), ...SATS.map(s => s.getTime())].map(x => x + 10 * 36e5).find(x => x > t); if (next) sbMove(next - t); };
+document.getElementById('tSat').onclick = () => {
+  const d = now(), t = d.getTime(), days = [opensAt(0), ...SATS.map(s => s.getTime())];
+  if (LIVE === null) { const next = days.map(x => x + 10 * 36e5).find(x => x > t); if (next) sbMove(next - t); return; }
+  const next = days.find(x => x > dayStart(d).getTime()); if (next) sbMove(sameTime(d, new Date(next)) - d);
+};
 document.getElementById('tReset').onclick = () => { S = fresh(); resetClock(); save(); render(); };
 // «Реальное время» (stand only, Dasha 16.12): the page runs on the device clock, as on the site; pressed again, back to the still clock where it was.
 const liveBtn = document.getElementById('tLive');
 if (liveBtn) {
-  const liveShow = () => liveBtn.setAttribute('aria-pressed', String(LIVE !== null));
+  const liveShow = () => { liveBtn.setAttribute('aria-pressed', String(LIVE !== null)); document.getElementById('tHour').disabled = LIVE !== null; };
   liveShow();
   liveBtn.onclick = () => { keepText(); setLive(LIVE === null ? 0 : null); S.step = -1; save(); render(); liveShow(); };
   setInterval(() => { if (LIVE !== null) sandboxRender(now()); }, 1000);
