@@ -4,11 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Одна привычка</title>
-<meta name="description" content="Календарь на одну привычку: 25 окон по утрам и одна отметка вечером. Начать можно в любой день с 1 января.">
+<meta name="description" content="Календарь на одну привычку: 25 шагов по утрам и одна отметка вечером. Начать можно в любой день с 1 января.">
 <meta property="og:title" content="Одна привычка">
-<meta property="og:description" content="25 окон на одну привычку: утром послание и маленькое задание, вечером отметка.">
+<meta property="og:description" content="25 шагов на одну привычку: утром послание и маленькое задание, вечером отметка.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://okoshki.space/odna-privychka/">
+<meta property="og:image" content="https://okoshki.space/odna-privychka/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Календарь «Одна привычка»: тамагочи, кристалл и камелия">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f1ede4">
 <link rel="manifest" href="manifest-pet-aqua.webmanifest">
 <link rel="icon" href="icon-pet-aqua-192.png">
@@ -143,6 +148,7 @@ label.f{display:block;font-weight:600;margin:16px 0 6px}
 .dz{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:0 0 8px;overflow:hidden;text-align:center;font-weight:600;font-size:14px}
 .dz[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
 .dz svg{display:block;width:100%;aspect-ratio:390/470}
+.pv{display:block;position:relative}.pv>svg.fr{position:absolute;inset:0;height:100%;opacity:0;will-change:opacity}.pv>svg.fr *{animation:none!important}
 .dz small{display:block;font-weight:400;font-size:12px;color:var(--mut);padding:0 6px;margin-top:2px}
 .colors{display:flex;gap:8px;margin-top:10px;align-items:center;font-size:14px;color:var(--mut)}
 .colors button{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
@@ -180,8 +186,10 @@ body[data-t=crystal] .sheet>div{background:var(--sh)}
 @keyframes tw{0%,100%{opacity:.1;transform:scale(.3) rotate(0deg)}40%{opacity:1;transform:scale(1.55) rotate(30deg)}60%{opacity:.9;transform:scale(1.1) rotate(45deg)}}
 .mote{animation:mote 3s ease-in-out infinite}@keyframes mote{0%,100%{opacity:.1;transform:translateY(0)}50%{opacity:1;transform:translateY(-6px)}}
 .glint-band{transform:translateX(-200px)}.fx .glint-band{animation:glint 4.5s ease-in-out infinite}@keyframes glint{0%{transform:translateX(-200px)}60%,100%{transform:translateX(620px)}}
-.spec{transform:translateX(var(--tx,0px));transition:transform .25s ease-out}
-.spec2{transform:translateX(calc(var(--tx,0px) * -.6));transition:transform .25s ease-out}
+.spec{transform:translateX(var(--tx,0px))}
+.spec2{transform:translateX(calc(var(--tx,0px) * -.6))}
+/* the crystals and the stone go onto light layers of their own (.tl, see tiltLayer); the picture keeps its own, hidden */
+.stage>svg.tl{pointer-events:none}.stage>svg.tlm{will-change:transform}.stage>svg.tilted .tl-off{visibility:hidden}
 .stage>svg.fx{pointer-events:none;will-change:transform} /* the twinkling sparkles and specks on a layer of their own, over the still picture */
 @keyframes shine{0%,100%{translate:-2.5px 0;opacity:.5}50%{translate:2.5px 0;opacity:1}}
 @media (prefers-reduced-motion:reduce){.pet-bob,.pet-jump,.pet-mood,.spark,.mote,.spec,.spec2,.fx .glint-band{animation:none}.spec,.spec2{transition:none}}
@@ -697,7 +705,7 @@ ru:{title:'Одна привычка',tgS:'Поделиться в Телегр�
  honest:'Честно о сроках: чтобы привычка стала автоматической, нужно в среднем около двух месяцев, кому-то меньше, кому-то больше. Поэтому 25 шагов — сильный старт, а не финиш.',
  soonH:'Откроется 1 января',soonP:n=>n<=1?'Уже завтра.':`Через ${n} ${plural(n,'день','дня','дней')}. Начать можно в любой удобный день.`,
  q1:'Какая привычка?',q1p:'Читать полчаса в день',q1h:'Одна, своими словами. Можно начать новое, например бегать, а можно бросить старое — скажем, бездумно скроллить соцсети.',q2:'Крошечная версия',opt:'необязательно',q2p:'2 страницы',q2h:'Так привычка выглядит в самый трудный день. Это тоже считается.',
- q3:'Что будет расти',q4:'Другие привычки — на потом',q4h:'Сейчас одна. Остальные подождут здесь.',start:'Начать',need:'Напиши привычку и выбери, что будет расти.',
+ q3:'Что будет расти',q4:'Другие привычки — на потом',q4h:'Сейчас одна. Остальные подождут здесь.',start:'Начать',need:'Напиши привычку и выбери, что будет расти вместе с ней.',
  habitL:'Моя привычка:',ansP:'Твой ответ',ansL:'Ответ на задание',miniL:'Крошечная версия:',edit:'Изменить привычку',save:'Сохранить',cancel:'Отмена',
  kick:n=>`Утро · шаг ${n} из 25`,miss:'Вчера не вышло. Бывает. Сегодня просто попробуй снова.',ev:'Вечером отметь, как прошёл день:',
  marks:{d:'Сделано',m:'По минимуму',x:'Не вышло'},after:{d:'Отмечено: сделано.',m:'Отмечено: по минимуму. Это тоже считается.',x:'Отмечено: не вышло. Завтра новый день.'},
@@ -720,7 +728,7 @@ en:{title:'One Habit',tgS:'Share on Telegram',tgT:'One Habit: 25 days, one habit
  honest:'An honest note on timing: it takes about two months on average for a habit to become automatic, less for some people and more for others. So 25 steps are a strong start, not the finish line.',
  soonH:'Opens on January 1',soonP:n=>n<=1?'Tomorrow.':`In ${n} days. You can start on any day that works for you.`,
  q1:'Which habit?',q1p:'Read 30 minutes a day',q1h:'Just one, in your own words. You can start something new, like running, or quit something old, like mindless scrolling.',q2:'Tiny version',opt:'optional',q2p:'2 pages',q2h:'This is the habit on your hardest day. It still counts.',
- q3:'What will grow',q4:'Other habits — for later',q4h:'One for now. The rest can wait here.',start:'Start',need:'Write down your habit and choose what will grow.',
+ q3:'What will grow',q4:'Other habits — for later',q4h:'One for now. The rest can wait here.',start:'Start',need:'Write down your habit and choose what will grow along with it.',
  habitL:'My habit:',ansP:'Your answer',ansL:'Your answer to the task',miniL:'Tiny version:',edit:'Edit habit',save:'Save',cancel:'Cancel',
  kick:n=>`Morning · step ${n} of 25`,miss:'Yesterday didn’t happen. That’s okay. Just try again today.',ev:'In the evening, check in on how the day went:',
  marks:{d:'Done',m:'The minimum',x:'Didn’t happen'},after:{d:'Checked in: done.',m:'Checked in: the minimum. It still counts.',x:'Checked in: didn’t happen. Tomorrow is a new day.'},
@@ -815,7 +823,10 @@ async function habitStory(){if(document.fonts&&document.fonts.ready)await docume
   const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)});
   const X=Math.round((1080-W)/2);g.save();g.shadowColor='rgba(0,0,0,.22)';g.shadowBlur=60;g.shadowOffsetY=24;g.beginPath();g.roundRect?g.roundRect(X,285,W,H,44):g.rect(X,285,W,H);g.fillStyle=v('--card')||'#fff';g.fill();g.restore();
   g.save();g.beginPath();g.roundRect?g.roundRect(X,285,W,H,44):g.rect(X,285,W,H);g.clip();g.drawImage(im,X,285,W,H);g.restore()}
- else{g.fillStyle=v('--ink')||'#20322f';g.textAlign='center';g.font=(v('--fhw')||'400')+' 120px '+(v('--fh')||'Georgia,serif');g.fillText(T.title,540,760);
+ else{/* no habit yet: the calendar's cover, made ahead (make_share_pics.py), as in the other calendars (Dasha, 15.12: no picture before) */
+  const cov=await new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='story-'+(LANG==='en'?'en':'ru')+'.jpg'});
+  if(cov){g.drawImage(cov,0,0,1080,1920);return shBlob(c,'image/png')}
+  g.fillStyle=v('--ink')||'#20322f';g.textAlign='center';g.font=(v('--fhw')||'400')+' 120px '+(v('--fh')||'Georgia,serif');g.fillText(T.title,540,760);
   g.font='400 44px '+(v('--fb')||'sans-serif');g.fillStyle=v('--mut')||'#546864';const words=T.tgT.replace(/^[^—:]*[—:]\s*/,'').split(' ');let line='',y=880;
   for(const w of words){const t=line?line+' '+w:w;if(g.measureText(t).width>880&&line){g.fillText(line,540,y);y+=62;line=w}else line=t}if(line)g.fillText(line,540,y)}
  shAddress(g,'okoshki.space/odna-privychka',v('--mut')||'rgba(0,0,0,.5)');return shBlob(c,'image/png')}
@@ -932,8 +943,23 @@ const OFF_OPEN=()=>OPEN;
 function renderSoon(){document.body.dataset.t='start';const n=Math.max(1,Math.ceil((new Date(2027,0,1).getTime()-Date.now())/864e5));
  app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.basis}</p><p class="honest">${T.honest}</p></div><section class="card"><h2>${T.soonH}</h2><p class="p">${T.soonP(n)}</p><div class="designs" id="dzs">${['pet','crystal','camellia'].map(d=>`<div class="dz" data-prev="${d}">${T.dz[d]}</div>`).join('')}</div></section>${foot()}`;
  previews(false)}
-// the cards show each design grown up, as at the end (Dasha, 13.12, 14:32; before: the first day, 9.12)
-function previews(interactive){document.querySelectorAll('[data-prev]').forEach(b=>{const d=b.dataset.prev;const {svg}=picture(d,Array(25).fill('d'),26,dcol(d),d==='pet'?'d':null,VB[d]);svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.querySelectorAll('text').forEach(t=>t.remove());/* no «Ур.» / «Lv.» on a card, so the visible text of the button is its label (bug list Б-42) */b.insertBefore(svg,b.firstChild)})}
+// the cards show each design grown up, as at the end (Dasha, 13.12, 14:32; before: the first day, 9.12). The crystal and the camellia then
+// grow on their card from the first step to the end in about 5 s, the grown picture stays a second, and again (Dasha, 13.12, 23:06 and 23:21).
+// The frames are drawn once per design and colour, one at a time while the page is idle, kept for the next render, and only their opacity
+// changes (the compositor fades them, nothing is repainted); all frames run on one clock, so a new render does not restart them.
+// With «reduce motion» the card keeps the grown picture only.
+const PV_T=6000,PV_G=5000,PV_F=300,PV_STEPS=[1,4,7,10,13,16,19,22,25],PVC=new Map();let PV0=null;
+const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:400}):setTimeout(f,50);
+function pvPic(d,st,N,c){const {svg}=picture(d,st,N,c,d==='pet'?'d':null,VB[d]);svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.querySelectorAll('text').forEach(t=>t.remove());/* no «Ур.» / «Lv.» on a card, so the visible text of the button is its label (bug list Б-42) */return svg}
+function previews(interactive){document.querySelectorAll('[data-prev]').forEach(b=>{const d=b.dataset.prev,w=document.createElement('span');w.className='pv';w.appendChild(pvPic(d,Array(25).fill('d'),26,dcol(d)));b.insertBefore(w,b.firstChild);
+ if((d==='crystal'||d==='camellia')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pvFrames(w,d,dcol(d))})}
+function pvFrames(w,d,c){const k=d+'/'+c;let e=PVC.get(k);if(!e)PVC.set(k,e={fr:[],busy:false});e.w=w;
+ const go=()=>{if(!e.w.isConnected)return;e.fr.forEach(s=>e.w.appendChild(s));pvPlay(e.fr)};
+ if(e.fr.length===PV_STEPS.length)return go();if(e.busy)return;e.busy=true;
+ const next=()=>{if(e.fr.length===PV_STEPS.length){e.busy=false;return go()}const n=PV_STEPS[e.fr.length],s=pvPic(d,Array(n-1).fill('d'),n,c);s.classList.add('fr');e.fr.push(s);idle(next)};idle(next)}
+function pvPlay(fr){if(PV0===null)PV0=document.timeline.currentTime;const T=PV_T,G=PV_G,f=PV_F,n=fr.length;
+ fr.forEach((s,i)=>{if(!s._a){const a=i*G/n/T,b=(i*G/n+f)/T,g=G/T,kf=i===0?[[0,0],[1,f/T],[1,g],[0,g+1e-4],[0,1]]:i<n-1?[[0,0],[0,a],[1,b],[1,g],[0,g+1e-4],[0,1]]:[[0,0],[0,a],[1,b],[1,g],[0,(G+f)/T],[0,1]];
+  s._a=s.animate(kf.map(([o,offset])=>({opacity:o,offset})),{duration:T,iterations:Infinity})}s._a.startTime=PV0})}
 function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start';document.body.dataset.c=dcol(D.design);
  const ok=D.name.trim()&&D.design;
  app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.basis}</p><p class="honest">${T.honest}</p>${S.back&&S.past.length?`<p style="margin:14px 0 0"><button class="chip" type="button" data-act="back">‹ ${T.back}</button></p>`:''}</div>
@@ -942,7 +968,7 @@ function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start'
  <label class="f" for="q2">${T.q2} <span class="opt">(${T.opt})</span></label><textarea class="one" rows="1" id="q2" name="mini" maxlength="80" placeholder="${T.q2p}">${esc(D.mini)}</textarea><div class="hint">${T.q2h}</div>
  <div class="f" style="font-weight:600;margin:16px 0 0" id="q3">${T.q3}</div><div class="designs" role="group" aria-labelledby="q3">${['pet','crystal','camellia'].map(d=>`<button type="button" class="dz" data-prev="${d}" data-design="${d}" aria-pressed="${D.design===d}" aria-label="${T.dz[d]}">${T.dz[d]}</button>`).join('')}</div>
  ${PALS[D.design]?`<div class="colors" role="group" aria-label="${T.colorL}">${T.colorL} ${PALS[D.design].map(([c,v])=>`<button type="button" data-color="${c}" style="background:${v}" aria-pressed="${dcol(D.design)===c}" aria-label="${T.colors[c]}"></button>`).join('')}</div>`:''}
- <div class="row" style="margin-top:18px"><button class="btn" type="submit" ${ok?'':'disabled'}>${T.start}</button></div>${ok?'':`<p class="hint">${T.need}</p>`}</form>
+ <div class="row" style="margin-top:18px"><button class="btn" type="submit" ${ok?'':'disabled'}>${T.start}</button></div>${ok?'':`<p class="hint need">${T.need}</p>`}</form>
  ${laterHTML()}${pastHTML()}${foot()}`;
  previews(true);pastPictures()}
 function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=h.w.length-1,w=h.w[i],st=counted(h),N=Math.min(26,st.length+1),n=stepAt(h,i);document.body.dataset.t=h.design;
@@ -971,13 +997,32 @@ function renderFinal(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,st=
  mountPicture(h.design,st,26,h.color,h.design==='pet'?'d':null,'d');pastPictures();tilt(h.design==='crystal')}
 function pastPictures(){document.querySelectorAll('[data-pi]').forEach(b=>{const h=S.past[+b.dataset.pi];if(!h)return;const st=counted(h),{svg}=picture(h.design,st,finished(h)?26:Math.min(25,st.length+1),h.color,null,VB[h.design]);b.insertBefore(svg,b.firstChild)})}
 // crystal: highlights glide across the faces as the phone tilts (or the pointer moves on a computer)
-let TILT=false;
-let TXV=null,TXQ=0;
-/* the highlights follow the tilt at most once a frame and only by whole half pixels: the sensor fires all the time, even in a still hand,
-   and every change repaints the crystal (Dasha, 13.12, 22:46: «Motion работает не очень гладко») */
-function setTx(v){const t=(Math.round(Math.max(-1,Math.min(1,v))*20)/2).toFixed(1);if(t===TXV)return;TXV=t;if(TXQ)return;
- TXQ=requestAnimationFrame(()=>{TXQ=0;const s=document.getElementById('stage');if(s)s.style.setProperty('--tx',TXV+'px')})}
-function tilt(on){const st=document.getElementById('stage');if(!on||!st)return;
+/* The crystals live on light svgs of their own over the picture (.tl), in the picture's order: the back ones, the stone (still), the front
+   ones, then the reflection of the whole scene and the waterline. The tilt changes only these layers, never the background, the light cone,
+   the glow (before, every move of --tx on #stage restyled and repainted the whole picture: on a phone the tilt went in jerks and lagged —
+   Dasha, 13.12, 23:07); the reflection stays still. The picture keeps its own crystals and stone, hidden, so a saved picture is whole. The highlights follow the tilt smoothly,
+   by fractional pixels, at most once a frame; with «reduce motion» there are no layers and the highlights stay still. */
+let TILT=false,TXT=0,TXC=0,TXQ=0,TXL=0;
+function setTx(v){TXT=Math.max(-1,Math.min(1,v))*10;if(!TXQ){TXL=performance.now();TXQ=requestAnimationFrame(txStep)}}
+function txStep(t){TXQ=0;const dt=Math.min(100,Math.max(0,t-TXL));TXL=t;TXC+=(TXT-TXC)*(1-Math.exp(-dt/70));if(Math.abs(TXT-TXC)<.02)TXC=TXT;
+ document.querySelectorAll('#stage>svg.tlm').forEach(l=>l.style.setProperty('--tx',TXC.toFixed(2)+'px'));if(TXC!==TXT)TXQ=requestAnimationFrame(txStep)}
+function tiltLayer(st){const svg=st.querySelector('svg:not(.fx):not(.tl)'),u=svg&&svg.querySelector('use'),sc=u&&svg.querySelector(u.getAttribute('href'));if(!sc||st.querySelector('svg.tl'))return;
+ // ids in the picture carry its own prefix (uniq) and the colours may be turned (recolor): find things by their place, never by id or colour.
+ // The picture: …, scene (glow, back crystals, stone, front crystals), the floor, the reflection of the scene, the waterline.
+ const [glowG,backG,rockG,frontG]=sc.children,floor=sc.nextElementSibling,refl=u.parentNode,line=refl.nextElementSibling;if(!frontG||!floor||!line)return;
+ const mk=(n,a={})=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e};
+ const layer=moves=>{const l=mk('svg',{'aria-hidden':'true',class:'tl'+(moves?' tlm':'')});['viewBox','preserveAspectRatio'].forEach(a=>{if(svg.hasAttribute(a))l.setAttribute(a,svg.getAttribute(a))});
+  if(moves)l.style.setProperty('--tx',TXC.toFixed(2)+'px');return l},copy=(G,i)=>{const c=G.cloneNode(true);c.id=sc.id+'_tl'+i;return c};
+ const B=layer(1),R=layer(0),F=layer(1),M=layer(0),b=copy(backG,1),r=copy(rockG,2),f=copy(frontG,3);glowG.id=sc.id+'_tl0';
+ B.appendChild(b);F.appendChild(f);R.appendChild(r);
+ // the floor darkens the stone where it goes below the water: the same rect, only over the stone (its own alpha)
+ const m=mk('mask',{id:sc.id+'_tlf',style:'mask-type:alpha'});m.appendChild(mk('use',{href:'#'+r.id}));R.appendChild(m);const fl=floor.cloneNode(true);fl.setAttribute('mask',`url(#${m.id})`);R.appendChild(fl);
+ // one reflection of the whole scene as before (its opacity on the whole), then the waterline over it. It stays still: repainting the
+ // blurred glow and the rough stone in it on every move cost as much as all the rest, and its highlights are faint (checked 15.12)
+ const rf=refl.cloneNode(false),g=mk('g');[glowG,b,r,f].forEach(e=>g.appendChild(mk('use',{href:'#'+e.id})));
+ const rg=mk('g');['transform','opacity'].forEach(a=>{if(u.hasAttribute(a))rg.setAttribute(a,u.getAttribute(a))});rg.appendChild(g);rf.appendChild(rg);M.appendChild(rf);M.appendChild(line.cloneNode(true));
+ [backG,rockG,frontG,refl,line].forEach(e=>e.classList.add('tl-off'));svg.after(B);B.after(R);R.after(F);F.after(M);svg.classList.add('tilted')}
+function tilt(on){const st=document.getElementById('stage');if(!on||!st||matchMedia('(prefers-reduced-motion: reduce)').matches)return;tiltLayer(st);
  if(TILT)return;TILT=true;addEventListener('deviceorientation',e=>{if(e.gamma!=null)setTx(e.gamma/30)});
  addEventListener('pointermove',e=>{const s=document.getElementById('stage');if(!s||e.pointerType==='touch')return;const r=s.getBoundingClientRect();setTx(((e.clientX-r.left)/r.width-.5)*2)});
  // iOS asks before giving the tilt: on the first tap
@@ -1054,7 +1099,7 @@ app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.datase
   S.back=null;S.h={id:uid(),name:D.name,mini:D.mini,design:D.design,color:dcol(D.design),w:[{d:today(),m:null}]};S.draft={name:'',mini:'',design:null,cols:D.cols||{}};save();render();scrollTo(0,0)}
 });
 // the start form keeps what is typed, so nothing is lost on a reload
-app.addEventListener('input',e=>{const t=e.target;if(t.id==='ans'&&S.h){const w=S.h.w[S.h.w.length-1];w.a=t.value;w.at=Date.now();save();return}if(t.closest('form[data-form=setup]')&&(t.name==='name'||t.name==='mini')){S.draft[t.name]=t.value;save();const ok=S.draft.name.trim()&&S.draft.design,btn=document.querySelector('form[data-form=setup] [type=submit]');if(btn)btn.disabled=!ok}});
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='ans'&&S.h){const w=S.h.w[S.h.w.length-1];w.a=t.value;w.at=Date.now();save();return}if(t.closest('form[data-form=setup]')&&(t.name==='name'||t.name==='mini')){S.draft[t.name]=t.value;save();const ok=S.draft.name.trim()&&S.draft.design,btn=document.querySelector('form[data-form=setup] [type=submit]');if(btn){btn.disabled=!ok;/* Б-62: the «need» hint follows the button */const f=btn.form;let h=f.querySelector('p.hint.need');if(ok&&h)h.remove();else if(!ok&&!h){h=document.createElement('p');h.className='hint need';h.textContent=T.need;f.appendChild(h)}}}});
 app.addEventListener('change',e=>{if(e.target.id!=='impF')return;const file=e.target.files[0];if(!file)return;file.text().then(tx=>{const o=JSON.parse(tx);if(!o||o.app!==APP||!isObj(o.data))throw 0;importMerge(o.data);save();render();msg(T.impOk)}).catch(()=>msg(T.impBad))});
 // a new window may open at 4:00; check then, and whenever the page comes back
 function nextTick(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate(),4,0,5);if(t<=n)t.setDate(t.getDate()+1);setTimeout(()=>{render();nextTick()},Math.min(t-n,2147483000))}
