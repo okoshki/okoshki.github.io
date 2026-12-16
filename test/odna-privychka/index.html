@@ -1013,11 +1013,11 @@ function renderSoon(){document.body.dataset.t='start';const n=Math.max(1,Math.ce
  app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.basis}</p><p class="honest">${T.honest}</p></div><section class="card"><h2>${T.soonH}</h2><p class="p">${T.soonP(n)}</p><div class="designs" id="dzs">${['pet','crystal','camellia'].map(d=>`<div class="dz" data-prev="${d}">${T.dz[d]}</div>`).join('')}</div></section>${foot()}`;
  previews(false)}
 // the cards show each design grown up, as at the end (Dasha, 13.12, 14:32; before: the first day, 9.12). The crystal and the camellia then
-// grow on their card from the first step to the end in about 5 s, the grown picture stays a second, and again (Dasha, 13.12, 23:06 and 23:21).
+// grow on their card from the first step to the end in about 5.5 s, the grown picture stays a second, and again (Dasha, 13.12, 23:06 and 23:21).
 // The frames are drawn once per design and colour, one at a time while the page is idle, kept for the next render, and only their opacity
 // changes (the compositor fades them, nothing is repainted); all frames run on one clock, so a new render does not restart them.
 // With «reduce motion» the card keeps the grown picture only.
-const PV_T=6000,PV_G=5000,PV_F=300,PV_STEPS=[1,4,7,10,13,16,19,22,25],PVC=new Map();let PV0=null;
+const PV_T=6500,PV_G=5500,PV_F=500,PV_OUT=400,PV_STEPS=[1,3,5,7,9,11,13,15,17,19,21,23,25],PVC=new Map();let PV0=null;
 const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:400}):setTimeout(f,50);
 function pvPic(d,st,N,c){const {svg}=picture(d,st,N,c,d==='pet'?'d':null,VB[d]);svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.querySelectorAll('text').forEach(t=>t.remove());/* no «Ур.» / «Lv.» on a card, so the visible text of the button is its label (bug list Б-42) */return svg}
 function previews(interactive){document.querySelectorAll('[data-prev]').forEach(b=>{const d=b.dataset.prev,w=document.createElement('span');w.className='pv';w.appendChild(pvPic(d,Array(25).fill('d'),26,dcol(d)));b.insertBefore(w,b.firstChild);
@@ -1026,8 +1026,11 @@ function pvFrames(w,d,c){const k=d+'/'+c;let e=PVC.get(k);if(!e)PVC.set(k,e={fr:
  const go=()=>{if(!e.w.isConnected)return;e.fr.forEach(s=>e.w.appendChild(s));pvPlay(e.fr)};
  if(e.fr.length===PV_STEPS.length)return go();if(e.busy)return;e.busy=true;
  const next=()=>{if(e.fr.length===PV_STEPS.length){e.busy=false;return go()}const n=PV_STEPS[e.fr.length],s=pvPic(d,Array(n-1).fill('d'),n,c);s.classList.add('fr');e.fr.push(s);idle(next)};idle(next)}
-function pvPlay(fr){if(PV0===null)PV0=document.timeline.currentTime;const T=PV_T,G=PV_G,f=PV_F,n=fr.length;
- fr.forEach((s,i)=>{if(!s._a){const a=i*G/n/T,b=(i*G/n+f)/T,g=G/T,kf=i===0?[[0,0],[1,f/T],[1,g],[0,g+1e-4],[0,1]]:i<n-1?[[0,0],[0,a],[1,b],[1,g],[0,g+1e-4],[0,1]]:[[0,0],[0,a],[1,b],[1,g],[0,(G+f)/T],[0,1]];
+// Smooth growth (Dasha, 16.12, 11:18: «прям такими скачками растёт»): a frame every second step, and each frame fades in over the
+// whole time until the next one, so two neighbouring frames are always blending and nothing jumps. The first frame fades in over
+// the grown picture (PV_F), the last one fades out into it (PV_OUT), then the grown picture stays until the loop starts again.
+function pvPlay(fr){if(PV0===null)PV0=document.timeline.currentTime;const T=PV_T,G=PV_G,F=PV_F,n=fr.length,d=(G-F)/(n-1),e=1e-4;
+ fr.forEach((s,i)=>{if(!s._a){const a=(F+(i-1)*d)/T,b=(F+i*d)/T,g=G/T,kf=i===0?[[0,0],[1,F/T],[1,g],[0,g+e],[0,1]]:i<n-1?[[0,0],[0,a],[1,b],[1,g],[0,g+e],[0,1]]:[[0,0],[0,a],[1,g],[0,(G+PV_OUT)/T],[0,1]];
   s._a=s.animate(kf.map(([o,offset])=>({opacity:o,offset})),{duration:T,iterations:Infinity})}s._a.startTime=PV0})}
 function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start';document.body.dataset.c=dcol(D.design);
  const ok=D.name.trim()&&D.design;
