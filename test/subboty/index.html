@@ -267,7 +267,8 @@ textarea{min-height:120px;resize:vertical}
 .howpic{height:178px;display:grid;place-items:center;margin:0 0 14px;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,#2a2150 0%,var(--bg) 75%);overflow:hidden}
 .howpic .port{width:118px;margin:0;padding:9px;box-shadow:inset 0 -4px 0 #b7b0c2,0 8px 20px rgba(0,0,0,.35)}
 .howpic .glass{inset:9px}
-.howpic .shade .stext{font-size:14px;padding:8px;gap:4px}
+/* guide, slide 3: lines of the shade text sit on the shade's slats in both languages — 16 px lines (the slat pitch) from a fixed top, not centred, so a two-line English text no longer falls between the slats (Dasha, bug Saturdays 1, 17.12) */
+.howpic .shade .stext{font-size:14px;line-height:16px;justify-content:flex-start;padding:49px 8px 8px;gap:4px}
 .howpic .shade::after{bottom:5px;height:5px}
 .howbag{display:grid;gap:8px;width:min(86%,300px)}
 .howbag .ltag{cursor:default;font-size:14px}
