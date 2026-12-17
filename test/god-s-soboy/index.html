@@ -293,10 +293,10 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 
 /* Instagram only on phones and tablets (Dasha, 11.12): a computer has no Instagram to share a picture to */
 @media not all and (any-pointer:coarse){[data-sh=ig],.shm{display:none!important}}
-/*TIMEPICK*/
-/* time fields: 24-hour in Russian, AM/PM in English, as wide as the time (Dasha, 17.12, 19:45); the script is at the end of the page */
-.tp{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;max-width:100%;white-space:nowrap;font-variant-numeric:tabular-nums;cursor:pointer;vertical-align:middle}span.tp>select{display:inline-block;-webkit-appearance:none;appearance:none;border:0;border-radius:0;background:none;box-shadow:none;margin:0;padding:0;min-width:0;max-width:none;min-height:0;height:auto;font:inherit;color:inherit;letter-spacing:inherit;line-height:1.25;text-align:center;text-align-last:center;text-indent:0;cursor:pointer;outline:none;font-variant-numeric:tabular-nums}.tp .tpc{padding:0}.tp .tps{display:inline-block;width:.3em}.tp [hidden]{display:none!important}.card .tp{display:flex;width:max-content;height:44px;margin-top:4px;background:#170f24;border:1.5px solid var(--line);border-radius:12px;padding:0 14px}.card .tp:focus-within{border-color:var(--rose)}
-/*/TIMEPICK*/
+/*TIMEFIT*/
+/* time fields: the device's own format, as wide as the time, the time in the middle (Dasha, 17.12, 18:33–20:59); the width comes from the script at the end of the page */
+#remT,#rTime{text-align:center}#remT::-webkit-date-and-time-value,#rTime::-webkit-date-and-time-value,.fld input[type=time]::-webkit-date-and-time-value{text-align:center;margin:0}#remT::-webkit-calendar-picker-indicator,#rTime::-webkit-calendar-picker-indicator,.fld input[type=time]::-webkit-calendar-picker-indicator{display:none}
+/*/TIMEFIT*/
 </style>
 </head>
 <body>
@@ -902,37 +902,31 @@ renderYears();renderMonth();renderBook();
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
-<script id="timepick">
-// Time fields (Dasha, 17.12, 19:45): a Russian page shows 24-hour time (08:00, 21:00), an English one 12-hour time with AM/PM (8:00 AM),
-// whatever the phone or the browser is set to, and every field is as wide as its time, on phones and on computers. Each <input type=time>
-// becomes a hidden field with the same id, data and value (HH:MM, 24-hour), so the code that reads it is unchanged; next to it, hours,
-// minutes (and AM/PM) are native selects drawn as one field: a wheel on a phone, a list on a computer. A change of a select sets the
-// hidden field and sends it «input» and «change», as the time field did. The source is tools/timepick.js in okoshki-src, the same in
-// every calendar (tools/put_timepick.py copies it in).
-(()=>{const p2=n=>String(n).padStart(2,'0'),EN=()=>/^en/i.test(document.documentElement.lang||''),cx=document.createElement('canvas').getContext('2d');let N=0;
-const fit=s=>{const cs=getComputedStyle(s),o=s.options[s.selectedIndex];cx.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
- s.style.width=Math.ceil(cx.measureText(o?o.text:'').width+1)+'px'};
-const fill=w=>{const inp=w.tpInput,[h,m,a]=w.tpSel,en=EN(),v=inp.value,ok=/^\d\d:\d\d/.test(v),H=ok?+v.slice(0,2):0,M=ok?+v.slice(3,5):0,blank=ok?'':'<option value="">––</option>';
- let s=blank;for(let i=0;i<(en?12:24);i++)s+=`<option value="${i}">${en?(i||12):p2(i)}</option>`;h.innerHTML=s;
- s=blank;for(let i=0;i<60;i++)s+=`<option value="${i}">${p2(i)}</option>`;m.innerHTML=s;
- a.innerHTML='<option value="0">AM</option><option value="12">PM</option>';a.hidden=!en;w.querySelector('.tps').hidden=!en;
- h.value=ok?String(en?H%12:H):'';m.value=ok?String(M):'';a.value=H>=12?'12':'0';
- const L=en?['Hours','Minutes','AM or PM']:['Часы','Минуты','AM или PM'];[h,m,a].forEach((x,i)=>{x.setAttribute('aria-label',L[i]);fit(x)})};
-const read=w=>{const [h,m,a]=w.tpSel;if(h.value===''||m.value==='')return '';const H=EN()?(+h.value)%12+(+a.value):+h.value;return p2(H)+':'+p2(+m.value)};
-const up=inp=>{if(inp.tpDone)return;inp.tpDone=1;const v=inp.value,id='tp'+(++N),w=document.createElement('span');w.className='tp';w.setAttribute('role','group');
- const lab=inp.getAttribute('aria-label')||(inp.labels&&inp.labels[0]?inp.labels[0].textContent.trim():'');if(lab)w.setAttribute('aria-label',lab);
- w.innerHTML=`<select class="tph" id="${id}"></select><span class="tpc" aria-hidden="true">:</span><select class="tpm"></select><span class="tps" aria-hidden="true"></span><select class="tpa"></select>`;
- if(inp.id)document.querySelectorAll('label[for="'+inp.id+'"]').forEach(l=>l.htmlFor=id);
- inp.parentNode.insertBefore(w,inp);w.appendChild(inp);inp.type='hidden';inp.value=v;w.tpInput=inp;w.tpSel=[...w.querySelectorAll('select')];fill(w);
- const stop=e=>{if(e.target.tagName==='SELECT')e.stopPropagation()};w.addEventListener('input',stop);
- w.addEventListener('change',e=>{if(e.target.tagName!=='SELECT')return;e.stopPropagation();fit(e.target);const nv=read(w);if(nv===inp.value)return;inp.value=nv;
-  ['input','change'].forEach(t=>inp.dispatchEvent(new Event(t,{bubbles:true})))});
- // a tap on the field around the numbers opens the hours
- w.addEventListener('click',e=>{if(e.target.tagName==='SELECT')return;const h=w.tpSel[0];h.focus();try{h.showPicker&&h.showPicker()}catch(_){}})};
-const all=()=>document.querySelectorAll('input[type=time]').forEach(up),refit=()=>document.querySelectorAll('.tp').forEach(w=>w.tpSel&&w.tpSel.forEach(fit));
-new MutationObserver(ms=>{if(ms.some(m=>m.type==='attributes'))document.querySelectorAll('.tp').forEach(w=>w.tpInput&&fill(w));all()})
- .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['lang']});
-if(document.fonts)document.fonts.ready.then(refit);addEventListener('load',refit);all()})();
+<script id="timefit">
+// Time fields (Dasha, 17.12, 18:33–20:59): the browser draws the time in the device's own format (24-hour or AM/PM, as the phone or the
+// computer is set), and the field is as wide as that time, on phones and computers, with the time in the middle. The clock button is
+// hidden: on a computer a click on the field opens the browser's picker, on a phone the field opens it by itself. The source is
+// tools/timefit.js in okoshki-src, the same in every calendar (tools/put_timefit.py copies it in).
+(()=>{const SEL='#remT,#rTime,.fld input[type=time]',touch=matchMedia('(pointer:coarse)');let F=null;
+try{F=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit'})}catch(e){}
+const parts=v=>{const p=(v||'08:00').split(':');try{return F.formatToParts(new Date(2000,0,1,+p[0]||0,+p[1]||0))}catch(e){return null}};
+// the browser keeps room for the widest digit in hours and minutes and for the longer of AM/PM, so the field does not jump while typing
+const DP=(()=>{try{return [9,21].map(h=>(F.formatToParts(new Date(2000,0,1,h,0)).find(x=>x.type==='dayPeriod')||{}).value).filter(Boolean)}catch(e){return []}})();
+// measured in a span with the field's font and figures, as the browser draws the hours and minutes; the span stays in the page,
+// and the watcher below ignores it, so measuring never sets off another round
+const sp=document.createElement('span');sp.setAttribute('aria-hidden','true');sp.style.cssText='position:absolute;left:-9999px;top:0;white-space:pre;visibility:hidden;pointer-events:none';
+const fit=el=>{if(!document.body)return;if(!sp.isConnected)document.body.appendChild(sp);const cs=getComputedStyle(el);
+ sp.style.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;['fontSizeAdjust','fontVariantNumeric','fontFeatureSettings','fontVariationSettings','fontKerning','fontStretch','fontOpticalSizing','letterSpacing','wordSpacing','textTransform'].forEach(k=>{sp.style[k]=cs[k]});
+ const m=t=>{sp.textContent=t;return sp.getBoundingClientRect().width};let d='0',dw=0;for(let i=0;i<10;i++){const x=m(String(i));if(x>dw){dw=x;d=String(i)}}
+ const wp=DP.length?DP.reduce((a,b)=>m(b)>m(a)?b:a):'',ps=parts(el.value);
+ const tw=m(ps?ps.map(x=>x.type==='hour'||x.type==='minute'?x.value.replace(/\d/g,d):x.type==='dayPeriod'?wp:x.value).join(''):(el.value||'08:00').replace(/\d/g,d));
+ const w=tw+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth)+(el.closest('.fld')?6:12);
+ el.style.setProperty('width',Math.ceil(w)+'px','important');el.style.setProperty('min-width','0','important');el.style.setProperty('max-width','100%','important')};
+const all=()=>document.querySelectorAll(SEL).forEach(fit);
+new MutationObserver(ms=>{if(ms.some(m=>m.target!==sp&&!(m.addedNodes.length+m.removedNodes.length===1&&(m.addedNodes[0]||m.removedNodes[0])===sp)))all()}).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches(SEL))fit(e.target)});
+document.addEventListener('click',e=>{const t=e.target;if(!touch.matches&&t.matches&&t.matches(SEL)&&t.showPicker)try{t.showPicker()}catch(_){}});
+if(document.fonts)document.fonts.ready.then(all);addEventListener('load',all);all()})();
 </script>
 </body>
 </html>
