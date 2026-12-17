@@ -291,6 +291,8 @@ textarea{min-height:120px;resize:vertical}
 
 /* Instagram only on phones and tablets (Dasha, 11.12): a computer has no Instagram to share a picture to */
 @media not all and (any-pointer:coarse){[data-sh=ig]{display:none!important}}
+/* the reminder time field on phones: as wide as the time in it, the time in the middle (Dasha, 17.12, 18:33–18:46); the width comes from the script at the end of the page */
+@media (pointer:coarse){#remT,#rTime{text-align:center}#remT::-webkit-date-and-time-value,#rTime::-webkit-date-and-time-value{text-align:center}#remT::-webkit-calendar-picker-indicator,#rTime::-webkit-calendar-picker-indicator{display:none}}
 </style>
 </head>
 <body>
@@ -998,6 +1000,19 @@ setInterval(() => { if (S.step < 0 && !document.querySelector('input:focus,texta
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.step < 0) render(); });
 if (!SANDBOX && 'serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+</script>
+<script>
+// the reminder time field on phones is as wide as the time in it, with the time in the middle (Dasha, 17.12, 18:33–18:46: too big and not even)
+(()=>{const SEL='#remT,#rTime',touch=matchMedia('(pointer:coarse)');
+const fit=el=>{if(!touch.matches)return;const v=el.value||'08:00',p=v.split(':');let s=v;
+ try{s=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit'}).format(new Date(2000,0,1,+p[0]||0,+p[1]||0))}catch(e){}
+ const cs=getComputedStyle(el),c=document.createElement('canvas').getContext('2d');c.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+ const w=c.measureText(s).width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth)+8;
+ el.style.setProperty('width',Math.ceil(w)+'px','important');el.style.setProperty('min-width','0','important');el.style.setProperty('max-width','100%','important')};
+const all=()=>document.querySelectorAll(SEL).forEach(fit);
+new MutationObserver(all).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches(SEL))fit(e.target)});
+if(document.fonts)document.fonts.ready.then(all);addEventListener('load',all);touch.addEventListener&&touch.addEventListener('change',all);all()})();
 </script>
 </body>
 </html>
