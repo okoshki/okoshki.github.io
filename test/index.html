@@ -82,6 +82,7 @@ h1{font-size:clamp(40px,7vw,68px)}
 .pic.slovo{background:#241a36 url(slovo-card-ru.jpg?v=1) center/cover}
 .pic.sub{background:#18122c url(subboty-card.jpg?v=4) center/cover}
 .pic.hab{background:#1a1330 url(privychka-card.jpg?v=1) center/cover}
+.pic.hab>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s;pointer-events:none}.pic.hab>video.on{opacity:1}
 /* «Итоги года» are Russian-only: hidden on the English version of the page */
 html[lang=en] .pic.slovo{background-image:url(slovo-card-en.jpg?v=1)}
 .pic .doors{position:absolute;inset:0;display:grid;gap:5px;padding:5px}
@@ -545,6 +546,14 @@ draw();let t=0,lastPW=0;const redraw=()=>{clearTimeout(t);t=setTimeout(draw,150)
 /* Redraw if a preview changes size after load (fonts, late layout). */
 new ResizeObserver(()=>{const w=Math.round(document.getElementById('pGod').clientWidth);if(w&&w!==lastPW){if(lastPW)redraw();lastPW=w}}).observe(document.getElementById('pGod'));
 }
+</script>
+<script>/* One Habit card: the three designs come alive (Dasha, 17.12, 19:14: «а сюда можно тоже этот видос запихнуть? На главной»): a looped video
+   (privychka/mock/hub_card_video.py) over the still, starting on the grown picture, so it fades in unseen; without autoplay (Low Power Mode),
+   offline or with «reduce motion» the still stays. */
+(()=>{const w=document.querySelector('.pic.hab');if(!w||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;v.autoplay=true;v.preload='auto';
+ ['muted','playsinline','autoplay','loop'].forEach(a=>v.setAttribute(a,''));v.setAttribute('aria-hidden','true');v.tabIndex=-1;v.disablePictureInPicture=true;
+ v.addEventListener('playing',()=>v.classList.add('on'),{once:true});v.src='privychka-card.mp4?v=1';w.appendChild(v);const p=v.play();if(p&&p.catch)p.catch(()=>{})})()
 </script>
 </body>
 </html>
