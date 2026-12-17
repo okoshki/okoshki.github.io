@@ -288,8 +288,8 @@ body[data-t=camellia][data-c=powder]{--bg:#f4e8e5;--card:#fdf7f5;--acc2:#f5e6e2}
 /* Instagram only on phones and tablets (Dasha, 11.12): a computer has no Instagram to share a picture to */
 @media not all and (any-pointer:coarse){[data-sh=ig]{display:none!important}}
 /*TIMEFIT*/
-/* time fields: the device's own format, as wide as the time, the time in the middle (Dasha, 17.12, 18:33–20:59); the width comes from the script at the end of the page */
-#remT,#rTime{text-align:center}#remT::-webkit-date-and-time-value,#rTime::-webkit-date-and-time-value,.fld input[type=time]::-webkit-date-and-time-value{text-align:center;margin:0}#remT::-webkit-calendar-picker-indicator,#rTime::-webkit-calendar-picker-indicator,.fld input[type=time]::-webkit-calendar-picker-indicator{display:none}
+/* time fields: like the times on the boarding pass — bold, a dashed line, no frame, the device's own format (Dasha, 17.12, 18:33–21:17); the script at the end of the page puts the text under the invisible field */
+.tt{position:relative;display:inline-block;white-space:nowrap;cursor:pointer;font-weight:600;line-height:1.25;border-bottom:1.5px dashed var(--ttl,currentColor)}.tt .ttv{display:block;pointer-events:none}.tt .ap{font-style:normal;font-size:.62em;margin-left:.15em;letter-spacing:.02em}.tt>input{position:absolute!important;inset:-10px -8px!important;display:block!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;opacity:0;font-size:16px!important;line-height:normal!important;background:none!important;color:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}.tt>input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;opacity:0;cursor:pointer}.tt:focus-within{outline:2px solid var(--ttf,currentColor);outline-offset:4px;border-radius:3px}.tt{display:flex;align-items:center;justify-content:center;width:max-content;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;font-weight:400;color:var(--ink)}body[data-t=crystal] .tt{background:rgba(255,255,255,.05)}.tt>input{inset:0!important}.tt:focus-within{outline:2px solid var(--acc);outline-offset:2px;border-radius:12px}
 /*/TIMEFIT*/
 </style>
 </head>
@@ -1217,30 +1217,24 @@ render();nextTick();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <script id="timefit">
-// Time fields (Dasha, 17.12, 18:33–20:59): the browser draws the time in the device's own format (24-hour or AM/PM, as the phone or the
-// computer is set), and the field is as wide as that time, on phones and computers, with the time in the middle. The clock button is
-// hidden: on a computer a click on the field opens the browser's picker, on a phone the field opens it by itself. The source is
+// Time fields (Dasha, 17.12, 18:33–21:17): the time is shown as text, like the times on the boarding pass of «Офлайн-субботы»: bold,
+// with a dashed line under it, no frame, in the device's own format (24-hour, or 12-hour with a small AM/PM, as the phone or computer
+// is set). The browser's own time field lies over the text, invisible, so a tap opens the phone's wheel, and a click on a computer
+// opens the browser's picker; its value (HH:MM) and id stay as they were, so the code that reads it is unchanged. The source is
 // tools/timefit.js in okoshki-src, the same in every calendar (tools/put_timefit.py copies it in).
-(()=>{const SEL='#remT,#rTime,.fld input[type=time]',touch=matchMedia('(pointer:coarse)');let F=null;
-try{F=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit'})}catch(e){}
-const parts=v=>{const p=(v||'08:00').split(':');try{return F.formatToParts(new Date(2000,0,1,+p[0]||0,+p[1]||0))}catch(e){return null}};
-// the browser keeps room for the widest digit in hours and minutes and for the longer of AM/PM, so the field does not jump while typing
-const DP=(()=>{try{return [9,21].map(h=>(F.formatToParts(new Date(2000,0,1,h,0)).find(x=>x.type==='dayPeriod')||{}).value).filter(Boolean)}catch(e){return []}})();
-// measured in a span with the field's font and figures, as the browser draws the hours and minutes; the span stays in the page,
-// and the watcher below ignores it, so measuring never sets off another round
-const sp=document.createElement('span');sp.setAttribute('aria-hidden','true');sp.style.cssText='position:absolute;left:-9999px;top:0;white-space:pre;visibility:hidden;pointer-events:none';
-const fit=el=>{if(!document.body)return;if(!sp.isConnected)document.body.appendChild(sp);const cs=getComputedStyle(el);
- sp.style.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;['fontSizeAdjust','fontVariantNumeric','fontFeatureSettings','fontVariationSettings','fontKerning','fontStretch','fontOpticalSizing','letterSpacing','wordSpacing','textTransform'].forEach(k=>{sp.style[k]=cs[k]});
- const m=t=>{sp.textContent=t;return sp.getBoundingClientRect().width};let d='0',dw=0;for(let i=0;i<10;i++){const x=m(String(i));if(x>dw){dw=x;d=String(i)}}
- const wp=DP.length?DP.reduce((a,b)=>m(b)>m(a)?b:a):'',ps=parts(el.value);
- const tw=m(ps?ps.map(x=>x.type==='hour'||x.type==='minute'?x.value.replace(/\d/g,d):x.type==='dayPeriod'?wp:x.value).join(''):(el.value||'08:00').replace(/\d/g,d));
- const w=tw+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth)+(el.closest('.fld')?6:12);
- el.style.setProperty('width',Math.ceil(w)+'px','important');el.style.setProperty('min-width','0','important');el.style.setProperty('max-width','100%','important')};
-const all=()=>document.querySelectorAll(SEL).forEach(fit);
-new MutationObserver(ms=>{if(ms.some(m=>m.target!==sp&&!(m.addedNodes.length+m.removedNodes.length===1&&(m.addedNodes[0]||m.removedNodes[0])===sp)))all()}).observe(document.documentElement,{childList:true,subtree:true});
-document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches(SEL))fit(e.target)});
+(()=>{const SEL='#remT,#rTime,input[type=time][data-time]',touch=matchMedia('(pointer:coarse)');let F=null,H12=false;
+try{F=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',hour12:true});const o=new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions();H12=o.hourCycle?/h1[12]/.test(o.hourCycle):!!o.hour12}catch(e){}
+const show=v=>{if(!/^\d\d:\d\d/.test(v||''))return '—';const h=+v.slice(0,2),m=v.slice(3,5);if(!H12||!F)return v.slice(0,5);
+ let ap=h<12?'AM':'PM';try{const p=F.formatToParts(new Date(2000,0,1,h,+m)).find(x=>x.type==='dayPeriod');if(p)ap=p.value}catch(e){}
+ return `${h%12||12}:${m}<i class="ap">${ap}</i>`};
+const up=el=>{if(!el.matches||!el.matches(SEL))return;let w=el.parentElement;
+ if(!w||!w.classList.contains('tt')){w=document.createElement('span');w.className='tt';el.parentNode.insertBefore(w,el);const t=document.createElement('span');t.className='ttv';t.setAttribute('aria-hidden','true');w.appendChild(t);w.appendChild(el)}
+ const t=w.querySelector('.ttv'),h=show(el.value);if(t.innerHTML!==h)t.innerHTML=h};
+const all=()=>document.querySelectorAll(SEL).forEach(up);
+new MutationObserver(ms=>{if(ms.some(m=>!(m.target.classList&&m.target.classList.contains('ttv'))))all()}).observe(document.documentElement,{childList:true,subtree:true});
+['input','change'].forEach(k=>document.addEventListener(k,e=>up(e.target),true));
 document.addEventListener('click',e=>{const t=e.target;if(!touch.matches&&t.matches&&t.matches(SEL)&&t.showPicker)try{t.showPicker()}catch(_){}});
-if(document.fonts)document.fonts.ready.then(all);addEventListener('load',all);all()})();
+all()})();
 </script>
 </body>
 </html>
