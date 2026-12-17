@@ -219,7 +219,7 @@ label.f{display:block;font-weight:600;margin:16px 0 6px}
 .dz{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:0 0 8px;overflow:hidden;text-align:center;font-weight:600;font-size:14px}
 .dz[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
 .dz svg{display:block;width:100%;aspect-ratio:390/470}
-.pv{display:block;position:relative}.pv>svg.fr{position:absolute;inset:0;height:100%;opacity:0;will-change:opacity}.pv>svg.fr *{animation:none!important}
+.pv{display:block;position:relative}.pv>video.pvv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s;pointer-events:none}.pv>video.pvv.on{opacity:1}
 .dz small{display:block;font-weight:400;font-size:12px;color:var(--mut);padding:0 6px;margin-top:2px}
 .colors{display:flex;gap:8px;margin-top:10px;align-items:center;font-size:14px;color:var(--mut)}
 .colors button{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
@@ -311,7 +311,10 @@ const L2=(ru,en)=>typeof LANG!=='undefined'&&LANG==='en'?en:ru;
 // st: the marks of the counted steps ('d' done, 'm' the minimum: both grow the picture alike; «Не вышло» days are not in it, Dasha, 12.12, 23:20),
 // N: the step shown (st.length+1, 26 once step 25 counts), so growth and the step number go together.
 
-function drawCamellia(H,st,N){
+function drawCamellia(H,st,N,smooth){
+// smooth: a frame of the preview video (fractional N), drawn so that it changes continuously from frame to frame — stable petal layouts,
+// new petal rows, buds and flowers fade in (Dasha, 17.12, 18:54: «как рилтайм видео»). Without it the picture is exactly the step's.
+const SM=!!smooth;
 // The camellia approved by Dasha on 12.12, 23:21 (sketch: okoshki-content/design/camellia/growth.html, renders «Camellia days 1-5…21-25.png»):
 // a small tree whose full shape is fixed by its seed; growth only reveals it from the soil upwards. Since 13.12 it grows from the counted
 // steps (st.length = N-1, «Сделано» and «По минимуму» alike), so the step number and the growth are the same scale.
@@ -361,8 +364,8 @@ function petal(g,w,h,fillId,rim){
   el(g,'path',{d:`M0 ${-h*.12} L0 ${-h*.7}`,stroke:'#a8445a','stroke-width':Math.max(.4,w*.025),opacity:.35});
 }
 // o: 0..1 — 0.2 a coloured bud, 0.5 a cup, 1 a full rosette
-function flower(p,x,y,R,o,rot){
-  const F=el(p,'g',{transform:`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})`});const rr0=rng(Math.round(x*7+y*13)+11);
+function flower(p,x,y,R,o,rot,sm){
+  const F=el(p,'g',{transform:`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})`});const rr0=rng(Math.round((sm?sm.x:x)*7+(sm?sm.y:y)*13)+11);
   el(F,'ellipse',{cx:2,cy:R*.12,rx:R*1.0*Math.max(.45,o),ry:R*.8*Math.max(.45,o),fill:'#3a1f26',opacity:.2,filter:'url(#soft)'});
   if(o<.3){ // fat coloured bud with sepals
     const s=R*.55;const G=el(F,'g',{});
@@ -376,6 +379,18 @@ function flower(p,x,y,R,o,rot){
   const shown=Math.max(3,Math.round(3+t*4));
   const sq=.55+.33*t; // perspective: flat-ish when open, cupped when young
   const RR=R*(.55+.45*t);
+  if(sm){ // video frame: every row takes its random numbers whether shown or not, so the layout never reshuffles; rows fade in one by one
+    const sf=3+t*4;
+    rows.forEach(([k,f,id,off],j)=>{const w=clamp(sf-(6-j),0,1),ri=j-(7-sf);
+      const rr=RR*f;const spread=t<1?(.55+.45*t):1;const sp=t<.6?spread:t<.8?spread+(1-spread)*(t-.6)/.2:1;const lift=-ri*RR*.045;
+      const G=w>0?el(F,'g',w<1?{opacity:w.toFixed(3)}:{}):null;
+      const order=[...Array(k).keys()].sort(()=>rr0()-.5);
+      for(const i of order){let a=(i/k*360+off+(rr0()-.5)*14);
+        if(f>.75&&t<.8){a=((a+180)%360)-180;a=a*sp}
+        const kk=.88+rr0()*.22;
+        if(G){const g=el(G,'g',{transform:`translate(0 ${lift.toFixed(1)}) scale(1 ${sq.toFixed(2)}) rotate(${a.toFixed(1)})`});petal(g,rr*1.02*kk,rr*kk,id,f>.5)}}
+      if(G)el(G,'ellipse',{cx:0,cy:0,rx:rr*.62,ry:rr*.62*sq,fill:'#6e2236',opacity:.12,filter:'url(#soft)'})});
+  }else
   rows.slice(rows.length-shown).forEach(([k,f,id,off],ri)=>{
     const rr=RR*f;const spread=t<1?(.55+.45*t):1;const lift=-ri*RR*.045;
     const order=[...Array(k).keys()].sort(()=>rr0()-.5);
@@ -460,12 +475,18 @@ const L1=tipOf(LB),R1=tipOf(RB);
 // the two small green buds sit in leaf axils low on the side shoots
 const shoots=plan.filter(b=>b.depth===0);
 [[shoots[0],.42,13,-1],[shoots[2],.5,15,1]].forEach(([sb,u,d,side])=>{if(!sb||n<d)return;if(vis(sb,g)<u+.04)return;
-  const [x,y]=bpt(sb,u),a=btan(sb,u)+side*1.15;bud(FL,x+Math.cos(a)*6,y+Math.sin(a)*6,4.6+Math.min(1.2,(n-d)*.15),0)});
-const one=(pt,appear,s,e,R,rot)=>{if(!pt||n<appear)return 0;const o=opening(s,e);
+  const [x,y]=bpt(sb,u),a=btan(sb,u)+side*1.15;bud(FL,x+Math.cos(a)*6,y+Math.sin(a)*6,(4.6+Math.min(1.2,(n-d)*.15))*(SM?Math.min(1,(n-d)/.6):1),0)});
+const one=(pt,appear,s,e,R,rot,fin)=>{if(!pt||n<appear)return 0;
+  if(SM){ // video frame: the bud grows in from nothing, then turns into the cupped flower over half a step, which opens on continuously
+    const bs=Math.min(1,(n-appear)/.6),o=n<s?0:.3+.7*Math.pow((n-s)/(e-s),1.3),x0=s-.5;
+    if(n>=x0&&n<s){const w=(n-x0)/.5;bud(el(FL,'g',{opacity:(1-w).toFixed(3)}),pt.x,pt.y+2,(5+Math.min(4,(n-appear)*.45))*bs,clamp((n-appear-1)/4,0,1));flower(el(FL,'g',{opacity:w.toFixed(3)}),pt.x,pt.y,R,.3,rot,fin);return 0}
+    if(o>0)return flower(FL,pt.x,pt.y,R,Math.min(1,o),rot,fin)||0;bud(FL,pt.x,pt.y+2,(5+Math.min(4,(n-appear)*.45))*bs,clamp((n-appear-1)/4,0,1));return 0}
+  const o=opening(s,e);
   if(o>0)return flower(FL,pt.x,pt.y,R,o,rot)||0;bud(FL,pt.x,pt.y+2,5+Math.min(4,(n-appear)*.45),clamp((n-appear-1)/4,0,1));return 0};
-one(L1&&{x:L1.x+16,y:L1.y-12},11,18,22,36,-14); // the left one a little nearer the middle and higher: with the right one and the top it made too even a triangle (Dasha, 13.12, 21:50)
-one(R1&&{x:R1.x,y:R1.y-2},9,19,23,34,12);
-const topX=tp[0],topY=tp[1]-4,topR=one({x:topX,y:topY},7,21,25,40,-4);
+const finL=LB&&(q=>({x:q[0]+16,y:q[1]-12}))(bpt(LB.b,FLU)),finR=RB&&(q=>({x:q[0],y:q[1]-2}))(bpt(RB.b,FLU));
+one(L1&&{x:L1.x+16,y:L1.y-12},11,18,22,36,-14,finL); // the left one a little nearer the middle and higher: with the right one and the top it made too even a triangle (Dasha, 13.12, 21:50)
+one(R1&&{x:R1.x,y:R1.y-2},9,19,23,34,12,finR);
+const topX=tp[0],topY=tp[1]-4,topR=one({x:topX,y:topY},7,21,25,40,-4,{x:topFull[0],y:topFull[1]-4});
 // pot: matte ceramic with a saucer (the saucer must read as a saucer, Dasha 10.12); camPaint recolours the pot ('pot'), the wall and [data-sau]
 el(H,'ellipse',{cx:195,cy:578,rx:96,ry:8,fill:'#000',opacity:.1,filter:'url(#soft)'});
 el(H,'path',{d:'M109 565 L114 574 Q121 581 142 581 L248 581 Q269 581 276 574 L281 565 Z',fill:'#c3b8a5','data-sau':'side'});
@@ -515,7 +536,8 @@ else if(N===20)above('До полного цветения осталось со
 else if(N===21)above('Раскрывается верхний бутон','The top bud is opening');
 return note}
 
-function drawCrystal(H,st,N,mood){
+function drawCrystal(H,st,N,mood,frac){
+// frac (0…1): a frame between two steps, for the preview video only — the newest crystal and the main one grow on continuously (Dasha, 17.12, 18:54: «как рилтайм видео»); without fr the picture is exactly the step's
 
 let seed=5;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 const defs=el(H,'defs',{});
@@ -529,7 +551,7 @@ el(H,'rect',{width:390,height:844,fill:'url(#bg)'});
 const cone=el(H,'path',{d:'M150 0 L 240 0 L 330 560 L 60 560 Z',fill:'#9ff6ea',opacity:.05,filter:'url(#b20)'});
 for(let i=0;i<14;i++){const x=rnd()*390,y=120+rnd()*420,r=3+rnd()*12;el(H,'circle',{cx:x,cy:y,r,fill:i%3?'#7ff0e2':'#fff',opacity:.05+rnd()*.08,filter:'url(#b3)'})}
 // growth
-const g=st.reduce((t,s)=>t+(s==='d'||s==='m'?1:0),0);
+let g=st.reduce((t,s)=>t+(s==='d'||s==='m'?1:0),0);if(frac!=null)g+=frac-1;
 const SURF=548;
 // gradients for the faces
 const HUES=[[0,0],[1,14],[2,-12]];
@@ -580,7 +602,7 @@ st.forEach((s,i)=>{if(s==='x')return;const side=k%2?1:-1,age=N-1-i,j=k++;
  const tier=j%5===2?1.9:j%5===4?1.45:1,tall=tier>1.5;
  const ang=side*(tall?(6+((j*23)%16)):(12+((j*23)%52))),off=side*(tall?(16+((j*17)%34)):(12+((j*17)%84)));
  const base=62+((j*29)%72); // «По минимуму» grows a crystal as big as «Сделано» (Dasha, 12.12, 23:20)
- const len=Math.min(mainLen*.7,base*1.22*tier*(1-Math.abs(ang)/150))*Math.min(1,.55+age*.16);
+ const len=Math.min(mainLen*.7,base*1.22*tier*(1-Math.abs(ang)/150))*Math.min(1,.55+age*.16)*(age<1?age*age*(3-2*age):1);
  items.push({x:195+off,ang,len,w:Math.max(12,len*(tall?.24:.29)),back:j%3===0,fresh:age===1&&mood!=='x',age,hue:j%3})}); // after a «Не вышло» day nothing new glows: the newest crystal is not yesterday's
 const rockTop=x=>SURF-50+Math.pow((x-195)/125,2)*34;
 // a strongly tilted crystal near the edge of the stone had the raised corner of its base right at the edge, and where the edge dips it hung in
@@ -589,7 +611,7 @@ const base=(x,y,ang,w,dp=12)=>{const a=w/2,A=ang*Math.PI/180,s=Math.abs(Math.sin
  for(let i=0;i<4;i++){const hx=x+(ang>0?-a:a)*cs-B*Math.sin(A);B=Math.max(B,(rockTop(hx)+dp-y+a*s)/cs)}
  return Math.max(14,Math.min(B,(SURF-2-y-a*s)/cs))};
 items.filter(c=>c.back).forEach(c=>{const t=crystal(backG,c.x,rockTop(c.x)+6,c.ang,c.len,c.w,{back:1,fresh:c.fresh,hue:c.hue,base:base(c.x,rockTop(c.x)+6,c.ang,c.w)});tips.push({...t,c})});
-const mt=crystal(backG,197,rockTop(197)+8,-3,mainLen,mainW,{fresh:N===1});
+const mt=crystal(backG,197,rockTop(197)+8,-3,mainLen,mainW,{fresh:N<1.5});
 items.filter(c=>!c.back).forEach(c=>{const t=crystal(frontG,c.x,rockTop(c.x)+10,c.ang,c.len*.85,c.w,{fresh:c.fresh,hue:c.hue,base:base(c.x,rockTop(c.x)+10,c.ang,c.w,20)});tips.push({...t,c})});
 // the stone: rough, dark, with a sparkling druse on top
 const rf=el(defs,'filter',{id:'rough',x:'-10%',y:'-10%',width:'120%',height:'130%'});
@@ -614,7 +636,7 @@ el(H,'rect',{x:0,y:SURF,width:390,height:90,fill:'#03090b',opacity:.55});
 const mk=el(defs,'mask',{id:'fade'});lg('fadeG',[['0','#fff',0],['1','#fff',.5]]);el(mk,'rect',{x:0,y:SURF,width:390,height:80,fill:'url(#fadeG)'});
 const refl=el(H,'g',{mask:'url(#fade)'});el(refl,'use',{href:'#scene',transform:`translate(0 ${SURF*2}) scale(1 -1)`,opacity:.55});
 el(H,'rect',{x:0,y:SURF,width:390,height:1,fill:'#9ff3e8',opacity:.15});
-star(mt.tx,mt.ty-2,N===1?4.5:3.6,.95);
+star(mt.tx,mt.ty-2,N<1.5?4.5:3.6,.95);
 tips.sort((p,q)=>q.c.len-p.c.len).slice(0,5).forEach((t,i)=>star(t.tx,t.ty,1.6+(t.c.fresh?2.2:0)+(i<2?.8:0),.9));
 // a glint of light runs across the crystals now and then (Dasha, 13.12, 22:58: «усилить мерцание и переливание»); it is still here, and
 // moves only on the light layer of the step screen (.fx), so the picture under it is never repainted
@@ -1019,25 +1041,18 @@ function renderSoon(){document.body.dataset.t='start';const n=Math.max(1,Math.ce
  app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.basis}</p><p class="honest">${T.honest}</p></div><section class="card"><h2>${T.soonH}</h2><p class="p">${T.soonP(n)}</p><div class="designs" id="dzs">${['pet','crystal','camellia'].map(d=>`<div class="dz" data-prev="${d}">${T.dz[d]}</div>`).join('')}</div></section>${foot()}`;
  previews(false)}
 // the cards show each design grown up, as at the end (Dasha, 13.12, 14:32; before: the first day, 9.12). The crystal and the camellia then
-// grow on their card from the first step to the end in about 5.5 s, the grown picture stays a second, and again (Dasha, 13.12, 23:06 and 23:21).
-// The frames are drawn once per design and colour, one at a time while the page is idle, kept for the next render, and only their opacity
-// changes (the compositor fades them, nothing is repainted); all frames run on one clock, so a new render does not restart them.
-// With «reduce motion» the card keeps the grown picture only.
-const PV_T=6500,PV_G=5500,PV_F=500,PV_OUT=400,PV_STEPS=[1,3,5,7,9,11,13,15,17,19,21,23,25],PVC=new Map();let PV0=null;
-const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:400}):setTimeout(f,50);
+// grow on their card like a real video (Dasha, 17.12, 18:54: «суууупер плавную, как рилтайм видео»): a short looped video per design and colour
+// (art/pv, made by art/make_preview_videos.py from the calendar's own drawing with continuous in-between growth: 8 s of growth, 1.5 s grown,
+// 0.8 s back to the start). It lies over the grown picture and shows only once it plays, starting on the grown part, so it fades in unseen;
+// without autoplay (Low Power Mode), offline or with «reduce motion» the card keeps the grown picture.
+const PV_V='?v=1';
 function pvPic(d,st,N,c){const {svg}=picture(d,st,N,c,d==='pet'?'d':null,VB[d]);svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.querySelectorAll('text').forEach(t=>t.remove());/* no «Ур.» / «Lv.» on a card, so the visible text of the button is its label (bug list Б-42) */return svg}
 function previews(interactive){document.querySelectorAll('[data-prev]').forEach(b=>{const d=b.dataset.prev,w=document.createElement('span');w.className='pv';w.appendChild(pvPic(d,Array(25).fill('d'),26,dcol(d)));b.insertBefore(w,b.firstChild);
- if((d==='crystal'||d==='camellia')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pvFrames(w,d,dcol(d))})}
-function pvFrames(w,d,c){const k=d+'/'+c;let e=PVC.get(k);if(!e)PVC.set(k,e={fr:[],busy:false});e.w=w;
- const go=()=>{if(!e.w.isConnected)return;e.fr.forEach(s=>e.w.appendChild(s));pvPlay(e.fr)};
- if(e.fr.length===PV_STEPS.length)return go();if(e.busy)return;e.busy=true;
- const next=()=>{if(e.fr.length===PV_STEPS.length){e.busy=false;return go()}const n=PV_STEPS[e.fr.length],s=pvPic(d,Array(n-1).fill('d'),n,c);s.classList.add('fr');e.fr.push(s);idle(next)};idle(next)}
-// Smooth growth (Dasha, 16.12, 11:18: «прям такими скачками растёт»): a frame every second step, and each frame fades in over the
-// whole time until the next one, so two neighbouring frames are always blending and nothing jumps. The first frame fades in over
-// the grown picture (PV_F), the last one fades out into it (PV_OUT), then the grown picture stays until the loop starts again.
-function pvPlay(fr){if(PV0===null)PV0=document.timeline.currentTime;const T=PV_T,G=PV_G,F=PV_F,n=fr.length,d=(G-F)/(n-1),e=1e-4;
- fr.forEach((s,i)=>{if(!s._a){const a=(F+(i-1)*d)/T,b=(F+i*d)/T,g=G/T,kf=i===0?[[0,0],[1,F/T],[1,g],[0,g+e],[0,1]]:i<n-1?[[0,0],[0,a],[1,b],[1,g],[0,g+e],[0,1]]:[[0,0],[0,a],[1,g],[0,(G+PV_OUT)/T],[0,1]];
-  s._a=s.animate(kf.map(([o,offset])=>({opacity:o,offset})),{duration:T,iterations:Infinity})}s._a.startTime=PV0})}
+ if((d==='crystal'||d==='camellia')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pvVideo(w,d,dcol(d))})}
+function pvVideo(w,d,c){const v=document.createElement('video');v.className='pvv';v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;v.autoplay=true;v.preload='auto';
+ ['muted','playsinline','autoplay','loop'].forEach(a=>v.setAttribute(a,''));v.setAttribute('aria-hidden','true');v.tabIndex=-1;v.disablePictureInPicture=true;
+ v.addEventListener('playing',()=>v.classList.add('on'),{once:true});
+ v.src='pv-'+d+'-'+c+'.mp4'+PV_V;w.appendChild(v);const p=v.play();if(p&&p.catch)p.catch(()=>{})}
 function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start';document.body.dataset.c=dcol(D.design);
  const ok=D.name.trim()&&D.design;
  app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.basis}</p><p class="honest">${T.honest}</p>${S.back&&S.past.length?`<p style="margin:14px 0 0"><button class="chip" type="button" data-act="back">‹ ${T.back}</button></p>`:''}</div>
