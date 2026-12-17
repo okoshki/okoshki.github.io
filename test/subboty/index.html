@@ -328,10 +328,10 @@ const resetClock = () => LIVE === null ? setOff(0) : setLive(0);
 const SANDBOX_TAG = '';
 const DAY = 864e5, HOUR = 36e5;
 const SATS = Array.from({length: 52}, (_, i) => new Date(2027, 0, 2 + 7 * i));
-// The first window opens a day early (Friday, 1 January, at midnight); the rest open on Saturday at midnight and close on Monday at 4:00.
+// Every flight opens on its Saturday at midnight, the first one too — Saturday, 2 January (B-65, Dasha, 17.12, 15:28; it used to open a day early, on 1 January), and closes on Monday at 4:00.
 // Opening at midnight, not 4:00, since 7.12 (Dasha): the opening time is no longer mentioned anywhere.
 // The 4:00 close is a quiet cushion for a late Sunday entry: the texts say "until the end of Sunday" (Dasha, 7.12).
-const opensAt = i => i === 0 ? new Date(2027, 0, 1).getTime() : SATS[i].getTime();
+const opensAt = i => SATS[i].getTime();
 const closesAt = i => SATS[i].getTime() + 2 * DAY + 4 * HOUR;
 const I18N = {
  ru: {
@@ -648,7 +648,7 @@ function satTab(d) {
   return head + pass(i, d, {edit: true}) + porthole('', '', skyOf(d), `<div>${T.howFlight}</div>`, viewOf(i)) + `<div class="row" style="justify-content:center"><button class="btn" data-act="open">${T.raise}</button></div><div class="row" style="justify-content:center"><button class="linkbtn" data-act="unland">${S.ui.uld ? T.unlandQ : T.unland}</button></div>`;
 }
 function bagTab(d) {
-  // Check-in from the moment a flight opens (Friday 1 January for the first one, Saturday 00:00 for the rest) to the end of its Saturday; claim after that (bug report 2, 7.12).
+  // Check-in from the moment a flight opens (Saturday 00:00, the first one too) to the end of its Saturday; claim after that (bug report 2, 7.12).
   const oi = openIdx(d), open = oi >= 0, claim = !(open && d.getTime() < SATS[oi].getTime() + DAY);
   const items = S.list.slice().sort((a, b) => a.t - b.t);
   return `<section class="card"><h2>${claim ? T.claimH : T.bagH}</h2><p class="muted">${claim ? T.bagClaim : T.bagSat}</p>${open ? bagForm() : ''}
