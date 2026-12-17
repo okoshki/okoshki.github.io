@@ -291,8 +291,10 @@ textarea{min-height:120px;resize:vertical}
 
 /* Instagram only on phones and tablets (Dasha, 11.12): a computer has no Instagram to share a picture to */
 @media not all and (any-pointer:coarse){[data-sh=ig]{display:none!important}}
-/* the reminder time field on phones: as wide as the time in it, the time in the middle (Dasha, 17.12, 18:33–18:46); the width comes from the script at the end of the page */
-@media (pointer:coarse){#remT,#rTime{text-align:center}#remT::-webkit-date-and-time-value,#rTime::-webkit-date-and-time-value{text-align:center}#remT::-webkit-calendar-picker-indicator,#rTime::-webkit-calendar-picker-indicator{display:none}}
+/*TIMEPICK*/
+/* time fields: 24-hour in Russian, AM/PM in English, as wide as the time (Dasha, 17.12, 19:45); the script is at the end of the page */
+.tp{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;max-width:100%;white-space:nowrap;font-variant-numeric:tabular-nums;cursor:pointer;vertical-align:middle}span.tp>select{display:inline-block;-webkit-appearance:none;appearance:none;border:0;border-radius:0;background:none;box-shadow:none;margin:0;padding:0;min-width:0;max-width:none;min-height:0;height:auto;font:inherit;color:inherit;letter-spacing:inherit;line-height:1.25;text-align:center;text-align-last:center;text-indent:0;cursor:pointer;outline:none;font-variant-numeric:tabular-nums}.tp .tpc{padding:0}.tp .tps{display:inline-block;width:.3em}.tp [hidden]{display:none!important}.remt .tp{min-height:48px;font:600 17px Golos,system-ui,sans-serif;color:var(--ink);background:#fff;border:1.5px solid #d6ccba;border-radius:12px;padding:0 16px}.fld .tp{font:600 15px Golos,sans-serif;border:1.5px solid #cfc5b3;border-radius:8px;padding:2px 4px;background:#fff;color:var(--ink)}.fld .tp .tpa{font-size:.7em}.fld .tp .tps{width:.15em}.fld .ap{font-style:normal;font-size:.62em;margin-left:.15em}.tp:focus-within{outline:3px solid var(--flap);outline-offset:2px}
+/*/TIMEPICK*/
 </style>
 </head>
 <body>
@@ -517,6 +519,10 @@ const ent = i => S.e[i] || (S.e[i] = {a: {}, pull: [], rate: 0, done: false});
 // One flight name everywhere, «Рейс 01» … «Рейс 52» (Dasha, 7.12; it was «OS 001»).
 const fno = i => T.flightN(i);
 const hm = m => m == null ? '—' : `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+// clock times on the page and in the story ticket: 24-hour in Russian, 12-hour with AM/PM in English (Dasha, 17.12, 19:45); hm stays the field's own HH:MM
+const hmT = m => m == null ? '—' : LANG === 'en' ? (h => `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`)(Math.floor(m / 60) % 24) : hm(m);
+// on the boarding pass AM/PM is smaller, so an English time fits its column
+const hmH = m => m == null || LANG !== 'en' ? hmT(m) : hmT(m).replace(/ (AM|PM)$/, '<i class="ap">$1</i>');
 // Minutes since the start of the day the window opened (a Sunday landing adds 24 h), so a late landing still counts.
 const baseOf = i => dayStart(new Date(opensAt(i))).getTime();
 const minutesOf = (d, i) => Math.round((d.getTime() - baseOf(i)) / 6e4);
@@ -594,7 +600,7 @@ function pass(i, d, opts = {}) {
   const dur = e.t1 != null && e.t2 != null ? e.t2 - e.t1 : (e.t1 != null && live ? minutesOf(d, i) - e.t1 : null);
   const durS = dur == null ? '—' : T.hm(Math.floor(Math.max(0, dur) / 60), Math.max(0, dur) % 60);
   const lab = k => k === 't1' ? T.fUp : T.fDown;
-  const tf = (k, v) => !opts.edit ? `<b>${hm(v)}</b>` : S.ui.et ? `<input type="time" data-time="${k}" value="${v == null ? '' : hm(v)}" aria-label="${lab(k)}">` : `<button class="tb" data-act="et" aria-label="${lab(k)}: ${hm(v)}">${hm(v)}</button>`;
+  const tf = (k, v) => !opts.edit ? `<b>${hmH(v)}</b>` : S.ui.et ? `<input type="time" data-time="${k}" value="${v == null ? '' : hm(v)}" aria-label="${lab(k)}">` : `<button class="tb" data-act="et" aria-label="${lab(k)}: ${hmT(v)}">${hmH(v)}</button>`;
   const bags = S.list.filter(x => x.sat === i).length;
   return `<div class="pass">${landed(e) ? `<span class="stamp">${T.arrived}</span>` : ''}
     <div class="main"><div class="ph"><span class="air">${T.air}</span><span class="fl">${fno(i)}</span></div>
@@ -670,7 +676,7 @@ function boardTab(d) {
   const pmax = Math.max(1, ...s.pc.map(p => p[1])), [f1, f2] = T.sFl(s.done.length, s.c.length, s.miss);
   const sel = S.view || 'moment', sq = Q().find(q => q.k === sel) || Q()[0];
   const list = s.done.slice().reverse().map(i => { const v = answerOf(i, sq); return v ? `<div><b>${T.date(SATS[i])}</b>${esc(v)}</div>` : ''; }).join('');
-  return `<section class="board" data-focus><div class="row" style="justify-content:space-between;margin:0 2px 10px"><span class="disp" style="font-size:22px;color:#e9e6ef">${T.board}</span><span style="font:12px ui-monospace,Menlo,monospace;color:var(--flap)">${T.nowL} ${hm(d.getHours() * 60 + d.getMinutes())}</span></div><div class="bh"><span>${T.bDate}</span><span>${T.bFl}</span><span>${T.bSt}</span></div>${rows}<button class="linkbtn" data-act="rows">${all ? T.fold : T.all}</button></section>
+  return `<section class="board" data-focus><div class="row" style="justify-content:space-between;margin:0 2px 10px"><span class="disp" style="font-size:22px;color:#e9e6ef">${T.board}</span><span style="font:12px ui-monospace,Menlo,monospace;color:var(--flap)">${T.nowL} ${hmT(d.getHours() * 60 + d.getMinutes())}</span></div><div class="bh"><span>${T.bDate}</span><span>${T.bFl}</span><span>${T.bSt}</span></div>${rows}<button class="linkbtn" data-act="rows">${all ? T.fold : T.all}</button></section>
   <section><div class="deckh"><span class="lbl" style="color:var(--flap)">${T.passesH} · ${s.done.length}</span>${s.done.length > 1 ? `<button class="linkbtn" style="padding:0" data-act="deck">${S.ui.deck ? T.deckClose : T.deckOpen}</button>` : ''}</div>${!s.done.length ? `<p class="note" style="margin:8px 0 0">${T.passesE}</p>` : S.ui.deck && s.done.length > 1 ? `<div class="minis">${s.done.slice().reverse().map((i, k) => { const e = S.e[i], m = e.t1 != null && e.t2 != null ? Math.max(0, e.t2 - e.t1) : 0; return `<button class="mini" data-w="${i}" style="--k:${k}" aria-label="${fno(i)} · ${T.date(SATS[i])}"><span class="mm"><span class="mf">${fno(i)}</span><span class="md">${T.short(SATS[i])}</span><span class="mh">${T.fOff}: ${T.hm(Math.floor(m / 60), m % 60)}</span></span><span class="mb" aria-hidden="true"></span><span class="ms" aria-hidden="true">${T.arrived}</span></button>`; }).join('')}</div>` : `<button class="deck" data-act="deck" style="--n:${s.done.length}" aria-expanded="false"><span class="vh">${T.passesH}: ${s.done.length}</span>${s.done.slice().reverse().slice(0, 5).map((i, k) => pass(i, d).replace('<div class="pass">', `<div class="pass" aria-hidden="true" style="--k:${k};--r:${k ? ((k % 2 ? 1 : -1) * (1 + k % 3 * 0.8)).toFixed(1) : 0}deg;z-index:${60 - k}">`)).join('')}</button>`}</section>
   <section class="card"><div class="figs"><div class="fig2"><div class="n">${T.h(s.hours)}</div><div class="t">${T.sHours}</div></div><div class="fig2"><div class="n">${f1}</div><div class="t">${f2}</div></div><div class="fig2"><div class="n">${s.avg}</div><div class="t">${T.sAvg}</div></div><div class="fig2"><div class="n">${T.h(s.longest)}</div><div class="t">${T.sLong}</div></div></div></section>
   <section class="card"><div class="lbl">${T.pullsH}</div><div class="hb">${s.pc.map(([t, n]) => `<div class="hbar"><span>${t[0].toUpperCase() + t.slice(1)}</span><span class="v">${n}</span><span class="tr"><i style="width:${n / pmax * 100}%"></i></span></div>`).join('')}</div></section>
@@ -721,8 +727,8 @@ async function passStory() {
   g.save(); g.translate((L + Rt) / 2, y + 186); g.rotate(Math.PI / 2); g.scale(2.4, 2.4); g.translate(-12, -12); g.fillStyle = '#d43a31'; g.fill(new Path2D('M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z')); g.restore();
   txt(T.fDate, '500 25px Golos, sans-serif', '#625c6e', L, y + 300); txt(T.short(SATS[i]), '600 46px Golos, sans-serif', '#1c1730', L, y + 356);
   { const c2 = L + 230, c3 = L + 460, du = pk.real ? shDur(i, e) : 720;
-    txt(T.fUp, '500 25px Golos, sans-serif', '#625c6e', c2, y + 300); txt(hm(ex.t1), '600 46px Golos, sans-serif', '#1c1730', c2, y + 356);
-    txt(T.fDown, '500 25px Golos, sans-serif', '#625c6e', c3, y + 300); txt(hm(ex.t2), '600 46px Golos, sans-serif', '#1c1730', c3, y + 356);
+    txt(T.fUp, '500 25px Golos, sans-serif', '#625c6e', c2, y + 300); txt(hmT(ex.t1), '600 46px Golos, sans-serif', '#1c1730', c2, y + 356);
+    txt(T.fDown, '500 25px Golos, sans-serif', '#625c6e', c3, y + 300); txt(hmT(ex.t2), '600 46px Golos, sans-serif', '#1c1730', c3, y + 356);
     txt(T.fOff, '500 25px Golos, sans-serif', '#625c6e', L, y + 412); txt(du == null ? '—' : T.hm(Math.floor(du / 60), du % 60), '600 46px Golos, sans-serif', '#1c1730', L, y + 468);
     txt(T.fFun, '500 25px Golos, sans-serif', '#625c6e', c2, y + 412); txt(T.fun, '600 46px Golos, sans-serif', '#1c1730', c2, y + 468);
     txt(T.fBag, '500 25px Golos, sans-serif', '#625c6e', c3, y + 412); txt(T.places(exBags), '600 46px Golos, sans-serif', '#1c1730', c3, y + 468); }
@@ -890,8 +896,9 @@ app.addEventListener('change', ev => {
   if (!t.dataset.time) return; const i = openIdx(now()); if (i < 0 || !t.value) return;
   const [h, m] = t.value.split(':').map(Number); let v = Math.round((dayStart(now()).getTime() - baseOf(i)) / 6e4) + h * 60 + m;
   if (t.dataset.time === 't2' && ent(i).t1 != null && v < ent(i).t1) v += 1440;
-  ent(i)[t.dataset.time] = v; S.ui.et = false; save(); render(true);
+  ent(i)[t.dataset.time] = v; save(); // the field stays open: hours and minutes are two pickers now (17.12, 19:45); it closes on a tap outside the time fields
 });
+document.addEventListener('click', ev => { if (S.ui.et && !ev.target.closest('.tp, [data-act="et"]')) setTimeout(() => { if (S.ui.et) { S.ui.et = false; render(true); } }); }, true);
 app.addEventListener('click', ev => {
   const b = ev.target.closest('button,input[type=checkbox]'); if (!b) return;
   const d = now(), i = openIdx(d);
@@ -1001,18 +1008,37 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && S.
 if (!SANDBOX && 'serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 </script>
-<script>
-// the reminder time field on phones is as wide as the time in it, with the time in the middle (Dasha, 17.12, 18:33–18:46: too big and not even)
-(()=>{const SEL='#remT,#rTime',touch=matchMedia('(pointer:coarse)');
-const fit=el=>{if(!touch.matches)return;const v=el.value||'08:00',p=v.split(':');let s=v;
- try{s=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit'}).format(new Date(2000,0,1,+p[0]||0,+p[1]||0))}catch(e){}
- const cs=getComputedStyle(el),c=document.createElement('canvas').getContext('2d');c.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
- const w=c.measureText(s).width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth)+8;
- el.style.setProperty('width',Math.ceil(w)+'px','important');el.style.setProperty('min-width','0','important');el.style.setProperty('max-width','100%','important')};
-const all=()=>document.querySelectorAll(SEL).forEach(fit);
-new MutationObserver(all).observe(document.documentElement,{childList:true,subtree:true});
-document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches(SEL))fit(e.target)});
-if(document.fonts)document.fonts.ready.then(all);addEventListener('load',all);touch.addEventListener&&touch.addEventListener('change',all);all()})();
+<script id="timepick">
+// Time fields (Dasha, 17.12, 19:45): a Russian page shows 24-hour time (08:00, 21:00), an English one 12-hour time with AM/PM (8:00 AM),
+// whatever the phone or the browser is set to, and every field is as wide as its time, on phones and on computers. Each <input type=time>
+// becomes a hidden field with the same id, data and value (HH:MM, 24-hour), so the code that reads it is unchanged; next to it, hours,
+// minutes (and AM/PM) are native selects drawn as one field: a wheel on a phone, a list on a computer. A change of a select sets the
+// hidden field and sends it «input» and «change», as the time field did. The source is tools/timepick.js in okoshki-src, the same in
+// every calendar (tools/put_timepick.py copies it in).
+(()=>{const p2=n=>String(n).padStart(2,'0'),EN=()=>/^en/i.test(document.documentElement.lang||''),cx=document.createElement('canvas').getContext('2d');let N=0;
+const fit=s=>{const cs=getComputedStyle(s),o=s.options[s.selectedIndex];cx.font=cs.fontStyle+' '+cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+ s.style.width=Math.ceil(cx.measureText(o?o.text:'').width+1)+'px'};
+const fill=w=>{const inp=w.tpInput,[h,m,a]=w.tpSel,en=EN(),v=inp.value,ok=/^\d\d:\d\d/.test(v),H=ok?+v.slice(0,2):0,M=ok?+v.slice(3,5):0,blank=ok?'':'<option value="">––</option>';
+ let s=blank;for(let i=0;i<(en?12:24);i++)s+=`<option value="${i}">${en?(i||12):p2(i)}</option>`;h.innerHTML=s;
+ s=blank;for(let i=0;i<60;i++)s+=`<option value="${i}">${p2(i)}</option>`;m.innerHTML=s;
+ a.innerHTML='<option value="0">AM</option><option value="12">PM</option>';a.hidden=!en;w.querySelector('.tps').hidden=!en;
+ h.value=ok?String(en?H%12:H):'';m.value=ok?String(M):'';a.value=H>=12?'12':'0';
+ const L=en?['Hours','Minutes','AM or PM']:['Часы','Минуты','AM или PM'];[h,m,a].forEach((x,i)=>{x.setAttribute('aria-label',L[i]);fit(x)})};
+const read=w=>{const [h,m,a]=w.tpSel;if(h.value===''||m.value==='')return '';const H=EN()?(+h.value)%12+(+a.value):+h.value;return p2(H)+':'+p2(+m.value)};
+const up=inp=>{if(inp.tpDone)return;inp.tpDone=1;const v=inp.value,id='tp'+(++N),w=document.createElement('span');w.className='tp';w.setAttribute('role','group');
+ const lab=inp.getAttribute('aria-label')||(inp.labels&&inp.labels[0]?inp.labels[0].textContent.trim():'');if(lab)w.setAttribute('aria-label',lab);
+ w.innerHTML=`<select class="tph" id="${id}"></select><span class="tpc" aria-hidden="true">:</span><select class="tpm"></select><span class="tps" aria-hidden="true"></span><select class="tpa"></select>`;
+ if(inp.id)document.querySelectorAll('label[for="'+inp.id+'"]').forEach(l=>l.htmlFor=id);
+ inp.parentNode.insertBefore(w,inp);w.appendChild(inp);inp.type='hidden';inp.value=v;w.tpInput=inp;w.tpSel=[...w.querySelectorAll('select')];fill(w);
+ const stop=e=>{if(e.target.tagName==='SELECT')e.stopPropagation()};w.addEventListener('input',stop);
+ w.addEventListener('change',e=>{if(e.target.tagName!=='SELECT')return;e.stopPropagation();fit(e.target);const nv=read(w);if(nv===inp.value)return;inp.value=nv;
+  ['input','change'].forEach(t=>inp.dispatchEvent(new Event(t,{bubbles:true})))});
+ // a tap on the field around the numbers opens the hours
+ w.addEventListener('click',e=>{if(e.target.tagName==='SELECT')return;const h=w.tpSel[0];h.focus();try{h.showPicker&&h.showPicker()}catch(_){}})};
+const all=()=>document.querySelectorAll('input[type=time]').forEach(up),refit=()=>document.querySelectorAll('.tp').forEach(w=>w.tpSel&&w.tpSel.forEach(fit));
+new MutationObserver(ms=>{if(ms.some(m=>m.type==='attributes'))document.querySelectorAll('.tp').forEach(w=>w.tpInput&&fill(w));all()})
+ .observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['lang']});
+if(document.fonts)document.fonts.ready.then(refit);addEventListener('load',refit);all()})();
 </script>
 </body>
 </html>
