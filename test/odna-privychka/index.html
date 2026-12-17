@@ -84,9 +84,9 @@ el.querySelector('#pReset').onclick=()=>{try{localStorage.clear()}catch(e){}go(n
 <meta name="description" content="Календарь на одну привычку: 25 шагов по утрам и одна отметка вечером. Начать можно в любой день с 1 января.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f1ede4">
-<link rel="manifest" href="manifest-pet-aqua.webmanifest">
-<link rel="icon" href="icon-pet-aqua-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon-pet-aqua.png">
+<link rel="manifest" href="manifest-pet-aqua.webmanifest?v=2">
+<link rel="icon" href="icon-pet-aqua-192.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon-pet-aqua.png?v=2">
 <style>
 @font-face{font-family:'Cormorant Garamond';font-weight:300;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-cyrillic-300-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Cormorant Garamond';font-weight:300;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-latin-300-normal.woff2) format('woff2')}
@@ -997,11 +997,13 @@ function petStatus(st,N,last){const g=a=>a.length,stage=v=>v<1?0:v<6?1:v<13?2:v<
  return s===0?T.pet.egg:s>y?(Array.isArray(gr)?gr[k%gr.length]:gr):N===20?T.pet.almost:T.pet[last]||''}
 // the tab icon, the home-screen icon and the install manifest follow the chosen design and colour (Dasha, 10.12, 13:26):
 // the crystal and the tamagotchi have an icon per colour, the camellia one (its flower is always red); before any choice, the aqua tamagotchi (Dasha, 10.12, 13:57)
+// IV: the icons' version in their addresses — new icons at the old address stayed cached on phones and in Cloudflare (Dasha, 17.12, 18:19); raise it with IV in build.py whenever the icons change
+const IV='?v=2';
 function setAppIcon(){const h=S.h,d=(h?h.design:S.draft&&S.draft.design)||'pet';let sfx='';
  if(d==='crystal'||d==='pet'){const c=h?h.color:((S.draft.cols||{})[d]);sfx='-'+d+'-'+(PALS[d].some(x=>x[0]===c)?c:PALS[d][0][0])}
- const mf=document.querySelector('link[rel=manifest]');if(mf)mf.href='manifest'+sfx+(LANG==='en'?'-en':'')+'.webmanifest';
- const ic=document.querySelector('link[rel=icon]');if(ic)ic.href='icon'+sfx+'-192.png';
- const at=document.querySelector('link[rel=apple-touch-icon]');if(at)at.href='apple-touch-icon'+sfx+'.png'}
+ const mf=document.querySelector('link[rel=manifest]');if(mf)mf.href='manifest'+sfx+(LANG==='en'?'-en':'')+'.webmanifest'+IV;
+ const ic=document.querySelector('link[rel=icon]');if(ic)ic.href='icon'+sfx+'-192.png'+IV;
+ const at=document.querySelector('link[rel=apple-touch-icon]');if(at)at.href='apple-touch-icon'+sfx+'.png'+IV}
 function render(){clearTimeout(render.sh);render.sh=setTimeout(()=>{if(document.querySelector('[data-sh="ig"]'))shPrep()},1200);T=I18N[LANG];document.documentElement.lang=LANG;document.title=T.title;setAppIcon();
  const now=Date.now();
  if(now<OFF_OPEN()){return renderSoon()}
