@@ -548,12 +548,12 @@ new ResizeObserver(()=>{const w=Math.round(document.getElementById('pGod').clien
 }
 </script>
 <script>/* One Habit card: the three designs come alive (Dasha, 17.12, 19:14: «а сюда можно тоже этот видос запихнуть? На главной»): a looped video
-   (privychka/mock/hub_card_video.py) over the still, starting on the grown picture, so it fades in unseen; without autoplay (Low Power Mode),
+   (privychka/mock/hub_card_video.py) over the still; it starts on the grown picture and goes straight into the way back, so it fades in unseen; without autoplay (Low Power Mode),
    offline or with «reduce motion» the still stays. */
 (()=>{const w=document.querySelector('.pic.hab');if(!w||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;v.autoplay=true;v.preload='auto';
  ['muted','playsinline','autoplay','loop'].forEach(a=>v.setAttribute(a,''));v.setAttribute('aria-hidden','true');v.tabIndex=-1;v.disablePictureInPicture=true;
- v.addEventListener('playing',()=>v.classList.add('on'),{once:true});v.src='privychka-card.mp4?v=1';w.appendChild(v);const p=v.play();if(p&&p.catch)p.catch(()=>{})})()
+ v.addEventListener('playing',()=>v.classList.add('on'),{once:true});v.src='privychka-card.mp4?v=2';w.appendChild(v);const p=v.play();if(p&&p.catch)p.catch(()=>{})})()
 </script>
 </body>
 </html>
