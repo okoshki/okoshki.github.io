@@ -253,7 +253,7 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 .nav{background:#f0e6f2;color:var(--pink)}
 .done{background:var(--pink);color:#fff}
 /* share one window with a friend, with or without my answer (Dasha, 18.12, 11:11, after a reader's idea on votby.ru) */
-.wsh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px}.wsh .wl{flex-basis:100%;font-size:14px;color:var(--pm)}
+.wsh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px}.wsh .wl{flex-basis:100%;font-size:14px;color:var(--pm)}.wsh.ico [data-wsh]{width:48px;height:48px;min-height:48px;padding:0;justify-content:center;border-radius:50%}.wsh.ico [data-wsh] span{display:none}.wsh.ico [data-wsh] svg{width:22px;height:22px}.wsh .wa{flex-basis:100%;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--pink);cursor:pointer}.wsh .wa[hidden]{display:none}/* a light box instead of the dark system one (Dasha, 18.12, 11:46) */.wsh .wa input{-webkit-appearance:none;appearance:none;flex:none;width:20px;height:20px;margin:0;border:1.5px solid #cdb7d6;border-radius:6px;background:#fff;display:grid;place-content:center;cursor:pointer}.wsh .wa input:checked{background:#c8392a;border-color:#c8392a}.wsh .wa input:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}.wsh .wa input:focus{box-shadow:none}.wsh .wa input:not(:checked):focus{border-color:#cdb7d6}.wsh .wa input:focus-visible{outline:2px solid #c8392a;outline-offset:2px}
 .wsh button,.wsh a{display:inline-flex;align-items:center;gap:6px;min-height:40px;border-radius:12px;border:0;padding:6px 14px;font-weight:600;font-size:14px;background:#f0e6f2;color:var(--pink);text-decoration:none}
 
 .toast{position:fixed;left:16px;right:16px;bottom:24px;margin:0 auto;width:-webkit-fit-content;width:fit-content;max-width:440px;z-index:30;background:#2a1d3b;color:var(--ink);border:1px solid rgba(240,163,160,.5);padding:12px 18px;border-radius:14px;font-size:15px;text-align:center;text-wrap:balance;opacity:0;transition:opacity .25s;pointer-events:none}
@@ -768,7 +768,7 @@ function openSheet(k){
  let extra='';
  if(e.ref){const rk=keyOfSlot(VY,e.ref);if(rk&&answered(rk)){const re=get(e.ref);extra+=`<div class="ref"><p class="rh">${esc(dateLabel(rk))} · ${esc(tpl(re.t))}</p>${answersBlock(re,st.ans[rk])}</div>`}}
  if(e.an>1){const prev=[1,2,3,4].slice(0,e.an-1).map(n=>keyOfSlot(VY,'a-'+n)).filter(answered);if(prev.length){extra+=`<details class="hist"${e.an===5?' open':''}><summary>${e.an===5?S.allChecks:S.prevChecks} (${prev.length})</summary><div class="tw"><table><thead><tr><th></th>${prev.map(x=>`<th>${esc(shortDate(x))}</th>`).join('')}</tr></thead><tbody>${e.f.slice(0,6).map((s,j)=>`<tr><th>${esc(tpl(ps(s)[1]))}</th>${prev.map(x=>`<td>${esc(String((st.ans[x]||{})[j]??'').trim()||'–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`}}
- sh.innerHTML=`<div class="sh-top"><span>${esc(dateLabel(k))}</span><span class="kind">${esc(tpl(kindOf(id)))}</span><button type="button" class="x" data-act="close" aria-label="${S.close}">×</button></div><h2 id="sht" tabindex="-1">${esc(tpl(e.t))}</h2><p class="q">${esc(tpl(e.q))}</p>${e.h?`<p class="hint">${esc(tpl(e.h))}</p>`:''}<div class="fields">${e.f.map((s,j)=>field(j,s,a[j])).join('')}</div>${extra}<div class="wsh"><span class="wl">${S.wsh}</span><a data-wsh="tg" href="#" target="_blank" rel="noopener">${SH_ICO.tg}<span>${SH.L().tg}</span></a><a data-wsh="wa" href="#" target="_blank" rel="noopener">${WSH_WA}<span>WhatsApp</span></a>${shDesk()?'':`<button type="button" data-wsh="ig">${SH_ICO.ig}<span>${SH.L().ig}</span></button>`}<button type="button" data-wsh="more">${SH_ICO.more}<span>${SH.L().more}</span></button></div><div class="sh-foot"><span class="ss" id="ss">${answered(k)?S.saved:S.writeHint}</span>${pv?`<button type="button" class="nav" data-go="${pv}">‹ ${esc(shortDate(pv))}</button>`:''}${nx?`<button type="button" class="nav" data-go="${nx}">${esc(shortDate(nx))} ›</button>`:''}<button type="button" class="done" data-act="close">${S.done}</button></div>`;
+ sh.innerHTML=`<div class="sh-top"><span>${esc(dateLabel(k))}</span><span class="kind">${esc(tpl(kindOf(id)))}</span><button type="button" class="x" data-act="close" aria-label="${S.close}">×</button></div><h2 id="sht" tabindex="-1">${esc(tpl(e.t))}</h2><p class="q">${esc(tpl(e.q))}</p>${e.h?`<p class="hint">${esc(tpl(e.h))}</p>`:''}<div class="fields">${e.f.map((s,j)=>field(j,s,a[j])).join('')}</div>${extra}<div class="wsh${shDesk()?'':' ico'}"><span class="wl">${S.wsh}</span><label class="wa"${answered(k)?'':' hidden'}><input type="checkbox" id="wshA"> ${S.wshA}</label><a data-wsh="tg" href="#" target="_blank" rel="noopener" aria-label="${SH.L().tg}" title="${SH.L().tg}">${SH_ICO.tg}<span>${SH.L().tg}</span></a>${shDesk()?'':`<button type="button" data-wsh="ig" aria-label="${SH.L().ig}" title="${SH.L().ig}">${SH_ICO.ig}<span>${SH.L().ig}</span></button>`}<button type="button" data-wsh="more" aria-label="${SH.L().more}" title="${SH.L().more}">${SH_ICO.more}<span>${SH.L().more}</span></button></div><div class="sh-foot"><span class="ss" id="ss">${answered(k)?S.saved:S.writeHint}</span>${pv?`<button type="button" class="nav" data-go="${pv}">‹ ${esc(shortDate(pv))}</button>`:''}${nx?`<button type="button" class="nav" data-go="${nx}">${esc(shortDate(nx))} ›</button>`:''}<button type="button" class="done" data-act="close">${S.done}</button></div>`;
  veil.classList.add('on');pageInert(veil);document.body.style.overflow='hidden';sh.scrollTop=0;$('sht').focus({preventScroll:true});
 }
 let reloadLater=false;
@@ -780,18 +780,18 @@ function wshMsg(k,withA){const e=get(slot(k)),a=st.ans[k]||{},L=[S.mdTitle(VY).s
  L.push('',S.wshTry+' '+SH.site());return L.join('\n')}
 /* Telegram and WhatsApp get the text by their share links, Instagram a story picture of the window (phones only, Dasha 18.12, 11:32), «Ещё» the phone's own menu (or a copy) —
    Dasha, 18.12, 11:24: to share with friends in Telegram, WhatsApp, Instagram */
-const WSH_WA='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.3A8.5 8.5 0 1 1 20.5 11.5z"/></svg>';
-/* my answer goes into the share when the window has one, and is left out when it is empty; no switch (Dasha, 18.12, 11:36-11:37) */
-const wshWithA=()=>!!(cur&&answered(cur));
+/* computer: «Телеграм» and «Ещё» with words; phone: Telegram, Instagram and «Ещё» as round icons (.wsh.ico), their messages in the toast. WhatsApp is left out until January, then it goes into every calendar at once (Dasha, 18.12, 11:49-11:53) */
+const wFlash=(b,t)=>b.closest('.wsh.ico')?toast(t):shFlash(b,t);
+/* «С моим ответом» shows only when the window has an answer; ticked — the answer goes into the share, not ticked or empty — it doesn't (Dasha, 18.12, 11:46: the switch stays, just not dark) */
+const wshWithA=()=>{const c=sh.querySelector('#wshA');return !!(c&&c.checked&&cur&&answered(cur))};
 sh.addEventListener('click',async e=>{const b=e.target.closest('[data-wsh]');if(!b||!cur)return;const k=b.dataset.wsh,t=wshMsg(cur,wshWithA());
  if(k==='tg'){b.href='https://t.me/share/url?url='+encodeURIComponent(t);return}
- if(k==='wa'){b.href='https://wa.me/?text='+encodeURIComponent(t);return}
  e.preventDefault();
- if(k==='ig'){const blob=await wshStory(cur,wshWithA()),name='okoshki-god-s-soboy-window.png';if(!blob){shFlash(b,SH.L().fail);return}
-  if(shDesk()){shSave(blob,name);shFlash(b,SH.L().saved);window.open('https://www.instagram.com/','_blank','noopener');return}
-  const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(_){}}else{shSave(blob,name);shFlash(b,SH.L().saved)}return}
- if(navigator.share){try{await navigator.share({text:t})}catch(_){}return}shFlash(b,(await shCopy(t))?S.wshCopied:SH.L().fail)});
-/* the story picture: night sky, a light card with the date, the window's title and question, my answer if there is one; the address under it */
+ if(k==='ig'){const blob=await wshStory(cur,wshWithA()),name='okoshki-god-s-soboy-window.png';if(!blob){wFlash(b,SH.L().fail);return}
+  if(shDesk()){shSave(blob,name);wFlash(b,SH.L().saved);window.open('https://www.instagram.com/','_blank','noopener');return}
+  const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(_){}}else{shSave(blob,name);wFlash(b,SH.L().saved)}return}
+ if(navigator.share){try{await navigator.share({text:t})}catch(_){}return}wFlash(b,(await shCopy(t))?S.wshCopied:SH.L().fail)});
+/* the story picture: night sky, a light card with the date, the window's title and question, my answer if chosen; the address under it */
 async function wshStory(k,withA){try{await document.fonts.load('40px "Yeseva One"');await document.fonts.load('600 30px "Golos Text"')}catch(_){}
  const e=get(slot(k)),a=st.ans[k]||{},c=shCanvas(),g=c.getContext('2d');
  const bg=g.createLinearGradient(0,0,0,1920);bg.addColorStop(0,'#2a1d4a');bg.addColorStop(1,'#120d23');g.fillStyle=bg;g.fillRect(0,0,1080,1920);
@@ -811,6 +811,8 @@ async function wshStory(k,withA){try{await document.fonts.load('40px "Yeseva One
  shAddress(g,SH.site().replace(/^https:\/\//,'').replace(/\/$/,'').replace(/\/\?lang=en$/,''),'rgba(255,255,255,.7)');
  return shBlob(c,'image/png')}
 sh.addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(i==null||!cur)return;const a=st.ans[cur]||(st.ans[cur]={});a[i]=t.value;if(t.type==='range'){t.removeAttribute('data-unset');t.nextElementSibling.textContent=t.value}st.t[cur]=Date.now();changed()});
+/* «С моим ответом» appears as soon as the window has an answer, and hides again if it is all erased (Dasha, 18.12, 11:19) */
+sh.addEventListener('input',e=>{const b=sh.querySelector('.wsh .wa');if(b&&cur&&e.target.id!=='wshA'){b.hidden=!answered(cur);if(b.hidden)b.querySelector('input').checked=false}});
 sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.act==='close')closeSheet();else if(b.dataset.go){const k=b.dataset.go,m=pk(k)[1];if(m!==VM){VM=m;renderMonth()}openSheet(k)}});
 veil.addEventListener('click',e=>{if(e.target===veil)closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&veil.classList.contains('on'))closeSheet()});
