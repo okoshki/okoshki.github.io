@@ -155,9 +155,11 @@ html[lang=en] .route .c{font-size:20px}
 .route .pl{font-size:22px;color:var(--red);padding-bottom:2px}
 .f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 /* 320 px phones: a narrower stub and smaller values, so «Allowed» and «1 item» don't run into each other */
-@media(max-width:360px){.pass{grid-template-columns:minmax(0,1fr) 68px}.pass .main{padding:14px 12px 12px}.pass .stub{padding:14px 6px}.bars{width:50px}.f3{gap:6px}.fld b{font-size:15px}.route .c{font-size:18px}}
+@media(max-width:360px){.pass{grid-template-columns:minmax(0,1fr) 68px}.pass .main{padding:14px 12px 12px}.pass .stub{padding:14px 6px}.bars{width:50px}.f3{gap:6px;grid-template-columns:repeat(3,auto);justify-content:space-between}.fld b{font-size:15px}.route .c{font-size:18px}}
 .fld small{display:block;font-size:11px;color:var(--ink2)}
 .fld b{font-size:17px;font-weight:600;white-space:nowrap}
+/* Б-67 (18.12): the 15px of the narrow-phone rule above never applied, since this line comes later; now it does, and «15 мест» keeps its column */
+@media(max-width:360px){.fld b{font-size:15px}}
 .fld input{width:100%;font:600 15px Golos,sans-serif;border:1.5px solid #cfc5b3;border-radius:8px;padding:2px;background:#fff;color:var(--ink)}
 .fld input::-webkit-calendar-picker-indicator{display:none}
 .tb{border:0;background:none;padding:0;font:600 17px Golos,sans-serif;color:var(--ink);border-bottom:1.5px dashed #b9ad97;white-space:nowrap}
