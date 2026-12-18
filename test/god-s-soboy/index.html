@@ -219,7 +219,7 @@ label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .fields{margin-top:18px}
 .fl{display:block;font-size:15px;font-weight:500;margin:14px 0 6px}
 .sheet input[type=text],.sheet textarea{width:100%;font:16px/1.5 "Golos Text",sans-serif;color:var(--pink);background:#fff;border:1.5px solid #dccde3;border-radius:12px;padding:10px 12px}
-.sheet textarea{resize:vertical;min-height:88px}
+.sheet textarea{resize:none;min-height:88px;overflow:hidden}
 /* one-line answers: a one-row textarea that grows downwards (Dasha, 18.12, 11:22) */
 .sheet textarea.one{resize:none;min-height:0;overflow:hidden;display:block}
 .sheet input:focus,.sheet textarea:focus{outline:none;border-color:#c8392a;box-shadow:0 0 0 3px rgba(255,90,60,.18)}
@@ -255,7 +255,7 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 /* share one window with a friend, with or without my answer (Dasha, 18.12, 11:11, after a reader's idea on votby.ru) */
 .wsh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px}.wsh .wl{flex-basis:100%;font-size:14px;color:var(--pm)}
 .wsh button,.wsh a{display:inline-flex;align-items:center;gap:6px;min-height:40px;border-radius:12px;border:0;padding:6px 14px;font-weight:600;font-size:14px;background:#f0e6f2;color:var(--pink);text-decoration:none}
-.wsh .wa{flex-basis:100%;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--pink);cursor:pointer}.wsh .wa input{width:18px;height:18px;accent-color:#c8392a;margin:0}
+
 .toast{position:fixed;left:16px;right:16px;bottom:24px;margin:0 auto;width:-webkit-fit-content;width:fit-content;max-width:440px;z-index:30;background:#2a1d3b;color:var(--ink);border:1px solid rgba(240,163,160,.5);padding:12px 18px;border-radius:14px;font-size:15px;text-align:center;text-wrap:balance;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
 .about{border-top:1px solid var(--line);padding:clamp(28px,4vw,48px) 0 72px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px}
@@ -768,7 +768,7 @@ function openSheet(k){
  let extra='';
  if(e.ref){const rk=keyOfSlot(VY,e.ref);if(rk&&answered(rk)){const re=get(e.ref);extra+=`<div class="ref"><p class="rh">${esc(dateLabel(rk))} · ${esc(tpl(re.t))}</p>${answersBlock(re,st.ans[rk])}</div>`}}
  if(e.an>1){const prev=[1,2,3,4].slice(0,e.an-1).map(n=>keyOfSlot(VY,'a-'+n)).filter(answered);if(prev.length){extra+=`<details class="hist"${e.an===5?' open':''}><summary>${e.an===5?S.allChecks:S.prevChecks} (${prev.length})</summary><div class="tw"><table><thead><tr><th></th>${prev.map(x=>`<th>${esc(shortDate(x))}</th>`).join('')}</tr></thead><tbody>${e.f.slice(0,6).map((s,j)=>`<tr><th>${esc(tpl(ps(s)[1]))}</th>${prev.map(x=>`<td>${esc(String((st.ans[x]||{})[j]??'').trim()||'–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`}}
- sh.innerHTML=`<div class="sh-top"><span>${esc(dateLabel(k))}</span><span class="kind">${esc(tpl(kindOf(id)))}</span><button type="button" class="x" data-act="close" aria-label="${S.close}">×</button></div><h2 id="sht" tabindex="-1">${esc(tpl(e.t))}</h2><p class="q">${esc(tpl(e.q))}</p>${e.h?`<p class="hint">${esc(tpl(e.h))}</p>`:''}<div class="fields">${e.f.map((s,j)=>field(j,s,a[j])).join('')}</div>${extra}<div class="wsh"><span class="wl">${S.wsh}</span><label class="wa"${answered(k)?'':' hidden'}><input type="checkbox" id="wshA"> ${S.wshA}</label><a data-wsh="tg" href="#" target="_blank" rel="noopener">${SH_ICO.tg}<span>${SH.L().tg}</span></a><a data-wsh="wa" href="#" target="_blank" rel="noopener">${WSH_WA}<span>WhatsApp</span></a>${shDesk()?'':`<button type="button" data-wsh="ig">${SH_ICO.ig}<span>${SH.L().ig}</span></button>`}<button type="button" data-wsh="more">${SH_ICO.more}<span>${SH.L().more}</span></button></div><div class="sh-foot"><span class="ss" id="ss">${answered(k)?S.saved:S.writeHint}</span>${pv?`<button type="button" class="nav" data-go="${pv}">‹ ${esc(shortDate(pv))}</button>`:''}${nx?`<button type="button" class="nav" data-go="${nx}">${esc(shortDate(nx))} ›</button>`:''}<button type="button" class="done" data-act="close">${S.done}</button></div>`;
+ sh.innerHTML=`<div class="sh-top"><span>${esc(dateLabel(k))}</span><span class="kind">${esc(tpl(kindOf(id)))}</span><button type="button" class="x" data-act="close" aria-label="${S.close}">×</button></div><h2 id="sht" tabindex="-1">${esc(tpl(e.t))}</h2><p class="q">${esc(tpl(e.q))}</p>${e.h?`<p class="hint">${esc(tpl(e.h))}</p>`:''}<div class="fields">${e.f.map((s,j)=>field(j,s,a[j])).join('')}</div>${extra}<div class="wsh"><span class="wl">${S.wsh}</span><a data-wsh="tg" href="#" target="_blank" rel="noopener">${SH_ICO.tg}<span>${SH.L().tg}</span></a><a data-wsh="wa" href="#" target="_blank" rel="noopener">${WSH_WA}<span>WhatsApp</span></a>${shDesk()?'':`<button type="button" data-wsh="ig">${SH_ICO.ig}<span>${SH.L().ig}</span></button>`}<button type="button" data-wsh="more">${SH_ICO.more}<span>${SH.L().more}</span></button></div><div class="sh-foot"><span class="ss" id="ss">${answered(k)?S.saved:S.writeHint}</span>${pv?`<button type="button" class="nav" data-go="${pv}">‹ ${esc(shortDate(pv))}</button>`:''}${nx?`<button type="button" class="nav" data-go="${nx}">${esc(shortDate(nx))} ›</button>`:''}<button type="button" class="done" data-act="close">${S.done}</button></div>`;
  veil.classList.add('on');pageInert(veil);document.body.style.overflow='hidden';sh.scrollTop=0;$('sht').focus({preventScroll:true});
 }
 let reloadLater=false;
@@ -781,7 +781,8 @@ function wshMsg(k,withA){const e=get(slot(k)),a=st.ans[k]||{},L=[S.mdTitle(VY).s
 /* Telegram and WhatsApp get the text by their share links, Instagram a story picture of the window (phones only, Dasha 18.12, 11:32), «Ещё» the phone's own menu (or a copy) —
    Dasha, 18.12, 11:24: to share with friends in Telegram, WhatsApp, Instagram */
 const WSH_WA='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.3A8.5 8.5 0 1 1 20.5 11.5z"/></svg>';
-const wshWithA=()=>{const c=sh.querySelector('#wshA');return !!(c&&c.checked&&cur&&answered(cur))};
+/* my answer goes into the share when the window has one, and is left out when it is empty; no switch (Dasha, 18.12, 11:36-11:37) */
+const wshWithA=()=>!!(cur&&answered(cur));
 sh.addEventListener('click',async e=>{const b=e.target.closest('[data-wsh]');if(!b||!cur)return;const k=b.dataset.wsh,t=wshMsg(cur,wshWithA());
  if(k==='tg'){b.href='https://t.me/share/url?url='+encodeURIComponent(t);return}
  if(k==='wa'){b.href='https://wa.me/?text='+encodeURIComponent(t);return}
@@ -790,7 +791,7 @@ sh.addEventListener('click',async e=>{const b=e.target.closest('[data-wsh]');if(
   if(shDesk()){shSave(blob,name);shFlash(b,SH.L().saved);window.open('https://www.instagram.com/','_blank','noopener');return}
   const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(_){}}else{shSave(blob,name);shFlash(b,SH.L().saved)}return}
  if(navigator.share){try{await navigator.share({text:t})}catch(_){}return}shFlash(b,(await shCopy(t))?S.wshCopied:SH.L().fail)});
-/* the story picture: night sky, a light card with the date, the window's title and question, my answer if chosen; the address under it */
+/* the story picture: night sky, a light card with the date, the window's title and question, my answer if there is one; the address under it */
 async function wshStory(k,withA){try{await document.fonts.load('40px "Yeseva One"');await document.fonts.load('600 30px "Golos Text"')}catch(_){}
  const e=get(slot(k)),a=st.ans[k]||{},c=shCanvas(),g=c.getContext('2d');
  const bg=g.createLinearGradient(0,0,0,1920);bg.addColorStop(0,'#2a1d4a');bg.addColorStop(1,'#120d23');g.fillStyle=bg;g.fillRect(0,0,1080,1920);
@@ -810,8 +811,6 @@ async function wshStory(k,withA){try{await document.fonts.load('40px "Yeseva One
  shAddress(g,SH.site().replace(/^https:\/\//,'').replace(/\/$/,'').replace(/\/\?lang=en$/,''),'rgba(255,255,255,.7)');
  return shBlob(c,'image/png')}
 sh.addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(i==null||!cur)return;const a=st.ans[cur]||(st.ans[cur]={});a[i]=t.value;if(t.type==='range'){t.removeAttribute('data-unset');t.nextElementSibling.textContent=t.value}st.t[cur]=Date.now();changed()});
-/* «С моим ответом» appears as soon as the window has an answer, and hides again if it is all erased (Dasha, 18.12, 11:19) */
-sh.addEventListener('input',e=>{const b=sh.querySelector('.wsh .wa');if(b&&cur&&e.target.id!=='wshA'){b.hidden=!answered(cur);if(b.hidden)b.querySelector('input').checked=false}});
 sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.act==='close')closeSheet();else if(b.dataset.go){const k=b.dataset.go,m=pk(k)[1];if(m!==VM){VM=m;renderMonth()}openSheet(k)}});
 veil.addEventListener('click',e=>{if(e.target===veil)closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&veil.classList.contains('on'))closeSheet()});
@@ -973,10 +972,10 @@ document.addEventListener('click',e=>{const t=e.target;if(!touch.matches&&t.matc
 all()})();
 </script>
 <script id="onefield">
-/* one-line answers wrap and grow downwards instead of running sideways, with no scrollbar (Dasha, 18.12, 11:22); Enter and Shift+Enter start a new paragraph, as in the big fields (11:35) */
+/* every answer field wraps and grows downwards with the text, with no inner scroll; short fields start at one line, big ones at their own height (Dasha, 18.12, 11:22 and 11:39); Enter and Shift+Enter start a new paragraph (11:35) */
 (()=>{const grow=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+t.offsetHeight-t.clientHeight)+'px'};
-const all=()=>document.querySelectorAll('textarea.one').forEach(grow);
-document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('one'))grow(e.target)},true);
+const all=()=>document.querySelectorAll('.sheet textarea').forEach(grow);
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.sheet textarea'))grow(e.target)},true);
 new MutationObserver(()=>requestAnimationFrame(all)).observe(document.documentElement,{childList:true,subtree:true});
 addEventListener('resize',all);all()})();
 </script>
