@@ -973,11 +973,10 @@ document.addEventListener('click',e=>{const t=e.target;if(!touch.matches&&t.matc
 all()})();
 </script>
 <script id="onefield">
-/* one-line answers wrap and grow downwards instead of running sideways, with no scrollbar; Enter does not break the line (Dasha, 18.12, 11:22) */
+/* one-line answers wrap and grow downwards instead of running sideways, with no scrollbar (Dasha, 18.12, 11:22); Enter and Shift+Enter start a new paragraph, as in the big fields (11:35) */
 (()=>{const grow=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+t.offsetHeight-t.clientHeight)+'px'};
 const all=()=>document.querySelectorAll('textarea.one').forEach(grow);
 document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('one'))grow(e.target)},true);
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('one'))e.preventDefault()},true);
 new MutationObserver(()=>requestAnimationFrame(all)).observe(document.documentElement,{childList:true,subtree:true});
 addEventListener('resize',all);all()})();
 </script>
