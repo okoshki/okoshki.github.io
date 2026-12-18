@@ -220,6 +220,8 @@ label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .fl{display:block;font-size:15px;font-weight:500;margin:14px 0 6px}
 .sheet input[type=text],.sheet textarea{width:100%;font:16px/1.5 "Golos Text",sans-serif;color:var(--pink);background:#fff;border:1.5px solid #dccde3;border-radius:12px;padding:10px 12px}
 .sheet textarea{resize:vertical;min-height:88px}
+/* one-line answers: a one-row textarea that grows downwards (Dasha, 18.12, 11:22) */
+.sheet textarea.one{resize:none;min-height:0;overflow:hidden;display:block}
 .sheet input:focus,.sheet textarea:focus{outline:none;border-color:#c8392a;box-shadow:0 0 0 3px rgba(255,90,60,.18)}
 .row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:center;margin:8px 0}
 .row label{font-weight:500;font-size:15px}
@@ -252,7 +254,8 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 .done{background:var(--pink);color:#fff}
 /* share one window with a friend, with or without my answer (Dasha, 18.12, 11:11, after a reader's idea on votby.ru) */
 .wsh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px}.wsh .wl{flex-basis:100%;font-size:14px;color:var(--pm)}
-.wsh button{display:inline-flex;align-items:center;gap:6px;min-height:40px;border-radius:12px;border:0;padding:6px 14px;font-weight:600;font-size:14px;background:#f0e6f2;color:var(--pink)}
+.wsh button,.wsh a{display:inline-flex;align-items:center;gap:6px;min-height:40px;border-radius:12px;border:0;padding:6px 14px;font-weight:600;font-size:14px;background:#f0e6f2;color:var(--pink);text-decoration:none}
+.wsh .wa{flex-basis:100%;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--pink);cursor:pointer}.wsh .wa input{width:18px;height:18px;accent-color:#c8392a;margin:0}
 .toast{position:fixed;left:16px;right:16px;bottom:24px;margin:0 auto;width:-webkit-fit-content;width:fit-content;max-width:440px;z-index:30;background:#2a1d3b;color:var(--ink);border:1px solid rgba(240,163,160,.5);padding:12px 18px;border-radius:14px;font-size:15px;text-align:center;text-wrap:balance;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
 .about{border-top:1px solid var(--line);padding:clamp(28px,4vw,48px) 0 72px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px}
@@ -744,8 +747,8 @@ const ps=s=>{const m=/^(\w)\|(.*?)(?:\|(\d+))?$/.exec(s);return [m[1],m[2],m[3]]
 function field(i,spec,v){
  const [t,label0,rows]=ps(spec),label=tpl(label0),id=`f${i}`;v=v??'';
  const lab=label?`<label class="fl" for="${id}">${esc(label)}</label>`:`<label class="vh" for="${id}">${S.answer}</label>`;
- if(t==='m')return `<div class="row"><label for="${id}">${esc(label)}</label><input id="${id}" data-i="${i}" type="text" value="${esc(v)}" autocomplete="off"></div>`;
- if(t==='l')return `${lab}<input id="${id}" data-i="${i}" type="text" value="${esc(v)}" autocomplete="off">`;
+ if(t==='m')return `<div class="row"><label for="${id}">${esc(label)}</label><textarea class="one" id="${id}" data-i="${i}" rows="1" autocomplete="off">${esc(v)}</textarea></div>`;
+ if(t==='l')return `${lab}<textarea class="one" id="${id}" data-i="${i}" rows="1" autocomplete="off">${esc(v)}</textarea>`;
  if(t==='s')return `<div class="sc"><label for="${id}">${esc(label)}</label><input id="${id}" data-i="${i}" type="range" min="1" max="10" step="1" value="${esc(v||5)}"${v?'':' data-unset'}><output for="${id}">${v?esc(v):'–'}</output></div>`;
  return `${lab}<textarea id="${id}" data-i="${i}" rows="${rows||4}">${esc(v)}</textarea>`;
 }
@@ -765,7 +768,7 @@ function openSheet(k){
  let extra='';
  if(e.ref){const rk=keyOfSlot(VY,e.ref);if(rk&&answered(rk)){const re=get(e.ref);extra+=`<div class="ref"><p class="rh">${esc(dateLabel(rk))} · ${esc(tpl(re.t))}</p>${answersBlock(re,st.ans[rk])}</div>`}}
  if(e.an>1){const prev=[1,2,3,4].slice(0,e.an-1).map(n=>keyOfSlot(VY,'a-'+n)).filter(answered);if(prev.length){extra+=`<details class="hist"${e.an===5?' open':''}><summary>${e.an===5?S.allChecks:S.prevChecks} (${prev.length})</summary><div class="tw"><table><thead><tr><th></th>${prev.map(x=>`<th>${esc(shortDate(x))}</th>`).join('')}</tr></thead><tbody>${e.f.slice(0,6).map((s,j)=>`<tr><th>${esc(tpl(ps(s)[1]))}</th>${prev.map(x=>`<td>${esc(String((st.ans[x]||{})[j]??'').trim()||'–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`}}
- sh.innerHTML=`<div class="sh-top"><span>${esc(dateLabel(k))}</span><span class="kind">${esc(tpl(kindOf(id)))}</span><button type="button" class="x" data-act="close" aria-label="${S.close}">×</button></div><h2 id="sht" tabindex="-1">${esc(tpl(e.t))}</h2><p class="q">${esc(tpl(e.q))}</p>${e.h?`<p class="hint">${esc(tpl(e.h))}</p>`:''}<div class="fields">${e.f.map((s,j)=>field(j,s,a[j])).join('')}</div>${extra}<div class="wsh"><span class="wl">${S.wsh}</span><button type="button" data-wsh="q">${SH_ICO.more}<span>${S.wshQ}</span></button><button type="button" data-wsh="a"${answered(k)?'':' hidden'}>${SH_ICO.more}<span>${S.wshA}</span></button></div><div class="sh-foot"><span class="ss" id="ss">${answered(k)?S.saved:S.writeHint}</span>${pv?`<button type="button" class="nav" data-go="${pv}">‹ ${esc(shortDate(pv))}</button>`:''}${nx?`<button type="button" class="nav" data-go="${nx}">${esc(shortDate(nx))} ›</button>`:''}<button type="button" class="done" data-act="close">${S.done}</button></div>`;
+ sh.innerHTML=`<div class="sh-top"><span>${esc(dateLabel(k))}</span><span class="kind">${esc(tpl(kindOf(id)))}</span><button type="button" class="x" data-act="close" aria-label="${S.close}">×</button></div><h2 id="sht" tabindex="-1">${esc(tpl(e.t))}</h2><p class="q">${esc(tpl(e.q))}</p>${e.h?`<p class="hint">${esc(tpl(e.h))}</p>`:''}<div class="fields">${e.f.map((s,j)=>field(j,s,a[j])).join('')}</div>${extra}<div class="wsh"><span class="wl">${S.wsh}</span><label class="wa"${answered(k)?'':' hidden'}><input type="checkbox" id="wshA"> ${S.wshA}</label><a data-wsh="tg" href="#" target="_blank" rel="noopener">${SH_ICO.tg}<span>${SH.L().tg}</span></a><a data-wsh="wa" href="#" target="_blank" rel="noopener">${WSH_WA}<span>WhatsApp</span></a><button type="button" data-wsh="ig">${SH_ICO.ig}<span>${SH.L().ig}</span></button><button type="button" data-wsh="more">${SH_ICO.more}<span>${SH.L().more}</span></button></div><div class="sh-foot"><span class="ss" id="ss">${answered(k)?S.saved:S.writeHint}</span>${pv?`<button type="button" class="nav" data-go="${pv}">‹ ${esc(shortDate(pv))}</button>`:''}${nx?`<button type="button" class="nav" data-go="${nx}">${esc(shortDate(nx))} ›</button>`:''}<button type="button" class="done" data-act="close">${S.done}</button></div>`;
  veil.classList.add('on');pageInert(veil);document.body.style.overflow='hidden';sh.scrollTop=0;$('sht').focus({preventScroll:true});
 }
 let reloadLater=false;
@@ -775,16 +778,49 @@ function wshMsg(k,withA){const e=get(slot(k)),a=st.ans[k]||{},L=[S.mdTitle(VY).s
  if(withA){const ans=e.f.map((f,j)=>{const [t,l]=ps(f),v=String(a[j]??'').trim();if(!v)return '';const val=t==='s'?v+S.of10:v;return e.f.length>1&&tpl(l)?tpl(l)+': '+val:val}).filter(Boolean);
   if(ans.length)L.push('',S.wshMy,...ans)}
  L.push('',S.wshTry+' '+SH.site());return L.join('\n')}
-sh.addEventListener('click',async e=>{const b=e.target.closest('[data-wsh]');if(!b||!cur)return;e.preventDefault();const t=wshMsg(cur,b.dataset.wsh==='a');
+/* Telegram and WhatsApp get the text by their share links, Instagram a story picture of the window, «Ещё» the phone's own menu (or a copy) —
+   Dasha, 18.12, 11:24: to share with friends in Telegram, WhatsApp, Instagram */
+const WSH_WA='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.3A8.5 8.5 0 1 1 20.5 11.5z"/></svg>';
+const wshWithA=()=>{const c=sh.querySelector('#wshA');return !!(c&&c.checked&&cur&&answered(cur))};
+sh.addEventListener('click',async e=>{const b=e.target.closest('[data-wsh]');if(!b||!cur)return;const k=b.dataset.wsh,t=wshMsg(cur,wshWithA());
+ if(k==='tg'){b.href='https://t.me/share/url?url='+encodeURIComponent(t);return}
+ if(k==='wa'){b.href='https://wa.me/?text='+encodeURIComponent(t);return}
+ e.preventDefault();
+ if(k==='ig'){const blob=await wshStory(cur,wshWithA()),name='okoshki-god-s-soboy-window.png';if(!blob){shFlash(b,SH.L().fail);return}
+  if(shDesk()){shSave(blob,name);shFlash(b,SH.L().saved);window.open('https://www.instagram.com/','_blank','noopener');return}
+  const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(_){}}else{shSave(blob,name);shFlash(b,SH.L().saved)}return}
  if(navigator.share){try{await navigator.share({text:t})}catch(_){}return}shFlash(b,(await shCopy(t))?S.wshCopied:SH.L().fail)});
+/* the story picture: night sky, a light card with the date, the window's title and question, my answer if chosen; the address under it */
+async function wshStory(k,withA){try{await document.fonts.load('40px "Yeseva One"');await document.fonts.load('600 30px "Golos Text"')}catch(_){}
+ const e=get(slot(k)),a=st.ans[k]||{},c=shCanvas(),g=c.getContext('2d');
+ const bg=g.createLinearGradient(0,0,0,1920);bg.addColorStop(0,'#2a1d4a');bg.addColorStop(1,'#120d23');g.fillStyle=bg;g.fillRect(0,0,1080,1920);
+ g.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<70;i++){const x=(i*389)%1080,y=(i*733)%1900,r=i%5?1.6:2.6;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ const wrap=(t,font,w)=>{g.font=font;const out=[];String(t).split('\n').forEach(par=>{let line='';par.split(/\s+/).forEach(wd=>{const tr=line?line+' '+wd:wd;if(g.measureText(tr).width>w&&line){out.push(line);line=wd}else line=tr});out.push(line)});return out};
+ const X=150,W=780,blocks=[];
+ blocks.push({lines:[S.mdTitle(VY).split(',')[0]+' · '+dateLabel(k)],font:'500 32px "Golos Text",Golos,sans-serif',lh:44,color:'#8a6a90',gap:26});
+ blocks.push({lines:wrap(tpl(e.t),'64px "Yeseva One",Georgia,serif',W),font:'64px "Yeseva One",Georgia,serif',lh:76,color:'#2a1432',gap:24});
+ blocks.push({lines:wrap(tpl(e.q),'500 38px "Golos Text",Golos,sans-serif',W),font:'500 38px "Golos Text",Golos,sans-serif',lh:54,color:'#3a1540',gap:0});
+ if(withA){const ans=e.f.map((f,j)=>{const [t,l]=ps(f),v=String(a[j]??'').trim();if(!v)return '';const val=t==='s'?v+S.of10:v;return e.f.length>1&&tpl(l)?tpl(l)+': '+val:val}).filter(Boolean);
+  if(ans.length){blocks[blocks.length-1].gap=40;blocks.push({lines:[S.wshMy],font:'600 32px "Golos Text",Golos,sans-serif',lh:46,color:'#c8392a',gap:10});
+   let al=[];ans.forEach(x=>al=al.concat(wrap(x,'400 36px "Golos Text",Golos,sans-serif',W)));if(al.length>14){al=al.slice(0,14);al[13]=al[13].replace(/\s*\S*$/,'')+'…'}
+   blocks.push({lines:al,font:'400 36px "Golos Text",Golos,sans-serif',lh:52,color:'#3a1540',gap:0})}}
+ const H=blocks.reduce((s,b)=>s+b.lines.length*b.lh+b.gap,0)+140,Y=Math.max(260,(1920-H)/2-60);
+ g.fillStyle='#fff5e6';g.beginPath();g.roundRect?g.roundRect(X-70,Y,W+140,H,36):g.rect(X-70,Y,W+140,H);g.fill();
+ let y=Y+70;blocks.forEach(b=>{g.font=b.font;g.fillStyle=b.color;g.textBaseline='top';b.lines.forEach(l=>{g.fillText(l,X,y);y+=b.lh});y+=b.gap});
+ shAddress(g,SH.site().replace(/^https:\/\//,'').replace(/\/$/,'').replace(/\/\?lang=en$/,''),'rgba(255,255,255,.7)');
+ return shBlob(c,'image/png')}
 sh.addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(i==null||!cur)return;const a=st.ans[cur]||(st.ans[cur]={});a[i]=t.value;if(t.type==='range'){t.removeAttribute('data-unset');t.nextElementSibling.textContent=t.value}st.t[cur]=Date.now();changed()});
 /* «С моим ответом» appears as soon as the window has an answer, and hides again if it is all erased (Dasha, 18.12, 11:19) */
-sh.addEventListener('input',()=>{const b=sh.querySelector('[data-wsh=a]');if(b&&cur)b.hidden=!answered(cur)});
+sh.addEventListener('input',e=>{const b=sh.querySelector('.wsh .wa');if(b&&cur&&e.target.id!=='wshA'){b.hidden=!answered(cur);if(b.hidden)b.querySelector('input').checked=false}});
 sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.act==='close')closeSheet();else if(b.dataset.go){const k=b.dataset.go,m=pk(k)[1];if(m!==VM){VM=m;renderMonth()}openSheet(k)}});
 veil.addEventListener('click',e=>{if(e.target===veil)closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&veil.classList.contains('on'))closeSheet()});
 
-let toastT=0;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800)}
+let toastT=0;/* the message box is as wide as its longest line, with no empty sides after the text wraps (Dasha, 18.12, 11:26) */
+function fitToast(t){t.style.width='';const r=document.createRange();r.selectNodeContents(t);const rs=[...r.getClientRects()].filter(x=>x.width);if(!rs.length)return;
+ const w=Math.max(...rs.map(x=>x.right))-Math.min(...rs.map(x=>x.left)),cs=getComputedStyle(t);
+ t.style.width=Math.ceil(w+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth)+1)+'px'}
+function toast(s){const t=$('toast');t.textContent=s;fitToast(t);t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800)}
 function sparks(el){if(RM)return;for(let i=0;i<16;i++){const s=document.createElement('span');s.className='sp';const a=Math.random()*Math.PI*2,r=26+Math.random()*60;s.style.setProperty('--x',(Math.cos(a)*r).toFixed(1)+'px');s.style.setProperty('--y',(Math.sin(a)*r-24).toFixed(1)+'px');s.style.animationDelay=(120+Math.random()*200|0)+'ms';el.appendChild(s);setTimeout(()=>s.remove(),1400)}}
 grid.addEventListener('click',e=>{const el=e.target.closest('.door');if(!el)return;const k=el.dataset.k,[,m,d]=pk(k);
  if(st.opened[k]){openSheet(k);return}
@@ -935,6 +971,15 @@ new MutationObserver(ms=>{if(ms.some(m=>!(m.target.classList&&m.target.classList
 ['input','change'].forEach(k=>document.addEventListener(k,e=>up(e.target),true));
 document.addEventListener('click',e=>{const t=e.target;if(!touch.matches&&t.matches&&t.matches(SEL)&&t.showPicker)try{t.showPicker()}catch(_){}});
 all()})();
+</script>
+<script id="onefield">
+/* one-line answers wrap and grow downwards instead of running sideways, with no scrollbar; Enter does not break the line (Dasha, 18.12, 11:22) */
+(()=>{const grow=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+t.offsetHeight-t.clientHeight)+'px'};
+const all=()=>document.querySelectorAll('textarea.one').forEach(grow);
+document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('one'))grow(e.target)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('one'))e.preventDefault()},true);
+new MutationObserver(()=>requestAnimationFrame(all)).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener('resize',all);all()})();
 </script>
 </body>
 </html>
