@@ -774,18 +774,21 @@ function openSheet(k){
 let reloadLater=false;
 function closeSheet(){veil.classList.remove('on');pageInert(null);document.body.style.overflow='';const el=doors.find(x=>x.dataset.k===cur);if(el)el.focus({preventScroll:true});renderBook();if(reloadLater)location.reload()}
 /* the text of a shared window: the calendar, the date, the window's title and question, my answers if asked, the address */
-function wshMsg(k,withA){const e=get(slot(k)),a=st.ans[k]||{},L=[S.mdTitle(VY).split(',')[0]+' · '+dateLabel(k),'',tpl(e.t),tpl(e.q)];
+function wshMsg(k,withA,cap){const e=get(slot(k)),a=st.ans[k]||{},L=[S.mdTitle(VY).split(',')[0]+' · '+dateLabel(k),'',tpl(e.t),tpl(e.q)];
  if(withA){const ans=e.f.map((f,j)=>{const [t,l]=ps(f),v=String(a[j]??'').trim();if(!v)return '';const val=t==='s'?v+S.of10:v;return e.f.length>1&&tpl(l)?tpl(l)+': '+val:val}).filter(Boolean);
+  if(cap!=null){let r=cap;for(let i=0;i<ans.length;i++){if(r<=0){ans.length=i;break}if(ans[i].length>r){ans[i]=ans[i].slice(0,r).trimEnd()+'…';ans.length=i+1;break}r-=ans[i].length}}
   if(ans.length)L.push('',S.wshMy,...ans)}
  L.push('',S.wshTry+' '+SH.site());return L.join('\n')}
 /* Telegram and WhatsApp get the text by their share links, Instagram a story picture of the window (phones only, Dasha 18.12, 11:32), «Ещё» the phone's own menu (or a copy) —
    Dasha, 18.12, 11:24: to share with friends in Telegram, WhatsApp, Instagram */
 /* computer: «Телеграм» and «Ещё» with words; phone: Telegram, Instagram and «Ещё» as round icons (.wsh.ico), their messages in the toast. WhatsApp is left out until January, then it goes into every calendar at once (Dasha, 18.12, 11:49-11:53) */
+/* t.me answers 400 Bad Request to a long link (Dasha, 18.12, 12:04): for Telegram a long answer is cut with «…» so the link stays under 3000 characters; «Ещё» and the story keep the whole answer */
+const wshTg=(k,withA)=>{const u=t=>'https://t.me/share/url?url='+encodeURIComponent(t);let t=wshMsg(k,withA);if(u(t).length<=3000)return u(t);for(let c=1200;c>=40;c-=40){t=wshMsg(k,withA,c);if(u(t).length<=3000)return u(t)}return u(wshMsg(k,false))};
 const wFlash=(b,t)=>b.closest('.wsh.ico')?toast(t):shFlash(b,t);
 /* «С моим ответом» shows only when the window has an answer; ticked — the answer goes into the share, not ticked or empty — it doesn't (Dasha, 18.12, 11:46: the switch stays, just not dark) */
 const wshWithA=()=>{const c=sh.querySelector('#wshA');return !!(c&&c.checked&&cur&&answered(cur))};
 sh.addEventListener('click',async e=>{const b=e.target.closest('[data-wsh]');if(!b||!cur)return;const k=b.dataset.wsh,t=wshMsg(cur,wshWithA());
- if(k==='tg'){b.href='https://t.me/share/url?url='+encodeURIComponent(t);return}
+ if(k==='tg'){b.href=wshTg(cur,wshWithA());return}
  e.preventDefault();
  if(k==='ig'){const blob=await wshStory(cur,wshWithA()),name='okoshki-god-s-soboy-window.png';if(!blob){wFlash(b,SH.L().fail);return}
   if(shDesk()){shSave(blob,name);wFlash(b,SH.L().saved);window.open('https://www.instagram.com/','_blank','noopener');return}
