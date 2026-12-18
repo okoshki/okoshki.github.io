@@ -98,6 +98,8 @@ h1{font-size:clamp(38px,6vw,56px)}
 .in i{font-style:normal;font-size:clamp(11px,10cqw,15px);line-height:1.2;font-weight:500;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .in em{display:none;font-style:normal;font-size:12px;font-weight:600;color:#fff;background:#c8392a;border-radius:99px;padding:1px 8px;margin-top:3px}
 .door.ans .in em{display:block}
+/* an opened door shows only its number and «записано», no window title (Dasha, 18.12, 11:20) */
+.in i{display:none!important}
 @container (max-width:110px){.in i{display:none}.in em{font-size:0;width:8px;height:8px;padding:0}}
 .leaf{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.35,.45,1)}
 .fr,.bk{position:absolute;inset:0;border-radius:5px;-webkit-backface-visibility:hidden;backface-visibility:hidden}
@@ -179,7 +181,9 @@ label.btn:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .fields{margin-top:18px}
 .fl{display:block;font-size:15px;font-weight:500;margin:14px 0 6px}
 .sheet input[type=text],.sheet textarea{width:100%;font:16px/1.5 "Golos Text",sans-serif;color:var(--pink);background:#fff;border:1.5px solid #dccde3;border-radius:12px;padding:10px 12px}
-.sheet textarea{resize:vertical;min-height:88px}
+.sheet textarea{resize:none;min-height:88px;overflow:hidden}
+/* one-line answers: a one-row textarea that grows downwards (Dasha, 18.12, 11:22) */
+.sheet textarea.one{resize:none;min-height:0;overflow:hidden;display:block}
 .sheet input:focus,.sheet textarea:focus{outline:none;border-color:#c8392a;box-shadow:0 0 0 3px rgba(255,90,60,.18)}
 .row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:center;margin:8px 0}
 .row label{font-weight:500;font-size:15px}
@@ -210,6 +214,10 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 .nav,.done{min-height:44px;border-radius:12px;border:0;padding:8px 16px;font-weight:600}
 .nav{background:#f0e6f2;color:var(--pink)}
 .done{background:var(--pink);color:#fff}
+/* share one window with a friend, with or without my answer (Dasha, 18.12, 11:11, after a reader's idea on votby.ru) */
+.wsh{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px}.wsh .wl{flex-basis:100%;font-size:14px;color:var(--pm)}.wsh.ico [data-wsh]{width:48px;height:48px;min-height:48px;padding:0;justify-content:center;border-radius:50%}.wsh.ico [data-wsh] span{display:none}.wsh.ico [data-wsh] svg{width:22px;height:22px}.wsh .wa{flex-basis:100%;display:flex;align-items:center;gap:8px;font-size:15px;color:var(--pink);cursor:pointer}.wsh .wa[hidden]{display:none}/* a light box instead of the dark system one (Dasha, 18.12, 11:46) */.wsh .wa input{-webkit-appearance:none;appearance:none;flex:none;width:20px;height:20px;margin:0;border:1.5px solid #cdb7d6;border-radius:6px;background:#fff;display:grid;place-content:center;cursor:pointer}.wsh .wa input:checked{background:#c8392a;border-color:#c8392a}.wsh .wa input:checked::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}.wsh .wa input:focus{box-shadow:none}.wsh .wa input:not(:checked):focus{border-color:#cdb7d6}.wsh .wa input:focus-visible{outline:2px solid #c8392a;outline-offset:2px}
+.wsh button,.wsh a{display:inline-flex;align-items:center;gap:6px;min-height:40px;border-radius:12px;border:0;padding:6px 14px;font-weight:600;font-size:14px;background:#f0e6f2;color:var(--pink);text-decoration:none}
+
 .toast{position:fixed;left:16px;right:16px;bottom:24px;margin:0 auto;width:-webkit-fit-content;width:fit-content;max-width:440px;z-index:30;background:#2a1d3b;color:var(--ink);border:1px solid rgba(240,163,160,.5);padding:12px 18px;border-radius:14px;font-size:15px;text-align:center;text-wrap:balance;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.on{opacity:1}
 .about{border-top:1px solid var(--line);padding:clamp(28px,4vw,48px) 0 72px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 48px}
@@ -255,6 +263,10 @@ input[type=range]:focus-visible{outline:2px solid #c8392a;outline-offset:2px;bor
 
 /* Instagram only on phones and tablets (Dasha, 11.12): a computer has no Instagram to share a picture to */
 @media not all and (any-pointer:coarse){[data-sh=ig],.shm{display:none!important}}
+/*TIMEFIT*/
+/* time fields: like the times on the boarding pass — bold, a dashed line, no frame, the device's own format (Dasha, 17.12, 18:33–21:17); the script at the end of the page puts the text under the invisible field */
+.tt{position:relative;display:inline-block;white-space:nowrap;cursor:pointer;font-weight:600;line-height:1.25;border-bottom:1.5px dashed var(--ttl,currentColor)}.tt .ttv{display:block;pointer-events:none}.tt .ap{font-style:normal;font-size:.62em;margin-left:.15em;letter-spacing:.02em}.tt>input{position:absolute!important;inset:-10px -8px!important;display:block!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;opacity:0;font-size:16px!important;line-height:normal!important;background:none!important;color:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}.tt>input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;opacity:0;cursor:pointer}.tt:focus-within{outline:2px solid var(--ttf,currentColor);outline-offset:4px;border-radius:3px}.card .tt{display:flex;align-items:center;justify-content:center;width:max-content;height:44px;margin-top:4px;padding:0 14px;background:#170f24;border:1.5px solid var(--line);border-radius:12px;font-size:16px;font-weight:400;color:var(--ink)}.card .tt>input{inset:0!important}.card .tt:focus-within{outline:none;border-color:var(--rose)}
+/*/TIMEFIT*/
 </style>
 </head>
 <body>
@@ -393,13 +405,13 @@ const SH={line:()=>LANG==='en'?'A Year With Yourself: 365 windows, one a day. A 
  site:()=>'https://okoshki.space/god-s-soboy/'+(LANG==='en'?'?lang=en':''),key:()=>LANG,file:()=>'okoshki-god-s-soboy.jpg',
  // the story picture is the calendar's cover, made ahead (stands/stories/make_covers.py): story-ru.jpg / story-en.jpg; no questions, no answers
  story:()=>fetch('story-'+(LANG==='en'?'en':'ru')+'.jpg').then(r=>{if(!r.ok)throw 0;return r.blob()}),
- L:()=>LANG==='en'?{tg:'Telegram',ig:'Instagram',more:'More',link:'Link',saved:'Picture saved',copied:'Copied',fail:'Didn’t work'}:{tg:'Телеграм',ig:'Инстаграм',more:'Ещё',link:'Ссылка',saved:'Картинка сохранена',copied:'Скопировано',fail:'Не получилось'}};
+ L:()=>LANG==='en'?{tg:'Telegram',ig:'Instagram',more:'More',link:'More',saved:'Picture saved',copied:'Copied',fail:'Didn’t work'}:{tg:'Телеграм',ig:'Инстаграм',more:'Ещё',link:'Ещё',saved:'Картинка сохранена',copied:'Скопировано',fail:'Не получилось'}};
 /* «Поделиться» (Dasha, 10.12): three buttons in every calendar.
    Телеграм — the line about the calendar, an empty line, then the link; the whole message goes in t.me/share's url, so
    Telegram keeps this order. Инстаграм — a 1080×1920 story picture (SH.story() makes it: the calendar's own picture,
    no answers); on a phone it goes to the share sheet, where Instagram is; on a computer, whose share menu has no
    Instagram, the picture is saved and instagram.com opens in a new tab. Ещё — the phone's share sheet with the same
-   message; where there is none, «Ссылка» copies the address. The picture is made ahead (shPrep), so the share sheet
+   message; where there is none, it copies the address (still «Ещё», Dasha 16.12). The picture is made ahead (shPrep), so the share sheet
    opens straight from the tap. Each calendar fills SH: line(), site(), story(), file, L (labels), and calls shWire(). */
 const shDesk=()=>!matchMedia('(any-pointer:coarse)').matches;
 const shMsg=()=>SH.line()+'\n\n'+SH.site();
@@ -419,7 +431,7 @@ async function shMore(b){if(navigator.share){try{await navigator.share({text:shM
 function shAddress(g,text,color){g.save();g.font="500 34px 'Golos Text',Golos,system-ui,sans-serif";g.textAlign='center';g.fillStyle=color||'rgba(255,255,255,.6)';g.fillText(text,540,1700);g.restore()}
 const shCanvas=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;return c};
 const shBlob=(c,type)=>new Promise(r=>c.toBlob(r,type||'image/png',.92));
-/* the buttons' labels follow the page language; «Ещё» becomes «Ссылка» where there is no share sheet */
+/* the buttons' labels follow the page language; «Ещё» stays «Ещё» where there is no share sheet and copies the address (Dasha, 16.12) */
 function shLabels(root){const L=SH.L();(root||document).querySelectorAll('[data-sh]').forEach(el=>{const k=el.dataset.sh;const s=el.querySelector('span');if(!s)return;
  const v=k==='tg'?L.tg:k==='ig'?L.ig:navigator.share?L.more:L.link;if(!el.dataset.lbl)s.textContent=v;else el.dataset.lbl=v;if(k==='tg')el.href=shTgHref()})}
 const SH_ICO={tg:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 2.5 10.6 13.4"/><path d="M21.5 2.5 14.6 21.3l-4-7.9-7.9-3.9z"/></svg>',
@@ -490,7 +502,7 @@ const I18N={
   calStarts:()=>`Календарь начнётся ${S.dmy(1,1,LAUNCH)}.`,winOpens:(d,m)=>`Окно откроется ${S.dm(d,m)}.`,
   NOPE:['Пока подглядывать нельзя.','Терпение, это окно ещё спит.','Заперто. Но очень ждёт тебя.','Всему своё время.'],
   saved:'Сохранено',noSave:'Этот браузер не даёт сохранять. Скопируй ответ, чтобы не потерять',answer:'Ответ',of10:' из 10',
-  allChecks:'Все сверки года',prevChecks:'Прошлые сверки',close:'Закрыть',writeHint:'Пиши сколько хочется, всё сохраняется само',done:'Готово',
+  allChecks:'Все сверки года',prevChecks:'Прошлые сверки',close:'Закрыть',wsh:'Поделиться окошком',wshQ:'Только вопрос',wshA:'С моим ответом',wshMy:'Мой ответ:',wshTry:'Ответь и ты:',wshCopied:'Скопировано',writeHint:'Пиши сколько хочется, всё сохраняется само',done:'Готово',
   bookOpen:n=>`Открыть книгу · ${S.answers(n)}`,bookEmpty:'Книга пока пустая',
   bNotePre:'Ответы начнут собираться сюда с 1 января.',bNote:'Ответы появятся здесь, когда откроешь первое окно наверху.',
   letterYear:'Письмо о годе',letterMonth:'Письмо о месяце',mdTitle:y=>`Год с собой, ${y}`,
@@ -516,7 +528,7 @@ const I18N={
   calStarts:()=>`The calendar starts on ${S.dmy(1,1,LAUNCH)}.`,winOpens:(d,m)=>`This window opens on ${S.dm(d,m)}.`,
   NOPE:['No peeking yet.','Patience, this window is still asleep.','Locked. But it can’t wait to see you.','All in good time.'],
   saved:'Saved',noSave:'This browser won’t let the page save. Copy your answer so you don’t lose it',answer:'Answer',of10:' of 10',
-  allChecks:'All check-ins of the year',prevChecks:'Earlier check-ins',close:'Close',writeHint:'Write as much as you like; everything saves by itself',done:'Done',
+  allChecks:'All check-ins of the year',prevChecks:'Earlier check-ins',close:'Close',wsh:'Share this window',wshQ:'Just the question',wshA:'With my answer',wshMy:'My answer:',wshTry:'Answer it too:',wshCopied:'Copied',writeHint:'Write as much as you like; everything saves by itself',done:'Done',
   bookOpen:n=>`Open the book · ${S.answers(n)}`,bookEmpty:'The book is empty for now',
   bNotePre:'Answers will start gathering here from January 1.',bNote:'Answers will appear here once you open the first window above.',
   letterYear:'Letter About the Year',letterMonth:'Letter About the Month',mdTitle:y=>`A Year With Yourself, ${y}`,
@@ -697,8 +709,8 @@ const ps=s=>{const m=/^(\w)\|(.*?)(?:\|(\d+))?$/.exec(s);return [m[1],m[2],m[3]]
 function field(i,spec,v){
  const [t,label0,rows]=ps(spec),label=tpl(label0),id=`f${i}`;v=v??'';
  const lab=label?`<label class="fl" for="${id}">${esc(label)}</label>`:`<label class="vh" for="${id}">${S.answer}</label>`;
- if(t==='m')return `<div class="row"><label for="${id}">${esc(label)}</label><input id="${id}" data-i="${i}" type="text" value="${esc(v)}" autocomplete="off"></div>`;
- if(t==='l')return `${lab}<input id="${id}" data-i="${i}" type="text" value="${esc(v)}" autocomplete="off">`;
+ if(t==='m')return `<div class="row"><label for="${id}">${esc(label)}</label><textarea class="one" id="${id}" data-i="${i}" rows="1" autocomplete="off">${esc(v)}</textarea></div>`;
+ if(t==='l')return `${lab}<textarea class="one" id="${id}" data-i="${i}" rows="1" autocomplete="off">${esc(v)}</textarea>`;
  if(t==='s')return `<div class="sc"><label for="${id}">${esc(label)}</label><input id="${id}" data-i="${i}" type="range" min="1" max="10" step="1" value="${esc(v||5)}"${v?'':' data-unset'}><output for="${id}">${v?esc(v):'–'}</output></div>`;
  return `${lab}<textarea id="${id}" data-i="${i}" rows="${rows||4}">${esc(v)}</textarea>`;
 }
@@ -718,17 +730,63 @@ function openSheet(k){
  let extra='';
  if(e.ref){const rk=keyOfSlot(VY,e.ref);if(rk&&answered(rk)){const re=get(e.ref);extra+=`<div class="ref"><p class="rh">${esc(dateLabel(rk))} · ${esc(tpl(re.t))}</p>${answersBlock(re,st.ans[rk])}</div>`}}
  if(e.an>1){const prev=[1,2,3,4].slice(0,e.an-1).map(n=>keyOfSlot(VY,'a-'+n)).filter(answered);if(prev.length){extra+=`<details class="hist"${e.an===5?' open':''}><summary>${e.an===5?S.allChecks:S.prevChecks} (${prev.length})</summary><div class="tw"><table><thead><tr><th></th>${prev.map(x=>`<th>${esc(shortDate(x))}</th>`).join('')}</tr></thead><tbody>${e.f.slice(0,6).map((s,j)=>`<tr><th>${esc(tpl(ps(s)[1]))}</th>${prev.map(x=>`<td>${esc(String((st.ans[x]||{})[j]??'').trim()||'–')}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`}}
- sh.innerHTML=`<div class="sh-top"><span>${esc(dateLabel(k))}</span><span class="kind">${esc(tpl(kindOf(id)))}</span><button type="button" class="x" data-act="close" aria-label="${S.close}">×</button></div><h2 id="sht" tabindex="-1">${esc(tpl(e.t))}</h2><p class="q">${esc(tpl(e.q))}</p>${e.h?`<p class="hint">${esc(tpl(e.h))}</p>`:''}<div class="fields">${e.f.map((s,j)=>field(j,s,a[j])).join('')}</div>${extra}<div class="sh-foot"><span class="ss" id="ss">${answered(k)?S.saved:S.writeHint}</span>${pv?`<button type="button" class="nav" data-go="${pv}">‹ ${esc(shortDate(pv))}</button>`:''}${nx?`<button type="button" class="nav" data-go="${nx}">${esc(shortDate(nx))} ›</button>`:''}<button type="button" class="done" data-act="close">${S.done}</button></div>`;
+ sh.innerHTML=`<div class="sh-top"><span>${esc(dateLabel(k))}</span><span class="kind">${esc(tpl(kindOf(id)))}</span><button type="button" class="x" data-act="close" aria-label="${S.close}">×</button></div><h2 id="sht" tabindex="-1">${esc(tpl(e.t))}</h2><p class="q">${esc(tpl(e.q))}</p>${e.h?`<p class="hint">${esc(tpl(e.h))}</p>`:''}<div class="fields">${e.f.map((s,j)=>field(j,s,a[j])).join('')}</div>${extra}<div class="wsh${shDesk()?'':' ico'}"><span class="wl">${S.wsh}</span><label class="wa"${answered(k)?'':' hidden'}><input type="checkbox" id="wshA"> ${S.wshA}</label><a data-wsh="tg" href="#" target="_blank" rel="noopener" aria-label="${SH.L().tg}" title="${SH.L().tg}">${SH_ICO.tg}<span>${SH.L().tg}</span></a>${shDesk()?'':`<button type="button" data-wsh="ig" aria-label="${SH.L().ig}" title="${SH.L().ig}">${SH_ICO.ig}<span>${SH.L().ig}</span></button>`}<button type="button" data-wsh="more" aria-label="${SH.L().more}" title="${SH.L().more}">${SH_ICO.more}<span>${SH.L().more}</span></button></div><div class="sh-foot"><span class="ss" id="ss">${answered(k)?S.saved:S.writeHint}</span>${pv?`<button type="button" class="nav" data-go="${pv}">‹ ${esc(shortDate(pv))}</button>`:''}${nx?`<button type="button" class="nav" data-go="${nx}">${esc(shortDate(nx))} ›</button>`:''}<button type="button" class="done" data-act="close">${S.done}</button></div>`;
  veil.classList.add('on');pageInert(veil);document.body.style.overflow='hidden';sh.scrollTop=0;$('sht').focus({preventScroll:true});
 }
 let reloadLater=false;
 function closeSheet(){veil.classList.remove('on');pageInert(null);document.body.style.overflow='';const el=doors.find(x=>x.dataset.k===cur);if(el)el.focus({preventScroll:true});renderBook();if(reloadLater)location.reload()}
+/* the text of a shared window: the calendar, the date, the window's title and question, my answers if asked, the address */
+function wshMsg(k,withA,cap){const e=get(slot(k)),a=st.ans[k]||{},L=[S.mdTitle(VY).split(',')[0]+' · '+dateLabel(k),'',tpl(e.t),tpl(e.q)];
+ if(withA){const ans=e.f.map((f,j)=>{const [t,l]=ps(f),v=String(a[j]??'').trim();if(!v)return '';const val=t==='s'?v+S.of10:v;return e.f.length>1&&tpl(l)?tpl(l)+': '+val:val}).filter(Boolean);
+  if(cap!=null){let r=cap;for(let i=0;i<ans.length;i++){if(r<=0){ans.length=i;break}if(ans[i].length>r){ans[i]=ans[i].slice(0,r).trimEnd()+'…';ans.length=i+1;break}r-=ans[i].length}}
+  if(ans.length)L.push('',S.wshMy,...ans)}
+ L.push('',S.wshTry+' '+SH.site());return L.join('\n')}
+/* Telegram and WhatsApp get the text by their share links, Instagram a story picture of the window (phones only, Dasha 18.12, 11:32), «Ещё» the phone's own menu (or a copy) —
+   Dasha, 18.12, 11:24: to share with friends in Telegram, WhatsApp, Instagram */
+/* computer: «Телеграм» and «Ещё» with words; phone: Telegram, Instagram and «Ещё» as round icons (.wsh.ico), their messages in the toast. WhatsApp is left out until January, then it goes into every calendar at once (Dasha, 18.12, 11:49-11:53) */
+/* t.me answers 400 Bad Request to a long link (Dasha, 18.12, 12:04): for Telegram a long answer is cut with «…» so the link stays under 3000 characters; «Ещё» and the story keep the whole answer */
+const wshTg=(k,withA)=>{const u=t=>'https://t.me/share/url?url='+encodeURIComponent(t);let t=wshMsg(k,withA);if(u(t).length<=3000)return u(t);for(let c=1200;c>=40;c-=40){t=wshMsg(k,withA,c);if(u(t).length<=3000)return u(t)}return u(wshMsg(k,false))};
+const wFlash=(b,t)=>b.closest('.wsh.ico')?toast(t):shFlash(b,t);
+/* «С моим ответом» shows only when the window has an answer; ticked — the answer goes into the share, not ticked or empty — it doesn't (Dasha, 18.12, 11:46: the switch stays, just not dark) */
+const wshWithA=()=>{const c=sh.querySelector('#wshA');return !!(c&&c.checked&&cur&&answered(cur))};
+sh.addEventListener('click',async e=>{const b=e.target.closest('[data-wsh]');if(!b||!cur)return;const k=b.dataset.wsh,t=wshMsg(cur,wshWithA());
+ if(k==='tg'){b.href=wshTg(cur,wshWithA());return}
+ e.preventDefault();
+ if(k==='ig'){const blob=await wshStory(cur,wshWithA()),name='okoshki-god-s-soboy-window.png';if(!blob){wFlash(b,SH.L().fail);return}
+  if(shDesk()){shSave(blob,name);wFlash(b,SH.L().saved);window.open('https://www.instagram.com/','_blank','noopener');return}
+  const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(_){}}else{shSave(blob,name);wFlash(b,SH.L().saved)}return}
+ if(navigator.share){try{await navigator.share({text:t})}catch(_){}return}wFlash(b,(await shCopy(t))?S.wshCopied:SH.L().fail)});
+/* the story picture: night sky, a light card with the date, the window's title and question, my answer if chosen; the address under it */
+async function wshStory(k,withA){try{await document.fonts.load('40px "Yeseva One"');await document.fonts.load('600 30px "Golos Text"')}catch(_){}
+ const e=get(slot(k)),a=st.ans[k]||{},c=shCanvas(),g=c.getContext('2d');
+ const bg=g.createLinearGradient(0,0,0,1920);bg.addColorStop(0,'#2a1d4a');bg.addColorStop(1,'#120d23');g.fillStyle=bg;g.fillRect(0,0,1080,1920);
+ g.fillStyle='rgba(255,255,255,.55)';for(let i=0;i<70;i++){const x=(i*389)%1080,y=(i*733)%1900,r=i%5?1.6:2.6;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ const wrap=(t,font,w)=>{g.font=font;const out=[];String(t).split('\n').forEach(par=>{let line='';par.split(/\s+/).forEach(wd=>{const tr=line?line+' '+wd:wd;if(g.measureText(tr).width>w&&line){out.push(line);line=wd}else line=tr});out.push(line)});return out};
+ const X=150,W=780,blocks=[];
+ blocks.push({lines:[S.mdTitle(VY).split(',')[0]+' · '+dateLabel(k)],font:'500 32px "Golos Text",Golos,sans-serif',lh:44,color:'#8a6a90',gap:26});
+ blocks.push({lines:wrap(tpl(e.t),'64px "Yeseva One",Georgia,serif',W),font:'64px "Yeseva One",Georgia,serif',lh:76,color:'#2a1432',gap:24});
+ blocks.push({lines:wrap(tpl(e.q),'500 38px "Golos Text",Golos,sans-serif',W),font:'500 38px "Golos Text",Golos,sans-serif',lh:54,color:'#3a1540',gap:0});
+ if(withA){const ans=e.f.map((f,j)=>{const [t,l]=ps(f),v=String(a[j]??'').trim();if(!v)return '';const val=t==='s'?v+S.of10:v;return e.f.length>1&&tpl(l)?tpl(l)+': '+val:val}).filter(Boolean);
+  if(ans.length){blocks[blocks.length-1].gap=40;blocks.push({lines:[S.wshMy],font:'600 32px "Golos Text",Golos,sans-serif',lh:46,color:'#c8392a',gap:10});
+   let al=[];ans.forEach(x=>al=al.concat(wrap(x,'400 36px "Golos Text",Golos,sans-serif',W)));if(al.length>14){al=al.slice(0,14);al[13]=al[13].replace(/\s*\S*$/,'')+'…'}
+   blocks.push({lines:al,font:'400 36px "Golos Text",Golos,sans-serif',lh:52,color:'#3a1540',gap:0})}}
+ const H=blocks.reduce((s,b)=>s+b.lines.length*b.lh+b.gap,0)+140,Y=Math.max(260,(1920-H)/2-60);
+ g.fillStyle='#fff5e6';g.beginPath();g.roundRect?g.roundRect(X-70,Y,W+140,H,36):g.rect(X-70,Y,W+140,H);g.fill();
+ let y=Y+70;blocks.forEach(b=>{g.font=b.font;g.fillStyle=b.color;g.textBaseline='top';b.lines.forEach(l=>{g.fillText(l,X,y);y+=b.lh});y+=b.gap});
+ shAddress(g,SH.site().replace(/^https:\/\//,'').replace(/\/$/,'').replace(/\/\?lang=en$/,''),'rgba(255,255,255,.7)');
+ return shBlob(c,'image/png')}
 sh.addEventListener('input',e=>{const t=e.target,i=t.dataset.i;if(i==null||!cur)return;const a=st.ans[cur]||(st.ans[cur]={});a[i]=t.value;if(t.type==='range'){t.removeAttribute('data-unset');t.nextElementSibling.textContent=t.value}st.t[cur]=Date.now();changed()});
+/* «С моим ответом» appears as soon as the window has an answer, and hides again if it is all erased (Dasha, 18.12, 11:19) */
+sh.addEventListener('input',e=>{const b=sh.querySelector('.wsh .wa');if(b&&cur&&e.target.id!=='wshA'){b.hidden=!answered(cur);if(b.hidden)b.querySelector('input').checked=false}});
 sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.act==='close')closeSheet();else if(b.dataset.go){const k=b.dataset.go,m=pk(k)[1];if(m!==VM){VM=m;renderMonth()}openSheet(k)}});
 veil.addEventListener('click',e=>{if(e.target===veil)closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&veil.classList.contains('on'))closeSheet()});
 
-let toastT=0;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800)}
+let toastT=0;/* the message box is as wide as its longest line, with no empty sides after the text wraps (Dasha, 18.12, 11:26) */
+function fitToast(t){t.style.width='';const r=document.createRange();r.selectNodeContents(t);const rs=[...r.getClientRects()].filter(x=>x.width);if(!rs.length)return;
+ const w=Math.max(...rs.map(x=>x.right))-Math.min(...rs.map(x=>x.left)),cs=getComputedStyle(t);
+ t.style.width=Math.ceil(w+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+parseFloat(cs.borderLeftWidth)+parseFloat(cs.borderRightWidth)+1)+'px'}
+function toast(s){const t=$('toast');t.textContent=s;fitToast(t);t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2800)}
 function sparks(el){if(RM)return;for(let i=0;i<16;i++){const s=document.createElement('span');s.className='sp';const a=Math.random()*Math.PI*2,r=26+Math.random()*60;s.style.setProperty('--x',(Math.cos(a)*r).toFixed(1)+'px');s.style.setProperty('--y',(Math.sin(a)*r-24).toFixed(1)+'px');s.style.animationDelay=(120+Math.random()*200|0)+'ms';el.appendChild(s);setTimeout(()=>s.remove(),1400)}}
 grid.addEventListener('click',e=>{const el=e.target.closest('.door');if(!el)return;const k=el.dataset.k,[,m,d]=pk(k);
  if(st.opened[k]){openSheet(k);return}
@@ -801,12 +859,16 @@ function download(name,text,type){const u=URL.createObjectURL(new Blob([text],{t
 $('bCopy').addEventListener('click',async()=>{$('bMsg').textContent=await copy(md())?S.copied:S.copyFail});
 $('bDl').addEventListener('click',()=>{download(`god-s-soboy-${VY}.md`,md(),'text/markdown;charset=utf-8');$('bMsg').textContent=S.dl});
 $('bBak').addEventListener('click',()=>{download(`god-s-soboy-${VY}-kopiya.json`,JSON.stringify(Object.assign({app:APP,year:VY},st)),'application/json');$('kMsg').textContent=S.bak});
+/* Loading a copy (Dasha, 16.12, 21:46): what is written in the copy replaces what was written here; an answer empty in the
+   copy keeps what is here. A day typed in and wiped here no longer keeps the copy's answers out. */
+const full=v=>String(v??'').trim()!=='';
+function fillIn(l,r){const o={};l=l&&typeof l==='object'?l:{};for(const i of new Set([...Object.keys(l),...Object.keys(r)])){const a=String(l[i]??''),b=String(r[i]??'');o[i]=full(b)?b:a}return o}
 function merge(s,r,y){
  const ok=k=>new RegExp(`^${y}-\\d\\d-\\d\\d$`).test(k);
  const ro=r.opened&&typeof r.opened==='object'?r.opened:{},ra=r.ans&&typeof r.ans==='object'?r.ans:{},rt=r.t&&typeof r.t==='object'?r.t:{},rl=r.letters&&typeof r.letters==='object'?r.letters:{},rlt=r.lt&&typeof r.lt==='object'?r.lt:{};
  for(const k in ro)if(ro[k]&&ok(k))s.opened[k]=1;
- for(const k in ra){const a=+rt[k]||0,b=+s.t[k]||0;if(ok(k)&&a>=b&&ra[k]&&typeof ra[k]==='object'){const c={};for(const i in ra[k])c[i]=String(ra[k][i]);s.ans[k]=c;s.t[k]=a;s.opened[k]=1}}
- for(const k in rl){if(typeof rl[k]==='string'&&(+rlt[k]||0)>(+s.lt[k]||0)){s.letters[k]=rl[k];s.lt[k]=+rlt[k]||0}}
+ for(const k in ra){const a=+rt[k]||0,b=+s.t[k]||0;if(ok(k)&&ra[k]&&typeof ra[k]==='object'&&Object.values(ra[k]).some(full)){s.ans[k]=fillIn(s.ans[k],ra[k]);s.t[k]=Math.max(a,b);s.opened[k]=1}}
+ for(const k in rl){if(typeof rl[k]==='string'&&full(rl[k])){s.letters[k]=rl[k];s.lt[k]=Math.max(+rlt[k]||0,+s.lt[k]||0)}}
  if(typeof r.start==='string'&&ok(r.start)&&(!s.start||r.start<s.start))s.start=r.start;
 }
 $('fImp').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];e.target.value='';if(!file)return;const msg=$('kMsg');
@@ -855,6 +917,39 @@ applyLang();buildTabs();
 renderYears();renderMonth();renderBook();
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+</script>
+<script id="timefit">
+// Time fields (Dasha, 17.12, 18:33–21:17): the time is shown as text, like the times on the boarding pass of «Офлайн-субботы»: bold,
+// with a dashed line under it, no frame, in the device's own format (24-hour, or 12-hour with a small AM/PM, as the phone or computer
+// is set). The browser's own time field lies over the text, invisible, so a tap opens the phone's wheel, and a click on a computer
+// opens the browser's picker; its value (HH:MM) and id stay as they were, so the code that reads it is unchanged. The source is
+// tools/timefit.js in okoshki-src, the same in every calendar (tools/put_timefit.py copies it in).
+(()=>{const SEL='#remT,#rTime,input[type=time][data-time]',touch=matchMedia('(pointer:coarse)');let F=null,H12=false;
+try{F=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',hour12:true});const o=new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions();H12=o.hourCycle?/h1[12]/.test(o.hourCycle):!!o.hour12}catch(e){}
+const show=v=>{if(!/^\d\d:\d\d/.test(v||''))return '—';const h=+v.slice(0,2),m=v.slice(3,5);if(!H12||!F)return v.slice(0,5);
+ let ap=h<12?'AM':'PM';try{const p=F.formatToParts(new Date(2000,0,1,h,+m)).find(x=>x.type==='dayPeriod');if(p)ap=p.value}catch(e){}
+ return `${h%12||12}:${m}<i class="ap">${ap}</i>`};
+const up=el=>{if(!el.matches||!el.matches(SEL))return;let w=el.parentElement;
+ if(!w||!w.classList.contains('tt')){w=document.createElement('span');w.className='tt';el.parentNode.insertBefore(w,el);const t=document.createElement('span');t.className='ttv';t.setAttribute('aria-hidden','true');w.appendChild(t);w.appendChild(el)}
+ const t=w.querySelector('.ttv'),h=show(el.value);if(t.innerHTML!==h)t.innerHTML=h};
+const all=()=>document.querySelectorAll(SEL).forEach(up);
+new MutationObserver(ms=>{if(ms.some(m=>!(m.target.classList&&m.target.classList.contains('ttv'))))all()}).observe(document.documentElement,{childList:true,subtree:true});
+['input','change'].forEach(k=>document.addEventListener(k,e=>up(e.target),true));
+document.addEventListener('click',e=>{const t=e.target;if(!touch.matches&&t.matches&&t.matches(SEL)&&t.showPicker)try{t.showPicker()}catch(_){}});
+all()})();
+</script>
+<script id="onefield">
+/* every answer field wraps and grows downwards with the text, with no inner scroll; short fields start at one line, big ones at their own height (Dasha, 18.12, 11:22 and 11:39); Enter and Shift+Enter start a new paragraph (11:35) */
+/* growing keeps the window where it was: the scroll of the window and the page is put back after the height changes, and when typing at the end the end of the field stays in view (Dasha, 18.12, 11:46: pasting into the lower field threw the window to the top) */
+(()=>{const box=t=>t.closest('.sheet');
+const grow=(t,follow)=>{const b=box(t),d=document.scrollingElement,y=b?b.scrollTop:0,dy=d.scrollTop;
+ t.style.height='auto';t.style.height=(t.scrollHeight+t.offsetHeight-t.clientHeight)+'px';
+ if(b)b.scrollTop=y;d.scrollTop=dy;
+ if(follow&&b&&document.activeElement===t&&t.selectionEnd===t.value.length){const r=t.getBoundingClientRect(),vb=b.getBoundingClientRect().bottom;if(r.bottom>vb-8)b.scrollTop+=r.bottom-vb+16}};
+const all=()=>document.querySelectorAll('.sheet textarea').forEach(t=>grow(t,false));
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.sheet textarea'))grow(e.target,true)},true);
+new MutationObserver(()=>requestAnimationFrame(all)).observe(document.documentElement,{childList:true,subtree:true});
+addEventListener('resize',all);all()})();
 </script>
 </body>
 </html>

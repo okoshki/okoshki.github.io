@@ -15,9 +15,9 @@
 <meta property="og:image:alt" content="Календарь «Одна привычка»: тамагочи, кристалл и камелия">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f1ede4">
-<link rel="manifest" href="manifest-pet-aqua.webmanifest">
-<link rel="icon" href="icon-pet-aqua-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon-pet-aqua.png">
+<link rel="manifest" href="manifest-pet-aqua.webmanifest?v=2">
+<link rel="icon" href="icon-pet-aqua-192.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon-pet-aqua.png?v=2">
 <style>
 @font-face{font-family:'Cormorant Garamond';font-weight:300;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-cyrillic-300-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Cormorant Garamond';font-weight:300;font-style:normal;font-display:swap;src:url(fonts/cormorant-garamond-latin-300-normal.woff2) format('woff2')}
@@ -100,6 +100,7 @@ body[data-t=pet] .marks button[aria-pressed=true]{box-shadow:inset 0 -3px 0 #5b3
 
 body[data-t=crystal] .marks button[aria-pressed=true]{background:linear-gradient(180deg,var(--g1),var(--g2))}
 .after{margin:10px 0 0;font-size:14px;color:var(--mut)}
+.pk{margin:12px 0 0}.pkb{margin:12px 0 0;padding:14px 16px 2px;border-radius:14px;background:var(--acc2)}.pkb .msg{font-size:19px}.pkn{margin:0 0 8px;font-size:14px;color:var(--mut)}
 /* 30 days after the reminder was downloaded: the line and the same button, in the step card (Dasha, 12.12, 23:33) */
 .remend{margin:14px 0 0;padding:12px;border-radius:12px;background:var(--acc2)}.remend .p{margin:0 0 10px;color:var(--ink)}
 .mini{font-size:14px;color:var(--mut);margin-top:12px}
@@ -128,6 +129,7 @@ input[type=time]{display:block;max-width:100%;min-width:0;min-height:44px;box-si
 input[type=time]{height:44px;padding-top:0;padding-bottom:0;line-height:42px}
 /* Safari lays the time out in its own inner boxes, with a little padding of their own: the same 42px line for them keeps the digits in the middle (Dasha, 13.12, 20:49) */
 input[type=time]::-webkit-datetime-edit,input[type=time]::-webkit-datetime-edit-fields-wrapper{padding:0;line-height:42px;vertical-align:top}
+#remT{width:148px}
 body[data-t=crystal] input,body[data-t=crystal] textarea.one{background:rgba(255,255,255,.05)}
 /* the habit fields wrap like one line that can grow, so a long example still fits on a narrow phone (Dasha, 10.12, 13:30) */
 textarea.one{display:block;box-sizing:border-box;resize:none;overflow:hidden;line-height:1.3;margin:0}
@@ -148,7 +150,7 @@ label.f{display:block;font-weight:600;margin:16px 0 6px}
 .dz{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;border:2px solid var(--line);border-radius:16px;background:var(--card);padding:0 0 8px;overflow:hidden;text-align:center;font-weight:600;font-size:14px}
 .dz[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
 .dz svg{display:block;width:100%;aspect-ratio:390/470}
-.pv{display:block;position:relative}.pv>svg.fr{position:absolute;inset:0;height:100%;opacity:0;will-change:opacity}.pv>svg.fr *{animation:none!important}
+.pv{display:block;position:relative}.pv>video.pvv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s;pointer-events:none}.pv>video.pvv.on{opacity:1}
 .dz small{display:block;font-weight:400;font-size:12px;color:var(--mut);padding:0 6px;margin-top:2px}
 .colors{display:flex;gap:8px;margin-top:10px;align-items:center;font-size:14px;color:var(--mut)}
 .colors button{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
@@ -216,6 +218,10 @@ body[data-t=camellia][data-c=powder]{--bg:#f4e8e5;--card:#fdf7f5;--acc2:#f5e6e2}
 
 /* Instagram only on phones and tablets (Dasha, 11.12): a computer has no Instagram to share a picture to */
 @media not all and (any-pointer:coarse){[data-sh=ig]{display:none!important}}
+/*TIMEFIT*/
+/* time fields: like the times on the boarding pass — bold, a dashed line, no frame, the device's own format (Dasha, 17.12, 18:33–21:17); the script at the end of the page puts the text under the invisible field */
+.tt{position:relative;display:inline-block;white-space:nowrap;cursor:pointer;font-weight:600;line-height:1.25;border-bottom:1.5px dashed var(--ttl,currentColor)}.tt .ttv{display:block;pointer-events:none}.tt .ap{font-style:normal;font-size:.62em;margin-left:.15em;letter-spacing:.02em}.tt>input{position:absolute!important;inset:-10px -8px!important;display:block!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;opacity:0;font-size:16px!important;line-height:normal!important;background:none!important;color:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}.tt>input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;opacity:0;cursor:pointer}.tt:focus-within{outline:2px solid var(--ttf,currentColor);outline-offset:4px;border-radius:3px}.tt{display:flex;align-items:center;justify-content:center;width:max-content;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;font-weight:400;color:var(--ink)}body[data-t=crystal] .tt{background:rgba(255,255,255,.05)}.tt>input{inset:0!important}.tt:focus-within{outline:2px solid var(--acc);outline-offset:2px;border-radius:12px}
+/*/TIMEFIT*/
 </style>
 </head>
 <body data-t="start">
@@ -238,7 +244,10 @@ const L2=(ru,en)=>typeof LANG!=='undefined'&&LANG==='en'?en:ru;
 // st: the marks of the counted steps ('d' done, 'm' the minimum: both grow the picture alike; «Не вышло» days are not in it, Dasha, 12.12, 23:20),
 // N: the step shown (st.length+1, 26 once step 25 counts), so growth and the step number go together.
 
-function drawCamellia(H,st,N){
+function drawCamellia(H,st,N,smooth){
+// smooth: a frame of the preview video (fractional N), drawn so that it changes continuously from frame to frame — stable petal layouts,
+// new petal rows, buds and flowers fade in (Dasha, 17.12, 18:54: «как рилтайм видео»). Without it the picture is exactly the step's.
+const SM=!!smooth;
 // The camellia approved by Dasha on 12.12, 23:21 (sketch: okoshki-content/design/camellia/growth.html, renders «Camellia days 1-5…21-25.png»):
 // a small tree whose full shape is fixed by its seed; growth only reveals it from the soil upwards. Since 13.12 it grows from the counted
 // steps (st.length = N-1, «Сделано» and «По минимуму» alike), so the step number and the growth are the same scale.
@@ -288,8 +297,8 @@ function petal(g,w,h,fillId,rim){
   el(g,'path',{d:`M0 ${-h*.12} L0 ${-h*.7}`,stroke:'#a8445a','stroke-width':Math.max(.4,w*.025),opacity:.35});
 }
 // o: 0..1 — 0.2 a coloured bud, 0.5 a cup, 1 a full rosette
-function flower(p,x,y,R,o,rot){
-  const F=el(p,'g',{transform:`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})`});const rr0=rng(Math.round(x*7+y*13)+11);
+function flower(p,x,y,R,o,rot,sm){
+  const F=el(p,'g',{transform:`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot})`});const rr0=rng(Math.round((sm?sm.x:x)*7+(sm?sm.y:y)*13)+11);
   el(F,'ellipse',{cx:2,cy:R*.12,rx:R*1.0*Math.max(.45,o),ry:R*.8*Math.max(.45,o),fill:'#3a1f26',opacity:.2,filter:'url(#soft)'});
   if(o<.3){ // fat coloured bud with sepals
     const s=R*.55;const G=el(F,'g',{});
@@ -303,6 +312,18 @@ function flower(p,x,y,R,o,rot){
   const shown=Math.max(3,Math.round(3+t*4));
   const sq=.55+.33*t; // perspective: flat-ish when open, cupped when young
   const RR=R*(.55+.45*t);
+  if(sm){ // video frame: every row takes its random numbers whether shown or not, so the layout never reshuffles; rows fade in one by one
+    const sf=3+t*4;
+    rows.forEach(([k,f,id,off],j)=>{const w=clamp(sf-(6-j),0,1),ri=j-(7-sf);
+      const rr=RR*f;const spread=t<1?(.55+.45*t):1;const sp=t<.6?spread:t<.8?spread+(1-spread)*(t-.6)/.2:1;const lift=-ri*RR*.045;
+      const G=w>0?el(F,'g',w<1?{opacity:w.toFixed(3)}:{}):null;
+      const order=[...Array(k).keys()].sort(()=>rr0()-.5);
+      for(const i of order){let a=(i/k*360+off+(rr0()-.5)*14);
+        if(f>.75&&t<.8){a=((a+180)%360)-180;a=a*sp}
+        const kk=.88+rr0()*.22;
+        if(G){const g=el(G,'g',{transform:`translate(0 ${lift.toFixed(1)}) scale(1 ${sq.toFixed(2)}) rotate(${a.toFixed(1)})`});petal(g,rr*1.02*kk,rr*kk,id,f>.5)}}
+      if(G)el(G,'ellipse',{cx:0,cy:0,rx:rr*.62,ry:rr*.62*sq,fill:'#6e2236',opacity:.12,filter:'url(#soft)'})});
+  }else
   rows.slice(rows.length-shown).forEach(([k,f,id,off],ri)=>{
     const rr=RR*f;const spread=t<1?(.55+.45*t):1;const lift=-ri*RR*.045;
     const order=[...Array(k).keys()].sort(()=>rr0()-.5);
@@ -387,12 +408,18 @@ const L1=tipOf(LB),R1=tipOf(RB);
 // the two small green buds sit in leaf axils low on the side shoots
 const shoots=plan.filter(b=>b.depth===0);
 [[shoots[0],.42,13,-1],[shoots[2],.5,15,1]].forEach(([sb,u,d,side])=>{if(!sb||n<d)return;if(vis(sb,g)<u+.04)return;
-  const [x,y]=bpt(sb,u),a=btan(sb,u)+side*1.15;bud(FL,x+Math.cos(a)*6,y+Math.sin(a)*6,4.6+Math.min(1.2,(n-d)*.15),0)});
-const one=(pt,appear,s,e,R,rot)=>{if(!pt||n<appear)return 0;const o=opening(s,e);
+  const [x,y]=bpt(sb,u),a=btan(sb,u)+side*1.15;bud(FL,x+Math.cos(a)*6,y+Math.sin(a)*6,(4.6+Math.min(1.2,(n-d)*.15))*(SM?Math.min(1,(n-d)/.6):1),0)});
+const one=(pt,appear,s,e,R,rot,fin)=>{if(!pt||n<appear)return 0;
+  if(SM){ // video frame: the bud grows in from nothing, then turns into the cupped flower over half a step, which opens on continuously
+    const bs=Math.min(1,(n-appear)/.6),o=n<s?0:.3+.7*Math.pow((n-s)/(e-s),1.3),x0=s-.5;
+    if(n>=x0&&n<s){const w=(n-x0)/.5;bud(el(FL,'g',{opacity:(1-w).toFixed(3)}),pt.x,pt.y+2,(5+Math.min(4,(n-appear)*.45))*bs,clamp((n-appear-1)/4,0,1));flower(el(FL,'g',{opacity:w.toFixed(3)}),pt.x,pt.y,R,.3,rot,fin);return 0}
+    if(o>0)return flower(FL,pt.x,pt.y,R,Math.min(1,o),rot,fin)||0;bud(FL,pt.x,pt.y+2,(5+Math.min(4,(n-appear)*.45))*bs,clamp((n-appear-1)/4,0,1));return 0}
+  const o=opening(s,e);
   if(o>0)return flower(FL,pt.x,pt.y,R,o,rot)||0;bud(FL,pt.x,pt.y+2,5+Math.min(4,(n-appear)*.45),clamp((n-appear-1)/4,0,1));return 0};
-one(L1&&{x:L1.x+16,y:L1.y-12},11,18,22,36,-14); // the left one a little nearer the middle and higher: with the right one and the top it made too even a triangle (Dasha, 13.12, 21:50)
-one(R1&&{x:R1.x,y:R1.y-2},9,19,23,34,12);
-const topX=tp[0],topY=tp[1]-4,topR=one({x:topX,y:topY},7,21,25,40,-4);
+const finL=LB&&(q=>({x:q[0]+16,y:q[1]-12}))(bpt(LB.b,FLU)),finR=RB&&(q=>({x:q[0],y:q[1]-2}))(bpt(RB.b,FLU));
+one(L1&&{x:L1.x+16,y:L1.y-12},11,18,22,36,-14,finL); // the left one a little nearer the middle and higher: with the right one and the top it made too even a triangle (Dasha, 13.12, 21:50)
+one(R1&&{x:R1.x,y:R1.y-2},9,19,23,34,12,finR);
+const topX=tp[0],topY=tp[1]-4,topR=one({x:topX,y:topY},7,21,25,40,-4,{x:topFull[0],y:topFull[1]-4});
 // pot: matte ceramic with a saucer (the saucer must read as a saucer, Dasha 10.12); camPaint recolours the pot ('pot'), the wall and [data-sau]
 el(H,'ellipse',{cx:195,cy:578,rx:96,ry:8,fill:'#000',opacity:.1,filter:'url(#soft)'});
 el(H,'path',{d:'M109 565 L114 574 Q121 581 142 581 L248 581 Q269 581 276 574 L281 565 Z',fill:'#c3b8a5','data-sau':'side'});
@@ -442,7 +469,8 @@ else if(N===20)above('До полного цветения осталось со
 else if(N===21)above('Раскрывается верхний бутон','The top bud is opening');
 return note}
 
-function drawCrystal(H,st,N,mood){
+function drawCrystal(H,st,N,mood,frac){
+// frac (0…1): a frame between two steps, for the preview video only — the newest crystal and the main one grow on continuously (Dasha, 17.12, 18:54: «как рилтайм видео»); without fr the picture is exactly the step's
 
 let seed=5;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 const defs=el(H,'defs',{});
@@ -456,7 +484,7 @@ el(H,'rect',{width:390,height:844,fill:'url(#bg)'});
 const cone=el(H,'path',{d:'M150 0 L 240 0 L 330 560 L 60 560 Z',fill:'#9ff6ea',opacity:.05,filter:'url(#b20)'});
 for(let i=0;i<14;i++){const x=rnd()*390,y=120+rnd()*420,r=3+rnd()*12;el(H,'circle',{cx:x,cy:y,r,fill:i%3?'#7ff0e2':'#fff',opacity:.05+rnd()*.08,filter:'url(#b3)'})}
 // growth
-const g=st.reduce((t,s)=>t+(s==='d'||s==='m'?1:0),0);
+let g=st.reduce((t,s)=>t+(s==='d'||s==='m'?1:0),0);if(frac!=null)g+=frac-1;
 const SURF=548;
 // gradients for the faces
 const HUES=[[0,0],[1,14],[2,-12]];
@@ -507,7 +535,7 @@ st.forEach((s,i)=>{if(s==='x')return;const side=k%2?1:-1,age=N-1-i,j=k++;
  const tier=j%5===2?1.9:j%5===4?1.45:1,tall=tier>1.5;
  const ang=side*(tall?(6+((j*23)%16)):(12+((j*23)%52))),off=side*(tall?(16+((j*17)%34)):(12+((j*17)%84)));
  const base=62+((j*29)%72); // «По минимуму» grows a crystal as big as «Сделано» (Dasha, 12.12, 23:20)
- const len=Math.min(mainLen*.7,base*1.22*tier*(1-Math.abs(ang)/150))*Math.min(1,.55+age*.16);
+ const len=Math.min(mainLen*.7,base*1.22*tier*(1-Math.abs(ang)/150))*Math.min(1,.55+age*.16)*(age<1?age*age*(3-2*age):1);
  items.push({x:195+off,ang,len,w:Math.max(12,len*(tall?.24:.29)),back:j%3===0,fresh:age===1&&mood!=='x',age,hue:j%3})}); // after a «Не вышло» day nothing new glows: the newest crystal is not yesterday's
 const rockTop=x=>SURF-50+Math.pow((x-195)/125,2)*34;
 // a strongly tilted crystal near the edge of the stone had the raised corner of its base right at the edge, and where the edge dips it hung in
@@ -516,7 +544,7 @@ const base=(x,y,ang,w,dp=12)=>{const a=w/2,A=ang*Math.PI/180,s=Math.abs(Math.sin
  for(let i=0;i<4;i++){const hx=x+(ang>0?-a:a)*cs-B*Math.sin(A);B=Math.max(B,(rockTop(hx)+dp-y+a*s)/cs)}
  return Math.max(14,Math.min(B,(SURF-2-y-a*s)/cs))};
 items.filter(c=>c.back).forEach(c=>{const t=crystal(backG,c.x,rockTop(c.x)+6,c.ang,c.len,c.w,{back:1,fresh:c.fresh,hue:c.hue,base:base(c.x,rockTop(c.x)+6,c.ang,c.w)});tips.push({...t,c})});
-const mt=crystal(backG,197,rockTop(197)+8,-3,mainLen,mainW,{fresh:N===1});
+const mt=crystal(backG,197,rockTop(197)+8,-3,mainLen,mainW,{fresh:N<1.5});
 items.filter(c=>!c.back).forEach(c=>{const t=crystal(frontG,c.x,rockTop(c.x)+10,c.ang,c.len*.85,c.w,{fresh:c.fresh,hue:c.hue,base:base(c.x,rockTop(c.x)+10,c.ang,c.w,20)});tips.push({...t,c})});
 // the stone: rough, dark, with a sparkling druse on top
 const rf=el(defs,'filter',{id:'rough',x:'-10%',y:'-10%',width:'120%',height:'130%'});
@@ -541,7 +569,7 @@ el(H,'rect',{x:0,y:SURF,width:390,height:90,fill:'#03090b',opacity:.55});
 const mk=el(defs,'mask',{id:'fade'});lg('fadeG',[['0','#fff',0],['1','#fff',.5]]);el(mk,'rect',{x:0,y:SURF,width:390,height:80,fill:'url(#fadeG)'});
 const refl=el(H,'g',{mask:'url(#fade)'});el(refl,'use',{href:'#scene',transform:`translate(0 ${SURF*2}) scale(1 -1)`,opacity:.55});
 el(H,'rect',{x:0,y:SURF,width:390,height:1,fill:'#9ff3e8',opacity:.15});
-star(mt.tx,mt.ty-2,N===1?4.5:3.6,.95);
+star(mt.tx,mt.ty-2,N<1.5?4.5:3.6,.95);
 tips.sort((p,q)=>q.c.len-p.c.len).slice(0,5).forEach((t,i)=>star(t.tx,t.ty,1.6+(t.c.fresh?2.2:0)+(i<2?.8:0),.9));
 // a glint of light runs across the crystals now and then (Dasha, 13.12, 22:58: «усилить мерцание и переливание»); it is still here, and
 // moves only on the light layer of the step screen (.fx), so the picture under it is never repainted
@@ -686,7 +714,7 @@ note.stage=stage;return note}
 <script>
 'use strict';
 const APP='privychka',KEY='privychka',WIN=25;
-const OPEN=new Date(2026,11,31,4,0).getTime(); // shown as «from 1 January»; the first window really opens a day early, at 4:00
+const OPEN=new Date(2026,11,31,12,0).getTime(); // shown as «from 1 January»; the set-up opens half a day early, 31 December at 12:00 local time, since many want to start the habit on 1 January (B-66, Dasha, 17.12, 15:31)
 const C = ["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"];
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 const mb=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return(t^t>>>14)>>>0};
@@ -708,7 +736,7 @@ ru:{title:'Одна привычка',tgS:'Поделиться в Телегр�
  q3:'Что будет расти',q4:'Другие привычки — на потом',q4h:'Сейчас одна. Остальные подождут здесь.',start:'Начать',need:'Напиши привычку и выбери, что будет расти вместе с ней.',
  habitL:'Моя привычка:',ansP:'Твой ответ',ansL:'Ответ на задание',miniL:'Крошечная версия:',edit:'Изменить привычку',save:'Сохранить',cancel:'Отмена',
  kick:n=>`Утро · шаг ${n} из 25`,miss:'Вчера не вышло. Бывает. Сегодня просто попробуй снова.',ev:'Вечером отметь, как прошёл день:',
- marks:{d:'Сделано',m:'По минимуму',x:'Не вышло'},after:{d:'Отмечено: сделано.',m:'Отмечено: по минимуму. Это тоже считается.',x:'Отмечено: не вышло. Завтра новый день.'},
+ marks:{d:'Сделано',m:'По минимуму',x:'Не вышло'},after:{d:'Отмечено: сделано.',m:'Отмечено: по минимуму. Это тоже считается.',x:'Отмечено: не вышло. Завтра новый день.'},peek:'Заглянуть в завтрашний шаг',peekHide:'Свернуть',peekNote:'Это шаг на завтра. Отметить его можно будет завтра вечером.',kickT:n=>`Завтра · шаг ${n} из 25`,
  change:'Поменять отметку можно до следующего шага. Он откроется завтра утром.',changeX:'Поменять отметку можно до 4:00 ночи. Потом этот шаг откроется снова.',stale:d=>`Этот шаг открылся ${d} и ещё ждёт отметки: как прошёл день?`,missLate:'В прошлый раз не вышло. Бывает. Сегодня просто попробуй снова.',
  empty:'Здесь будет послание этого утра.',days:'Дни',lg:{d:'Сделано',m:'По минимуму',x:'Не вышло'},
  later:'На потом',laterE:'Другие привычки, за которые хочется взяться позже. После 25-го шага следующую можно будет выбрать из этого списка.',add:'Добавить',addP:'Привычка на потом',del:'Убрать',
@@ -731,7 +759,7 @@ en:{title:'One Habit',tgS:'Share on Telegram',tgT:'One Habit: 25 days, one habit
  q3:'What will grow',q4:'Other habits — for later',q4h:'One for now. The rest can wait here.',start:'Start',need:'Write down your habit and choose what will grow along with it.',
  habitL:'My habit:',ansP:'Your answer',ansL:'Your answer to the task',miniL:'Tiny version:',edit:'Edit habit',save:'Save',cancel:'Cancel',
  kick:n=>`Morning · step ${n} of 25`,miss:'Yesterday didn’t happen. That’s okay. Just try again today.',ev:'In the evening, check in on how the day went:',
- marks:{d:'Done',m:'The minimum',x:'Didn’t happen'},after:{d:'Checked in: done.',m:'Checked in: the minimum. It still counts.',x:'Checked in: didn’t happen. Tomorrow is a new day.'},
+ marks:{d:'Done',m:'The minimum',x:'Didn’t happen'},after:{d:'Checked in: done.',m:'Checked in: the minimum. It still counts.',x:'Checked in: didn’t happen. Tomorrow is a new day.'},peek:'Peek at tomorrow’s step',peekHide:'Hide',peekNote:'This is tomorrow’s step. You’ll check in on it tomorrow evening.',kickT:n=>`Tomorrow · step ${n} of 25`,
  change:'You can change it until the next step opens tomorrow morning.',changeX:'You can change it until 4:00 a.m. After that, this step opens again.',stale:d=>`This step opened on ${d} and is still waiting for a check-in: how did that day go?`,missLate:'It didn’t happen last time. That’s okay. Just try again today.',
  empty:'This morning’s note will be here.',days:'Days',lg:{d:'Done',m:'The minimum',x:'Didn’t happen'},
  later:'For later',laterE:'Other habits you’d like to take on later. After step 25, you can pick your next one from this list.',add:'Add',addP:'A habit for later',del:'Remove',
@@ -810,7 +838,7 @@ function laterHTML(){return `<section class="card" aria-labelledby="lH"><h2 id="
 function pastHTML(){if(!S.past.length)return '';const all=S.past.map((h,i)=>[h,i]).reverse(),show=PASTALL?all:all.slice(0,6),sd=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(LANG==='en'?'en-US':'ru-RU',{day:'numeric',month:'short'})};
  return `<section class="card" aria-labelledby="pH"><h2 id="pH">${T.coll}</h2><div class="past" id="past">${show.map(([h,i])=>{const c={d:0,m:0,x:0};h.w.forEach(x=>{if(x.m)c[x.m]++});return `<div data-pi="${i}"><b>${esc(h.name)}</b><span class="dt">${sd(h.w[0].d)} — ${sd(h.w[h.w.length-1].d)}</span><span class="cnt" role="img" aria-label="${T.cntL(c.d,c.m,c.x)}"><i class="d"></i>${c.d}<i class="m"></i>${c.m}<i class="x"></i>${c.x}</span>${finished(h)?'':`<span class="dt">${T.cut(stepAt(h,h.w.length-1))}</span>`}</div>`}).join('')}</div>${all.length>6?`<p style="margin:12px 0 0"><button class="chip" type="button" data-act="pastall" aria-expanded="${PASTALL}">${PASTALL?T.less:T.more(all.length)}</button></p>`:''}</section>`}
 function setHTML(){return `<section class="card" aria-labelledby="sH"><h2 id="sH">${T.setH}</h2><p class="p">${T.bakP}</p><div class="row"><button class="btn ghost" type="button" data-act="bak">${T.bak}</button><button class="btn ghost" type="button" data-act="imp">${T.imp}</button><input type="file" id="impF" accept=".json,application/json" hidden></div>
- <p class="p" style="margin-top:14px">${T.remP}</p><div class="row"><label style="flex:0 0 148px;min-width:0"><span class="p" style="display:block;margin:0 0 4px">${T.remT}</span><input type="time" id="remT" value="${esc(S.rem||'08:00')}"></label><button class="btn ghost" type="button" data-act="rem" style="align-self:flex-end">${T.rem}</button></div>
+ <p class="p" style="margin-top:14px">${T.remP}</p><div class="row"><label style="flex:0 0 auto;min-width:0"><span class="p" style="display:block;margin:0 0 4px">${T.remT}</span><input type="time" id="remT" value="${esc(S.rem||'08:00')}"></label><button class="btn ghost" type="button" data-act="rem" style="align-self:flex-end">${T.rem}</button></div>
  <p class="p" id="setMsg" role="status">${esc(MSG)}</p></section>`}
 // «Как это работает» and «Изменить привычку»: soft round buttons with drawn icons, not bare links (Dasha, 9.12, 23:25)
 const ICO={tg:'<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M17.8 2.2 8.8 11.2"/><path d="M17.8 2.2 12.1 17.8l-3.3-6.6-6.6-3.3z"/></svg>',how:'<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.6"/><path d="M7.9 7.7a2.2 2.2 0 1 1 3.2 2c-.7.4-1.1.9-1.1 1.6v.4"/><path d="M10 14.3v.1"/></svg>',wipe:'<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 6h12M8 6V4.6c0-.4.3-.6.6-.6h2.8c.3 0 .6.2.6.6V6M5.6 6l.8 9.4c.1.9.8 1.6 1.7 1.6h3.8c.9 0 1.6-.7 1.7-1.6L14.4 6M8.6 9v5M11.4 9v5"/></svg>',edit:'<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4.2 15.8l.7-3.2 7.9-7.9a1.5 1.5 0 0 1 2.1 0l.4.4a1.5 1.5 0 0 1 0 2.1l-7.9 7.9-3.2.7z"/><path d="M11.5 6l2.5 2.5"/></svg>'};
@@ -832,13 +860,13 @@ async function habitStory(){if(document.fonts&&document.fonts.ready)await docume
  shAddress(g,'okoshki.space/odna-privychka',v('--mut')||'rgba(0,0,0,.5)');return shBlob(c,'image/png')}
 const SH={line:()=>T.tgT,site:()=>'https://okoshki.space/odna-privychka/'+(LANG==='en'?'?lang=en':''),file:()=>'okoshki-odna-privychka.png',story:habitStory,
  key:()=>LANG+'|'+(S.h?[S.h.design,S.h.color||'',JSON.stringify(marks(S.h))].join('|'):'none')+'|'+(document.body.dataset.t||''),
- L:()=>LANG==='en'?{tg:'Telegram',ig:'Instagram',more:'More',link:'Link',saved:'Picture saved',copied:'Copied',fail:'Didn’t work'}:{tg:'Телеграм',ig:'Инстаграм',more:'Ещё',link:'Ссылка',saved:'Картинка сохранена',copied:'Скопировано',fail:'Не получилось'}};
+ L:()=>LANG==='en'?{tg:'Telegram',ig:'Instagram',more:'More',link:'More',saved:'Picture saved',copied:'Copied',fail:'Didn’t work'}:{tg:'Телеграм',ig:'Инстаграм',more:'Ещё',link:'Ещё',saved:'Картинка сохранена',copied:'Скопировано',fail:'Не получилось'}};
 /* «Поделиться» (Dasha, 10.12): three buttons in every calendar.
    Телеграм — the line about the calendar, an empty line, then the link; the whole message goes in t.me/share's url, so
    Telegram keeps this order. Инстаграм — a 1080×1920 story picture (SH.story() makes it: the calendar's own picture,
    no answers); on a phone it goes to the share sheet, where Instagram is; on a computer, whose share menu has no
    Instagram, the picture is saved and instagram.com opens in a new tab. Ещё — the phone's share sheet with the same
-   message; where there is none, «Ссылка» copies the address. The picture is made ahead (shPrep), so the share sheet
+   message; where there is none, it copies the address (still «Ещё», Dasha 16.12). The picture is made ahead (shPrep), so the share sheet
    opens straight from the tap. Each calendar fills SH: line(), site(), story(), file, L (labels), and calls shWire(). */
 const shDesk=()=>!matchMedia('(any-pointer:coarse)').matches;
 const shMsg=()=>SH.line()+'\n\n'+SH.site();
@@ -858,7 +886,7 @@ async function shMore(b){if(navigator.share){try{await navigator.share({text:shM
 function shAddress(g,text,color){g.save();g.font="500 34px 'Golos Text',Golos,system-ui,sans-serif";g.textAlign='center';g.fillStyle=color||'rgba(255,255,255,.6)';g.fillText(text,540,1700);g.restore()}
 const shCanvas=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;return c};
 const shBlob=(c,type)=>new Promise(r=>c.toBlob(r,type||'image/png',.92));
-/* the buttons' labels follow the page language; «Ещё» becomes «Ссылка» where there is no share sheet */
+/* the buttons' labels follow the page language; «Ещё» stays «Ещё» where there is no share sheet and copies the address (Dasha, 16.12) */
 function shLabels(root){const L=SH.L();(root||document).querySelectorAll('[data-sh]').forEach(el=>{const k=el.dataset.sh;const s=el.querySelector('span');if(!s)return;
  const v=k==='tg'?L.tg:k==='ig'?L.ig:navigator.share?L.more:L.link;if(!el.dataset.lbl)s.textContent=v;else el.dataset.lbl=v;if(k==='tg')el.href=shTgHref()})}
 const SH_ICO={tg:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 2.5 10.6 13.4"/><path d="M21.5 2.5 14.6 21.3l-4-7.9-7.9-3.9z"/></svg>',
@@ -927,11 +955,13 @@ function petStatus(st,N,last){const g=a=>a.length,stage=v=>v<1?0:v<6?1:v<13?2:v<
  return s===0?T.pet.egg:s>y?(Array.isArray(gr)?gr[k%gr.length]:gr):N===20?T.pet.almost:T.pet[last]||''}
 // the tab icon, the home-screen icon and the install manifest follow the chosen design and colour (Dasha, 10.12, 13:26):
 // the crystal and the tamagotchi have an icon per colour, the camellia one (its flower is always red); before any choice, the aqua tamagotchi (Dasha, 10.12, 13:57)
+// IV: the icons' version in their addresses — new icons at the old address stayed cached on phones and in Cloudflare (Dasha, 17.12, 18:19); raise it with IV in build.py whenever the icons change
+const IV='?v=2';
 function setAppIcon(){const h=S.h,d=(h?h.design:S.draft&&S.draft.design)||'pet';let sfx='';
  if(d==='crystal'||d==='pet'){const c=h?h.color:((S.draft.cols||{})[d]);sfx='-'+d+'-'+(PALS[d].some(x=>x[0]===c)?c:PALS[d][0][0])}
- const mf=document.querySelector('link[rel=manifest]');if(mf)mf.href='manifest'+sfx+(LANG==='en'?'-en':'')+'.webmanifest';
- const ic=document.querySelector('link[rel=icon]');if(ic)ic.href='icon'+sfx+'-192.png';
- const at=document.querySelector('link[rel=apple-touch-icon]');if(at)at.href='apple-touch-icon'+sfx+'.png'}
+ const mf=document.querySelector('link[rel=manifest]');if(mf)mf.href='manifest'+sfx+(LANG==='en'?'-en':'')+'.webmanifest'+IV;
+ const ic=document.querySelector('link[rel=icon]');if(ic)ic.href='icon'+sfx+'-192.png'+IV;
+ const at=document.querySelector('link[rel=apple-touch-icon]');if(at)at.href='apple-touch-icon'+sfx+'.png'+IV}
 function render(){clearTimeout(render.sh);render.sh=setTimeout(()=>{if(document.querySelector('[data-sh="ig"]'))shPrep()},1200);T=I18N[LANG];document.documentElement.lang=LANG;document.title=T.title;setAppIcon();
  const now=Date.now();
  if(now<OFF_OPEN()){return renderSoon()}
@@ -944,22 +974,18 @@ function renderSoon(){document.body.dataset.t='start';const n=Math.max(1,Math.ce
  app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.basis}</p><p class="honest">${T.honest}</p></div><section class="card"><h2>${T.soonH}</h2><p class="p">${T.soonP(n)}</p><div class="designs" id="dzs">${['pet','crystal','camellia'].map(d=>`<div class="dz" data-prev="${d}">${T.dz[d]}</div>`).join('')}</div></section>${foot()}`;
  previews(false)}
 // the cards show each design grown up, as at the end (Dasha, 13.12, 14:32; before: the first day, 9.12). The crystal and the camellia then
-// grow on their card from the first step to the end in about 5 s, the grown picture stays a second, and again (Dasha, 13.12, 23:06 and 23:21).
-// The frames are drawn once per design and colour, one at a time while the page is idle, kept for the next render, and only their opacity
-// changes (the compositor fades them, nothing is repainted); all frames run on one clock, so a new render does not restart them.
-// With «reduce motion» the card keeps the grown picture only.
-const PV_T=6000,PV_G=5000,PV_F=300,PV_STEPS=[1,4,7,10,13,16,19,22,25],PVC=new Map();let PV0=null;
-const idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:400}):setTimeout(f,50);
+// grow on their card like a real video (Dasha, 17.12, 18:54: «суууупер плавную, как рилтайм видео»): a short looped video per design and colour
+// (art/pv, made by art/make_preview_videos.py from the calendar's own drawing with continuous in-between growth: 8 s of growth, 1.5 s grown,
+// 0.8 s back to the start). It lies over the grown picture and shows only once it plays, starting on the grown part, so it fades in unseen;
+// without autoplay (Low Power Mode), offline or with «reduce motion» the card keeps the grown picture.
+const PV_V='?v=1';
 function pvPic(d,st,N,c){const {svg}=picture(d,st,N,c,d==='pet'?'d':null,VB[d]);svg.setAttribute('preserveAspectRatio','xMidYMid slice');svg.querySelectorAll('text').forEach(t=>t.remove());/* no «Ур.» / «Lv.» on a card, so the visible text of the button is its label (bug list Б-42) */return svg}
 function previews(interactive){document.querySelectorAll('[data-prev]').forEach(b=>{const d=b.dataset.prev,w=document.createElement('span');w.className='pv';w.appendChild(pvPic(d,Array(25).fill('d'),26,dcol(d)));b.insertBefore(w,b.firstChild);
- if((d==='crystal'||d==='camellia')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pvFrames(w,d,dcol(d))})}
-function pvFrames(w,d,c){const k=d+'/'+c;let e=PVC.get(k);if(!e)PVC.set(k,e={fr:[],busy:false});e.w=w;
- const go=()=>{if(!e.w.isConnected)return;e.fr.forEach(s=>e.w.appendChild(s));pvPlay(e.fr)};
- if(e.fr.length===PV_STEPS.length)return go();if(e.busy)return;e.busy=true;
- const next=()=>{if(e.fr.length===PV_STEPS.length){e.busy=false;return go()}const n=PV_STEPS[e.fr.length],s=pvPic(d,Array(n-1).fill('d'),n,c);s.classList.add('fr');e.fr.push(s);idle(next)};idle(next)}
-function pvPlay(fr){if(PV0===null)PV0=document.timeline.currentTime;const T=PV_T,G=PV_G,f=PV_F,n=fr.length;
- fr.forEach((s,i)=>{if(!s._a){const a=i*G/n/T,b=(i*G/n+f)/T,g=G/T,kf=i===0?[[0,0],[1,f/T],[1,g],[0,g+1e-4],[0,1]]:i<n-1?[[0,0],[0,a],[1,b],[1,g],[0,g+1e-4],[0,1]]:[[0,0],[0,a],[1,b],[1,g],[0,(G+f)/T],[0,1]];
-  s._a=s.animate(kf.map(([o,offset])=>({opacity:o,offset})),{duration:T,iterations:Infinity})}s._a.startTime=PV0})}
+ if((d==='crystal'||d==='camellia')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)pvVideo(w,d,dcol(d))})}
+function pvVideo(w,d,c){const v=document.createElement('video');v.className='pvv';v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;v.autoplay=true;v.preload='auto';
+ ['muted','playsinline','autoplay','loop'].forEach(a=>v.setAttribute(a,''));v.setAttribute('aria-hidden','true');v.tabIndex=-1;v.disablePictureInPicture=true;
+ v.addEventListener('playing',()=>v.classList.add('on'),{once:true});
+ v.src='pv-'+d+'-'+c+'.mp4'+PV_V;w.appendChild(v);const p=v.play();if(p&&p.catch)p.catch(()=>{})}
 function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start';document.body.dataset.c=dcol(D.design);
  const ok=D.name.trim()&&D.design;
  app.innerHTML=`<div class="card" style="margin-top:16px">${topBar()}<h1 style="font-size:40px">${T.title}</h1><p class="lead">${T.lead}</p><p class="honest">${T.basis}</p><p class="honest">${T.honest}</p>${S.back&&S.past.length?`<p style="margin:14px 0 0"><button class="chip" type="button" data-act="back">‹ ${T.back}</button></p>`:''}</div>
@@ -971,6 +997,11 @@ function renderSetup(){const D=S.draft;document.body.dataset.t=D.design||'start'
  <div class="row" style="margin-top:18px"><button class="btn" type="submit" ${ok?'':'disabled'}>${T.start}</button></div>${ok?'':`<p class="hint need">${T.need}</p>`}</form>
  ${laterHTML()}${pastHTML()}${foot()}`;
  previews(true);pastPictures()}
+// «Заглянуть в завтрашний шаг» (Dasha, 16.12): after «Сделано» or «По минимуму», tomorrow's step is known, and a morning habit (getting
+// up at 8) is prepared the evening before. Only on a tap, never by itself; tomorrow it opens as usual, the check-in and the picture stay
+// by days. Not after «Не вышло» (tomorrow is the same step) and not on step 25. Collapsed again on every new render of another day.
+let PEEK=false,PEEKD=null;
+function peekHTML(m){const c=content(m-1)||{m:T.empty,t:''},o=PEEK&&PEEKD===today();return `<div class="pk"><button class="btn ghost" type="button" data-act="peek" aria-expanded="${o}"${o?' aria-controls="pkB"':''}>${o?T.peekHide:T.peek}</button>${o?`<div class="pkb" id="pkB"><p class="pkn">${T.peekNote}</p><div class="k">${T.kickT(m)}</div><p class="msg">${esc(c.m)}</p>${c.t?`<p class="task">${esc(c.t)}</p>`:''}</div>`:''}</div>`}
 function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=h.w.length-1,w=h.w[i],st=counted(h),N=Math.min(26,st.length+1),n=stepAt(h,i);document.body.dataset.t=h.design;
  const prev=i>0?h.w[i-1]:null,c=content(n-1)||{m:T.empty,t:''},t=today();
  const mood=h.design==='crystal'?(marks(h).pop()==='x'?'x':null):h.design!=='pet'?null:w.m?w.m:prev&&prev.m==='x'?'wait':null;
@@ -980,7 +1011,7 @@ function renderWindow(){document.body.dataset.c=S.h.color||'aqua';const h=S.h,i=
  <p class="msg">${esc(c.m)}</p>${c.t?`<p class="task">${esc(c.t)}</p>`:''}${c.q?`<textarea class="ans" id="ans" name="ans" rows="2" placeholder="${T.ansP}" aria-label="${T.ansL}">${esc(w.a||'')}</textarea>`:''}
  ${w.d<t&&!w.m?`<p class="miss">${T.stale(fmtD(w.d))}</p>`:''}
  <p class="ev" id="evL">${T.ev}</p><div class="marks" role="group" aria-labelledby="evL">${['d','m','x'].map(k=>`<button type="button" data-mark="${k}" data-nonb aria-pressed="${w.m===k}">${T.marks[k]}</button>`).join('')}</div>
- ${w.m?`<p class="after" role="status">${T.after[w.m]} ${w.m==='x'?T.changeX:n<WIN?T.change:''}</p>`:''}${n===WIN&&!w.m?`<p class="last">${T.lastH}</p>`:''}${remDue()?`<div class="remend"><p class="p">${T.remEnd}</p><div class="row"><button class="btn ghost" type="button" data-act="rem">${T.rem}</button></div></div>`:''}
+ ${w.m?`<p class="after" role="status">${T.after[w.m]} ${w.m==='x'?T.changeX:n<WIN?T.change:''}</p>`:''}${w.m&&w.m!=='x'&&n<WIN?peekHTML(n+1):''}${n===WIN&&!w.m?`<p class="last">${T.lastH}</p>`:''}${remDue()?`<div class="remend"><p class="p">${T.remEnd}</p><div class="row"><button class="btn ghost" type="button" data-act="rem">${T.rem}</button></div></div>`:''}
  <div style="margin-top:16px">${stripHTML(h)}</div>
 </section>
  ${laterHTML()}${pastHTML()}${setHTML()}${foot()}`;
@@ -1030,10 +1061,12 @@ function tilt(on){const st=document.getElementById('stage');if(!on||!st||matchMe
 // ---- actions ----
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 function msg(t){MSG=t;const m=document.getElementById('setMsg');if(m)m.textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>{MSG='';const m2=document.getElementById('setMsg');if(m2)m2.textContent=''},4000)}
-function importMerge(o){const b=Object.assign(fresh(),isObj(o)?o:{});
+/* loading a copy (Dasha, 16.12, 21:46): a step written in the copy replaces the one here (a step here with no mark and no answer,
+   typed in and wiped, too), and an answer empty in the copy keeps what is written here; a step empty in the copy keeps this one */
+function importMerge(o){const b=Object.assign(fresh(),isObj(o)?o:{}),has=v=>!!(v&&(v.m||String(v.a||'').trim()));
  const byId=(a,c)=>{const m=new Map();[...(Array.isArray(a)?a:[]),...(Array.isArray(c)?c:[])].forEach(x=>{if(isObj(x)&&x.id&&!m.has(x.id))m.set(x.id,x)});return [...m.values()]};
  S.later=byId(S.later,b.later);S.past=byId(S.past,b.past);
- if(isObj(b.h)&&Array.isArray(b.h.w)){if(!S.h)S.h=b.h;else if(S.h.id===b.h.id){const w=S.h.w.map((x,i)=>{const y=b.h.w[i];return !y?x:(y.at||0)>(x.at||0)?y:x});for(let i=w.length;i<b.h.w.length;i++)w.push(b.h.w[i]);S.h.w=w}
+ if(isObj(b.h)&&Array.isArray(b.h.w)){if(!S.h)S.h=b.h;else if(S.h.id===b.h.id){const w=S.h.w.map((x,i)=>{const y=b.h.w[i];if(!isObj(y)||!has(y))return x;if(!has(x))return y;const n=y,o=x;return !String(n.a||'').trim()&&String(o.a||'').trim()?Object.assign({},n,{a:o.a}):n});for(let i=w.length;i<b.h.w.length;i++)w.push(b.h.w[i]);S.h.w=w}
   else if(!S.past.some(p=>p.id===b.h.id)&&finished(b.h))S.past.push(b.h)}}
 /* Б-50: calendar files keep to RFC 5545 — a line longer than 75 bytes is folded (CRLF and a space, never inside a letter), and the file ends with CRLF */
 const icsText=lines=>{const E=new TextEncoder();return lines.map(l=>{const out=[];let cur='',n=0,lim=75;for(const ch of l){const b=E.encode(ch).length;if(n+b>lim){out.push(cur);cur='';n=0;lim=74}cur+=ch;n+=b}out.push(cur);return out.join('\r\n ')}).join('\r\n')+'\r\n'};
@@ -1089,6 +1122,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!app.
  else if(a==='bak'){download(`odna-privychka-${today()}.json`,JSON.stringify({app:APP,v:1,saved:new Date().toISOString(),data:S},null,1),'application/json');msg(T.bakOk)}
  else if(a==='imp'){const f=document.getElementById('impF');if(f)f.click()}
  else if(a==='rem')ics();
+ else if(a==='peek'){PEEK=!(PEEK&&PEEKD===today());PEEKD=today();render();const k=document.querySelector('[data-act=peek]');if(k)k.focus({preventScroll:true})}
  else if(a==='pic')savePicture();
  else if(a==='next')nextHabit('','',null);
  else if(a==='again')nextHabit(S.h.name,S.h.mini,S.h.design);
@@ -1112,6 +1146,26 @@ document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||e.i
 new MutationObserver(fitAll).observe(document.body,{childList:true,subtree:true});addEventListener('resize',fitAll);if(document.fonts)document.fonts.ready.then(fitAll);
 render();nextTick();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+<script id="timefit">
+// Time fields (Dasha, 17.12, 18:33–21:17): the time is shown as text, like the times on the boarding pass of «Офлайн-субботы»: bold,
+// with a dashed line under it, no frame, in the device's own format (24-hour, or 12-hour with a small AM/PM, as the phone or computer
+// is set). The browser's own time field lies over the text, invisible, so a tap opens the phone's wheel, and a click on a computer
+// opens the browser's picker; its value (HH:MM) and id stay as they were, so the code that reads it is unchanged. The source is
+// tools/timefit.js in okoshki-src, the same in every calendar (tools/put_timefit.py copies it in).
+(()=>{const SEL='#remT,#rTime,input[type=time][data-time]',touch=matchMedia('(pointer:coarse)');let F=null,H12=false;
+try{F=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',hour12:true});const o=new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions();H12=o.hourCycle?/h1[12]/.test(o.hourCycle):!!o.hour12}catch(e){}
+const show=v=>{if(!/^\d\d:\d\d/.test(v||''))return '—';const h=+v.slice(0,2),m=v.slice(3,5);if(!H12||!F)return v.slice(0,5);
+ let ap=h<12?'AM':'PM';try{const p=F.formatToParts(new Date(2000,0,1,h,+m)).find(x=>x.type==='dayPeriod');if(p)ap=p.value}catch(e){}
+ return `${h%12||12}:${m}<i class="ap">${ap}</i>`};
+const up=el=>{if(!el.matches||!el.matches(SEL))return;let w=el.parentElement;
+ if(!w||!w.classList.contains('tt')){w=document.createElement('span');w.className='tt';el.parentNode.insertBefore(w,el);const t=document.createElement('span');t.className='ttv';t.setAttribute('aria-hidden','true');w.appendChild(t);w.appendChild(el)}
+ const t=w.querySelector('.ttv'),h=show(el.value);if(t.innerHTML!==h)t.innerHTML=h};
+const all=()=>document.querySelectorAll(SEL).forEach(up);
+new MutationObserver(ms=>{if(ms.some(m=>!(m.target.classList&&m.target.classList.contains('ttv'))))all()}).observe(document.documentElement,{childList:true,subtree:true});
+['input','change'].forEach(k=>document.addEventListener(k,e=>up(e.target),true));
+document.addEventListener('click',e=>{const t=e.target;if(!touch.matches&&t.matches&&t.matches(SEL)&&t.showPicker)try{t.showPicker()}catch(_){}});
+all()})();
 </script>
 </body>
 </html>

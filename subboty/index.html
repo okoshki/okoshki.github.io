@@ -139,9 +139,11 @@ html[lang=en] .route .c{font-size:20px}
 .route .pl{font-size:22px;color:var(--red);padding-bottom:2px}
 .f3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 /* 320 px phones: a narrower stub and smaller values, so «Allowed» and «1 item» don't run into each other */
-@media(max-width:360px){.pass{grid-template-columns:minmax(0,1fr) 68px}.pass .main{padding:14px 12px 12px}.pass .stub{padding:14px 6px}.bars{width:50px}.f3{gap:6px}.fld b{font-size:15px}.route .c{font-size:18px}}
+@media(max-width:360px){.pass{grid-template-columns:minmax(0,1fr) 68px}.pass .main{padding:14px 12px 12px}.pass .stub{padding:14px 6px}.bars{width:50px}.f3{gap:6px;grid-template-columns:repeat(3,auto);justify-content:space-between}.fld b{font-size:15px}.route .c{font-size:18px}}
 .fld small{display:block;font-size:11px;color:var(--ink2)}
 .fld b{font-size:17px;font-weight:600;white-space:nowrap}
+/* Б-67 (18.12): the 15px of the narrow-phone rule above never applied, since this line comes later; now it does, and «15 мест» keeps its column */
+@media(max-width:360px){.fld b{font-size:15px}}
 .fld input{width:100%;font:600 15px Golos,sans-serif;border:1.5px solid #cfc5b3;border-radius:8px;padding:2px;background:#fff;color:var(--ink)}
 .fld input::-webkit-calendar-picker-indicator{display:none}
 .tb{border:0;background:none;padding:0;font:600 17px Golos,sans-serif;color:var(--ink);border-bottom:1.5px dashed #b9ad97;white-space:nowrap}
@@ -251,7 +253,8 @@ textarea{min-height:120px;resize:vertical}
 .howpic{height:178px;display:grid;place-items:center;margin:0 0 14px;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,#2a2150 0%,var(--bg) 75%);overflow:hidden}
 .howpic .port{width:118px;margin:0;padding:9px;box-shadow:inset 0 -4px 0 #b7b0c2,0 8px 20px rgba(0,0,0,.35)}
 .howpic .glass{inset:9px}
-.howpic .shade .stext{font-size:14px;padding:8px;gap:4px}
+/* guide, slide 3: lines of the shade text sit on the shade's slats in both languages — 16 px lines (the slat pitch) from a fixed top, not centred, so a two-line English text no longer falls between the slats (Dasha, bug Saturdays 1, 17.12) */
+.howpic .shade .stext{font-size:14px;line-height:16px;justify-content:flex-start;padding:49px 8px 8px;gap:4px}
 .howpic .shade::after{bottom:5px;height:5px}
 .howbag{display:grid;gap:8px;width:min(86%,300px)}
 .howbag .ltag{cursor:default;font-size:14px}
@@ -266,6 +269,10 @@ textarea{min-height:120px;resize:vertical}
 
 /* Instagram only on phones and tablets (Dasha, 11.12): a computer has no Instagram to share a picture to */
 @media not all and (any-pointer:coarse){[data-sh=ig]{display:none!important}}
+/*TIMEFIT*/
+/* time fields: like the times on the boarding pass — bold, a dashed line, no frame, the device's own format (Dasha, 17.12, 18:33–21:17); the script at the end of the page puts the text under the invisible field */
+.tt{position:relative;display:inline-block;white-space:nowrap;cursor:pointer;font-weight:600;line-height:1.25;border-bottom:1.5px dashed var(--ttl,currentColor)}.tt .ttv{display:block;pointer-events:none}.tt .ap{font-style:normal;font-size:.62em;margin-left:.15em;letter-spacing:.02em}.tt>input{position:absolute!important;inset:-10px -8px!important;display:block!important;width:auto!important;height:auto!important;min-width:0!important;min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;opacity:0;font-size:16px!important;line-height:normal!important;background:none!important;color:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}.tt>input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;opacity:0;cursor:pointer}.tt:focus-within{outline:2px solid var(--ttf,currentColor);outline-offset:4px;border-radius:3px}.remt .tt{display:flex;align-items:center;justify-content:center;width:max-content;min-height:48px;padding:0 16px;font:600 17px Golos,system-ui,sans-serif;color:var(--ink);background:#fff;border:1.5px solid #d6ccba;border-radius:12px}.remt .tt>input{inset:0!important}.remt .tt:focus-within{outline:3px solid var(--flap);outline-offset:2px;border-radius:12px}.fld .tt{font:600 17px Golos,sans-serif;color:var(--ink);--ttl:#b9ad97;--ttf:var(--flap)}@media(max-width:360px){.fld .tt{font-size:15px}}.fld .ap{font-style:normal;font-size:.62em;margin-left:.15em}
+/*/TIMEFIT*/
 </style>
 </head>
 <body>
@@ -290,10 +297,10 @@ const now = () => new Date();
 const SANDBOX_TAG = '';
 const DAY = 864e5, HOUR = 36e5;
 const SATS = Array.from({length: 52}, (_, i) => new Date(2027, 0, 2 + 7 * i));
-// The first window opens a day early (Friday, 1 January, at midnight); the rest open on Saturday at midnight and close on Monday at 4:00.
+// Every flight opens on its Saturday at midnight, the first one too — Saturday, 2 January (B-65, Dasha, 17.12, 15:28; it used to open a day early, on 1 January), and closes on Monday at 4:00.
 // Opening at midnight, not 4:00, since 7.12 (Dasha): the opening time is no longer mentioned anywhere.
 // The 4:00 close is a quiet cushion for a late Sunday entry: the texts say "until the end of Sunday" (Dasha, 7.12).
-const opensAt = i => i === 0 ? new Date(2027, 0, 1).getTime() : SATS[i].getTime();
+const opensAt = i => SATS[i].getTime();
 const closesAt = i => SATS[i].getTime() + 2 * DAY + 4 * HOUR;
 const I18N = {
  ru: {
@@ -314,7 +321,7 @@ const I18N = {
   howFlight: 'Как прошёл<br>полёт?', raise: 'Поднять шторку',
   logL: 'Бортовой журнал', ph: 'Пара слов в журнал', ph2: 'Своими словами', back: 'Назад', close: 'Закрыть', next: 'Дальше', save: 'Записать в журнал',
   rateL: ['Болтанка', 'Мягкая посадка'], fromEnv: 'Бонусный вопрос из конверта', flightN: i => `Рейс ${String(i + 1).padStart(2, '0')}`, envBtn: 'Достать конверт', pocketL: 'В кармашке кресла — бонусный вопрос этой субботы', noteL: 'Записка из прошлой субботы',
-  untakeoff: 'Отменить взлёт', unland: 'Ещё в полёте? Вернуться в полёт', restart: 'Начать рейс заново', restartQ: 'Точно начать заново?', toBoard: 'Ко всем рейсам', doneH: 'Рейс завершён', doneP: 'Запись в журнале можно поправить до конца воскресенья.', edit: 'Изменить',
+  untakeoff: 'Отменить взлёт', untakeoffQ: 'Точно отменить взлёт?', unland: 'Ещё в полёте? Вернуться в полёт', unlandQ: 'Точно вернуться в полёт?', restart: 'Начать рейс заново', restartQ: 'Точно начать заново?', toBoard: 'Ко всем рейсам', doneH: 'Рейс завершён', doneP: 'Запись в журнале можно поправить до конца воскресенья.', edit: 'Изменить',
   bagH: 'Багаж', claimH: 'Выдача багажа', bagSat: 'Сегодня только сдаём. Выдача в воскресенье, на ленте и с галочками.', bagClaim: 'Всё, что ждало интернета. Отмечай, что уже получено.', bagEmpty: 'Багажа пока нет.', got: 'Получено', clear: 'Убрать полученное', clearAll: 'Убрать весь багаж', clearAllQ: 'Точно убрать всё?', del: t => `Убрать «${t}»`,
   board: 'Вылеты 2027', nowL: 'Сейчас', bDate: 'Дата', bFl: 'Рейс', bSt: 'Статус', all: 'Все 52 рейса', fold: 'Свернуть',
   ST: {done: 'ПРИБЫЛ', miss: 'ОТМЕНЁН', fly: 'В ПОЛЁТЕ', now: 'ПОСАДКА', fut: 'ПО РАСПИСАНИЮ', pre: '—'},
@@ -352,7 +359,7 @@ const I18N = {
   howFlight: 'How was<br>the flight?', raise: 'Raise the shade',
   logL: 'Logbook', ph: 'A few words for the logbook', ph2: 'In your own words', back: 'Back', close: 'Close', next: 'Next', save: 'Save to logbook',
   rateL: ['Turbulence', 'Soft landing'], fromEnv: 'Bonus question from the envelope', flightN: i => `Flight ${String(i + 1).padStart(2, '0')}`, envBtn: 'Take out the envelope', pocketL: 'In the seat pocket: this Saturday’s bonus question', noteL: 'A note from last Saturday',
-  untakeoff: 'Cancel take-off', unland: 'Still in the air? Back to the flight', restart: 'Restart this flight', restartQ: 'Restart for sure?', toBoard: 'See all flights', doneH: 'Flight completed', doneP: 'You can edit the logbook until the end of Sunday.', edit: 'Edit',
+  untakeoff: 'Cancel take-off', untakeoffQ: 'Really cancel take-off?', unland: 'Still in the air? Back to the flight', unlandQ: 'Really go back to the flight?', restart: 'Restart this flight', restartQ: 'Restart for sure?', toBoard: 'See all flights', doneH: 'Flight completed', doneP: 'You can edit the logbook until the end of Sunday.', edit: 'Edit',
   bagH: 'Baggage', claimH: 'Baggage claim', bagSat: 'Today we only check in. Claim is on Sunday, on the belt, with checkboxes.', bagClaim: 'Everything that waited for the internet. Tick what you’ve picked up.', bagEmpty: 'No baggage yet.', got: 'Picked up', clear: 'Remove picked up', clearAll: 'Remove all baggage', clearAllQ: 'Remove everything?', del: t => `Remove “${t}”`,
   board: 'Departures 2027', nowL: 'Now', bDate: 'Date', bFl: 'Flight', bSt: 'Status', all: 'All 52 flights', fold: 'Collapse',
   ST: {done: 'LANDED', miss: 'CANCELLED', fly: 'IN FLIGHT', now: 'BOARDING', fut: 'ON TIME', pre: '—'},
@@ -417,6 +424,7 @@ function merge3(b, m, t) {
 let S = fresh(), RAW = null;
 try { RAW = localStorage.getItem(KEY); const r = parse(RAW); if (r) S = Object.assign(fresh(), r); } catch (e) {}
 S.step = -1;
+if (isObj(S.ui)) { delete S.ui.utk; delete S.ui.uld; } // a cancel asked about before a reload is not asked any more
 const adopt = m => { const own = {}; OWN.forEach(k => { own[k] = S[k]; }); S = Object.assign(fresh(), m, own); };
 // When the browser won't let the page save (storage blocked or full), say so instead of losing entries silently (bug report 2, no. 8).
 function noSave(on) {
@@ -427,16 +435,26 @@ function noSave(on) {
 }
 // Each flight's entry carries the time it last changed here (at), so a backup can be laid in flight by flight.
 function stamp() { const prev = parse(RAW), pe = prev && isObj(prev.e) ? prev.e : {}, J = JSON.stringify; for (const k in S.e) if (J(S.e[k]) !== J(pe[k])) S.e[k].at = Date.now(); }
-// Loading a backup lays it into what is here instead of replacing the year (bug report 3, no. 10): for each flight the
-// entry that changed last wins (without times: a logged one over an unlogged one, then the fuller one, then this one);
-// baggage is joined by id; this device keeps its own settings and view.
+// Loading a backup lays it into what is here instead of replacing the year (bug report 3, no. 10), flight by flight;
+// baggage is joined by id; this device keeps its own settings and view. Since Dasha, 16.12, 21:46: an entry written in the
+// copy replaces the one here (an entry here with nothing in it, typed in and wiped, too), and an answer empty in the copy
+// keeps what is written here; an entry empty in the copy keeps this one.
 function importMerge(o) {
   const b = Object.assign(fresh(), isObj(o) ? o : {}), L = S, be = isObj(b.e) ? b.e : {};
   const fill = x => (x.done ? 1e6 : 0) + (x.t1 != null) + (x.t2 != null) + Object.values(x.a || {}).filter(v => String(v).trim()).length + (Array.isArray(x.pull) ? x.pull.length : 0) + (x.rate ? 1 : 0);
+  const pick = (x, y) => {
+    if (!fill(y)) return x;
+    if (!fill(x)) return y;
+    const n = y, m = x;
+    if (!isObj(m.a)) return n;
+    const a = Object.assign({}, isObj(n.a) ? n.a : {});
+    for (const q in m.a) if (!String(a[q] ?? '').trim() && String(m.a[q] ?? '').trim()) a[q] = m.a[q];
+    return Object.assign({}, n, {a});
+  };
   const e = {};
   for (const k of new Set([...Object.keys(be), ...Object.keys(L.e)])) {
     const x = L.e[k], y = isObj(be[k]) ? be[k] : null;
-    e[k] = !y ? x : !x ? y : x.at && y.at ? (y.at > x.at ? y : x) : fill(y) > fill(x) ? y : x;
+    e[k] = !y ? x : !x ? y : pick(x, y);
   }
   const have = new Set(L.list.map(it => it.id)), list = [...L.list, ...(Array.isArray(b.list) ? b.list.filter(it => isObj(it) && !have.has(it.id)) : [])];
   S = Object.assign(fresh(), b, L, {e, list, started: !!(L.started || b.started), first: L.first ?? b.first, step: -1, ui: Object.assign({}, b.ui, L.ui)});
@@ -466,6 +484,12 @@ const ent = i => S.e[i] || (S.e[i] = {a: {}, pull: [], rate: 0, done: false});
 // One flight name everywhere, «Рейс 01» … «Рейс 52» (Dasha, 7.12; it was «OS 001»).
 const fno = i => T.flightN(i);
 const hm = m => m == null ? '—' : `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+// clock times on the pass, the board and the story ticket in the device's own format, as its time fields show them (Dasha, 17.12, 20:59):
+// 24-hour as before, or 12-hour with AM/PM (smaller on the pass, so the time fits its column); hm stays the fields' own HH:MM
+const H12 = (() => { try { const o = new Intl.DateTimeFormat(undefined, {hour: 'numeric'}).resolvedOptions(); return o.hourCycle ? /h1[12]/.test(o.hourCycle) : !!o.hour12; } catch (e) { return false; } })();
+const hmP = m => { try { return new Intl.DateTimeFormat(undefined, {hour: 'numeric', minute: '2-digit', hour12: true}).formatToParts(new Date(2000, 0, 1, Math.floor(m / 60) % 24, m % 60)); } catch (e) { return null; } };
+const hmT = m => m == null ? '—' : !H12 ? hm(m) : (p => p ? p.map(x => x.value).join('') : hm(m))(hmP(m));
+const hmH = m => m == null || !H12 ? hmT(m) : (p => p ? p.map(x => x.type === 'dayPeriod' ? `<i class="ap">${x.value}</i>` : x.type === 'literal' && /^\s+$/.test(x.value) ? '' : x.value).join('') : hm(m))(hmP(m));
 // Minutes since the start of the day the window opened (a Sunday landing adds 24 h), so a late landing still counts.
 const baseOf = i => dayStart(new Date(opensAt(i))).getTime();
 const minutesOf = (d, i) => Math.round((d.getTime() - baseOf(i)) / 6e4);
@@ -543,7 +567,8 @@ function pass(i, d, opts = {}) {
   const dur = e.t1 != null && e.t2 != null ? e.t2 - e.t1 : (e.t1 != null && live ? minutesOf(d, i) - e.t1 : null);
   const durS = dur == null ? '—' : T.hm(Math.floor(Math.max(0, dur) / 60), Math.max(0, dur) % 60);
   const lab = k => k === 't1' ? T.fUp : T.fDown;
-  const tf = (k, v) => !opts.edit ? `<b>${hm(v)}</b>` : S.ui.et ? `<input type="time" data-time="${k}" value="${v == null ? '' : hm(v)}" aria-label="${lab(k)}">` : `<button class="tb" data-act="et" aria-label="${lab(k)}: ${hm(v)}">${hm(v)}</button>`;
+  // on a live flight the time looks the same as on any pass, with the browser's time field invisible over it: a tap opens the wheel (17.12, 21:17)
+  const tf = (k, v) => !opts.edit ? `<b>${hmH(v)}</b>` : `<input type="time" data-time="${k}" value="${v == null ? '' : hm(v)}" aria-label="${lab(k)}: ${hmT(v)}">`;
   const bags = S.list.filter(x => x.sat === i).length;
   return `<div class="pass">${landed(e) ? `<span class="stamp">${T.arrived}</span>` : ''}
     <div class="main"><div class="ph"><span class="air">${T.air}</span><span class="fl">${fno(i)}</span></div>
@@ -594,12 +619,12 @@ function satTab(d) {
   if (e.t2 == null) {
     const m = Math.max(0, minutesOf(d, i) - e.t1);
     return head + prevNote(i) + pass(i, d, {edit: true}) + `<section class="card" style="background:var(--bg2);color:var(--on)"><div class="live">${T.inFlight(Math.floor(m / 60), m % 60)}</div><p class="on2" style="margin:6px 0 12px">${T.bagHint}</p>${bagForm()}</section>
-      <section class="card"><p>${T.landP}</p><button class="btn wide" data-act="land">${T.land}</button></section><div class="row" style="justify-content:center"><button class="linkbtn" data-act="untakeoff">${T.untakeoff}</button></div>`;
+      <section class="card"><p>${T.landP}</p><button class="btn wide" data-act="land">${T.land}</button></section><div class="row" style="justify-content:center"><button class="linkbtn" data-act="untakeoff">${S.ui.utk ? T.untakeoffQ : T.untakeoff}</button></div>`;
   }
-  return head + pass(i, d, {edit: true}) + porthole('', '', skyOf(d), `<div>${T.howFlight}</div>`, viewOf(i)) + `<div class="row" style="justify-content:center"><button class="btn" data-act="open">${T.raise}</button></div><div class="row" style="justify-content:center"><button class="linkbtn" data-act="unland">${T.unland}</button></div>`;
+  return head + pass(i, d, {edit: true}) + porthole('', '', skyOf(d), `<div>${T.howFlight}</div>`, viewOf(i)) + `<div class="row" style="justify-content:center"><button class="btn" data-act="open">${T.raise}</button></div><div class="row" style="justify-content:center"><button class="linkbtn" data-act="unland">${S.ui.uld ? T.unlandQ : T.unland}</button></div>`;
 }
 function bagTab(d) {
-  // Check-in from the moment a flight opens (Friday 1 January for the first one, Saturday 00:00 for the rest) to the end of its Saturday; claim after that (bug report 2, 7.12).
+  // Check-in from the moment a flight opens (Saturday 00:00, the first one too) to the end of its Saturday; claim after that (bug report 2, 7.12).
   const oi = openIdx(d), open = oi >= 0, claim = !(open && d.getTime() < SATS[oi].getTime() + DAY);
   const items = S.list.slice().sort((a, b) => a.t - b.t);
   return `<section class="card"><h2>${claim ? T.claimH : T.bagH}</h2><p class="muted">${claim ? T.bagClaim : T.bagSat}</p>${open ? bagForm() : ''}
@@ -619,7 +644,7 @@ function boardTab(d) {
   const pmax = Math.max(1, ...s.pc.map(p => p[1])), [f1, f2] = T.sFl(s.done.length, s.c.length, s.miss);
   const sel = S.view || 'moment', sq = Q().find(q => q.k === sel) || Q()[0];
   const list = s.done.slice().reverse().map(i => { const v = answerOf(i, sq); return v ? `<div><b>${T.date(SATS[i])}</b>${esc(v)}</div>` : ''; }).join('');
-  return `<section class="board" data-focus><div class="row" style="justify-content:space-between;margin:0 2px 10px"><span class="disp" style="font-size:22px;color:#e9e6ef">${T.board}</span><span style="font:12px ui-monospace,Menlo,monospace;color:var(--flap)">${T.nowL} ${hm(d.getHours() * 60 + d.getMinutes())}</span></div><div class="bh"><span>${T.bDate}</span><span>${T.bFl}</span><span>${T.bSt}</span></div>${rows}<button class="linkbtn" data-act="rows">${all ? T.fold : T.all}</button></section>
+  return `<section class="board" data-focus><div class="row" style="justify-content:space-between;margin:0 2px 10px"><span class="disp" style="font-size:22px;color:#e9e6ef">${T.board}</span><span style="font:12px ui-monospace,Menlo,monospace;color:var(--flap)">${T.nowL} ${hmT(d.getHours() * 60 + d.getMinutes())}</span></div><div class="bh"><span>${T.bDate}</span><span>${T.bFl}</span><span>${T.bSt}</span></div>${rows}<button class="linkbtn" data-act="rows">${all ? T.fold : T.all}</button></section>
   <section><div class="deckh"><span class="lbl" style="color:var(--flap)">${T.passesH} · ${s.done.length}</span>${s.done.length > 1 ? `<button class="linkbtn" style="padding:0" data-act="deck">${S.ui.deck ? T.deckClose : T.deckOpen}</button>` : ''}</div>${!s.done.length ? `<p class="note" style="margin:8px 0 0">${T.passesE}</p>` : S.ui.deck && s.done.length > 1 ? `<div class="minis">${s.done.slice().reverse().map((i, k) => { const e = S.e[i], m = e.t1 != null && e.t2 != null ? Math.max(0, e.t2 - e.t1) : 0; return `<button class="mini" data-w="${i}" style="--k:${k}" aria-label="${fno(i)} · ${T.date(SATS[i])}"><span class="mm"><span class="mf">${fno(i)}</span><span class="md">${T.short(SATS[i])}</span><span class="mh">${T.fOff}: ${T.hm(Math.floor(m / 60), m % 60)}</span></span><span class="mb" aria-hidden="true"></span><span class="ms" aria-hidden="true">${T.arrived}</span></button>`; }).join('')}</div>` : `<button class="deck" data-act="deck" style="--n:${s.done.length}" aria-expanded="false"><span class="vh">${T.passesH}: ${s.done.length}</span>${s.done.slice().reverse().slice(0, 5).map((i, k) => pass(i, d).replace('<div class="pass">', `<div class="pass" aria-hidden="true" style="--k:${k};--r:${k ? ((k % 2 ? 1 : -1) * (1 + k % 3 * 0.8)).toFixed(1) : 0}deg;z-index:${60 - k}">`)).join('')}</button>`}</section>
   <section class="card"><div class="figs"><div class="fig2"><div class="n">${T.h(s.hours)}</div><div class="t">${T.sHours}</div></div><div class="fig2"><div class="n">${f1}</div><div class="t">${f2}</div></div><div class="fig2"><div class="n">${s.avg}</div><div class="t">${T.sAvg}</div></div><div class="fig2"><div class="n">${T.h(s.longest)}</div><div class="t">${T.sLong}</div></div></div></section>
   <section class="card"><div class="lbl">${T.pullsH}</div><div class="hb">${s.pc.map(([t, n]) => `<div class="hbar"><span>${t[0].toUpperCase() + t.slice(1)}</span><span class="v">${n}</span><span class="tr"><i style="width:${n / pmax * 100}%"></i></span></div>`).join('')}</div></section>
@@ -632,7 +657,10 @@ const genderSeg = () => `<div class="seg dk" role="group" aria-label="${T.gL}"><
 // flight, date and the view from the window, nothing else: no baggage, no log, no surprises (content plan, 10.12).
 const shIdx = () => { const d = now(), o = openIdx(d); if (o >= 0) return o; const n = nextIdx(d); return n >= 0 ? n : 51; };
 /* the story picture (Dasha, 11.12): once a flight has landed, the latest landed flight with its real times; before that the general pass */
-const shPick = () => { for (let k = 51; k >= 0; k--) if (landed(S.e[k])) return { i: k, real: true }; return { i: shIdx(), real: false }; };
+// the picture shows the latest flight that has started (taken off or logged), with its own data; before any, a sample (Dasha, 16.12, 22:14)
+const shPick = () => { for (let k = 51; k >= 0; k--) { const e = S.e[k]; if (e && (e.done || e.t1 != null)) return { i: k, real: true }; } return { i: shIdx(), real: false }; };
+// minutes offline on the picture: landed — the flight's own; in flight today — so far; otherwise none
+const shDur = (i, e) => e.t1 != null && e.t2 != null ? Math.max(0, e.t2 - e.t1) : e.t1 != null && i === openIdx(now()) ? Math.max(0, minutesOf(now(), i) - e.t1) : null;
 const SKY_DAY = { g: [[0, '#5d86c9'], [.6, '#9cc0e6'], [1, '#e6eef7']], v: { c1: '#ffffff', c2: '#dfe8f5', m1: '#7d93c4', m2: '#4f6aa3', m3: '#3b5288', sn: '#ffffff', s1: '#3f78c4', s2: '#7fb2e6', gl: '#ffffff' } };
 function ovalPath(g, x, y, w, h, rx, ry) { g.beginPath(); g.moveTo(x + rx, y); g.lineTo(x + w - rx, y); g.ellipse(x + w - rx, y + ry, rx, ry, 0, -Math.PI / 2, 0); g.lineTo(x + w, y + h - ry); g.ellipse(x + w - rx, y + h - ry, rx, ry, 0, 0, Math.PI / 2); g.lineTo(x + rx, y + h); g.ellipse(x + rx, y + h - ry, rx, ry, 0, Math.PI / 2, Math.PI); g.lineTo(x, y + ry); g.ellipse(x + rx, y + ry, rx, ry, 0, Math.PI, Math.PI * 1.5); g.closePath(); }
 const svgImage = (svg, w, h) => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `)); });
@@ -651,7 +679,11 @@ async function passStory() {
   try { const svg = viewSVG(viewOf(i)).replace(/var\(--(\w+)\)/g, (m, v) => SKY_DAY.v[v] || '#fff'); g.drawImage(await svgImage(svg, Math.round(gw), Math.round(gh)), gx, gy, gw, gh); } catch (e) {}
   g.restore();
   // the pass: main part and stub
-  const x = 90, y = pk.real ? 1035 : 1120, w = 900, h = pk.real ? 525 : 400, sw = 170, pad = 44; /* the real pass: as much room under the last row as above the first (Dasha, 11.12) */
+  /* the pass is always drawn filled in (Dasha, 16.12, 22:13–22:14): a started flight with its own data (take-off, landing,
+     time offline so far, baggage; the «ПРИБЫЛ» stamp once landed); before any flight, a sample of a finished one — 10:00 to
+     22:00, 12 hours offline, 3 items, the stamp */
+  const ex = pk.real ? e : { t1: 600, t2: 1320 }, exBags = pk.real ? (S.list || []).filter(x => x.sat === i).length : 3, exLanded = !pk.real || landed(e);
+  const x = 90, y = 1035, w = 900, h = 525, sw = 170, pad = 44; /* as much room under the last row as above the first (Dasha, 11.12) */
   g.save(); g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 50; g.shadowOffsetY = 18; g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, 32) : g.rect(x, y, w, h); g.fillStyle = '#f5f0e6'; g.fill(); g.restore();
   g.save(); g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, 32) : g.rect(x, y, w, h); g.clip(); g.fillStyle = '#e9e1d2'; g.fillRect(x + w - sw, y, sw, h); g.restore();
   g.save(); g.setLineDash([14, 10]); g.strokeStyle = '#cfc5b3'; g.lineWidth = 4; g.beginPath(); g.moveTo(x + w - sw, y); g.lineTo(x + w - sw, y + h); g.stroke(); g.restore();
@@ -662,29 +694,29 @@ async function passStory() {
   txt(T.morning, rf, '#1c1730', L, y + 212); txt(T.evening, rf, '#1c1730', Rt, y + 212, 'right');
   g.save(); g.translate((L + Rt) / 2, y + 186); g.rotate(Math.PI / 2); g.scale(2.4, 2.4); g.translate(-12, -12); g.fillStyle = '#d43a31'; g.fill(new Path2D('M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z')); g.restore();
   txt(T.fDate, '500 25px Golos, sans-serif', '#625c6e', L, y + 300); txt(T.short(SATS[i]), '600 46px Golos, sans-serif', '#1c1730', L, y + 356);
-  if (pk.real) { const c2 = L + 230, c3 = L + 460, du = e.t1 != null && e.t2 != null ? Math.max(0, e.t2 - e.t1) : null;
-    txt(T.fUp, '500 25px Golos, sans-serif', '#625c6e', c2, y + 300); txt(hm(e.t1), '600 46px Golos, sans-serif', '#1c1730', c2, y + 356);
-    txt(T.fDown, '500 25px Golos, sans-serif', '#625c6e', c3, y + 300); txt(hm(e.t2), '600 46px Golos, sans-serif', '#1c1730', c3, y + 356);
+  { const c2 = L + 230, c3 = L + 460, du = pk.real ? shDur(i, e) : 720;
+    txt(T.fUp, '500 25px Golos, sans-serif', '#625c6e', c2, y + 300); txt(hmT(ex.t1), '600 46px Golos, sans-serif', '#1c1730', c2, y + 356);
+    txt(T.fDown, '500 25px Golos, sans-serif', '#625c6e', c3, y + 300); txt(hmT(ex.t2), '600 46px Golos, sans-serif', '#1c1730', c3, y + 356);
     txt(T.fOff, '500 25px Golos, sans-serif', '#625c6e', L, y + 412); txt(du == null ? '—' : T.hm(Math.floor(du / 60), du % 60), '600 46px Golos, sans-serif', '#1c1730', L, y + 468);
     txt(T.fFun, '500 25px Golos, sans-serif', '#625c6e', c2, y + 412); txt(T.fun, '600 46px Golos, sans-serif', '#1c1730', c2, y + 468);
-    txt(T.fBag, '500 25px Golos, sans-serif', '#625c6e', c3, y + 412); txt(T.places((S.list || []).filter(x => x.sat === i).length), '600 46px Golos, sans-serif', '#1c1730', c3, y + 468); }
+    txt(T.fBag, '500 25px Golos, sans-serif', '#625c6e', c3, y + 412); txt(T.places(exBags), '600 46px Golos, sans-serif', '#1c1730', c3, y + 468); }
   const sx = x + w - sw / 2; txt(T.seatL, '500 24px Golos, sans-serif', '#625c6e', sx, y + 72, 'center'); txt(T.seat, '400 34px Yeseva, Georgia, serif', '#1c1730', sx, y + 118, 'center');
-  g.fillStyle = '#1c1730'; let bx = sx - 60; const bars = [4, 4, 6, 4, 2, 6, 4, 2, 4, 6, 2, 4]; let on = true; for (const bw of bars.concat(bars)) { if (bx > sx + 60) break; if (on) g.fillRect(bx, y + 170, bw * 1.1, pk.real ? 300 : 190); bx += bw * 1.1 + (on ? 0 : 0); on = !on; }
-  if (pk.real) { g.save(); g.translate(sx, y + 300); g.rotate(-0.26); g.font = '700 38px Golos, sans-serif'; const tw = g.measureText(T.ST.done).width + 44;
+  g.fillStyle = '#1c1730'; let bx = sx - 60; const bars = [4, 4, 6, 4, 2, 6, 4, 2, 4, 6, 2, 4]; let on = true; for (const bw of bars.concat(bars)) { if (bx > sx + 60) break; if (on) g.fillRect(bx, y + 170, bw * 1.1, 300); bx += bw * 1.1 + (on ? 0 : 0); on = !on; }
+  if (exLanded) { g.save(); g.translate(sx, y + 300); g.rotate(-0.26); g.font = '700 38px Golos, sans-serif'; const tw = g.measureText(T.ST.done).width + 44;
     g.beginPath(); g.roundRect ? g.roundRect(-tw / 2, -34, tw, 68, 16) : g.rect(-tw / 2, -34, tw, 68); g.fillStyle = 'rgba(245,240,230,.55)'; g.fill(); g.lineWidth = 6; g.strokeStyle = '#c4322a'; g.stroke();
     g.fillStyle = '#c4322a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(T.ST.done, 0, 2); g.restore(); }
   shAddress(g, 'okoshki.space/subboty', 'rgba(241,236,246,.55)');
   return shBlob(c, 'image/png');
 }
-const SH = { line: () => T.tgT, site: () => 'https://okoshki.space/subboty/' + (LANG === 'en' ? '?lang=en' : ''), key: () => { const pk = shPick(), e = S.e[pk.i] || {}; return LANG + '|' + pk.i + '|' + (pk.real ? e.t1 + '-' + e.t2 + '-' + (S.list || []).filter(x => x.sat === pk.i).length : ''); },
+const SH = { line: () => T.tgT, site: () => 'https://okoshki.space/subboty/' + (LANG === 'en' ? '?lang=en' : ''), key: () => { const pk = shPick(), e = S.e[pk.i] || {}; return LANG + '|' + pk.i + '|' + (pk.real ? e.t1 + '-' + e.t2 + '-' + !!e.done + '-' + shDur(pk.i, e) + '-' + (S.list || []).filter(x => x.sat === pk.i).length : ''); },
   file: () => 'okoshki-subboty-' + String(shPick().i + 1).padStart(2, '0') + '.png', story: passStory,
-  L: () => LANG === 'en' ? { tg: 'Telegram', ig: 'Instagram', more: 'More', link: 'Link', saved: 'Picture saved', copied: 'Copied', fail: 'Didn’t work' } : { tg: 'Телеграм', ig: 'Инстаграм', more: 'Ещё', link: 'Ссылка', saved: 'Картинка сохранена', copied: 'Скопировано', fail: 'Не получилось' } };
+  L: () => LANG === 'en' ? { tg: 'Telegram', ig: 'Instagram', more: 'More', link: 'More', saved: 'Picture saved', copied: 'Copied', fail: 'Didn’t work' } : { tg: 'Телеграм', ig: 'Инстаграм', more: 'Ещё', link: 'Ещё', saved: 'Картинка сохранена', copied: 'Скопировано', fail: 'Не получилось' } };
 /* «Поделиться» (Dasha, 10.12): three buttons in every calendar.
    Телеграм — the line about the calendar, an empty line, then the link; the whole message goes in t.me/share's url, so
    Telegram keeps this order. Инстаграм — a 1080×1920 story picture (SH.story() makes it: the calendar's own picture,
    no answers); on a phone it goes to the share sheet, where Instagram is; on a computer, whose share menu has no
    Instagram, the picture is saved and instagram.com opens in a new tab. Ещё — the phone's share sheet with the same
-   message; where there is none, «Ссылка» copies the address. The picture is made ahead (shPrep), so the share sheet
+   message; where there is none, it copies the address (still «Ещё», Dasha 16.12). The picture is made ahead (shPrep), so the share sheet
    opens straight from the tap. Each calendar fills SH: line(), site(), story(), file, L (labels), and calls shWire(). */
 const shDesk=()=>!matchMedia('(any-pointer:coarse)').matches;
 const shMsg=()=>SH.line()+'\n\n'+SH.site();
@@ -704,7 +736,7 @@ async function shMore(b){if(navigator.share){try{await navigator.share({text:shM
 function shAddress(g,text,color){g.save();g.font="500 34px 'Golos Text',Golos,system-ui,sans-serif";g.textAlign='center';g.fillStyle=color||'rgba(255,255,255,.6)';g.fillText(text,540,1700);g.restore()}
 const shCanvas=()=>{const c=document.createElement('canvas');c.width=1080;c.height=1920;return c};
 const shBlob=(c,type)=>new Promise(r=>c.toBlob(r,type||'image/png',.92));
-/* the buttons' labels follow the page language; «Ещё» becomes «Ссылка» where there is no share sheet */
+/* the buttons' labels follow the page language; «Ещё» stays «Ещё» where there is no share sheet and copies the address (Dasha, 16.12) */
 function shLabels(root){const L=SH.L();(root||document).querySelectorAll('[data-sh]').forEach(el=>{const k=el.dataset.sh;const s=el.querySelector('span');if(!s)return;
  const v=k==='tg'?L.tg:k==='ig'?L.ig:navigator.share?L.more:L.link;if(!el.dataset.lbl)s.textContent=v;else el.dataset.lbl=v;if(k==='tg')el.href=shTgHref()})}
 const SH_ICO={tg:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 2.5 10.6 13.4"/><path d="M21.5 2.5 14.6 21.3l-4-7.9-7.9-3.9z"/></svg>',
@@ -728,7 +760,7 @@ const header = () => `<div class="top"><div class="bar"><a class="home" href="..
 function cover() {
   const d = now(), f = T.firstFlight(T.date(SATS[0]));
   return `${header()}${porthole('half', '', skyOf(d))}
-  <section class="card"><h2>${T.coverH}</h2>${T.coverP.map(p => `<p>${p}</p>`).join('')}<p class="muted">${T.coverNote}</p>${d.getTime() < opensAt(0) ? `<p style="font-weight:600">${f}</p>` : ''}<button class="btn wide" data-act="start">${T.start}</button><div class="row" style="justify-content:center"><button class="linkbtn" data-act="how">${T.howH}</button></div><div class="row shr" style="justify-content:center">${shButtons('linkbtn')}</div></section>`;
+  <section class="card"><h2>${T.coverH}</h2>${T.coverP.map(p => `<p>${p}</p>`).join('')}<p class="muted">${T.coverNote}</p>${d.getTime() < opensAt(0) ? `<p style="font-weight:600">${f}</p>` : ''}<button class="btn wide" data-act="start">${T.start}</button><div class="row" style="justify-content:center;margin-top:12px"><button class="linkbtn" data-act="how">${T.howH}</button></div><div class="row shr" style="justify-content:center;margin-top:10px">${shButtons('linkbtn')}</div></section>`;
 }
 function render(keep) {
   clearTimeout(render.sh); render.sh = setTimeout(() => { if (document.querySelector('[data-sh="ig"]')) shPrep(); }, 1200);
@@ -838,8 +870,10 @@ app.addEventListener('click', ev => {
   const b = ev.target.closest('button,input[type=checkbox]'); if (!b) return;
   const d = now(), i = openIdx(d);
   if (b.dataset.w !== undefined) return sheet(+b.dataset.w);
-  const ask = S.ui.clrAll, askR = S.ui.rst; S.ui.clrAll = false; S.ui.rst = false;
-  const moves = b.dataset.tab || ['next', 'back', 'start', 'edit', 'takeoff', 'land', 'untakeoff', 'unland'].includes(b.dataset.act);
+  // a second tap confirms «Убрать весь багаж», «Начать рейс заново» and, since Dasha 16.12, 22:02, «Отменить взлёт» and
+  // «Вернуться в полёт»: the first one turns the button into the question; any other tap disarms it
+  const ask = S.ui.clrAll, askR = S.ui.rst, askT = S.ui.utk, askL = S.ui.uld; S.ui.clrAll = false; S.ui.rst = false; S.ui.utk = false; S.ui.uld = false;
+  const moves = b.dataset.tab || ['next', 'back', 'start', 'edit', 'takeoff', 'land'].includes(b.dataset.act) || (b.dataset.act === 'untakeoff' && askT) || (b.dataset.act === 'unland' && askL);
   if (b.dataset.tab) { keepText(); S.tab = b.dataset.tab; }
   else if (b.dataset.view) S.view = b.dataset.view;
   else if (b.dataset.lang) { keepText(); LANG = b.dataset.lang; try { localStorage.setItem(APP + '-lang', LANG); } catch (e) {} try { const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', LANG); history.replaceState(null, '', u); } } catch (e) {} }
@@ -856,8 +890,8 @@ app.addEventListener('click', ev => {
   else if (b.dataset.act === 'back') { keepText(); S.step--; ent(i).st = Math.max(0, S.step); }
   else if (b.dataset.act === 'start') { S.started = true; S.first = i >= 0 ? i : nextIdx(d); }
   else if (b.dataset.act === 'takeoff') ent(i).t1 = minutesOf(d, i);
-  else if (b.dataset.act === 'untakeoff') { ent(i).t1 = null; ent(i).t2 = null; }
-  else if (b.dataset.act === 'unland') ent(i).t2 = null;
+  else if (b.dataset.act === 'untakeoff') { if (askT) { ent(i).t1 = null; ent(i).t2 = null; } else S.ui.utk = true; }
+  else if (b.dataset.act === 'unland') { if (askL) ent(i).t2 = null; else S.ui.uld = true; }
   else if (b.dataset.act === 'restart') { if (askR) { const e = ent(i); e.t1 = null; e.t2 = null; e.done = false; S.step = -1; window.scrollTo(0, 0); } else S.ui.rst = true; }
   else if (b.dataset.act === 'land') ent(i).t2 = Math.max(ent(i).t1 ?? 0, minutesOf(d, i));
   else if (b.dataset.act === 'et') S.ui.et = true;
@@ -878,6 +912,9 @@ app.addEventListener('click', ev => {
   }
   else return;
   save(); render(!moves);
+  // the button that now asks keeps the focus, so a second Enter or Space confirms
+  const q = S.ui.utk ? 'untakeoff' : S.ui.uld ? 'unland' : S.ui.rst ? 'restart' : S.ui.clrAll ? 'clearall' : '';
+  if (q) { const f = app.querySelector(`[data-act="${q}"]`); if (f) f.focus({preventScroll: true}); }
 });
 app.addEventListener('submit', ev => {
   ev.preventDefault(); const inp = ev.target.querySelector('input[type=text]'), t = inp && inp.value.trim(); if (!t) return;
@@ -891,6 +928,26 @@ setInterval(() => { if (S.step < 0 && !document.querySelector('input:focus,texta
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.step < 0) render(); });
 if (!SANDBOX && 'serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
+</script>
+<script id="timefit">
+// Time fields (Dasha, 17.12, 18:33–21:17): the time is shown as text, like the times on the boarding pass of «Офлайн-субботы»: bold,
+// with a dashed line under it, no frame, in the device's own format (24-hour, or 12-hour with a small AM/PM, as the phone or computer
+// is set). The browser's own time field lies over the text, invisible, so a tap opens the phone's wheel, and a click on a computer
+// opens the browser's picker; its value (HH:MM) and id stay as they were, so the code that reads it is unchanged. The source is
+// tools/timefit.js in okoshki-src, the same in every calendar (tools/put_timefit.py copies it in).
+(()=>{const SEL='#remT,#rTime,input[type=time][data-time]',touch=matchMedia('(pointer:coarse)');let F=null,H12=false;
+try{F=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',hour12:true});const o=new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions();H12=o.hourCycle?/h1[12]/.test(o.hourCycle):!!o.hour12}catch(e){}
+const show=v=>{if(!/^\d\d:\d\d/.test(v||''))return '—';const h=+v.slice(0,2),m=v.slice(3,5);if(!H12||!F)return v.slice(0,5);
+ let ap=h<12?'AM':'PM';try{const p=F.formatToParts(new Date(2000,0,1,h,+m)).find(x=>x.type==='dayPeriod');if(p)ap=p.value}catch(e){}
+ return `${h%12||12}:${m}<i class="ap">${ap}</i>`};
+const up=el=>{if(!el.matches||!el.matches(SEL))return;let w=el.parentElement;
+ if(!w||!w.classList.contains('tt')){w=document.createElement('span');w.className='tt';el.parentNode.insertBefore(w,el);const t=document.createElement('span');t.className='ttv';t.setAttribute('aria-hidden','true');w.appendChild(t);w.appendChild(el)}
+ const t=w.querySelector('.ttv'),h=show(el.value);if(t.innerHTML!==h)t.innerHTML=h};
+const all=()=>document.querySelectorAll(SEL).forEach(up);
+new MutationObserver(ms=>{if(ms.some(m=>!(m.target.classList&&m.target.classList.contains('ttv'))))all()}).observe(document.documentElement,{childList:true,subtree:true});
+['input','change'].forEach(k=>document.addEventListener(k,e=>up(e.target),true));
+document.addEventListener('click',e=>{const t=e.target;if(!touch.matches&&t.matches&&t.matches(SEL)&&t.showPicker)try{t.showPicker()}catch(_){}});
+all()})();
 </script>
 </body>
 </html>
