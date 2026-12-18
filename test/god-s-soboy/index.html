@@ -973,9 +973,14 @@ all()})();
 </script>
 <script id="onefield">
 /* every answer field wraps and grows downwards with the text, with no inner scroll; short fields start at one line, big ones at their own height (Dasha, 18.12, 11:22 and 11:39); Enter and Shift+Enter start a new paragraph (11:35) */
-(()=>{const grow=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+t.offsetHeight-t.clientHeight)+'px'};
-const all=()=>document.querySelectorAll('.sheet textarea').forEach(grow);
-document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.sheet textarea'))grow(e.target)},true);
+/* growing keeps the window where it was: the scroll of the window and the page is put back after the height changes, and when typing at the end the end of the field stays in view (Dasha, 18.12, 11:46: pasting into the lower field threw the window to the top) */
+(()=>{const box=t=>t.closest('.sheet');
+const grow=(t,follow)=>{const b=box(t),d=document.scrollingElement,y=b?b.scrollTop:0,dy=d.scrollTop;
+ t.style.height='auto';t.style.height=(t.scrollHeight+t.offsetHeight-t.clientHeight)+'px';
+ if(b)b.scrollTop=y;d.scrollTop=dy;
+ if(follow&&b&&document.activeElement===t&&t.selectionEnd===t.value.length){const r=t.getBoundingClientRect(),vb=b.getBoundingClientRect().bottom;if(r.bottom>vb-8)b.scrollTop+=r.bottom-vb+16}};
+const all=()=>document.querySelectorAll('.sheet textarea').forEach(t=>grow(t,false));
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('.sheet textarea'))grow(e.target,true)},true);
 new MutationObserver(()=>requestAnimationFrame(all)).observe(document.documentElement,{childList:true,subtree:true});
 addEventListener('resize',all);all()})();
 </script>
